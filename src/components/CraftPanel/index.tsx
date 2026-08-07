@@ -3,20 +3,31 @@ import { getItemDefinition } from "../../entities/items/itemRegistry";
 import { countItem } from "../../entities/items/inventory";
 import { canCraft } from "../../entities/items/crafting/craftItem";
 import { RECIPES } from "../../entities/items/crafting/recipes";
+import type { NpcRole } from "../../entities/npc/npcTypes";
 import styles from "./CraftPanel.module.scss";
 
 type Props = {
   open: boolean;
+  shop: NpcRole | null;
   onClose: () => void;
   inventory: Inventory;
   onCraft: (recipeId: string) => void;
 };
 
-// Painel de craft — só existe dentro da Loja de Poções (abre sozinho ao
-// entrar lá, ver GamePage/index.tsx). Toda receita em RECIPES já é
+const SHOP_TITLES: Record<NpcRole, string> = {
+  pocoes: "🧪 Alquimia",
+  forja: "🔨 Forja",
+};
+
+// Painel de craft — reaproveitado por qualquer loja (Loja de Poções,
+// Forja...); `shop` decide quais receitas de RECIPES aparecem e o
+// título. Só existe dentro do local certo (abre sozinho perto do NPC
+// correspondente, ver GamePage/index.tsx). Toda receita em RECIPES já é
 // "conhecida" de cara, não tem sistema de aprender receita ainda.
-function CraftPanel({ open, onClose, inventory, onCraft }: Props) {
-  if (!open) return null;
+function CraftPanel({ open, shop, onClose, inventory, onCraft }: Props) {
+  if (!open || !shop) return null;
+
+  const recipes = RECIPES.filter((r) => r.shop === shop);
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -25,10 +36,10 @@ function CraftPanel({ open, onClose, inventory, onCraft }: Props) {
           ✕
         </button>
 
-        <h2 className={styles.title}>🧪 Alquimia</h2>
+        <h2 className={styles.title}>{SHOP_TITLES[shop]}</h2>
 
         <ul className={styles.recipe_list}>
-          {RECIPES.map((recipe) => {
+          {recipes.map((recipe) => {
             const resultDef = getItemDefinition(recipe.resultItemId);
             const craftable = canCraft(inventory, recipe);
 

@@ -5,7 +5,7 @@
 // o CraftPanel). Adicionar um NPC de outro papel (guilda, forja) é só
 // somar um valor novo nesse union e um `case` a mais em quem trata a
 // interação (GamePage), sem mexer em nada de renderização/detecção.
-export type NpcRole = "pocoes";
+export type NpcRole = "pocoes" | "forja";
 
 export type NpcConfig = {
   id: string;

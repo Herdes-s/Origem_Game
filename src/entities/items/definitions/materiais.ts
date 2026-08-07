@@ -18,7 +18,7 @@ export const MATERIAIS: Record<string, ItemDefinition> = {
     weight: 2,
     maxStack: 20,
     color: "#a16207",
-    iconSrc: "/assets/items/galho.png",
+    iconSrc: "/assets/items/madeira.png",
     description: "Madeira cortada de uma arvore, encontrada em florestas.",
   },
   galho: {

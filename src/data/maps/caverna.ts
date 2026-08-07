@@ -120,6 +120,12 @@ export const CAVERNA: MapDefinition = {
       patrol: [9, 13, 9, 17],
       levelRange: { min: 5, max: 10 },
     },
+    {
+      race: "slime",
+      tier: "bossSlime",
+      patrol: [26, 4, 26, 5],
+      levelRange: { min: 15, max: 20 },
+    },
   ],
 
   buildings: [],
@@ -127,20 +133,81 @@ export const CAVERNA: MapDefinition = {
   resourceNodes: [
     // Pedra: pega com a mão, nunca recarrega nessa sessão (regrowGameMs
     // null) — diferente da macieira, não é uma coisa viva que volta a dar.
-    { id: "pedra_caverna_1", tileX: 12, tileY: 10, interactionRadius: 48, regrowGameMs: null,
-      primary: { itemId: "pedra", quantityMin: 1, quantityMax: 2, actionLabel: "🪨 Pegar pedra" } },
-    { id: "pedra_caverna_2", tileX: 20, tileY: 6, interactionRadius: 48, regrowGameMs: null,
-      primary: { itemId: "pedra", quantityMin: 1, quantityMax: 2, actionLabel: "🪨 Pegar pedra" } },
-    { id: "pedra_caverna_3", tileX: 6, tileY: 16, interactionRadius: 48, regrowGameMs: null,
-      primary: { itemId: "pedra", quantityMin: 1, quantityMax: 2, actionLabel: "🪨 Pegar pedra" } },
+    {
+      id: "pedra_caverna_1",
+      tileX: 12,
+      tileY: 10,
+      interactionRadius: 48,
+      regrowGameMs: null,
+      primary: {
+        itemId: "pedra",
+        quantityMin: 1,
+        quantityMax: 2,
+        actionLabel: "🪨 Pegar pedra",
+      },
+    },
+    {
+      id: "pedra_caverna_2",
+      tileX: 20,
+      tileY: 6,
+      interactionRadius: 48,
+      regrowGameMs: null,
+      primary: {
+        itemId: "pedra",
+        quantityMin: 1,
+        quantityMax: 2,
+        actionLabel: "🪨 Pegar pedra",
+      },
+    },
+    {
+      id: "pedra_caverna_3",
+      tileX: 6,
+      tileY: 16,
+      interactionRadius: 48,
+      regrowGameMs: null,
+      primary: {
+        itemId: "pedra",
+        quantityMin: 1,
+        quantityMax: 2,
+        actionLabel: "🪨 Pegar pedra",
+      },
+    },
     // Pedra sólida: precisa de picareta, rende mais, também nunca
     // recarrega nessa sessão. Sem sprite própria — size maior (36 vs 24
     // do ícone padrão) é o único jeito de diferenciar visualmente da
     // pedra pequena por enquanto (mesmo item, mesma cor).
-    { id: "pedra_solida_caverna_1", tileX: 22, tileY: 16, interactionRadius: 48, regrowGameMs: null, size: 36,
-      primary: { itemId: "pedra", quantityMin: 3, quantityMax: 5, requiredTool: "picareta", actionLabel: "⛏️ Minerar" } },
-    { id: "pedra_solida_caverna_2", tileX: 16, tileY: 2, interactionRadius: 48, regrowGameMs: null, size: 36,
-      primary: { itemId: "pedra", quantityMin: 3, quantityMax: 5, requiredTool: "picareta", actionLabel: "⛏️ Minerar" } },
+    {
+      id: "pedra_solida_caverna_1",
+      tileX: 22,
+      tileY: 16,
+      interactionRadius: 48,
+      regrowGameMs: null,
+      primary: {
+        itemId: "pedra",
+        quantityMin: 3,
+        quantityMax: 5,
+        requiredTool: "picareta",
+        actionLabel: "⛏️ Minerar",
+      },
+      spriteSrc: "/assets/items/monte_de_pedra.png",
+      size: 96,
+    },
+    {
+      id: "pedra_solida_caverna_2",
+      tileX: 16,
+      tileY: 2,
+      interactionRadius: 48,
+      regrowGameMs: null,
+      primary: {
+        itemId: "pedra",
+        quantityMin: 3,
+        quantityMax: 5,
+        requiredTool: "picareta",
+        actionLabel: "⛏️ Minerar",
+      },
+      spriteSrc: "/assets/items/monte_de_pedra.png",
+      size: 96,
+    },
   ],
   portals: [
     // canto superior direito → chegada na floresta perto do portal de lá

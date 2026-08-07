@@ -11,6 +11,7 @@ export const FERRAMENTAS: Record<string, ItemDefinition> = {
     weight: 4,
     maxStack: 1,
     color: "#a16207",
+    iconSrc: "/assets/items/machado.png",
     description: "Necessário para cortar árvores e conseguir madeira.",
   },
   picareta: {
@@ -20,6 +21,7 @@ export const FERRAMENTAS: Record<string, ItemDefinition> = {
     weight: 4,
     maxStack: 1,
     color: "#71717a",
+    iconSrc: "/assets/items/picareta.png",
     description: "Necessária para minerar pedras sólidas.",
   },
 };

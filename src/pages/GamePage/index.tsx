@@ -57,7 +57,7 @@ import {
   rollHarvestQuantity,
   type ResourceNodeState,
 } from "../../entities/items/world/resourceNode";
-import type { NpcConfig } from "../../data/maps";
+import type { NpcConfig, NpcRole } from "../../data/maps";
 import { listAllResourceNodes } from "../../data/maps";
 import { RECIPES } from "../../entities/items/crafting/recipes";
 import { craftItem } from "../../entities/items/crafting/craftItem";
@@ -184,7 +184,10 @@ function GamePage() {
   // game loop (onNearNodeChange) — não recalculado aqui no render, que
   // não pode ler ref (getActiveYield precisa de totalPlayedMsRef).
   const [nearbyNodeLabel, setNearbyNodeLabel] = useState<string | null>(null);
-  const [craftPanelOpen, setCraftPanelOpen] = useState(false);
+  // Qual loja está com o CraftPanel aberto agora (ou null) — o mesmo
+  // painel serve pra qualquer NPC de loja (Loja de Poções, Forja...),
+  // filtrando as receitas por isso (ver CraftPanel/index.tsx).
+  const [craftShop, setCraftShop] = useState<NpcRole | null>(null);
   const handleNearbyPickupChange = useCallback((id: number | null) => {
     setNearbyPickupId(id);
   }, []);
@@ -253,7 +256,7 @@ function GamePage() {
     // ficar perto da NPC (handleNearNpcChange). Trocar de mapa sempre
     // fecha (contexto de loja não faz sentido fora dela), e limpa
     // proximidade de pickup/NPC do mapa anterior (não existem mais aqui).
-    setCraftPanelOpen(false);
+    setCraftShop(null);
     setNearbyNpc(null);
     setNearbyPickupId(null);
     setNearbyNode(null); // só limpa o state de proximidade — resourceNodesRef.current continua intacto (é global, ver comentário na declaração)
@@ -564,18 +567,19 @@ function GamePage() {
         onAllocate={handleAllocate}
       />
 
-      {nearbyNpc?.role === "pocoes" && !craftPanelOpen && (
+      {nearbyNpc !== null && craftShop === null && (
         <button
           className={styles.craft_reopen_button}
-          onClick={() => setCraftPanelOpen(true)}
+          onClick={() => setCraftShop(nearbyNpc.role)}
           type="button"
         >
           💬 Falar
         </button>
       )}
       <CraftPanel
-        open={craftPanelOpen}
-        onClose={() => setCraftPanelOpen(false)}
+        open={craftShop !== null}
+        shop={craftShop}
+        onClose={() => setCraftShop(null)}
         inventory={inventory}
         onCraft={handleCraft}
       />

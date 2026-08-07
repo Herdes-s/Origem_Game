@@ -22,7 +22,17 @@ export const FORJA: MapDefinition = {
   patrolSpawns: [],
 
   buildings: [],
-  npcs: [],
+  npcs: [
+    {
+      id: "ferreiro",
+      name: "Ferreiro",
+      spriteSrc: "/assets/npcs/ferreiro.png",
+      tileX: 3,
+      tileY: 1,
+      role: "forja",
+      interactionRadius: 90,
+    },
+  ],
   resourceNodes: [],
   portals: [
     // Porta de saída — devolve exatamente na frente da porta da Forja na cidade
