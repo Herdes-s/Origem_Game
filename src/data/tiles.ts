@@ -14,6 +14,8 @@ export const TILE = {
   ROAD: 6,
   ROAD_BREACK: 7,
   DOOR: 8,
+  FLOOR_SOLID: 9,
+  GRASS_SOLID: 10,
 } as const;
 
 export type TileDefinition = {
@@ -32,6 +34,13 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#1e293b",
     textureSrc: "/assets/tiles/floor.png",
     solid: false,
+  },
+  [TILE.FLOOR_SOLID]: {
+    id: TILE.FLOOR_SOLID,
+    name: "Chão",
+    color: "#1e293b",
+    textureSrc: "/assets/tiles/floor.png",
+    solid: true,
   },
   [TILE.WALL]: {
     id: TILE.WALL,
@@ -53,6 +62,13 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#166534",
     textureSrc: "/assets/tiles/grass.png",
     solid: false,
+  },
+  [TILE.GRASS_SOLID]: {
+    id: TILE.GRASS_SOLID,
+    name: "Grama",
+    color: "#166534",
+    textureSrc: "/assets/tiles/grass.png",
+    solid: true,
   },
   [TILE.SPAWN_CAVE]: {
     id: TILE.SPAWN_CAVE,
@@ -89,7 +105,8 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#fff",
     textureSrc: "/assets/tiles/door.png",
     solid: false,
-  }
+  },
+  
 };
 
 const FALLBACK_DEFINITION: TileDefinition = {

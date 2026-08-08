@@ -13,19 +13,19 @@ export const FLORESTA: MapDefinition = {
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 1],
     [1, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 1],
-    [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 10, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 1],
     [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
@@ -48,16 +48,16 @@ export const FLORESTA: MapDefinition = {
       levelRange: { min: 8, max: 15 },
     },
     {
+      race: "goblin",
+      tier: "bossGoblin",
+      patrol: [18, 4, 18, 5],
+      levelRange: { min: 20, max: 25 },
+    },
+    {
       race: "slime",
       tier: "slimeHeroi",
       patrol: [18, 7, 18, 10],
       levelRange: { min: 8, max: 15 },
-    },
-    {
-      race: "goblin",
-      tier: "bossGoblin",
-      patrol: [21, 2, 20, 2],
-      levelRange: { min: 20, max: 25 },
     },
   ],
 
@@ -72,7 +72,7 @@ export const FLORESTA: MapDefinition = {
       id: "macieira_floresta_1",
       tileX: 7,
       tileY: 5,
-      interactionRadius: 56,
+      interactionRadius: 96,
       regrowGameMs: 6 * 60 * 60 * 1000,
       primary: {
         itemId: "maca",
@@ -95,7 +95,7 @@ export const FLORESTA: MapDefinition = {
       id: "macieira_floresta_2",
       tileX: 16,
       tileY: 10,
-      interactionRadius: 56,
+      interactionRadius: 96,
       regrowGameMs: 6 * 60 * 60 * 1000,
       primary: {
         itemId: "maca",
@@ -118,7 +118,7 @@ export const FLORESTA: MapDefinition = {
       id: "macieira_floresta_3",
       tileX: 10,
       tileY: 15,
-      interactionRadius: 56,
+      interactionRadius: 96,
       regrowGameMs: 6 * 60 * 60 * 1000,
       primary: {
         itemId: "maca",
@@ -144,8 +144,8 @@ export const FLORESTA: MapDefinition = {
     {
       id: "arvore_madeira_floresta_1",
       tileX: 19,
-      tileY: 4,
-      interactionRadius: 56,
+      tileY: 9,
+      interactionRadius: 96,
       regrowGameMs: 12 * 60 * 60 * 1000,
       primary: {
         itemId: "madeira",
@@ -161,7 +161,7 @@ export const FLORESTA: MapDefinition = {
       id: "arvore_madeira_floresta_2",
       tileX: 5,
       tileY: 11,
-      interactionRadius: 56,
+      interactionRadius: 96,
       regrowGameMs: 12 * 60 * 60 * 1000,
       primary: {
         itemId: "madeira",
@@ -218,7 +218,7 @@ export const FLORESTA: MapDefinition = {
   ],
   portals: [
     // perto de onde o player chega vindo da caverna
-    { tx: 2, ty: 2, targetMapId: "caverna", targetTx: 25, targetTy: 2 },
+    { tx: 2, ty: 2, targetMapId: "caverna", targetTx: 28, targetTy: 2 },
     // canto superior direito → chegada na cidade perto da saída de lá
     { tx: 22, ty: 1, targetMapId: "cidade", targetTx: 10, targetTy: 2 },
   ],
