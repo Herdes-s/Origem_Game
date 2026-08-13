@@ -215,6 +215,21 @@ export const FLORESTA: MapDefinition = {
         actionLabel: "Pegar galho",
       },
     },
+    {
+      id: "erva_medicinal_1",
+      tileX: 5,
+      tileY: 5,
+      interactionRadius: 64,
+      regrowGameMs: 2 * 60 * 60 * 1000,
+      primary: {
+        itemId: "erva",
+        quantityMin: 1,
+        quantityMax: 2,
+        actionLabel: "Pegar erva",
+      },
+      spriteSrc: "assets/nature/erva_medicinal.png",
+      size: 45,
+    },
   ],
   portals: [
     // perto de onde o player chega vindo da caverna

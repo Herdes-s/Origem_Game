@@ -8,5 +8,7 @@ export const MINERIOS: Record<string, ItemDefinition> = {
     weight: 3,
     maxStack: 20,
     color: "#b45309",
+    iconSrc: "assets/items/ferro.png",
+    description: "mineirio usado na forjá."
   },
 };

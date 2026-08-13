@@ -18,7 +18,7 @@ export const RECIPES: Recipe[] = [
     shop: "pocoes",
     resultItemId: "pocao_cura_fraca",
     resultQuantity: 1,
-    ingredients: [{ itemId: "pedaco_slime", quantity: 5 }],
+    ingredients: [{ itemId: "erva", quantity: 5 }],
   },
   {
     id: "machado",
