@@ -7,6 +7,7 @@ import { getCurrentMap } from "../../data/maps";
 import { getTierConfig } from "./raceConfigs";
 import { rollLevelInRange } from "./enemyLeveling";
 import type { TileMap } from "../../types/game";
+import { getEventTime, type WorldEvents } from "../world/worldEvents";
 
 const SPAWN_MARGIN_TILES = 2;
 const WEAK_EXCLUDE_RADIUS = 400; // não nasce fraco perto demais de onde o player está
@@ -49,10 +50,57 @@ function getSafeTiles(tiles: TileMap): { x: number; y: number }[] {
   return safe;
 }
 
-function randomSafeTile(
+// Hash simples (FNV-1a) — só precisa converter uma string em número pra
+// semear o PRNG abaixo, não precisa ser criptográfico.
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// PRNG determinístico (mulberry32) — mesma seed sempre gera a mesma
+// sequência. Usado só pra dar posição FIXA a cada slot de wander (ver
+// pickWanderSlotTile), não pra nada que precise ser imprevisível.
+function mulberry32(seed: number): () => number {
+  let a = seed;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Chaves usadas no registro genérico de WorldEvents (ver
+// entities/world/worldEvents.ts) — prefixo "enemy:" evita colidir com
+// "resource:" (resourceNode.ts). entryIndex é a posição da entrada dentro
+// de wanderSpawns/patrolSpawns do mapa (dois patrolSpawns do mesmo
+// race/tier, como os slimeHeroi da caverna, precisam de ids diferentes —
+// por isso usa o índice, não race/tier). slotIndex é qual dos `count`
+// mobs daquela entrada de wanderSpawns.
+export function wanderEventId(mapId: string, entryIndex: number, slotIndex: number): string {
+  return `enemy:${mapId}:wander:${entryIndex}:${slotIndex}`;
+}
+
+export function patrolEventId(mapId: string, entryIndex: number): string {
+  return `enemy:${mapId}:patrol:${entryIndex}`;
+}
+
+// Posição FIXA de um slot de wander — o slotId sempre cai no mesmo tile
+// (determinístico via PRNG semeado pelo próprio id), em vez de sortear de
+// novo a cada chamada de spawnEnemies(). É isso que dá identidade
+// individual a cada mob de wanderSpawns: antes era "sorteia N posições
+// toda vez que entra no mapa", agora é "N pontos fixos, cada um com seu
+// próprio tempo de morte".
+function pickWanderSlotTile(
   safeTiles: { x: number; y: number }[],
   originX: number,
   originY: number,
+  slotId: string,
   excludeRadius = WEAK_EXCLUDE_RADIUS,
 ): { x: number; y: number } | null {
   const candidates = safeTiles.filter((t) => {
@@ -63,7 +111,8 @@ function randomSafeTile(
 
   if (candidates.length === 0) return null;
 
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  const rand = mulberry32(hashString(slotId));
+  return candidates[Math.floor(rand() * candidates.length)];
 }
 
 // Cria a leva de inimigos do mapa ATUAL, a partir do wanderSpawns/
@@ -71,30 +120,50 @@ function randomSafeTile(
 // fase muda automaticamente quem nasce, sem precisar tocar nesse arquivo.
 // Cada instância resolve o EnemyTierConfig via (raça, tier) e sorteia o
 // próprio level dentro do levelRange daquela entrada do mapa.
-export function spawnEnemies(): Enemy[] {
+//
+// worldEvents/currentGameMs decidem QUAIS slots já podem nascer: cada
+// slot (wander ou patrol) tem um id fixo (wanderEventId/patrolEventId) —
+// se ele morreu há menos tempo que tierConfig.respawnGameMs (em tempo de
+// JOGO), esse slot simplesmente não entra na leva dessa vez. Sair e
+// voltar do mapa não reseta mais isso — só o tempo configurado por tier.
+export function spawnEnemies(worldEvents: WorldEvents, currentGameMs: number): Enemy[] {
   const map = getCurrentMap();
   const enemies: Enemy[] = [];
   const safeTiles = getSafeTiles(map.tiles);
   const origin = getMapStartPixel();
 
-  for (const { race, tier, count, levelRange } of map.wanderSpawns) {
+  map.wanderSpawns.forEach(({ race, tier, count, levelRange }, entryIndex) => {
     const tierConfig = getTierConfig(race, tier);
-    if (!tierConfig) continue; // tier inválido/removido — não quebra o spawn dos outros
+    if (!tierConfig) return; // tier inválido/removido — não quebra o spawn dos outros
 
     for (let i = 0; i < count; i++) {
-      const tile = randomSafeTile(safeTiles, origin.x, origin.y);
+      const slotId = wanderEventId(map.id, entryIndex, i);
+      const deadAt = getEventTime(worldEvents, slotId);
+      if (deadAt !== null && currentGameMs - deadAt < tierConfig.respawnGameMs) {
+        continue; // esse slot morreu recentemente — ainda recarregando
+      }
+
+      const tile = pickWanderSlotTile(safeTiles, origin.x, origin.y, slotId);
       if (!tile) continue;
       const level = rollLevelInRange(levelRange);
-      enemies.push(createEnemy(tierConfig, level, tile.x, tile.y));
+      const enemy = createEnemy(tierConfig, level, tile.x, tile.y);
+      enemy.spawnId = slotId;
+      enemies.push(enemy);
     }
-  }
+  });
 
-  for (const { race, tier, patrol, levelRange } of map.patrolSpawns) {
+  map.patrolSpawns.forEach(({ race, tier, patrol, levelRange }, entryIndex) => {
     const [tx, ty, btx, bty] = patrol;
-    if (!isSafeSpawnTile(map.tiles, tx, ty) || !isSafeSpawnTile(map.tiles, btx, bty)) continue;
+    if (!isSafeSpawnTile(map.tiles, tx, ty) || !isSafeSpawnTile(map.tiles, btx, bty)) return;
 
     const tierConfig = getTierConfig(race, tier);
-    if (!tierConfig) continue;
+    if (!tierConfig) return;
+
+    const slotId = patrolEventId(map.id, entryIndex);
+    const deadAt = getEventTime(worldEvents, slotId);
+    if (deadAt !== null && currentGameMs - deadAt < tierConfig.respawnGameMs) {
+      return; // esse slot morreu recentemente — ainda recarregando
+    }
 
     const x = tx * TILE_SIZE + TILE_SIZE / 2;
     const y = ty * TILE_SIZE + TILE_SIZE / 2;
@@ -102,8 +171,10 @@ export function spawnEnemies(): Enemy[] {
     const by = bty * TILE_SIZE + TILE_SIZE / 2;
 
     const level = rollLevelInRange(levelRange);
-    enemies.push(createEnemy(tierConfig, level, x, y, { x, y }, { x: bx, y: by }));
-  }
+    const enemy = createEnemy(tierConfig, level, x, y, { x, y }, { x: bx, y: by });
+    enemy.spawnId = slotId;
+    enemies.push(enemy);
+  });
 
   return enemies;
 }

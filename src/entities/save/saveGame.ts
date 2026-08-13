@@ -2,6 +2,7 @@ import type { PlayerAttributes } from "../player/playerAttributes";
 import type { PlayerProgress } from "../player/playerProgress";
 import type { Position } from "../../types/game";
 import type { Inventory } from "../items/itemTypes";
+import type { WorldEvents } from "../world/worldEvents";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -18,6 +19,9 @@ export type SaveData = {
   // Opcional: saves de antes do tempo de jogo existir viram 0 (Dia 1,
   // 00:00) — ver useGameClock.ts.
   totalPlayedMs?: number;
+  // Opcional: saves de antes desse registro existir viram {} (nada
+  // aconteceu ainda, tudo disponível) — ver entities/world/worldEvents.ts.
+  worldEvents?: WorldEvents;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

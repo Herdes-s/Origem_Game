@@ -1,4 +1,5 @@
 import type { EnemyTierConfig } from "../enemyTypes";
+import { RESPAWN_GAME_MS } from "../enemyTypes";
 import type { AttributeWeights } from "../enemyLeveling";
 
 // RAÇA: GOBLIN — "personalidade" ágil e frágil: peso bem mais alto em DES
@@ -32,6 +33,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     color: "#65a30d",
     xpReward: 10,
     scoreReward: 12,
+    respawnGameMs: RESPAWN_GAME_MS.normal,
   },
   goblinHeroi: {
     tier: "goblinHeroi",
@@ -47,6 +49,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     color: "#3f6212",
     xpReward: 24,
     scoreReward: 28,
+    respawnGameMs: RESPAWN_GAME_MS.heroi,
   },
   bossGoblin: {
     tier: "bossGoblin",
@@ -62,5 +65,6 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     color: "#1a2e05",
     xpReward: 50,
     scoreReward: 65,
+    respawnGameMs: RESPAWN_GAME_MS.boss,
   },
 };

@@ -20,6 +20,19 @@ export type EnemySpriteStyle = "omni" | "directional";
 // "cargo" (comportamento, aparência, XP/pontuação). Os atributos em si
 // vêm do level (sorteados via AttributeWeights da raça, enemyLeveling.ts),
 // não do tier.
+// Tempo de JOGO até um slot de spawn (wander/patrol) poder nascer de novo
+// depois que o mob dele morre — por TIER (mob comum/herói/chefão), não
+// por raça: um bossGoblin e um bossSlime demoram o mesmo tempo, só muda o
+// "cargo". Com TIME_SCALE=4 (ver entities/time/gameTime.ts), isso vira
+// ~7min30 / 30min / 6h reais respectivamente. Ver
+// entities/world/worldEvents.ts pra como isso é registrado e sobrevive a
+// sair do mapa e a fechar o jogo.
+export const RESPAWN_GAME_MS = {
+  normal: 30 * 60 * 1000,
+  heroi: 2 * 60 * 60 * 1000,
+  boss: 24 * 60 * 60 * 1000,
+} as const;
+
 export type EnemyTierConfig = {
   tier: string; // chave única dentro da raça (ex: "slimeHeroi")
   race: EnemyRace;
@@ -39,6 +52,10 @@ export type EnemyTierConfig = {
   color: string;
   xpReward: number;
   scoreReward: number;
+
+  // Tempo de jogo até o slot desse tier poder respawnar depois de morto —
+  // ver RESPAWN_GAME_MS acima pros 3 valores padrão (normal/heroi/boss).
+  respawnGameMs: number;
 
   // Drop ao morrer — opcional (nem todo tier solta algo ainda). Aponta
   // pro id de um ItemDefinition (entities/items/itemRegistry.ts) só por
@@ -128,4 +145,11 @@ export type Enemy = {
   // Covil de spawn — se esse inimigo nasceu de um covil (TILE.SPAWN_CAVE),
   // guarda o id do covil pra ele saber quando pode nascer outro no lugar.
   denId?: number;
+
+  // Identidade do SLOT de spawn (wander ou patrol) que gerou esse
+  // inimigo — undefined pra inimigo de covil (denId cobre esse caso com
+  // seu próprio mecanismo, já existente). É essa chave que grava em
+  // WorldEvents quando ele morre, pra saber quando o slot pode nascer de
+  // novo (ver entities/enemies/enemySpawner.ts).
+  spawnId?: string;
 };

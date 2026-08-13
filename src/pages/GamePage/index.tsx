@@ -55,10 +55,13 @@ import { createItemPickup, type ItemPickup } from "../../entities/items/world/it
 import {
   getActiveYield,
   rollHarvestQuantity,
+  depletedEventId,
+  secondaryEventId,
   type ResourceNodeState,
 } from "../../entities/items/world/resourceNode";
 import type { NpcConfig, NpcRole } from "../../data/maps";
 import { listAllResourceNodes } from "../../data/maps";
+import { createEmptyWorldEvents, getEventTime, recordEvent, type WorldEvents } from "../../entities/world/worldEvents";
 import { RECIPES } from "../../entities/items/crafting/recipes";
 import { craftItem } from "../../entities/items/crafting/craftItem";
 
@@ -146,7 +149,22 @@ function GamePage() {
     hpMax: startingHpMax,
     score: savedGame?.score ?? 0,
   });
-  const enemiesRef = useRef<Enemy[]>(spawnEnemies());
+
+  // Valor inicial de worldEvents — variável comum, NÃO ref, usada só pra
+  // semear os refs abaixo (enemiesRef, resourceNodesRef, worldEventsRef).
+  // Ler `.current` de OUTRO ref durante o render é proibido pelo
+  // eslint-plugin-react-hooks v7 (regra nova, "Cannot access refs during
+  // render") — mesmo síncrono, mesmo só na inicialização. Por isso essa
+  // variável existe: os três refs abaixo derivam dela, nenhum lê o
+  // `.current` de outro ref no corpo do componente.
+  const initialWorldEvents = savedGame?.worldEvents ?? createEmptyWorldEvents();
+
+  // currentGameMs pro spawn INICIAL — antes de totalPlayedMsRef existir
+  // (só é criado mais abaixo, via useGameClock). É o mesmo valor que
+  // totalPlayedMsRef vai começar valendo, então não há inconsistência.
+  const enemiesRef = useRef<Enemy[]>(
+    spawnEnemies(initialWorldEvents, savedGame?.totalPlayedMs ?? 0),
+  );
   const densRef = useRef<SpawnDen[]>(spawnDensFromMap());
   const damageNumbersRef = useRef<DamageNumber[]>([]);
   // Itens largados no mundo (drop de inimigo, descarte do inventário) —
@@ -159,13 +177,22 @@ function GamePage() {
   // mapa (diferente de enemiesRef/pickupsRef). Precisa ser assim porque
   // "recarrega em X horas de jogo" só funciona se o estado sobreviver
   // enquanto o player está em outro lugar — ver entities/items/world/resourceNode.ts.
+  // depletedAtGameMs/secondaryHarvestedAtGameMs vêm de initialWorldEvents
+  // (se já existiam num save anterior) — é assim que a colheita sobrevive
+  // a fechar o jogo, não só a trocar de mapa.
   const resourceNodesRef = useRef<ResourceNodeState[]>(
     listAllResourceNodes().map((node) => ({
       ...node,
-      depletedAtGameMs: null,
-      secondaryHarvestedAtGameMs: null,
+      depletedAtGameMs: getEventTime(initialWorldEvents, depletedEventId(node.id)),
+      secondaryHarvestedAtGameMs: getEventTime(initialWorldEvents, secondaryEventId(node.id)),
     })),
   );
+
+  // Registro genérico "id → quando aconteceu, em tempo de jogo" — criado
+  // a partir da MESMA variável usada acima (initialWorldEvents), não lido
+  // de volta por nenhum outro ref durante o render. Ver
+  // entities/world/worldEvents.ts.
+  const worldEventsRef = useRef<WorldEvents>(initialWorldEvents);
 
   // Só existe pra mostrar/esconder o botão "Coletar" — o game loop
   // (useGameLoop) já faz a detecção de proximidade a 60fps em refs, e só
@@ -245,6 +272,7 @@ function GamePage() {
     mapId: getCurrentMapId(),
     inventory: inventoryRef.current,
     totalPlayedMs: totalPlayedMsRef.current,
+    worldEvents: worldEventsRef.current,
   }), [totalPlayedMsRef]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
@@ -265,7 +293,7 @@ function GamePage() {
       x: portal.targetTx * TILE_SIZE + TILE_SIZE / 2,
       y: portal.targetTy * TILE_SIZE + TILE_SIZE / 2,
     };
-    enemiesRef.current = spawnEnemies();
+    enemiesRef.current = spawnEnemies(worldEventsRef.current, totalPlayedMsRef.current);
     densRef.current = spawnDensFromMap();
     pickupsRef.current = [];
     saveGame(buildSnapshot());
@@ -295,6 +323,7 @@ function GamePage() {
     resourceNodesRef,
     inventoryRef,
     totalPlayedMsRef,
+    worldEventsRef,
     onXpGained: handleXpGained,
     onPortalEnter: handlePortalEnter,
     onPlayerDeath: handlePlayerDeath,
@@ -418,8 +447,10 @@ function GamePage() {
 
     if (active.isSecondary) {
       node.secondaryHarvestedAtGameMs = totalPlayedMsRef.current;
+      recordEvent(worldEventsRef.current, secondaryEventId(node.id), totalPlayedMsRef.current);
     } else {
       node.depletedAtGameMs = totalPlayedMsRef.current;
+      recordEvent(worldEventsRef.current, depletedEventId(node.id), totalPlayedMsRef.current);
     }
     setNearbyNode(null);
     setNearbyNodeLabel(null);
@@ -498,7 +529,7 @@ function GamePage() {
     // inimigos e ataque
     posRef.current = getMapStartPixel();
     hudRef.current.hp = computeDerivedStats(attributesRef.current).hpMax;
-    enemiesRef.current = spawnEnemies();
+    enemiesRef.current = spawnEnemies(worldEventsRef.current, totalPlayedMsRef.current);
     pickupsRef.current = [];
     attackRef.current = {
       active: false,

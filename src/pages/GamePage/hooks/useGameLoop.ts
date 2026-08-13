@@ -21,6 +21,7 @@ import { computeCarryCapacity, computeKnockbackMultiplier } from "../../../entit
 import { findNearestPickup, type ItemPickup } from "../../../entities/items/world/itemPickup";
 import { findNearestNpc } from "../../../entities/npc/npcInteraction";
 import { findNearestAvailableNode, getActiveYield, type ResourceNodeState } from "../../../entities/items/world/resourceNode";
+import { recordEvent, type WorldEvents } from "../../../entities/world/worldEvents";
 import type { Inventory } from "../../../entities/items/itemTypes";
 import type { NpcConfig } from "../../../data/maps";
 
@@ -41,6 +42,7 @@ type Args = {
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
   inventoryRef: React.RefObject<Inventory>;
   totalPlayedMsRef: React.RefObject<number>;
+  worldEventsRef: React.RefObject<WorldEvents>;
   onXpGained: (amount: number) => void;
   onPortalEnter: (portal: Portal) => void;
   onPlayerDeath: () => void;
@@ -68,6 +70,7 @@ export function useGameLoop({
   resourceNodesRef,
   inventoryRef,
   totalPlayedMsRef,
+  worldEventsRef,
   onXpGained,
   onPortalEnter,
   onPlayerDeath,
@@ -137,6 +140,18 @@ export function useGameLoop({
 
         // Covis de spawn — nasce um inimigo novo onde o anterior morreu
         updateSpawnDens(densRef.current, enemiesRef.current, dt);
+
+        // Antes de remover os mortos, grava no registro global QUANDO
+        // cada slot de spawn (wander/patrol) morreu — é isso que faz o
+        // respawn respeitar o tempo por tier (Parte 3), sobrevivendo a
+        // sair/entrar no mapa e a fechar o jogo. Inimigo de covil não tem
+        // spawnId (denId cobre esse caso com mecanismo próprio, já
+        // existente em spawnDen.ts) — não entra aqui.
+        for (const enemy of enemiesRef.current) {
+          if (enemy.deathAnimDone && enemy.spawnId) {
+            recordEvent(worldEventsRef.current, enemy.spawnId, totalPlayedMsRef.current);
+          }
+        }
 
         // Remove inimigos cuja animação de morte já terminou
         enemiesRef.current = enemiesRef.current.filter(
@@ -240,6 +255,7 @@ export function useGameLoop({
     resourceNodesRef,
     inventoryRef,
     totalPlayedMsRef,
+    worldEventsRef,
     onXpGained,
     onPortalEnter,
     onPlayerDeath,

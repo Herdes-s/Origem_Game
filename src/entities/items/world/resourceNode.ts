@@ -48,6 +48,18 @@ export type ResourceNodeState = ResourceNodeConfig & {
   secondaryHarvestedAtGameMs: number | null; // null = secundário ainda não foi colhido nesse ciclo
 };
 
+// Chaves usadas no registro genérico de WorldEvents (ver
+// entities/world/worldEvents.ts) — prefixo "resource:" evita colidir com
+// chaves de outros domínios (spawn de inimigo vai usar prefixo próprio).
+// node.id já é único no jogo inteiro, então não precisa entrar mapId aqui.
+export function depletedEventId(nodeId: string): string {
+  return `resource:${nodeId}:depleted`;
+}
+
+export function secondaryEventId(nodeId: string): string {
+  return `resource:${nodeId}:secondary`;
+}
+
 export function isPrimaryAvailable(node: ResourceNodeState, currentGameMs: number): boolean {
   if (node.depletedAtGameMs === null) return true;
   if (node.regrowGameMs === null) return false;
