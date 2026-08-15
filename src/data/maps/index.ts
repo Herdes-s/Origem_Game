@@ -79,6 +79,7 @@ export function listResourceNodeSprites(): string[] {
     for (const node of map.resourceNodes) {
       if (node.spriteSrc) seen.add(node.spriteSrc);
       if (node.spriteSrcDepleted) seen.add(node.spriteSrcDepleted);
+      if (node.spriteSrcHarvested) seen.add(node.spriteSrcHarvested);
     }
   }
   return Array.from(seen);

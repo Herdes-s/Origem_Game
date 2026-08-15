@@ -54,7 +54,7 @@ import { computeCarryCapacity } from "../../entities/items/weight";
 import { createItemPickup, type ItemPickup } from "../../entities/items/world/itemPickup";
 import {
   getActiveYield,
-  rollHarvestQuantity,
+  rollHarvestDrop,
   depletedEventId,
   secondaryEventId,
   type ResourceNodeState,
@@ -432,10 +432,10 @@ function GamePage() {
     const active = getActiveYield(node, totalPlayedMsRef.current, inventoryRef.current);
     if (!active) return; // sem nada colhível agora (recarregando, ou falta ferramenta)
 
-    const quantity = rollHarvestQuantity(active.yieldConfig);
+    const drop = rollHarvestDrop(active.yieldConfig);
     const capacity = computeCarryCapacity(attributesRef.current.primary.for);
     const currentWeight = attributesRef.current.secondary.peso;
-    const result = addItem(inventoryRef.current, active.yieldConfig.itemId, quantity, currentWeight, capacity);
+    const result = addItem(inventoryRef.current, drop.itemId, drop.quantity, currentWeight, capacity);
 
     if (result.added <= 0) return; // inventário sem espaço — nó continua disponível
 

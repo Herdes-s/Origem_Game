@@ -12,6 +12,17 @@ export type ResourceYield = {
   quantityMax: number;
   requiredTool?: string; // itemId da ferramenta (ex: "machado")
   actionLabel: string; // texto do botão (ex: "🍎 Colher", "🪓 Cortar")
+  // Chance de sair OUTRO item em vez do `itemId` principal — rolado em
+  // ORDEM (primeiro que acertar o dado ganha); se nenhum acertar, cai no
+  // item normal. Ex: pedra normalmente dá pedra, mas com uma chance
+  // pequena dá ferro em vez disso. Opcional — sem isso, comportamento
+  // igual ao de hoje (sempre `itemId`). Ver rollHarvestDrop().
+  altDrops?: {
+    itemId: string;
+    chance: number; // 0 a 1
+    quantityMin: number;
+    quantityMax: number;
+  }[];
 };
 
 // Um "nó de recurso" é um coletável FIXO no mapa (pedra, macieira,
@@ -28,7 +39,13 @@ export type ResourceNodeConfig = {
   // voltar a dar (ver entities/time/gameTime.ts).
   regrowGameMs: number | null;
   spriteSrc?: string; // visual com o primário disponível — sem isso, cai no ícone/cor do item
-  spriteSrcDepleted?: string; // visual com o primário esgotado — sem isso, some da tela nesse estado
+  spriteSrcDepleted?: string; // visual com o primário esgotado, secundário ainda disponível (ou sem secundário) — sem isso, some da tela nesse estado
+  // Visual com TUDO já colhido nesse ciclo (primário esgotado E
+  // secundário já colhido, ou sem secundário) — ex: o "toco cortado"
+  // depois de colher fruto e madeira da macieira. Opcional: sem isso,
+  // cai pra spriteSrcDepleted (comportamento de hoje). Só decorativo —
+  // não tem ação nenhuma nesse estado, só espera regrowGameMs passar.
+  spriteSrcHarvested?: string;
   size?: number; // px de desenho — default é tamanho de ícone comum
   // Yield extra, só existe enquanto o PRIMÁRIO está esgotado (ex: madeira
   // da macieira "sem fruto") — some de novo assim que o primário
@@ -135,4 +152,41 @@ export function findNearestAvailableNode(
 
 export function rollHarvestQuantity(y: ResourceYield): number {
   return Math.round(y.quantityMin + Math.random() * (y.quantityMax - y.quantityMin));
+}
+
+// Sorteia QUAL item sai numa colheita — testa cada altDrop NA ORDEM, e o
+// primeiro que acertar o dado (Math.random() < chance) ganha; se nenhum
+// acertar, cai no item normal (`itemId`). Sem `altDrops`, sempre cai no
+// item normal — mesmo comportamento de antes dessa função existir.
+export function rollHarvestDrop(y: ResourceYield): { itemId: string; quantity: number } {
+  for (const alt of y.altDrops ?? []) {
+    if (Math.random() < alt.chance) {
+      return {
+        itemId: alt.itemId,
+        quantity: Math.round(alt.quantityMin + Math.random() * (alt.quantityMax - alt.quantityMin)),
+      };
+    }
+  }
+  return { itemId: y.itemId, quantity: rollHarvestQuantity(y) };
+}
+
+// Qual sprite mostrar AGORA, dos 3 estágios possíveis — reaproveita
+// isPrimaryAvailable/isSecondaryAvailable (já eram exatamente os 2
+// estados de tempo que faltavam pra decidir isso, não precisou de
+// nenhuma conta nova):
+//   1. primário disponível              → spriteSrc (obrigatório)
+//   2. primário esgotado, secundário
+//      ainda disponível pra colher      → spriteSrcDepleted (opcional)
+//   3. primário esgotado E (sem
+//      secundário OU já colhido)        → spriteSrcHarvested ?? spriteSrcDepleted (opcional)
+// Se o estágio ativo não tiver sprite configurado, retorna undefined —
+// quem desenha decide o que fazer (hoje: nó some da tela, igual já
+// acontece com a erva-medicinal).
+export function getResourceSpriteSrc(
+  node: ResourceNodeState,
+  currentGameMs: number,
+): string | undefined {
+  if (isPrimaryAvailable(node, currentGameMs)) return node.spriteSrc;
+  if (isSecondaryAvailable(node, currentGameMs)) return node.spriteSrcDepleted;
+  return node.spriteSrcHarvested ?? node.spriteSrcDepleted;
 }

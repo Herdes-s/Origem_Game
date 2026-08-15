@@ -176,7 +176,11 @@ export const CAVERNA: MapDefinition = {
     // Pedra sólida: precisa de picareta, rende mais, também nunca
     // recarrega nessa sessão. Sem sprite própria — size maior (36 vs 24
     // do ícone padrão) é o único jeito de diferenciar visualmente da
-    // pedra pequena por enquanto (mesmo item, mesma cor).
+    // pedra pequena por enquanto (mesmo item, mesma cor). UMA ação só —
+    // sai pedra na maioria das vezes, com 25% de chance de sair minério
+    // de ferro EM VEZ de pedra (não os dois juntos — ver altDrops em
+    // resourceNode.ts). Antes disso existia era um `secondary` separado
+    // (2 ações pra ter chance de ferro); ficou mais simples assim.
     {
       id: "pedra_solida_caverna_1",
       tileX: 22,
@@ -189,16 +193,12 @@ export const CAVERNA: MapDefinition = {
         quantityMax: 5,
         requiredTool: "picareta",
         actionLabel: "⛏️ Minerar",
+        altDrops: [
+          { itemId: "minerio_ferro", chance: 0.25, quantityMin: 1, quantityMax: 2 },
+        ],
       },
-      secondary: {
-        itemId: "minerio_ferro",
-        quantityMin: 0,
-        quantityMax: 1,
-        requiredTool: "picareta",
-        actionLabel: "⛏️ Minerar"
-      },
-      spriteSrc: "/assets/items/monte_de_pedra.png",
-      spriteSrcDepleted: "/assets/items/monte_pedra_quebrada.png",
+      spriteSrc: "/assets/nature/monte_de_pedra.png",
+      spriteSrcDepleted: "/assets/nature/monte_pedra_quebrada.png",
       size: 96,
     },
     {
@@ -213,16 +213,12 @@ export const CAVERNA: MapDefinition = {
         quantityMax: 5,
         requiredTool: "picareta",
         actionLabel: "⛏️ Minerar",
+        altDrops: [
+          { itemId: "minerio_ferro", chance: 0.25, quantityMin: 1, quantityMax: 2 },
+        ],
       },
-      secondary: {
-        itemId: "minerio_ferro",
-        quantityMin: 0,
-        quantityMax: 1,
-        requiredTool: "picareta",
-        actionLabel: "⛏️ Minerar"
-      },
-      spriteSrc: "/assets/items/monte_de_pedra.png",
-      spriteSrcDepleted: "/assets/items/monte_pedra_quebrada.png",
+      spriteSrc: "/assets/nature/monte_de_pedra.png",
+      spriteSrcDepleted: "/assets/nature/monte_pedra_quebrada.png",
       size: 96,
     },
   ],

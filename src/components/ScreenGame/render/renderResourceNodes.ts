@@ -1,5 +1,5 @@
 import type { ResourceNodeState } from "../../../entities/items/world/resourceNode";
-import { isPrimaryAvailable } from "../../../entities/items/world/resourceNode";
+import { getResourceSpriteSrc, isPrimaryAvailable } from "../../../entities/items/world/resourceNode";
 import { getItemDefinition } from "../../../entities/items/itemRegistry";
 import { TILE_SIZE } from "../../../data/map";
 
@@ -10,10 +10,12 @@ const FALLBACK_ICON_SIZE = 20; // tamanho do ícone do ITEM (não da sprite pró
 // é global, sobrevive a trocar de mapa — ver resourceNode.ts).
 //
 // Prioridade de visual, do mais específico pro mais genérico:
-// 1) sprite PRÓPRIA do nó (spriteSrc/spriteSrcDepleted — árvore, por
-//    exemplo) — cobre o nó inteiro, não é só um "ícone"
+// 1) sprite PRÓPRIA do nó, num dos 3 estágios — spriteSrc (disponível) /
+//    spriteSrcDepleted (esgotado, secundário pendente) /
+//    spriteSrcHarvested (tudo colhido) — ver getResourceSpriteSrc()
 // 2) ícone do ITEM que ele entrega (ItemDefinition.iconSrc — pedra,
-//    galho...) — mesmo ícone que já aparece no inventário/pickup
+//    galho...) — mesmo ícone que já aparece no inventário/pickup, só
+//    quando disponível E sem sprite própria pro estágio "disponível"
 // 3) círculo com a cor do item — placeholder final, se nem isso existir
 export function renderResourceNodes(
   ctx: CanvasRenderingContext2D,
@@ -31,7 +33,7 @@ export function renderResourceNodes(
     if (node.mapId !== mapId) continue;
 
     const available = isPrimaryAvailable(node, currentGameMs);
-    const nodeSpriteSrc = available ? node.spriteSrc : node.spriteSrcDepleted;
+    const nodeSpriteSrc = getResourceSpriteSrc(node, currentGameMs);
     if (!available && !nodeSpriteSrc) continue; // esgotado sem variante — some da tela
 
     const size = node.size ?? DEFAULT_SIZE;
