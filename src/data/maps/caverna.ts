@@ -123,7 +123,7 @@ export const CAVERNA: MapDefinition = {
     {
       race: "slime",
       tier: "bossSlime",
-      patrol: [23, 3, 26, 5],
+      patrol: [23, 3, 23, 3],
       // patrol: [23, 4, 23, 5],
       levelRange: { min: 15, max: 20 },
     },

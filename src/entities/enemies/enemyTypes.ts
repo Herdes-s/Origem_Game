@@ -2,7 +2,7 @@ import type { Direction, Position } from "../../types/game";
 import type { EnemyAttributes } from "./enemyAttributes";
 import type { EnemyRace } from "../../data/maps/types";
 
-export type EnemyBehavior = "patrol" | "wander" | "chase";
+export type EnemyBehavior = "patrol" | "wander" | "chase" | "stationary";
 
 export type EnemyAnimState = "idle" | "move" | "attack" | "death";
 
@@ -43,8 +43,15 @@ export type EnemyTierConfig = {
 
   // Comportamento é decidido pelo TIER, não calculado a partir do level:
   // tiers baixos vagam soltos (wander, spawn aleatório no mapa), tiers
-  // altos patrulham um caminho fixo (patrol, posição fixa no mapa).
-  behavior: "wander" | "patrol";
+  // médios patrulham um caminho fixo (patrol, posição fixa no mapa),
+  // tiers "stationary" ficam parados num ponto fixo e só se movem pra
+  // perseguir o player quando ele entra em visionRadius — ao perder o
+  // player de vista, voltam a andar até esse mesmo ponto (não ficam onde
+  // pararam de perseguir). "stationary" usa patrolSpawns pra definir a
+  // posição (mesma fonte que "patrol"), mas o autor do mapa repete o
+  // MESMO ponto duas vezes em `patrol: [tx,ty,tx,ty]`, já que não existe
+  // segundo ponto — ver data/maps/types.ts.
+  behavior: "wander" | "patrol" | "stationary";
 
   visionRadius: number;
   contactRadius: number;
@@ -132,7 +139,10 @@ export type Enemy = {
 
   deathAnimDone: boolean;
 
-  // Patrulha (tiers com behavior "patrol")
+  // Patrulha (tiers com behavior "patrol") — vai e volta entre A e B.
+  // Também usado por "stationary": aí patrolA é o PONTO DE ORIGEM (pra
+  // onde o inimigo volta ao perder o player de vista) e patrolB/
+  // patrolTarget não são usados.
   patrolA?: Position;
   patrolB?: Position;
   patrolTarget?: "A" | "B";

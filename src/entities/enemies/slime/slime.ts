@@ -59,7 +59,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     spriteStyle: "directional",
     spriteKey: "slime_strong", // placeholder — reaproveita a sheet "forte", maior
     sizeScale: 1.7,
-    behavior: "patrol",
+    behavior: "stationary",
     visionRadius: 320,
     contactRadius: 56,
     damageCooldown: 40,

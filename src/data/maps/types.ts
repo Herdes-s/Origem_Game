@@ -16,8 +16,12 @@ export type WanderSpawnConfig = {
   levelRange: LevelRange;
 };
 
-// Inimigos com patrulha FIXA — [tileX, tileY, patrolToTileX, patrolToTileY].
-// O comportamento (patrulhar) também vem do tier, não é escolhido aqui.
+// Posição FIXA de um inimigo — [tileX, tileY, patrolToTileX, patrolToTileY].
+// O comportamento (patrulhar ida-e-volta, ou ficar parado) vem do tier,
+// não é escolhido aqui (ver entities/enemies/enemyTypes.ts). Pra tier
+// "stationary", repita o MESMO ponto duas vezes (ex: [10, 10, 10, 10]) —
+// não existe segundo ponto nesse behavior, os dois últimos valores só são
+// ignorados.
 export type PatrolSpawnConfig = {
   race: EnemyRace;
   tier: string; // ex: "slimeHeroi", "bossSlime"

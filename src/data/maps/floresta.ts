@@ -50,7 +50,7 @@ export const FLORESTA: MapDefinition = {
     {
       race: "goblin",
       tier: "bossGoblin",
-      patrol: [18, 4, 18, 5],
+      patrol: [18, 4, 18, 4],
       levelRange: { min: 20, max: 25 },
     },
     {

@@ -1,4 +1,4 @@
-import type { Enemy, EnemyTierConfig } from "./enemyTypes";
+import type { Enemy, EnemyBehavior, EnemyTierConfig } from "./enemyTypes";
 import type { Position } from "../../types/game";
 import { rollEnemyAttributesForLevel, computeEnemyStats } from "./enemyAttributes";
 import { RACE_ATTRIBUTE_WEIGHTS } from "./raceConfigs";
@@ -29,11 +29,14 @@ export function createEnemy(
   const damage = stats.damage;
   const speed = parseFloat(stats.speed.toFixed(2));
 
-  // Comportamento vem do TIER (não é mais calculado de fraco/forte) —
-  // tiers "patrol" exigem os dois pontos de patrulha pra valer, senão cai
-  // pra "wander" (mesma rede de segurança que já existia).
-  const isPatrol = tierConfig.behavior === "patrol" && patrolA && patrolB;
-  const behavior = isPatrol ? "patrol" : "wander";
+  // Comportamento vem do TIER (não é mais calculado de fraco/forte).
+  // "patrol" e "stationary" exigem patrolA (posição fixa) pra valer,
+  // senão caem pra "wander" (mesma rede de segurança que já existia) —
+  // "patrol" também precisa de patrolB (o segundo ponto), "stationary"
+  // não usa.
+  const isPatrol = tierConfig.behavior === "patrol" && !!patrolA && !!patrolB;
+  const isStationary = tierConfig.behavior === "stationary" && !!patrolA;
+  const behavior: EnemyBehavior = isPatrol ? "patrol" : isStationary ? "stationary" : "wander";
 
   return {
     id:    nextId++,
@@ -81,7 +84,7 @@ export function createEnemy(
 
     deathAnimDone: false,
 
-    patrolA:      isPatrol ? patrolA : undefined,
+    patrolA:      (isPatrol || isStationary) ? patrolA : undefined,
     patrolB:      isPatrol ? patrolB : undefined,
     patrolTarget: isPatrol ? "B"     : undefined,
 

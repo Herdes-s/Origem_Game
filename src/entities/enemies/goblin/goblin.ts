@@ -58,7 +58,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     spriteStyle: "directional",
     spriteKey: "goblin", // placeholder — reaproveita a mesma sheet, maior
     sizeScale: 1.6,
-    behavior: "patrol",
+    behavior: "stationary",
     visionRadius: 340,
     contactRadius: 48,
     damageCooldown: 30,

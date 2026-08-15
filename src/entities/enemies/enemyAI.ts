@@ -122,6 +122,27 @@ function wander(enemy: Enemy, dt: number) {
   moveEnemy(enemy, enemy.wanderDx, enemy.wanderDy, dt);
 }
 
+// Fica parado em patrolA (o "ponto de origem") — só se move quando ainda
+// não chegou lá. Sozinha essa função nunca persegue ninguém: é o
+// dispatcher de comportamento em updateEnemies que troca pra "chase"
+// quando o player entra em visionRadius, e volta pro baseBehavior
+// "stationary" (chamando essa função de novo) quando ele sai — é isso
+// que faz o inimigo voltar andando pro ponto dele, em vez de ficar onde
+// parou de perseguir.
+function stationary(enemy: Enemy, dt: number) {
+  if (!enemy.patrolA) return;
+
+  const d = dist(enemy.x, enemy.y, enemy.patrolA.x, enemy.patrolA.y);
+
+  if (d < 4) {
+    enemy.animState = "idle";
+    return;
+  }
+
+  enemy.animState = "move";
+  moveEnemy(enemy, enemy.patrolA.x - enemy.x, enemy.patrolA.y - enemy.y, dt);
+}
+
 function tryDamagePlayer(
   enemy: Enemy,
   player: Position,
@@ -250,6 +271,9 @@ export function updateEnemies(
         break;
       case "wander":
         wander(enemy, dt);
+        break;
+      case "stationary":
+        stationary(enemy, dt);
         break;
     }
 

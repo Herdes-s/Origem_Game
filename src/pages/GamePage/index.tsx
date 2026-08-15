@@ -297,7 +297,7 @@ function GamePage() {
     densRef.current = spawnDensFromMap();
     pickupsRef.current = [];
     saveGame(buildSnapshot());
-  }, [buildSnapshot]);
+  }, [buildSnapshot, totalPlayedMsRef]);
 
   const handlePlayerDeath = useCallback(() => {
     const result = applyDeathPenalty(
