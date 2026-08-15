@@ -9,6 +9,12 @@ export const SLIME_WEAK_WALK_SPRITE = {
   frameH: 64,
   frameCount: 4,
 };
+export const SLIME_WEAK_IDLE_SPRITE = {
+  src: "/assets/sprites/enemies/slime/slime_weak_idle.png",
+  frameW: 64,
+  frameH: 64,
+  frameCount: 4,
+};
 export const SLIME_WEAK_ATTACK_SPRITE = {
   src: "/assets/sprites/enemies/slime/slime_weak_attack.png",
   frameW: 64,
@@ -26,6 +32,12 @@ export const SLIME_WEAK_DEATH_SPRITE = {
 
 export const SLIME_STRONG_WALK_SPRITE = {
   src: "/assets/sprites/enemies/slime/slime_strong_walk.png",
+  frameW: 64,
+  frameH: 64,
+  frameCount: 4,
+};
+export const SLIME_STRONG_IDLE_SPRITE = {
+  src: "/assets/sprites/enemies/slime/slime_strong_idle.png",
   frameW: 64,
   frameH: 64,
   frameCount: 4,

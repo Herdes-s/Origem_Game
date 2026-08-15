@@ -28,7 +28,7 @@ export const LOJA_POCOES: MapDefinition = {
     {
       id: "vendedora_pocoes",
       name: "Vendedora de Poções",
-      spriteSrc: "/assets/npcs/vendedora_pocoes.png",
+      spriteSrc: "/assets/npcs/vendedora_pocoes_idle.png",
       tileX: 3,
       tileY: 1,
       role: "pocoes",

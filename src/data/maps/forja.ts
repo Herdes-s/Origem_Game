@@ -26,7 +26,7 @@ export const FORJA: MapDefinition = {
     {
       id: "ferreiro",
       name: "Ferreiro",
-      spriteSrc: "/assets/npcs/ferreiro.png",
+      spriteSrc: "/assets/npcs/ferreiro_idle.png",
       tileX: 3,
       tileY: 1,
       role: "forja",

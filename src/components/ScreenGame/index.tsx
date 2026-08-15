@@ -23,6 +23,7 @@ import { useResourceNodeSprites } from "./hooks/useResourceNodeSprites";
 import { useNpcSprites } from "./hooks/useNpcSprites";
 import { useItemIcons } from "./hooks/useItemIcons";
 import { usePlayerAnimation } from "./animation/usePlayerAnimation";
+import { useNpcAnimation } from "./animation/useNpcAnimation";
 
 import { renderMap } from "./render/renderMap";
 import { renderBuildings } from "./render/renderBuildings";
@@ -95,6 +96,7 @@ function ScreenGame({
     attackFrameIndexRef,
     update: updatePlayerAnimation,
   } = usePlayerAnimation();
+  const { frameIndexRef: npcFrameIndexRef, update: updateNpcAnimation } = useNpcAnimation();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -129,6 +131,9 @@ function ScreenGame({
       // ANIMAÇÃO DO PLAYER — atualiza direção e avança frames de walk/idle/punch
       const isMoving = updatePlayerAnimation(keys, attack, gameState, directionRef, dt);
       const direction = directionRef.current;
+
+      // ANIMAÇÃO DOS NPCS — um frameIndex só, compartilhado por todos
+      updateNpcAnimation(dt);
 
       // CÂMERA — segue o player, sem sair dos limites do mapa
       const viewW = SCREEN_W / ZOOM;
@@ -172,7 +177,7 @@ function ScreenGame({
       renderPickups(ctx, pickupsRef.current, camX, camY, SCREEN_W, SCREEN_H, itemIconsRef.current);
 
       // 1.7 NPCs — parados, sem combate/animação
-      renderNpcs(ctx, activeMap.npcs, camX, camY, SCREEN_W, SCREEN_H, npcSpritesRef.current);
+      renderNpcs(ctx, activeMap.npcs, camX, camY, SCREEN_W, SCREEN_H, npcSpritesRef.current, npcFrameIndexRef.current);
 
       // 2 INIMIGOS
       renderEnemies(
@@ -279,6 +284,8 @@ function ScreenGame({
     idleFrameIndexRef,
     attackFrameIndexRef,
     updatePlayerAnimation,
+    npcFrameIndexRef,
+    updateNpcAnimation,
   ]);
 
   return (

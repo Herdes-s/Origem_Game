@@ -6,7 +6,7 @@ import { drawSpriteWithHitFlash } from "../utils/hitFlash";
 
 const FRAME_SIZE = 64; // todo personagem/inimigo usa frames 64x64 na SHEET
 
-type SpriteState = "walk" | "attack" | "death";
+type SpriteState = "walk" | "idle" | "attack" | "death";
 
 // A chave do registro de sprites (useGameSprites.ts) já vem PRONTA do
 // tier do inimigo (definida em createEnemy) — cada tier escolhe qual
@@ -43,7 +43,13 @@ export function renderEnemies(
     if (ex < -drawSize || ex > screenW + drawSize || ey < -drawSize || ey > screenH + drawSize) continue;
 
     const isDead = enemy.hp <= 0;
-    const state: SpriteState = isDead ? "death" : enemy.animState === "attack" ? "attack" : "walk";
+    const state: SpriteState = isDead
+      ? "death"
+      : enemy.animState === "attack"
+        ? "attack"
+        : enemy.animState === "idle"
+          ? "idle"
+          : "walk";
 
     const spriteImg = sprites.get(enemySpriteKey(enemy, state)) ?? null;
     const srcX = enemy.frameIndex * FRAME_SIZE;

@@ -1,10 +1,13 @@
 import type { NpcConfig } from "../../../data/maps";
 import { TILE_SIZE } from "../../../data/map";
+import { NPC_IDLE_SPRITE } from "../../../entities/npc/npcSprite";
 
-const NPC_SIZE = 64; // mesmo tamanho de frame que player/inimigo — só que sem spritesheet, é o desenho inteiro
+const NPC_SIZE = 64; // mesmo tamanho de frame que player/inimigo — tamanho de DESENHO, não muda com a sheet virar animada
 
-// NPC não tem direção nem animação — é sempre o mesmo frame, parado.
-// Desenhado centralizado no tile dela (tileX/tileY), igual ao player.
+// NPC não tem direção (sempre de frente) nem outro estado (sempre idle) —
+// só um frameIndex compartilhado (ver useNpcAnimation.ts), avançando
+// pelos 4 frames da sheet em loop constante. Desenhado centralizado no
+// tile dela (tileX/tileY), igual ao player.
 export function renderNpcs(
   ctx: CanvasRenderingContext2D,
   npcs: NpcConfig[],
@@ -13,6 +16,7 @@ export function renderNpcs(
   screenW: number,
   screenH: number,
   sprites: Map<string, HTMLImageElement>,
+  frameIndex: number,
 ) {
   for (const npc of npcs) {
     const img = sprites.get(npc.spriteSrc);
@@ -27,6 +31,17 @@ export function renderNpcs(
       continue;
     }
 
-    ctx.drawImage(img, drawX, drawY, NPC_SIZE, NPC_SIZE);
+    // Nº real de frames vem da LARGURA da imagem carregada, não de um
+    // valor fixo assumido — se o arquivo não tiver exatamente
+    // frameCount×frameW de largura, frameIndex*frameW podia cair fora da
+    // imagem em alguns frames e desenhar "nada" (transparente) ali, o que
+    // pisca o NPC entrando e saindo de tela a cada ciclo.
+    const frameCount = Math.max(1, Math.round(img.width / NPC_IDLE_SPRITE.frameW));
+    const srcX = (frameIndex % frameCount) * NPC_IDLE_SPRITE.frameW;
+    ctx.drawImage(
+      img,
+      srcX, 0, NPC_IDLE_SPRITE.frameW, NPC_IDLE_SPRITE.frameH,
+      drawX, drawY, NPC_SIZE, NPC_SIZE,
+    );
   }
 }
