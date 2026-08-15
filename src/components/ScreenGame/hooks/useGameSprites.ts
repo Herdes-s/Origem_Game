@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
-import { PLAYER_ATTACK_SPRITE, PLAYER_WALK_SPRITE } from "../../../entities/player/playerSprite";
+import { PLAYER_ATTACK_SPRITE, PLAYER_IDLE_SPRITE, PLAYER_WALK_SPRITE } from "../../../entities/player/playerSprite";
 import { SLIME_STRONG_ATTACK_SPRITE, SLIME_STRONG_DEATH_SPRITE, SLIME_STRONG_WALK_SPRITE, SLIME_WEAK_ATTACK_SPRITE, SLIME_WEAK_DEATH_SPRITE, SLIME_WEAK_WALK_SPRITE } from "../../../entities/enemies/slime/slimeSprite";
 import { GOBLIN_ATTACK_SPRITE, GOBLIN_DEATH_SPRITE, GOBLIN_WALK_SPRITE } from "../../../entities/enemies/goblin/goblinSprite";
 
 const SPRITE_SOURCES: Record<string, string> = {
   player_walk: PLAYER_WALK_SPRITE.src,
+  player_idle: PLAYER_IDLE_SPRITE.src,
   player_attack: PLAYER_ATTACK_SPRITE.src,
 
   slime_weak_walk: SLIME_WEAK_WALK_SPRITE.src,

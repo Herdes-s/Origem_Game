@@ -91,6 +91,7 @@ function ScreenGame({
   const itemIconsRef = useItemIcons();
   const {
     frameIndexRef,
+    idleFrameIndexRef,
     attackFrameIndexRef,
     update: updatePlayerAnimation,
   } = usePlayerAnimation();
@@ -125,8 +126,8 @@ function ScreenGame({
       const mapW = activeMap.tiles[0].length * TILE_SIZE;
       const mapH = activeMap.tiles.length * TILE_SIZE;
 
-      // ANIMAÇÃO DO PLAYER — atualiza direção e avança frames de walk/punch
-      updatePlayerAnimation(keys, attack, gameState, directionRef, dt);
+      // ANIMAÇÃO DO PLAYER — atualiza direção e avança frames de walk/idle/punch
+      const isMoving = updatePlayerAnimation(keys, attack, gameState, directionRef, dt);
       const direction = directionRef.current;
 
       // CÂMERA — segue o player, sem sair dos limites do mapa
@@ -194,7 +195,9 @@ function ScreenGame({
         camY,
         direction,
         attack,
+        isMoving,
         frameIndexRef.current,
+        idleFrameIndexRef.current,
         attackFrameIndexRef.current,
         spritesRef.current,
         flashCanvasRef.current,
@@ -273,6 +276,7 @@ function ScreenGame({
     npcSpritesRef,
     itemIconsRef,
     frameIndexRef,
+    idleFrameIndexRef,
     attackFrameIndexRef,
     updatePlayerAnimation,
   ]);

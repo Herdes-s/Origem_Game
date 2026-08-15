@@ -3,14 +3,22 @@ import type { AttackState, GameKeys, GameState } from "../../../types/game";
 import {
   PLAYER_ATTACK_FRAME_SPEED,
   PLAYER_ATTACK_SPRITE,
+  PLAYER_IDLE_SPRITE,
   PLAYER_WALK_SPRITE,
 } from "../../../entities/player/playerSprite";
 
-// Estado de animação do player (walk + punch) e leitura de direção pelas
-// teclas pressionadas. Tudo em refs — não deve causar re-render a 60fps.
+// Estado de animação do player (walk + idle + punch) e leitura de direção
+// pelas teclas pressionadas. Tudo em refs — não deve causar re-render a
+// 60fps.
 export function usePlayerAnimation() {
   const frameIndexRef = useRef(0);
   const frameTimerRef = useRef(0);
+
+  // Frame de IDLE — contador PRÓPRIO, separado do de walk acima. Antes,
+  // "parado" era só o frame 0 da sheet de walk congelado (não animava de
+  // verdade); agora ele cicla os próprios frames enquanto não anda.
+  const idleFrameIndexRef = useRef(0);
+  const idleFrameTimerRef = useRef(0);
 
   const attackFrameIndexRef = useRef(0);
   const attackFrameTimerRef = useRef(0);
@@ -59,7 +67,8 @@ export function usePlayerAnimation() {
       isAttackingRef.current = false;
     }
 
-    // Animação de caminhada (walk)
+    // Animação de caminhada (walk) — e, quando parado, animação de idle
+    // (ciclo próprio, não é mais frame 0 congelado)
     if (moving && gameState === "playing") {
       frameTimerRef.current += dt;
       if (frameTimerRef.current >= PLAYER_WALK_SPRITE.frameSpeed) {
@@ -70,10 +79,19 @@ export function usePlayerAnimation() {
     } else {
       frameIndexRef.current = 0;
       frameTimerRef.current = 0;
+
+      if (gameState === "playing") {
+        idleFrameTimerRef.current += dt;
+        if (idleFrameTimerRef.current >= PLAYER_IDLE_SPRITE.frameSpeed) {
+          idleFrameTimerRef.current = 0;
+          idleFrameIndexRef.current =
+            (idleFrameIndexRef.current + 1) % PLAYER_IDLE_SPRITE.frameCount;
+        }
+      }
     }
 
     return moving;
   }
 
-  return { frameIndexRef, attackFrameIndexRef, update };
+  return { frameIndexRef, idleFrameIndexRef, attackFrameIndexRef, update };
 }
