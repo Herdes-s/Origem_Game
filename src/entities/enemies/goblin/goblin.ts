@@ -34,6 +34,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     xpReward: 10,
     scoreReward: 12,
     respawnGameMs: RESPAWN_GAME_MS.normal,
+    drop: { itemId: "sangue_de_goblin", chance: 1, min: 1, max: 2 },
   },
   goblinHeroi: {
     tier: "goblinHeroi",
@@ -50,6 +51,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     xpReward: 24,
     scoreReward: 28,
     respawnGameMs: RESPAWN_GAME_MS.heroi,
+    drop: { itemId: "sangue_de_goblin", chance: 1, min: 2, max: 4 },
   },
   bossGoblin: {
     tier: "bossGoblin",

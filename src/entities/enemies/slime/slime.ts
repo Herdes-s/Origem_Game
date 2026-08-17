@@ -51,6 +51,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     xpReward: 20,
     scoreReward: 25,
     respawnGameMs: RESPAWN_GAME_MS.heroi,
+    drop: { itemId: "pedaco_slime", chance: 1, min: 2, max: 4 },
   },
   bossSlime: {
     tier: "bossSlime",
