@@ -6,7 +6,7 @@
 // velocidade do jogo parar de depender de quantos quadros por segundo o
 // dispositivo consegue manter — sem precisar recalibrar nenhum número
 // já ajustado (eles continuam corretos exatamente a 60fps).
-const REFERENCE_FRAME_MS = 1000 / 60;
+export const REFERENCE_FRAME_MS = 1000 / 60;
 
 // Trava o salto máximo — evita que a aba voltar do segundo plano (onde o
 // navegador pausa o RAF por segundos) cause um "teleporte" de uma vez só.

@@ -12,6 +12,11 @@ export type ResourceYield = {
   quantityMax: number;
   requiredTool?: string; // itemId da ferramenta (ex: "machado")
   actionLabel: string; // texto do botão (ex: "🍎 Colher", "🪓 Cortar")
+  // Tempo de PAREDE (ms reais), não tempo de jogo — diferente de
+  // regrowGameMs/respawnGameMs. O player precisa ficar parado, sem tomar
+  // dano, por esse tempo pra colher (ver entities/items/world/harvestChannel.ts).
+  // Sair do lugar ou tomar dano cancela sem entregar nada.
+  harvestMs: number;
   // Chance de sair OUTRO item em vez do `itemId` principal — rolado em
   // ORDEM (primeiro que acertar o dado ganha); se nenhum acertar, cai no
   // item normal. Ex: pedra normalmente dá pedra, mas com uma chance

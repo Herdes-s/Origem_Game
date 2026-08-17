@@ -145,6 +145,7 @@ export const CAVERNA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Pegar pedra",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
     },
     {
@@ -158,6 +159,7 @@ export const CAVERNA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Pegar pedra",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
     },
     {
@@ -171,6 +173,7 @@ export const CAVERNA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Pegar pedra",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
     },
     // Pedra sólida: precisa de picareta, rende mais, também nunca
@@ -193,6 +196,7 @@ export const CAVERNA: MapDefinition = {
         quantityMax: 5,
         requiredTool: "picareta",
         actionLabel: "⛏️ Minerar",
+        harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
           { itemId: "minerio_ferro", chance: 0.25, quantityMin: 1, quantityMax: 2 },
         ],
@@ -213,6 +217,7 @@ export const CAVERNA: MapDefinition = {
         quantityMax: 5,
         requiredTool: "picareta",
         actionLabel: "⛏️ Minerar",
+        harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
           { itemId: "minerio_ferro", chance: 0.25, quantityMin: 1, quantityMax: 2 },
         ],

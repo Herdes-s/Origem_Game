@@ -59,11 +59,13 @@ import {
   secondaryEventId,
   type ResourceNodeState,
 } from "../../entities/items/world/resourceNode";
+import { startHarvestChannel, type HarvestChannel } from "../../entities/items/world/harvestChannel";
 import type { NpcConfig, NpcRole } from "../../data/maps";
 import { listAllResourceNodes } from "../../data/maps";
 import { createEmptyWorldEvents, getEventTime, recordEvent, type WorldEvents } from "../../entities/world/worldEvents";
 import { RECIPES } from "../../entities/items/crafting/recipes";
-import { craftItem } from "../../entities/items/crafting/craftItem";
+import { spendIngredients } from "../../entities/items/crafting/craftItem";
+import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
 
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
 import { useGameLoop } from "./hooks/useGameLoop";
@@ -188,6 +190,28 @@ function GamePage() {
     })),
   );
 
+  // Canal de coleta em andamento (ou null) — não entra no save (some se
+  // fechar o jogo no meio de uma coleta, o que é o comportamento certo,
+  // já que ela exige presença ativa). Mutado pelo game loop a 60fps —
+  // ver entities/items/world/harvestChannel.ts.
+  const harvestChannelRef = useRef<HarvestChannel | null>(null);
+  // Só pra mostrar/esconder o botão "Coletar" (evita começar 2 canais ao
+  // mesmo tempo) — a barra de progresso em si é desenhada direto do ref
+  // acima, sem passar por aqui.
+  const [isHarvesting, setIsHarvesting] = useState(false);
+
+  // Fila de pedidos de craft — GLOBAL (todas as lojas), sobrevive a
+  // trocar de mapa e a fechar o jogo (entra no save; ver
+  // entities/items/crafting/craftQueue.ts). Mesmo padrão de inventory:
+  // state pra CraftPanel reagir (mostrar fila/progresso), ref-espelho pra
+  // buildSnapshot ler sem closure velha.
+  const [craftQueue, setCraftQueue] = useState<CraftOrder[]>(savedGame?.craftQueue ?? []);
+  const craftQueueRef = useRef<CraftOrder[]>(craftQueue);
+
+  useEffect(() => {
+    craftQueueRef.current = craftQueue;
+  }, [craftQueue]);
+
   // Registro genérico "id → quando aconteceu, em tempo de jogo" — criado
   // a partir da MESMA variável usada acima (initialWorldEvents), não lido
   // de volta por nenhum outro ref durante o render. Ver
@@ -243,7 +267,10 @@ function GamePage() {
   // Tempo de jogo — tempo real, só conta enquanto a aba está visível (ver
   // useGameClock.ts). Dia 1, 00:00 é o padrão pra save novo/antigo sem
   // esse campo ainda.
-  const { totalPlayedMsRef } = useGameClock(savedGame?.totalPlayedMs ?? 0);
+  // totalPlayedMs (state, atualiza a cada 1s) é só pro CraftPanel
+  // recalcular progresso/prontidão ao re-renderizar — o resto do jogo usa
+  // totalPlayedMsRef (60fps, sem re-render).
+  const { totalPlayedMs, totalPlayedMsRef } = useGameClock(savedGame?.totalPlayedMs ?? 0);
 
   useKeyboardControls(keysRef);
 
@@ -273,6 +300,7 @@ function GamePage() {
     inventory: inventoryRef.current,
     totalPlayedMs: totalPlayedMsRef.current,
     worldEvents: worldEventsRef.current,
+    craftQueue: craftQueueRef.current,
   }), [totalPlayedMsRef]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
@@ -308,6 +336,42 @@ function GamePage() {
     setAttributes(result.attributes);
   }, []);
 
+  // Chamado pelo game loop quando um canal de coleta termina SEM ser
+  // cancelado (ver useGameLoop.ts) — é aqui que o item realmente entra no
+  // inventário. Mesma lógica que já existia quando a coleta era
+  // instantânea, só que disparada pelo fim do canal em vez do clique.
+  // Precisa estar declarado ANTES do useGameLoop (é passado pra ele).
+  // As deps abaixo são todas refs — identidade estável entre renders,
+  // então isso nunca recria a função de verdade; só está aqui pra
+  // silenciar o aviso do exhaustive-deps.
+  const handleHarvestComplete = useCallback((channel: HarvestChannel) => {
+    const node = resourceNodesRef.current.find((n) => n.id === channel.nodeId);
+    if (!node) return;
+
+    const drop = rollHarvestDrop(channel.yieldConfig);
+    const capacity = computeCarryCapacity(attributesRef.current.primary.for);
+    const currentWeight = attributesRef.current.secondary.peso;
+    const result = addItem(inventoryRef.current, drop.itemId, drop.quantity, currentWeight, capacity);
+
+    if (result.added <= 0) return; // inventário sem espaço — nó continua disponível
+
+    setInventory(result.inventory);
+    setAttributes((prev) => ({
+      ...prev,
+      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
+    }));
+
+    if (channel.isSecondary) {
+      node.secondaryHarvestedAtGameMs = totalPlayedMsRef.current;
+      recordEvent(worldEventsRef.current, secondaryEventId(node.id), totalPlayedMsRef.current);
+    } else {
+      node.depletedAtGameMs = totalPlayedMsRef.current;
+      recordEvent(worldEventsRef.current, depletedEventId(node.id), totalPlayedMsRef.current);
+    }
+    setNearbyNode(null);
+    setNearbyNodeLabel(null);
+  }, [resourceNodesRef, attributesRef, inventoryRef, totalPlayedMsRef, worldEventsRef]);
+
   useGameLoop({
     posRef,
     keysRef,
@@ -321,6 +385,7 @@ function GamePage() {
     densRef,
     pickupsRef,
     resourceNodesRef,
+    harvestChannelRef,
     inventoryRef,
     totalPlayedMsRef,
     worldEventsRef,
@@ -330,13 +395,16 @@ function GamePage() {
     onNearbyPickupChange: handleNearbyPickupChange,
     onNearNpcChange: handleNearNpcChange,
     onNearNodeChange: handleNearNodeChange,
+    onHarvestChannelChange: setIsHarvesting,
+    onHarvestComplete: handleHarvestComplete,
   });
 
   // Salva na hora quando atributos ou progresso mudam (level up, ponto
-  // alocado) — essas mudanças são raras, então salvar na hora não pesa.
+  // alocado), inventário muda, ou a fila de craft muda (mandar craftar,
+  // coletar) — essas mudanças são raras, então salvar na hora não pesa.
   useEffect(() => {
     saveGame(buildSnapshot());
-  }, [attributes, progress, inventory, buildSnapshot]);
+  }, [attributes, progress, inventory, craftQueue, buildSnapshot]);
 
   // Posição/HP/score mudam a cada frame dentro de refs (não disparam
   // re-render), então autosave periódico + um último save ao fechar/trocar
@@ -421,39 +489,26 @@ function GamePage() {
     }
   };
 
-  // Colher um nó de recurso (pedra, macieira...) — sorteia a quantidade
-  // dentro do range da config, tenta encaixar no inventário, e SÓ marca
-  // como colhido (depletedAtGameMs) se pelo menos algo coube — se o
-  // inventário está cheio, o nó continua disponível pra tentar depois.
-  const handleHarvestNode = () => {
+  // Clique no botão "Coletar" — NÃO entrega o item na hora: só COMEÇA o
+  // canal (ver entities/items/world/harvestChannel.ts). A entrega
+  // acontece em handleHarvestComplete (acima, antes do useGameLoop),
+  // chamado pelo game loop quando o canal termina sem ser cancelado.
+  const handleStartHarvest = () => {
+    if (harvestChannelRef.current) return; // já colhendo algo — ignora clique duplo
     const node = resourceNodesRef.current.find((n) => n.id === nearbyNode?.id);
     if (!node) return;
 
     const active = getActiveYield(node, totalPlayedMsRef.current, inventoryRef.current);
     if (!active) return; // sem nada colhível agora (recarregando, ou falta ferramenta)
 
-    const drop = rollHarvestDrop(active.yieldConfig);
-    const capacity = computeCarryCapacity(attributesRef.current.primary.for);
-    const currentWeight = attributesRef.current.secondary.peso;
-    const result = addItem(inventoryRef.current, drop.itemId, drop.quantity, currentWeight, capacity);
-
-    if (result.added <= 0) return; // inventário sem espaço — nó continua disponível
-
-    setInventory(result.inventory);
-    setAttributes((prev) => ({
-      ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
-    }));
-
-    if (active.isSecondary) {
-      node.secondaryHarvestedAtGameMs = totalPlayedMsRef.current;
-      recordEvent(worldEventsRef.current, secondaryEventId(node.id), totalPlayedMsRef.current);
-    } else {
-      node.depletedAtGameMs = totalPlayedMsRef.current;
-      recordEvent(worldEventsRef.current, depletedEventId(node.id), totalPlayedMsRef.current);
-    }
-    setNearbyNode(null);
-    setNearbyNodeLabel(null);
+    harvestChannelRef.current = startHarvestChannel(
+      node.id,
+      active.isSecondary,
+      active.yieldConfig,
+      posRef.current,
+      hudRef.current.hp,
+    );
+    setIsHarvesting(true);
   };
 
   // Reorganizar slots dentro do inventário (arrastar) — nunca muda o peso
@@ -463,22 +518,50 @@ function GamePage() {
     setInventory((prev) => moveItem(prev, from, to));
   };
 
-  // Craftar uma receita (só chamado com o botão já habilitado pelo
-  // CraftPanel, mas craftItem() também checa de novo — nunca gasta
-  // ingrediente sem entregar o resultado).
+  // Mandar craftar uma receita — gasta o ingrediente NA HORA (senão o
+  // material fica "reservado" sem sentido enquanto o pedido espera) e
+  // agenda a entrega pra quando craftMs passar em tempo de jogo (ver
+  // craftQueue.ts). Não entrega nada agora — o item só aparece quando o
+  // jogador volta na loja e coleta (handleCollectCraftOrder, abaixo).
   const handleCraft = (recipeId: string) => {
     const recipe = RECIPES.find((r) => r.id === recipeId);
     if (!recipe) return;
 
+    const afterSpend = spendIngredients(inventoryRef.current, recipe);
+    if (!afterSpend) return; // faltou ingrediente — botão já devia estar desabilitado, mas confere de novo
+
+    setInventory(afterSpend);
+    setAttributes((prev) => ({
+      ...prev,
+      secondary: { ...prev.secondary, peso: computeInventoryWeight(afterSpend) },
+    }));
+
+    setCraftQueue((prev) => {
+      const next = [...prev];
+      enqueueCraftOrder(next, recipe, totalPlayedMsRef.current);
+      return next;
+    });
+  };
+
+  // Clique em "Coletar" num pedido PRONTO do CraftPanel — tira da fila só
+  // se o resultado couber no inventário; se não couber, o pedido continua
+  // lá (nada se perde, o jogador tenta de novo depois de abrir espaço).
+  const handleCollectCraftOrder = (orderId: string) => {
+    const order = craftQueueRef.current.find((o) => o.id === orderId);
+    if (!order || !isOrderReady(order, totalPlayedMsRef.current)) return;
+
     const capacity = computeCarryCapacity(attributesRef.current.primary.for);
-    const result = craftItem(inventoryRef.current, recipe, capacity);
-    if (!result.success) return;
+    const currentWeight = attributesRef.current.secondary.peso;
+    const result = addItem(inventoryRef.current, order.resultItemId, order.resultQuantity, currentWeight, capacity);
+
+    if (result.added < order.resultQuantity) return; // não coube tudo — nada é gasto, pedido continua na fila
 
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
       secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
     }));
+    setCraftQueue((prev) => removeOrderFromQueue(prev, orderId));
   };
 
   // Consumir um item com efeito (botão "Usar" no InventoryPanel) — só
@@ -559,18 +642,21 @@ function GamePage() {
         damageNumbersRef={damageNumbersRef}
         totalPlayedMsRef={totalPlayedMsRef}
         resourceNodesRef={resourceNodesRef}
+        harvestChannelRef={harvestChannelRef}
         onRespawn={handleRespawn}
       />
       <ControlGame keysRef={keysRef} />
-      {nearbyPickupId !== null ? (
-        <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
-          ✋ Coletar
-        </button>
-      ) : nearbyNode !== null && nearbyNodeLabel !== null ? (
-        <button className={styles.collect_button} onClick={handleHarvestNode} type="button">
-          {nearbyNodeLabel}
-        </button>
-      ) : null}
+      {!isHarvesting && (
+        nearbyPickupId !== null ? (
+          <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
+            ✋ Coletar
+          </button>
+        ) : nearbyNode !== null && nearbyNodeLabel !== null ? (
+          <button className={styles.collect_button} onClick={handleStartHarvest} type="button">
+            {nearbyNodeLabel}
+          </button>
+        ) : null
+      )}
 
       <GameMenu
         inventoryLabel={`Inventário (${inventory.filter((s) => s !== null).length}/${inventory.length})`}
@@ -613,6 +699,9 @@ function GamePage() {
         onClose={() => setCraftShop(null)}
         inventory={inventory}
         onCraft={handleCraft}
+        craftQueue={craftQueue}
+        currentGameMs={totalPlayedMs}
+        onCollect={handleCollectCraftOrder}
       />
     </>
   );

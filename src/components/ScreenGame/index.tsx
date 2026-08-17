@@ -13,6 +13,7 @@ import { getCurrentMap } from "../../data/maps";
 import type { Enemy } from "../../entities/enemies/enemyTypes";
 import type { ItemPickup } from "../../entities/items/world/itemPickup";
 import type { ResourceNodeState } from "../../entities/items/world/resourceNode";
+import type { HarvestChannel } from "../../entities/items/world/harvestChannel";
 
 import { useScreenSize } from "./hooks/useScreenSize";
 import { useGameSprites } from "./hooks/useGameSprites";
@@ -28,6 +29,7 @@ import { useNpcAnimation } from "./animation/useNpcAnimation";
 import { renderMap } from "./render/renderMap";
 import { renderBuildings } from "./render/renderBuildings";
 import { renderResourceNodes } from "./render/renderResourceNodes";
+import { renderHarvestBar } from "./render/renderHarvestBar";
 import { renderNpcs } from "./render/renderNpcs";
 import { renderEnemies } from "./render/renderEnemies";
 import { renderPickups } from "./render/renderPickups";
@@ -56,6 +58,7 @@ type Props = {
   damageNumbersRef: React.RefObject<DamageNumber[]>;
   totalPlayedMsRef: React.RefObject<number>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
+  harvestChannelRef: React.RefObject<HarvestChannel | null>;
   onRespawn: () => void;
 };
 
@@ -75,6 +78,7 @@ function ScreenGame({
   damageNumbersRef,
   totalPlayedMsRef,
   resourceNodesRef,
+  harvestChannelRef,
   onRespawn,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -209,6 +213,10 @@ function ScreenGame({
         flashCtxRef.current,
       );
 
+      // Barra de progresso da coleta (se tiver um canal ativo) — acima
+      // da cabeça do player
+      renderHarvestBar(ctx, harvestChannelRef.current, pos, camX, camY);
+
       // NÚMEROS DE DANO FLUTUANTES
       renderDamageNumbers(ctx, damageNumbersRef.current, camX, camY, viewW, viewH);
 
@@ -278,6 +286,7 @@ function ScreenGame({
     buildingSpritesRef,
     resourceNodeSpritesRef,
     resourceNodesRef,
+    harvestChannelRef,
     npcSpritesRef,
     itemIconsRef,
     frameIndexRef,

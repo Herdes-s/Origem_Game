@@ -7,6 +7,11 @@ export type Recipe = {
   resultItemId: string;
   resultQuantity: number;
   ingredients: { itemId: string; quantity: number }[];
+  // Tempo de JOGO (totalPlayedMs), não tempo real — igual
+  // regrowGameMs/respawnGameMs. É por isso que craftar "trava" sozinho
+  // ao fechar o jogo: totalPlayedMs só anda com o jogo aberto, não
+  // precisei inventar mecanismo novo pra isso (ver craftQueue.ts).
+  craftMs: number;
 };
 
 // Toda receita já é "conhecida" de cara — não existe sistema de
@@ -19,6 +24,7 @@ export const RECIPES: Recipe[] = [
     resultItemId: "pocao_cura_fraca",
     resultQuantity: 1,
     ingredients: [{ itemId: "erva", quantity: 5 }],
+    craftMs: 5 * 60 * 1000,
   },
   {
     id: "machado",
@@ -29,6 +35,7 @@ export const RECIPES: Recipe[] = [
       { itemId: "galho", quantity: 3 },
       { itemId: "pedra", quantity: 2 },
     ],
+    craftMs: 20 * 60 * 1000,
   },
   {
     id: "picareta",
@@ -39,5 +46,6 @@ export const RECIPES: Recipe[] = [
       { itemId: "pedra", quantity: 2 },
       { itemId: "galho", quantity: 1 },
     ],
+    craftMs: 20 * 60 * 1000,
   },
 ];

@@ -21,6 +21,7 @@ import { computeCarryCapacity, computeKnockbackMultiplier } from "../../../entit
 import { findNearestPickup, type ItemPickup } from "../../../entities/items/world/itemPickup";
 import { findNearestNpc } from "../../../entities/npc/npcInteraction";
 import { findNearestAvailableNode, getActiveYield, type ResourceNodeState } from "../../../entities/items/world/resourceNode";
+import { updateHarvestChannel, type HarvestChannel } from "../../../entities/items/world/harvestChannel";
 import { recordEvent, type WorldEvents } from "../../../entities/world/worldEvents";
 import type { Inventory } from "../../../entities/items/itemTypes";
 import type { NpcConfig } from "../../../data/maps";
@@ -40,6 +41,7 @@ type Args = {
   densRef: React.RefObject<SpawnDen[]>;
   pickupsRef: React.RefObject<ItemPickup[]>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
+  harvestChannelRef: React.RefObject<HarvestChannel | null>;
   inventoryRef: React.RefObject<Inventory>;
   totalPlayedMsRef: React.RefObject<number>;
   worldEventsRef: React.RefObject<WorldEvents>;
@@ -49,6 +51,8 @@ type Args = {
   onNearbyPickupChange: (pickupId: number | null) => void;
   onNearNpcChange: (npc: NpcConfig | null) => void;
   onNearNodeChange: (node: ResourceNodeState | null, actionLabel: string | null) => void;
+  onHarvestChannelChange: (active: boolean) => void;
+  onHarvestComplete: (channel: HarvestChannel) => void;
 };
 
 // Loop principal de atualização (não é o de desenho, esse fica no
@@ -68,6 +72,7 @@ export function useGameLoop({
   densRef,
   pickupsRef,
   resourceNodesRef,
+  harvestChannelRef,
   inventoryRef,
   totalPlayedMsRef,
   worldEventsRef,
@@ -77,6 +82,8 @@ export function useGameLoop({
   onNearbyPickupChange,
   onNearNpcChange,
   onNearNodeChange,
+  onHarvestChannelChange,
+  onHarvestComplete,
 }: Args) {
   const rafRef = useRef<number>(0);
   const portalCooldownRef = useRef(0);
@@ -209,6 +216,30 @@ export function useGameLoop({
           onNearNodeChange(nearestNode, activeYield?.yieldConfig.actionLabel ?? null);
         }
 
+        // Canal de coleta em andamento — exige foco total: sair do lugar
+        // (mesmo um pouco) ou tomar dano cancela sem entregar nada. Só
+        // avisa o React na BORDA de início/fim (não a cada frame) — a
+        // barra de progresso em si é desenhada direto do ref no canvas,
+        // sem passar por React state (ver renderHarvestBar.ts).
+        if (harvestChannelRef.current) {
+          const result = updateHarvestChannel(
+            harvestChannelRef.current,
+            posRef.current,
+            hudRef.current.hp,
+            dt,
+          );
+
+          if (result === "complete") {
+            const finished = harvestChannelRef.current;
+            harvestChannelRef.current = null;
+            onHarvestChannelChange(false);
+            onHarvestComplete(finished);
+          } else if (result === "cancelled") {
+            harvestChannelRef.current = null;
+            onHarvestChannelChange(false);
+          }
+        }
+
         if (portalCooldownRef.current > 0) {
           portalCooldownRef.current -= dt;
         } else {
@@ -253,6 +284,7 @@ export function useGameLoop({
     densRef,
     pickupsRef,
     resourceNodesRef,
+    harvestChannelRef,
     inventoryRef,
     totalPlayedMsRef,
     worldEventsRef,
@@ -262,5 +294,7 @@ export function useGameLoop({
     onNearbyPickupChange,
     onNearNpcChange,
     onNearNodeChange,
+    onHarvestChannelChange,
+    onHarvestComplete,
   ]);
 }

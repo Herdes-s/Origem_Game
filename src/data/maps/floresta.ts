@@ -79,6 +79,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 2,
         quantityMax: 4,
         actionLabel: "🍎 Colher",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
       secondary: {
         itemId: "madeira",
@@ -86,6 +87,7 @@ export const FLORESTA: MapDefinition = {
         quantityMax: 2,
         requiredTool: "machado",
         actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
       },
       spriteSrc: "/assets/nature/macieira_com_maca.png",
       spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
@@ -103,6 +105,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 2,
         quantityMax: 4,
         actionLabel: "🍎 Colher",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
       secondary: {
         itemId: "madeira",
@@ -110,6 +113,7 @@ export const FLORESTA: MapDefinition = {
         quantityMax: 2,
         requiredTool: "machado",
         actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
       },
       spriteSrc: "/assets/nature/macieira_com_maca.png",
       spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
@@ -127,6 +131,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 2,
         quantityMax: 4,
         actionLabel: "🍎 Colher",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
       secondary: {
         itemId: "madeira",
@@ -134,6 +139,7 @@ export const FLORESTA: MapDefinition = {
         quantityMax: 2,
         requiredTool: "machado",
         actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
       },
       spriteSrc: "/assets/nature/macieira_com_maca.png",
       spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
@@ -156,6 +162,7 @@ export const FLORESTA: MapDefinition = {
         quantityMax: 4,
         requiredTool: "machado",
         actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
       },
       spriteSrc: "/assets/nature/macieira_sem_maca.png",
       spriteSrcDepleted: "/assets/nature/macieira_cortada.png",
@@ -173,6 +180,7 @@ export const FLORESTA: MapDefinition = {
         quantityMax: 4,
         requiredTool: "machado",
         actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
       },
       spriteSrc: "/assets/nature/macieira_sem_maca.png",
       spriteSrcDepleted: "/assets/nature/macieira_cortada.png",
@@ -192,6 +200,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Pegar galho",
+        harvestMs: 2000, // tempo real parado, não tempo de jogo
       },
     },
     {
@@ -205,6 +214,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Pegar galho",
+        harvestMs: 2000, // tempo real parado, não tempo de jogo
       },
     },
     {
@@ -218,6 +228,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Pegar galho",
+        harvestMs: 2000, // tempo real parado, não tempo de jogo
       },
     },
     {
@@ -231,6 +242,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Pegar erva",
+        harvestMs: 2000, // tempo real parado, não tempo de jogo
       },
       spriteSrc: "assets/nature/erva_medicinal.png",
       size: 45,

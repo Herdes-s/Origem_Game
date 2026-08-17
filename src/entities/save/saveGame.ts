@@ -3,6 +3,7 @@ import type { PlayerProgress } from "../player/playerProgress";
 import type { Position } from "../../types/game";
 import type { Inventory } from "../items/itemTypes";
 import type { WorldEvents } from "../world/worldEvents";
+import type { CraftOrder } from "../items/crafting/craftQueue";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -22,6 +23,11 @@ export type SaveData = {
   // Opcional: saves de antes desse registro existir viram {} (nada
   // aconteceu ainda, tudo disponível) — ver entities/world/worldEvents.ts.
   worldEvents?: WorldEvents;
+  // Opcional: pedidos de craft pendentes/prontos ainda não coletados —
+  // sobrevivem a fechar o jogo, mas só ANDAM enquanto totalPlayedMs anda
+  // (ver entities/items/crafting/craftQueue.ts). Sem isso, vira fila
+  // vazia (nenhum pedido em andamento).
+  craftQueue?: CraftOrder[];
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)
