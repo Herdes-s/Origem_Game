@@ -227,7 +227,16 @@ function ScreenGame({
       ctx.restore(); // remove zoom — daqui pra baixo é pixel de tela real
 
       // 4 HUD
-      renderHud(ctx, hud.hp, hud.hpMax, hud.score, SCREEN_W, formatGameTime(computeGameTime(totalPlayedMsRef.current)));
+      renderHud(
+        ctx,
+        hud.hp,
+        hud.hpMax,
+        hud.score,
+        hud.moedas,
+        SCREEN_W,
+        formatGameTime(computeGameTime(totalPlayedMsRef.current)),
+        spritesRef.current.get("hud_coin") ?? null,
+      );
 
       // TELA DE MORTE
       if (gameState === "dead") {

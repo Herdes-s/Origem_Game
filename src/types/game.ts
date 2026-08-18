@@ -17,6 +17,9 @@ export type HudState = {
   hp: number;
   hpMax: number;
   score: number;
+  // Moeda do jogo — mostrada no HUD no lugar do score (score fica
+  // invisível por enquanto, vai reaparecer em outro lugar futuramente).
+  moedas: number;
 };
 
 export type AttackState = {

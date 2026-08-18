@@ -5,16 +5,24 @@ const HUB_Y = 12;
 const BAR_W = 140;
 const BAR_H = 14;
 const BAR_RADIUS = 4;
+const COIN_ICON_SIZE = 18;
 
-// Desenha a HUD: barra de HP (canto sup. esquerdo) e score (canto sup.
-// direito). Chamado fora do ctx.scale(ZOOM), em pixels de tela reais.
+// Desenha a HUD: barra de HP (canto sup. esquerdo), moedas + ícone e
+// tempo de jogo (canto sup. direito). Chamado fora do ctx.scale(ZOOM), em
+// pixels de tela reais.
+//
+// `score` continua sendo recebido (a tela de morte ainda mostra ele —
+// ver renderDeathScreen.ts) mas NÃO é desenhado aqui — fica invisível no
+// HUD por enquanto, até ganhar um lugar próprio no futuro.
 export function renderHud(
   ctx: CanvasRenderingContext2D,
   hp: number,
   hpMax: number,
-  score: number,
+  _score: number,
+  moedas: number,
   screenW: number,
   gameTimeLabel: string,
+  coinIcon: HTMLImageElement | null,
 ) {
   const percent = Math.max(0, Math.min(1, hp / hpMax));
 
@@ -49,13 +57,27 @@ export function renderHud(
   ctx.fillStyle = "#94a3b8";
   ctx.fillText(`${hp} / ${hpMax}`, barX, barY + BAR_H + 13);
 
-  ctx.font = "bold 11px monospace";
+  // Moedas — maior que o score era antes (11px → 14px), com o ícone à
+  // esquerda do número. textAlign "right" ancora o TEXTO em screenW-12;
+  // o ícone entra à esquerda dele, então precisa medir a largura do
+  // texto primeiro pra saber onde termina o espaço do ícone.
+  const moedasLabel = `${moedas}`;
+  ctx.font = "bold 14px monospace";
   ctx.textAlign = "right";
   ctx.fillStyle = "#fde68a";
-  ctx.fillText(`${score} pts`, screenW - 12, 26);
+  const moedasTextX = screenW - 12;
+  const moedasY = 28;
+  ctx.fillText(moedasLabel, moedasTextX, moedasY);
 
-  ctx.font = "10px monospace";
+  if (coinIcon) {
+    const textW = ctx.measureText(moedasLabel).width;
+    const iconX = moedasTextX - textW - COIN_ICON_SIZE - 4;
+    const iconY = moedasY - COIN_ICON_SIZE + 3;
+    ctx.drawImage(coinIcon, iconX, iconY, COIN_ICON_SIZE, COIN_ICON_SIZE);
+  }
+
+  ctx.font = "12px monospace";
   ctx.fillStyle = "#94a3b8";
-  ctx.fillText(gameTimeLabel, screenW - 12, 39);
+  ctx.fillText(gameTimeLabel, screenW - 12, moedasY + 15);
   ctx.textAlign = "left";
 }

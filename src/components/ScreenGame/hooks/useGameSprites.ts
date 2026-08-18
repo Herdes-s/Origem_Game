@@ -21,6 +21,8 @@ const SPRITE_SOURCES: Record<string, string> = {
   goblin_idle: GOBLIN_IDLE_SPRITE.src,
   goblin_attack: GOBLIN_ATTACK_SPRITE.src,
   goblin_death: GOBLIN_DEATH_SPRITE.src,
+
+  hud_coin: "/assets/icons/moeda.png",
 }
 
 export function useGameSprites() {

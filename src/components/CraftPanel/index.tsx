@@ -7,9 +7,16 @@ import { isOrderReady, type CraftOrder } from "../../entities/items/crafting/cra
 import type { NpcRole } from "../../entities/npc/npcTypes";
 import styles from "./CraftPanel.module.scss";
 
+// CraftPanel nunca lida com "guilda" — quem compra/vende por moeda é o
+// SellPanel (ver GamePage/index.tsx, que decide qual dos dois abrir
+// conforme o role do NPC). Excluir aqui no tipo é o que faz o compilador
+// confirmar isso sozinho, sem precisar de um `default` silencioso no
+// SHOP_TITLES.
+type CraftShop = Exclude<NpcRole, "guilda">;
+
 type Props = {
   open: boolean;
-  shop: NpcRole | null;
+  shop: CraftShop | null;
   onClose: () => void;
   inventory: Inventory;
   onCraft: (recipeId: string) => void;
@@ -18,7 +25,7 @@ type Props = {
   onCollect: (orderId: string) => void;
 };
 
-const SHOP_TITLES: Record<NpcRole, string> = {
+const SHOP_TITLES: Record<CraftShop, string> = {
   pocoes: "🧪 Alquimia",
   forja: "🔨 Forja",
 };

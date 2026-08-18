@@ -13,6 +13,8 @@ export type SaveData = {
   position: Position;
   hp: number;
   score: number;
+  // Moeda do jogo — opcional: saves antigos sem isso viram 0.
+  moedas?: number;
   mapId: string;
   // Opcional: saves de antes do inventário existir não têm esse campo —
   // GamePage já trata isso com `savedGame?.inventory ?? createEmptyInventory()`.

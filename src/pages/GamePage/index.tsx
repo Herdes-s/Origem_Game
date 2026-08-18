@@ -41,6 +41,7 @@ import { playLevelUp } from "../../entities/audio/soundEngine";
 import GameMenu from "../../components/GameMenu";
 import InventoryPanel from "../../components/InventoryPanel";
 import CraftPanel from "../../components/CraftPanel";
+import SellPanel from "../../components/SellPanel";
 import type { Inventory } from "../../entities/items/itemTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
 import {
@@ -65,6 +66,7 @@ import { listAllResourceNodes } from "../../data/maps";
 import { createEmptyWorldEvents, getEventTime, recordEvent, type WorldEvents } from "../../entities/world/worldEvents";
 import { RECIPES } from "../../entities/items/crafting/recipes";
 import { spendIngredients } from "../../entities/items/crafting/craftItem";
+import { GUILD_SELL_LIST, sellAllOfItem } from "../../entities/items/trading/sell";
 import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
 
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
@@ -150,7 +152,17 @@ function GamePage() {
     hp: savedGame?.hp ?? startingHpMax,
     hpMax: startingHpMax,
     score: savedGame?.score ?? 0,
+    moedas: savedGame?.moedas ?? 0,
   });
+
+  // Moedas — mesmo padrão de inventory: state pra UI (SellPanel) reagir
+  // na hora quando o jogador vende algo, ref-espelho (hudRef.moedas) pra
+  // HUD desenhar no canvas a 60fps sem precisar de re-render.
+  const [moedas, setMoedas] = useState<number>(savedGame?.moedas ?? 0);
+
+  useEffect(() => {
+    hudRef.current.moedas = moedas;
+  }, [moedas]);
 
   // Valor inicial de worldEvents — variável comum, NÃO ref, usada só pra
   // semear os refs abaixo (enemiesRef, resourceNodesRef, worldEventsRef).
@@ -296,6 +308,7 @@ function GamePage() {
     position: posRef.current,
     hp: hudRef.current.hp,
     score: hudRef.current.score,
+    moedas: hudRef.current.moedas,
     mapId: getCurrentMapId(),
     inventory: inventoryRef.current,
     totalPlayedMs: totalPlayedMsRef.current,
@@ -400,11 +413,12 @@ function GamePage() {
   });
 
   // Salva na hora quando atributos ou progresso mudam (level up, ponto
-  // alocado), inventário muda, ou a fila de craft muda (mandar craftar,
-  // coletar) — essas mudanças são raras, então salvar na hora não pesa.
+  // alocado), inventário muda, moedas mudam (vendeu algo), ou a fila de
+  // craft muda (mandar craftar, coletar) — essas mudanças são raras,
+  // então salvar na hora não pesa.
   useEffect(() => {
     saveGame(buildSnapshot());
-  }, [attributes, progress, inventory, craftQueue, buildSnapshot]);
+  }, [attributes, progress, inventory, craftQueue, moedas, buildSnapshot]);
 
   // Posição/HP/score mudam a cada frame dentro de refs (não disparam
   // re-render), então autosave periódico + um último save ao fechar/trocar
@@ -564,6 +578,24 @@ function GamePage() {
     setCraftQueue((prev) => removeOrderFromQueue(prev, orderId));
   };
 
+  // Clique em "Vender tudo" num item do SellPanel (só a Guilda compra por
+  // enquanto — ver entities/items/trading/sell.ts). Instantâneo, sem
+  // fila: vende TODAS as unidades desse item que o jogador tiver.
+  const handleSellItem = (itemId: string) => {
+    const sellable = GUILD_SELL_LIST.find((s) => s.itemId === itemId);
+    if (!sellable) return;
+
+    const result = sellAllOfItem(inventoryRef.current, sellable);
+    if (!result) return; // não tinha nenhum desse item
+
+    setInventory(result.inventory);
+    setAttributes((prev) => ({
+      ...prev,
+      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
+    }));
+    setMoedas((prev) => prev + result.earned);
+  };
+
   // Consumir um item com efeito (botão "Usar" no InventoryPanel) — só
   // "heal" existe por enquanto (ver ItemEffect em itemTypes.ts). Some 1
   // unidade do slot ao usar.
@@ -693,16 +725,26 @@ function GamePage() {
           💬 Falar
         </button>
       )}
-      <CraftPanel
-        open={craftShop !== null}
-        shop={craftShop}
-        onClose={() => setCraftShop(null)}
-        inventory={inventory}
-        onCraft={handleCraft}
-        craftQueue={craftQueue}
-        currentGameMs={totalPlayedMs}
-        onCollect={handleCollectCraftOrder}
-      />
+      {craftShop === "guilda" ? (
+        <SellPanel
+          open={craftShop !== null}
+          onClose={() => setCraftShop(null)}
+          inventory={inventory}
+          moedas={moedas}
+          onSell={handleSellItem}
+        />
+      ) : (
+        <CraftPanel
+          open={craftShop !== null}
+          shop={craftShop}
+          onClose={() => setCraftShop(null)}
+          inventory={inventory}
+          onCraft={handleCraft}
+          craftQueue={craftQueue}
+          currentGameMs={totalPlayedMs}
+          onCollect={handleCollectCraftOrder}
+        />
+      )}
     </>
   );
 }
