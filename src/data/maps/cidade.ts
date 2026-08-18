@@ -49,7 +49,7 @@ export const CIDADE: MapDefinition = {
     // Saída norte, de volta pra floresta
     { tx: 10, ty: 1, targetMapId: "floresta", targetTx: 21, targetTy: 1 },
     // Porta da Guilda dos Aventureiros
-    { tx: 5, ty: 6, targetMapId: "guilda", targetTx: 3, targetTy: 4 },
+    { tx: 5, ty: 6, targetMapId: "guilda", targetTx: 4, targetTy: 6 },
     // Porta da Forja
     { tx: 15, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },
     { tx: 14, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },

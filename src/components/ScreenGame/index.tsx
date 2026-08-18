@@ -14,6 +14,7 @@ import type { Enemy } from "../../entities/enemies/enemyTypes";
 import type { ItemPickup } from "../../entities/items/world/itemPickup";
 import type { ResourceNodeState } from "../../entities/items/world/resourceNode";
 import type { HarvestChannel } from "../../entities/items/world/harvestChannel";
+import type { CraftOrder } from "../../entities/items/crafting/craftQueue";
 
 import { useScreenSize } from "./hooks/useScreenSize";
 import { useGameSprites } from "./hooks/useGameSprites";
@@ -30,6 +31,7 @@ import { renderMap } from "./render/renderMap";
 import { renderBuildings } from "./render/renderBuildings";
 import { renderResourceNodes } from "./render/renderResourceNodes";
 import { renderHarvestBar } from "./render/renderHarvestBar";
+import { renderCraftReadyBadges } from "./render/renderCraftReadyBadges";
 import { renderNpcs } from "./render/renderNpcs";
 import { renderEnemies } from "./render/renderEnemies";
 import { renderPickups } from "./render/renderPickups";
@@ -59,6 +61,7 @@ type Props = {
   totalPlayedMsRef: React.RefObject<number>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
   harvestChannelRef: React.RefObject<HarvestChannel | null>;
+  craftQueueRef: React.RefObject<CraftOrder[]>;
   onRespawn: () => void;
 };
 
@@ -79,6 +82,7 @@ function ScreenGame({
   totalPlayedMsRef,
   resourceNodesRef,
   harvestChannelRef,
+  craftQueueRef,
   onRespawn,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -182,6 +186,10 @@ function ScreenGame({
 
       // 1.7 NPCs — parados, sem combate/animação
       renderNpcs(ctx, activeMap.npcs, camX, camY, SCREEN_W, SCREEN_H, npcSpritesRef.current, npcFrameIndexRef.current);
+
+      // Bolinha com nº de pedidos de craft prontos (não coletados) acima
+      // de cada NPC que tiver algum
+      renderCraftReadyBadges(ctx, activeMap.npcs, craftQueueRef.current, totalPlayedMsRef.current, camX, camY);
 
       // 2 INIMIGOS
       renderEnemies(
@@ -296,6 +304,7 @@ function ScreenGame({
     resourceNodeSpritesRef,
     resourceNodesRef,
     harvestChannelRef,
+    craftQueueRef,
     npcSpritesRef,
     itemIconsRef,
     frameIndexRef,

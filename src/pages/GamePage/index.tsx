@@ -675,6 +675,7 @@ function GamePage() {
         totalPlayedMsRef={totalPlayedMsRef}
         resourceNodesRef={resourceNodesRef}
         harvestChannelRef={harvestChannelRef}
+        craftQueueRef={craftQueueRef}
         onRespawn={handleRespawn}
       />
       <ControlGame keysRef={keysRef} />

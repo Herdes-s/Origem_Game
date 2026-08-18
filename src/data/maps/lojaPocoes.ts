@@ -12,12 +12,12 @@ export const LOJA_POCOES: MapDefinition = {
   startTy: 2, // não usado — chegada sempre vem de um portal (cidade → aqui)
 
   tiles: [
-    [1,1,1,1,1,1,1],
-    [1,0,0,9,0,0,1],
-    [1,0,0,0,0,0,1],
-    [1,0,0,0,0,0,1],
-    [1,0,0,0,0,0,1],
-    [1,1,1,TILE.DOOR,1,1,1],
+    [1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 9, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, TILE.DOOR, 1, 1, 1],
   ],
 
   wanderSpawns: [],

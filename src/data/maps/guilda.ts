@@ -12,24 +12,28 @@ export const GUILDA: MapDefinition = {
   startTy: 2, // não usado — chegada sempre vem de um portal (cidade → aqui)
 
   tiles: [
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 9, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, TILE.DOOR, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 9, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, TILE.DOOR, 1, 1, 1, 1],
   ],
 
   wanderSpawns: [],
   patrolSpawns: [],
 
-  buildings: [],
+  buildings: [
+    {spriteSrc: "/assets/furniture/quadro_missoes.png", tileX: 1, tileY: 3, tilesH: 2, tilesW: 1}
+  ],
   npcs: [
     {
       id: "recepcionista_guilda",
       name: "Recepcionista",
       spriteSrc: "/assets/npcs/recepcionista_guilda_idle.png",
-      tileX: 3,
+      tileX: 4,
       tileY: 1,
       role: "guilda",
       interactionRadius: 90,
@@ -38,6 +42,6 @@ export const GUILDA: MapDefinition = {
   resourceNodes: [],
   portals: [
     // Porta de saída — devolve exatamente na frente da porta da Guilda na cidade
-    { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 5, targetTy: 7 },
+    { tx: 4, ty: 7, targetMapId: "cidade", targetTx: 5, targetTy: 7 },
   ],
 };
