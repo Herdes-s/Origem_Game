@@ -13,7 +13,7 @@ export const CAVERNA: MapDefinition = {
     ],
     [
       1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 5, 1,
+      0, 0, 0, 0, 1,
     ],
     [
       1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -36,7 +36,7 @@ export const CAVERNA: MapDefinition = {
       0, 0, 0, 0, 1,
     ],
     [
-      1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      1, 0, 0, 0, 0, 0, 9, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 1,
     ],
     [
@@ -44,7 +44,7 @@ export const CAVERNA: MapDefinition = {
       0, 0, 0, 0, 1,
     ],
     [
-      1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0,
       0, 0, 0, 0, 1,
     ],
     [
@@ -64,7 +64,7 @@ export const CAVERNA: MapDefinition = {
       0, 0, 0, 0, 1,
     ],
     [
-      1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0,
+      1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 1,
     ],
     [
@@ -88,7 +88,7 @@ export const CAVERNA: MapDefinition = {
       0, 0, 0, 0, 1,
     ],
     [
-      1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 1,
     ],
     [
@@ -123,8 +123,7 @@ export const CAVERNA: MapDefinition = {
     {
       race: "slime",
       tier: "bossSlime",
-      patrol: [23, 3, 23, 3],
-      // patrol: [23, 4, 23, 5],
+      patrol: [14, 18, 14, 18],
       levelRange: { min: 15, max: 20 },
     },
   ],
@@ -198,7 +197,12 @@ export const CAVERNA: MapDefinition = {
         actionLabel: "⛏️ Minerar",
         harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
-          { itemId: "minerio_ferro", chance: 0.25, quantityMin: 1, quantityMax: 2 },
+          {
+            itemId: "minerio_ferro",
+            chance: 0.5,
+            quantityMin: 1,
+            quantityMax: 2,
+          },
         ],
       },
       spriteSrc: "/assets/nature/monte_de_pedra.png",
@@ -219,7 +223,64 @@ export const CAVERNA: MapDefinition = {
         actionLabel: "⛏️ Minerar",
         harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
-          { itemId: "minerio_ferro", chance: 0.25, quantityMin: 1, quantityMax: 2 },
+          {
+            itemId: "minerio_ferro",
+            chance: 0.5,
+            quantityMin: 1,
+            quantityMax: 2,
+          },
+        ],
+      },
+      spriteSrc: "/assets/nature/monte_de_pedra.png",
+      spriteSrcDepleted: "/assets/nature/monte_pedra_quebrada.png",
+      size: 96,
+    },
+    {
+      id: "pedra_solida_caverna_3",
+      tileX: 6,
+      tileY: 7,
+      interactionRadius: 96,
+      regrowGameMs: null,
+      primary: {
+        itemId: "pedra",
+        quantityMin: 3,
+        quantityMax: 5,
+        requiredTool: "picareta",
+        actionLabel: "⛏️ Minerar",
+        harvestMs: 6000, // tempo real parado, não tempo de jogo
+        altDrops: [
+          {
+            itemId: "minerio_ferro",
+            chance: 0.5,
+            quantityMin: 1,
+            quantityMax: 2,
+          },
+        ],
+      },
+      spriteSrc: "/assets/nature/monte_de_pedra.png",
+      spriteSrcDepleted: "/assets/nature/monte_pedra_quebrada.png",
+      size: 96,
+    },
+    {
+      id: "pedra_solida_caverna_4",
+      tileX: 20,
+      tileY: 9,
+      interactionRadius: 96,
+      regrowGameMs: null,
+      primary: {
+        itemId: "pedra",
+        quantityMin: 3,
+        quantityMax: 5,
+        requiredTool: "picareta",
+        actionLabel: "⛏️ Minerar",
+        harvestMs: 6000, // tempo real parado, não tempo de jogo
+        altDrops: [
+          {
+            itemId: "minerio_ferro",
+            chance: 0.5,
+            quantityMin: 1,
+            quantityMax: 2,
+          },
         ],
       },
       spriteSrc: "/assets/nature/monte_de_pedra.png",
@@ -229,6 +290,6 @@ export const CAVERNA: MapDefinition = {
   ],
   portals: [
     // canto superior direito → chegada na floresta perto do portal de lá
-    { tx: 28, ty: 1, targetMapId: "floresta", targetTx: 2, targetTy: 1 },
+    { tx: 14, ty: 20, targetMapId: "floresta", targetTx: 11, targetTy: 5 },
   ],
 };

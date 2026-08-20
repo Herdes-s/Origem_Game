@@ -7,12 +7,13 @@ import { isOrderReady, type CraftOrder } from "../../entities/items/crafting/cra
 import type { NpcRole } from "../../entities/npc/npcTypes";
 import styles from "./CraftPanel.module.scss";
 
-// CraftPanel nunca lida com "guilda" — quem compra/vende por moeda é o
-// SellPanel (ver GamePage/index.tsx, que decide qual dos dois abrir
+// CraftPanel nunca lida com "guilda" nem "mural" — quem compra/vende por
+// moeda é o SellPanel, e quem mostra o quadro de missão é o
+// QuestBoardPanel (ver GamePage/index.tsx, que decide qual dos três abrir
 // conforme o role do NPC). Excluir aqui no tipo é o que faz o compilador
 // confirmar isso sozinho, sem precisar de um `default` silencioso no
 // SHOP_TITLES.
-type CraftShop = Exclude<NpcRole, "guilda">;
+type CraftShop = Exclude<NpcRole, "guilda" | "mural">;
 
 type Props = {
   open: boolean;

@@ -78,7 +78,7 @@ export type EnemyTierConfig = {
 
 export type Enemy = {
   id: number;
-  race: string;
+  race: EnemyRace;
   tier: string;
   tierLabel: string;
   level: number;

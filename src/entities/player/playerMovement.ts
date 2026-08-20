@@ -3,6 +3,7 @@ import { wouldCollide } from "../../utils/collision";
 import { PLAYER_CONFIG } from "./player";
 import type { DerivedPlayerStats } from "./playerAttributes";
 import type { Enemy } from "../enemies/enemyTypes";
+import type { EnemyRace } from "../../data/maps/types";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playCrit, playEnemyDeath, playHit } from "../audio/soundEngine";
 import { applyKnockback } from "../combat/knockback";
@@ -10,6 +11,15 @@ import { createItemPickup, type ItemPickup } from "../items/world/itemPickup";
 
 // Frames que o número de dano fica visível
 const DAMAGE_NUMBER_LIFETIME = 50;
+
+// Resultado do frame: XP ganho (0 na maioria das vezes) e quantos
+// inimigos de cada raça morreram nesse frame (pra progresso de missão de
+// caça — ver GamePage/index.tsx). Objeto vazio/undefined em quase todo
+// frame, já que matar é raro comparado a 60fps.
+export type CombatFrameResult = {
+  xpGained: number;
+  killedRaces: Partial<Record<EnemyRace, number>>;
+};
 
 // ── HITBOX ────────────────────────────────────────────────────────────────────
 // Calcula o retângulo da hitbox baseado na posição e direção do player
@@ -88,8 +98,9 @@ export function updatePlayerMovement(
   pickups: ItemPickup[], // itens largados no mundo — inimigo morto entra aqui
   stats: DerivedPlayerStats, // dano, velocidade, cooldown etc. já com bônus de atributos
   dt: number, // fator de escala de tempo (1.0 = ritmo normal a 60fps)
-): number { // retorna o XP total ganho nesse frame (0 na maioria das vezes)
+): CombatFrameResult {
   let xpGained = 0;
+  const killedRaces: Partial<Record<EnemyRace, number>> = {};
 
   // ── MOVIMENTO ─────────────────────────────────────────────
   let dx = 0;
@@ -209,6 +220,7 @@ export function updatePlayerMovement(
 
           hud.score += enemy.scoreReward;
           xpGained += enemy.xpReward;
+          killedRaces[enemy.race] = (killedRaces[enemy.race] ?? 0) + 1;
 
           // Drop — rola a chance (config-driven, vem do tier via
           // enemy.drop) e nasce como um ItemPickup no local da morte, não
@@ -238,5 +250,5 @@ export function updatePlayerMovement(
     dn.y -= 0.4 * dt;
   }
 
-  return xpGained;
+  return { xpGained, killedRaces };
 }

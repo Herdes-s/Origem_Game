@@ -35,7 +35,7 @@ export function renderPlayer(
 
   if (!sprite) {
     ctx.fillStyle = attack.hitFlash > 0 ? "#ef4444" : "#fde68a";
-    ctx.fillRect(screenX - 10, screenY - 10, 20, 20);
+    ctx.fillRect(Math.round(screenX) - 10, Math.round(screenY) - 10, 20, 20);
     return;
   }
 
@@ -49,8 +49,8 @@ export function renderPlayer(
   const srcX = activeFrameIndex * spriteMeta.frameW;
   const srcY = DIRECTION_ROW[direction as keyof typeof DIRECTION_ROW] * spriteMeta.frameH;
 
-  const destX = screenX - spriteMeta.frameW / 2;
-  const destY = screenY - spriteMeta.frameH / 2;
+  const destX = Math.round(screenX - spriteMeta.frameW / 2);
+  const destY = Math.round(screenY - spriteMeta.frameH / 2);
 
   if (attack.hitFlash > 0 && flashCanvas && flashCtx) {
     drawSpriteWithHitFlash(

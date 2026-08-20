@@ -113,14 +113,18 @@ function ScreenGame({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    ctx.imageSmoothingEnabled = false;
-
     const loop = (timestamp: number) => {
       const dt = computeDeltaScale(timestamp, lastTimeRef);
 
       const SCREEN_W = screenWRef.current;
       const SCREEN_H = screenHRef.current;
       const ZOOM = zoomRef.current;
+
+      // Suavizado LIGADO por preferência (personagens ficam com um
+      // borrão leve em vez de blocado/pixelado nítido) — reaplicado todo
+      // frame porque mudar width/height do canvas (screenW/screenH, ao
+      // redimensionar a janela) reseta o contexto 2D pro padrão sozinho.
+      ctx.imageSmoothingEnabled = true;
 
       const pos = posRef.current;
       const keys = keysRef.current;

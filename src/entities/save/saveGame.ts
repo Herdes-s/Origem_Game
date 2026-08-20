@@ -4,6 +4,8 @@ import type { Position } from "../../types/game";
 import type { Inventory } from "../items/itemTypes";
 import type { WorldEvents } from "../world/worldEvents";
 import type { CraftOrder } from "../items/crafting/craftQueue";
+import type { QuestBoard } from "../quests/questBoard";
+import type { ActiveQuest } from "../quests/questTypes";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -30,6 +32,11 @@ export type SaveData = {
   // (ver entities/items/crafting/craftQueue.ts). Sem isso, vira fila
   // vazia (nenhum pedido em andamento).
   craftQueue?: CraftOrder[];
+  // Opcional: quadro de missões do dia (sorteado, ver questBoard.ts) e a
+  // missão ativa do jogador (null/ausente = nenhuma aceita). Sem isso,
+  // GamePage sorteia um quadro novo na hora.
+  questBoard?: QuestBoard;
+  activeQuest?: ActiveQuest | null;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

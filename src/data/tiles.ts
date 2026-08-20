@@ -16,6 +16,7 @@ export const TILE = {
   DOOR: 8,
   FLOOR_SOLID: 9,
   GRASS_SOLID: 10,
+  BLOCK_RUINA: 11,
 } as const;
 
 export type TileDefinition = {
@@ -106,7 +107,13 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     textureSrc: "/assets/tiles/door.png",
     solid: false,
   },
-  
+  [TILE.BLOCK_RUINA]: {
+    id: TILE.BLOCK_RUINA,
+    name: "Bloco de ruina",
+    color: "#fff",
+    textureSrc: "/assets/tiles/bloco_ruina.png",
+    solid: true,
+  }
 };
 
 const FALLBACK_DEFINITION: TileDefinition = {

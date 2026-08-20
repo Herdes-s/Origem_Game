@@ -14,9 +14,11 @@ type Props = {
 
 // Painel de venda do Mestre da Guilda — vende tudo que tiver de um item
 // de uma vez (sem input de quantidade, sem fila: diferente de craftar,
-// vender é instantâneo). GUILD_SELL_LIST hoje é fixa (só a Guilda vende
-// algo); se outra loja passar a comprar item no futuro, essa lista vira
-// parametrizável por `shop` igual o RECIPES do CraftPanel.
+// vender é instantâneo). O mural de missões agora é um objeto separado
+// na guilda (ver QuestBoardPanel/index.tsx), não aparece mais aqui.
+// GUILD_SELL_LIST hoje é fixa (só a Guilda vende algo); se outra loja
+// passar a comprar item no futuro, essa lista vira parametrizável por
+// `shop` igual o RECIPES do CraftPanel.
 function SellPanel({ open, onClose, inventory, moedas, onSell }: Props) {
   if (!open) return null;
 

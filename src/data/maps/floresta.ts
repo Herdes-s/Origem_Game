@@ -3,30 +3,49 @@ import type { MapDefinition } from "./types";
 export const FLORESTA: MapDefinition = {
   id: "floresta",
   name: "Floresta",
-  startTx: 7,
-  startTy: 3, // usado só se o player entrar aqui como mapa inicial (não é o caso hoje)
+  startTx: 11,
+  startTy: 6, // usado só se o player entrar aqui como mapa inicial (não é o caso hoje)
 
   // Tiles: 3=grama (chão), 2=água (bloqueia), 1=parede/árvore, 4=covil,
   // 5=portal de volta pra caverna. Mapa mais fechado/orgânico que a
   // caverna — dá pra sentir que é outra fase.
   tiles: [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 1],
-    [1, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [
+      11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+      11, 11, 11, 11, 11, 11,
+    ],
+    [
+      11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+      11, 11, 11, 11, 11, 11,
+    ],
+    [
+      11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+      11, 11, 11, 11, 11, 11,
+    ],
+    [
+      11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+      11, 11, 11, 11, 11, 11,
+    ],
+    [
+      11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 3, 3, 3, 11, 11, 11, 11, 11,
+      11, 11, 11, 11, 11,
+    ],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 1],
     [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 10, 3, 3, 3, 1],
+    [1, 3, 3, 3, 10, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 10, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 1],
-    [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
 
@@ -50,7 +69,7 @@ export const FLORESTA: MapDefinition = {
     {
       race: "goblin",
       tier: "bossGoblin",
-      patrol: [18, 4, 18, 4],
+      patrol: [12, 18, 12, 18],
       levelRange: { min: 20, max: 25 },
     },
     {
@@ -61,7 +80,15 @@ export const FLORESTA: MapDefinition = {
     },
   ],
 
-  buildings: [],
+  buildings: [
+    {
+      spriteSrc: "/assets/buildings/entrada_torre.png",
+      tileX: 5,
+      tileY: -1,
+      tilesH: 7,
+      tilesW: 14,
+    },
+  ],
   npcs: [],
   resourceNodes: [
     // Macieira: colhe maçã sem ferramenta (recarrega em 6h de tempo de
@@ -71,7 +98,7 @@ export const FLORESTA: MapDefinition = {
     {
       id: "macieira_floresta_1",
       tileX: 7,
-      tileY: 5,
+      tileY: 9,
       interactionRadius: 96,
       regrowGameMs: 6 * 60 * 60 * 1000,
       primary: {
@@ -97,7 +124,7 @@ export const FLORESTA: MapDefinition = {
     {
       id: "macieira_floresta_2",
       tileX: 16,
-      tileY: 10,
+      tileY: 14,
       interactionRadius: 96,
       regrowGameMs: 6 * 60 * 60 * 1000,
       primary: {
@@ -122,8 +149,60 @@ export const FLORESTA: MapDefinition = {
     },
     {
       id: "macieira_floresta_3",
-      tileX: 10,
+      tileX: 11,
       tileY: 15,
+      interactionRadius: 96,
+      regrowGameMs: 6 * 60 * 60 * 1000,
+      primary: {
+        itemId: "maca",
+        quantityMin: 2,
+        quantityMax: 4,
+        actionLabel: "🍎 Colher",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
+      },
+      secondary: {
+        itemId: "madeira",
+        quantityMin: 1,
+        quantityMax: 2,
+        requiredTool: "machado",
+        actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
+      },
+      spriteSrc: "/assets/nature/macieira_com_maca.png",
+      spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
+      spriteSrcHarvested: "/assets/nature/macieira_cortada.png",
+      size: 96,
+    },
+    {
+      id: "macieira_floresta_4",
+      tileX: 18,
+      tileY: 7,
+      interactionRadius: 96,
+      regrowGameMs: 6 * 60 * 60 * 1000,
+      primary: {
+        itemId: "maca",
+        quantityMin: 2,
+        quantityMax: 4,
+        actionLabel: "🍎 Colher",
+        harvestMs: 3000, // tempo real parado, não tempo de jogo
+      },
+      secondary: {
+        itemId: "madeira",
+        quantityMin: 1,
+        quantityMax: 2,
+        requiredTool: "machado",
+        actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
+      },
+      spriteSrc: "/assets/nature/macieira_com_maca.png",
+      spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
+      spriteSrcHarvested: "/assets/nature/macieira_cortada.png",
+      size: 96,
+    },
+    {
+      id: "macieira_floresta_5",
+      tileX: 20,
+      tileY: 10,
       interactionRadius: 96,
       regrowGameMs: 6 * 60 * 60 * 1000,
       primary: {
@@ -153,7 +232,7 @@ export const FLORESTA: MapDefinition = {
     {
       id: "arvore_madeira_floresta_1",
       tileX: 19,
-      tileY: 9,
+      tileY: 13,
       interactionRadius: 96,
       regrowGameMs: 12 * 60 * 60 * 1000,
       primary: {
@@ -171,7 +250,25 @@ export const FLORESTA: MapDefinition = {
     {
       id: "arvore_madeira_floresta_2",
       tileX: 5,
-      tileY: 11,
+      tileY: 15,
+      interactionRadius: 96,
+      regrowGameMs: 12 * 60 * 60 * 1000,
+      primary: {
+        itemId: "madeira",
+        quantityMin: 2,
+        quantityMax: 4,
+        requiredTool: "machado",
+        actionLabel: "🪓 Cortar",
+        harvestMs: 5000, // tempo real parado, não tempo de jogo
+      },
+      spriteSrc: "/assets/nature/macieira_sem_maca.png",
+      spriteSrcDepleted: "/assets/nature/macieira_cortada.png",
+      size: 96,
+    },
+    {
+      id: "arvore_madeira_floresta_3",
+      tileX: 4,
+      tileY: 13,
       interactionRadius: 96,
       regrowGameMs: 12 * 60 * 60 * 1000,
       primary: {
@@ -247,11 +344,14 @@ export const FLORESTA: MapDefinition = {
       spriteSrc: "assets/nature/erva_medicinal.png",
       size: 45,
     },
-  ],
+  ], 
   portals: [
     // perto de onde o player chega vindo da caverna
-    { tx: 2, ty: 2, targetMapId: "caverna", targetTx: 28, targetTy: 2 },
+    { tx: 10, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
+    { tx: 11, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
+    { tx: 12, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
+    { tx: 13, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
     // canto superior direito → chegada na cidade perto da saída de lá
-    { tx: 22, ty: 1, targetMapId: "cidade", targetTx: 10, targetTy: 2 },
+    { tx: 12, ty: 20, targetMapId: "cidade", targetTx: 10, targetTy: 2 },
   ],
 };

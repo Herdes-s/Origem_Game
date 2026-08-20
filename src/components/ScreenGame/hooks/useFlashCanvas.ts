@@ -10,8 +10,13 @@ export function useFlashCanvas(size = 64) {
     const canvas = document.createElement("canvas");
     canvas.width = size;
     canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    // Suavizado LIGADO, igual o canvas principal (ScreenGame/index.tsx)
+    // — senão o sprite ficaria nítido só no frame de flash de dano,
+    // inconsistente com o resto do desenho.
+    if (ctx) ctx.imageSmoothingEnabled = true;
     flashCanvasRef.current = canvas;
-    flashCtxRef.current = canvas.getContext("2d");
+    flashCtxRef.current = ctx;
   }, [size]);
 
   return { flashCanvasRef, flashCtxRef };

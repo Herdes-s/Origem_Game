@@ -21,8 +21,8 @@ export function renderHarvestBar(
 
   const percent = Math.max(0, Math.min(1, channel.elapsedMs / channel.yieldConfig.harvestMs));
 
-  const barX = playerPos.x - camX - BAR_W / 2;
-  const barY = playerPos.y - camY + OFFSET_Y;
+  const barX = Math.round(playerPos.x - camX - BAR_W / 2);
+  const barY = Math.round(playerPos.y - camY + OFFSET_Y);
 
   ctx.fillStyle = "#1e293b";
   roundRect(ctx, barX, barY, BAR_W, BAR_H, BAR_RADIUS);

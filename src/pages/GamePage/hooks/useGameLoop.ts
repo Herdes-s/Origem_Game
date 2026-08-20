@@ -8,6 +8,7 @@ import type {
   Position,
 } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
+import type { EnemyRace } from "../../../data/maps/types";
 import { updatePlayerMovement } from "../../../entities/player/playerMovement";
 import { updateEnemies } from "../../../entities/enemies/enemyAI";
 import type { PlayerAttributes } from "../../../entities/player/playerAttributes";
@@ -46,6 +47,7 @@ type Args = {
   totalPlayedMsRef: React.RefObject<number>;
   worldEventsRef: React.RefObject<WorldEvents>;
   onXpGained: (amount: number) => void;
+  onEnemyKilled: (race: EnemyRace, count: number) => void;
   onPortalEnter: (portal: Portal) => void;
   onPlayerDeath: () => void;
   onNearbyPickupChange: (pickupId: number | null) => void;
@@ -77,6 +79,7 @@ export function useGameLoop({
   totalPlayedMsRef,
   worldEventsRef,
   onXpGained,
+  onEnemyKilled,
   onPortalEnter,
   onPlayerDeath,
   onNearbyPickupChange,
@@ -118,7 +121,7 @@ export function useGameLoop({
         );
 
         // Movimento do player — lógica isolada em playerMovement.ts
-        const xpGained = updatePlayerMovement(
+        const { xpGained, killedRaces } = updatePlayerMovement(
           posRef.current,
           keysRef.current,
           attackRef.current,
@@ -132,6 +135,13 @@ export function useGameLoop({
         );
 
         if (xpGained > 0) onXpGained(xpGained);
+
+        // Progresso de missão de caça — só chama quando algo realmente
+        // morreu nesse frame (raro), nunca a 60fps à toa
+        for (const race in killedRaces) {
+          const count = killedRaces[race as EnemyRace];
+          if (count) onEnemyKilled(race as EnemyRace, count);
+        }
 
         // Atualiza todos os inimigos — IA, movimento e dano
         updateEnemies(
@@ -289,6 +299,7 @@ export function useGameLoop({
     totalPlayedMsRef,
     worldEventsRef,
     onXpGained,
+    onEnemyKilled,
     onPortalEnter,
     onPlayerDeath,
     onNearbyPickupChange,

@@ -42,6 +42,7 @@ import GameMenu from "../../components/GameMenu";
 import InventoryPanel from "../../components/InventoryPanel";
 import CraftPanel from "../../components/CraftPanel";
 import SellPanel from "../../components/SellPanel";
+import QuestBoardPanel from "../../components/QuestBoardPanel";
 import type { Inventory } from "../../entities/items/itemTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
 import {
@@ -62,11 +63,16 @@ import {
 } from "../../entities/items/world/resourceNode";
 import { startHarvestChannel, type HarvestChannel } from "../../entities/items/world/harvestChannel";
 import type { NpcConfig, NpcRole } from "../../data/maps";
+import type { EnemyRace } from "../../data/maps/types";
 import { listAllResourceNodes } from "../../data/maps";
 import { createEmptyWorldEvents, getEventTime, recordEvent, type WorldEvents } from "../../entities/world/worldEvents";
 import { RECIPES } from "../../entities/items/crafting/recipes";
 import { spendIngredients } from "../../entities/items/crafting/craftItem";
 import { GUILD_SELL_LIST, sellAllOfItem } from "../../entities/items/trading/sell";
+import { generateQuestBoard, needsNewBoard, type QuestBoard } from "../../entities/quests/questBoard";
+import type { ActiveQuest } from "../../entities/quests/questTypes";
+import { QUEST_POOL } from "../../entities/quests/questPool";
+import { computeGameTime } from "../../entities/time/gameTime";
 import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
 
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
@@ -224,6 +230,28 @@ function GamePage() {
     craftQueueRef.current = craftQueue;
   }, [craftQueue]);
 
+  // Quadro de missões do dia — sorteado (ver questBoard.ts), sobrevive a
+  // fechar o jogo. Valor inicial já calcula o DIA certo a partir do save
+  // (não sempre "dia 1"); se o dia mudar enquanto o jogo está aberto, um
+  // efeito mais abaixo (perto de totalPlayedMs) gera um novo sozinho.
+  const [questBoard, setQuestBoard] = useState<QuestBoard>(
+    savedGame?.questBoard ?? generateQuestBoard(computeGameTime(savedGame?.totalPlayedMs ?? 0).day),
+  );
+  const questBoardRef = useRef<QuestBoard>(questBoard);
+
+  useEffect(() => {
+    questBoardRef.current = questBoard;
+  }, [questBoard]);
+
+  // Missão ATIVA do jogador — só 1 por vez (ver SellPanel/index.tsx, que
+  // mostra o quadro OU a missão ativa, nunca os dois).
+  const [activeQuest, setActiveQuest] = useState<ActiveQuest | null>(savedGame?.activeQuest ?? null);
+  const activeQuestRef = useRef<ActiveQuest | null>(activeQuest);
+
+  useEffect(() => {
+    activeQuestRef.current = activeQuest;
+  }, [activeQuest]);
+
   // Registro genérico "id → quando aconteceu, em tempo de jogo" — criado
   // a partir da MESMA variável usada acima (initialWorldEvents), não lido
   // de volta por nenhum outro ref durante o render. Ver
@@ -284,6 +312,16 @@ function GamePage() {
   // totalPlayedMsRef (60fps, sem re-render).
   const { totalPlayedMs, totalPlayedMsRef } = useGameClock(savedGame?.totalPlayedMs ?? 0);
 
+  // Sorteia um quadro novo sempre que o DIA de jogo muda (não a cada
+  // segundo — computeGameTime(totalPlayedMs).day só muda 1x por dia,
+  // então esse efeito quase nunca dispara de verdade). Não mexe na
+  // missão ativa — se o jogador estiver com uma em andamento quando o
+  // dia virar, ela continua normalmente até ser entregue.
+  useEffect(() => {
+    const currentDay = computeGameTime(totalPlayedMs).day;
+    setQuestBoard((prev) => (needsNewBoard(prev, currentDay) ? generateQuestBoard(currentDay) : prev));
+  }, [totalPlayedMs]);
+
   useKeyboardControls(keysRef);
 
   // Identidade estável (useCallback) — evita recriar o RAF loop a cada
@@ -314,7 +352,9 @@ function GamePage() {
     totalPlayedMs: totalPlayedMsRef.current,
     worldEvents: worldEventsRef.current,
     craftQueue: craftQueueRef.current,
-  }), [totalPlayedMsRef]);
+    questBoard: questBoardRef.current,
+    activeQuest: activeQuestRef.current,
+  }), [totalPlayedMsRef, questBoardRef, activeQuestRef]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
@@ -347,6 +387,18 @@ function GamePage() {
     );
     setProgress(result.progress);
     setAttributes(result.attributes);
+  }, []);
+
+  // Chamado pelo game loop quando algum inimigo morre nesse frame (raro
+  // — só quando `killedRaces` do playerMovement não está vazio). Só
+  // avança a missão ATIVA se a raça bater; missão de outra raça, ou
+  // nenhuma ativa, não faz nada. Precisa estar declarado ANTES do
+  // useGameLoop (é passado pra ele).
+  const handleEnemyKilled = useCallback((race: EnemyRace, count: number) => {
+    setActiveQuest((prev) => {
+      if (!prev || prev.targetRace !== race) return prev;
+      return { ...prev, progress: Math.min(prev.targetCount, prev.progress + count) };
+    });
   }, []);
 
   // Chamado pelo game loop quando um canal de coleta termina SEM ser
@@ -403,6 +455,7 @@ function GamePage() {
     totalPlayedMsRef,
     worldEventsRef,
     onXpGained: handleXpGained,
+    onEnemyKilled: handleEnemyKilled,
     onPortalEnter: handlePortalEnter,
     onPlayerDeath: handlePlayerDeath,
     onNearbyPickupChange: handleNearbyPickupChange,
@@ -413,12 +466,13 @@ function GamePage() {
   });
 
   // Salva na hora quando atributos ou progresso mudam (level up, ponto
-  // alocado), inventário muda, moedas mudam (vendeu algo), ou a fila de
-  // craft muda (mandar craftar, coletar) — essas mudanças são raras,
-  // então salvar na hora não pesa.
+  // alocado), inventário muda, moedas mudam (vendeu algo), a fila de
+  // craft muda (mandar craftar, coletar), ou missão muda (aceitar,
+  // progredir, entregar) — essas mudanças são raras, então salvar na
+  // hora não pesa.
   useEffect(() => {
     saveGame(buildSnapshot());
-  }, [attributes, progress, inventory, craftQueue, moedas, buildSnapshot]);
+  }, [attributes, progress, inventory, craftQueue, moedas, questBoard, activeQuest, buildSnapshot]);
 
   // Posição/HP/score mudam a cada frame dentro de refs (não disparam
   // re-render), então autosave periódico + um último save ao fechar/trocar
@@ -596,6 +650,38 @@ function GamePage() {
     setMoedas((prev) => prev + result.earned);
   };
 
+  // Clique em "Aceitar" numa missão do mural — só pega se não tiver
+  // nenhuma ativa ainda (1 por vez). QUEST_POOL é onde vive a definição
+  // completa; ActiveQuest guarda uma CÓPIA dos dados relevantes (mesmo
+  // princípio de CraftOrder), então mudar o pool depois não afeta missão
+  // já aceita.
+  const handleAcceptQuest = (questId: string) => {
+    if (activeQuestRef.current) return; // já tem uma ativa
+
+    const quest = QUEST_POOL.find((q) => q.id === questId);
+    if (!quest) return;
+
+    setActiveQuest({
+      questId: quest.id,
+      title: quest.title,
+      targetRace: quest.targetRace,
+      targetCount: quest.targetCount,
+      progress: 0,
+      reward: quest.reward,
+    });
+  };
+
+  // Clique em "Entregar missão" — só entrega de verdade se já bateu a
+  // meta (o botão já vem desabilitado antes disso no SellPanel, mas
+  // confere de novo aqui, mesmo espírito de handleCraft/handleHarvestNode).
+  const handleTurnInQuest = () => {
+    const quest = activeQuestRef.current;
+    if (!quest || quest.progress < quest.targetCount) return;
+
+    setMoedas((prev) => prev + quest.reward);
+    setActiveQuest(null);
+  };
+
   // Consumir um item com efeito (botão "Usar" no InventoryPanel) — só
   // "heal" existe por enquanto (ver ItemEffect em itemTypes.ts). Some 1
   // unidade do slot ao usar.
@@ -733,6 +819,15 @@ function GamePage() {
           inventory={inventory}
           moedas={moedas}
           onSell={handleSellItem}
+        />
+      ) : craftShop === "mural" ? (
+        <QuestBoardPanel
+          open={craftShop !== null}
+          onClose={() => setCraftShop(null)}
+          questBoard={questBoard}
+          activeQuest={activeQuest}
+          onAcceptQuest={handleAcceptQuest}
+          onTurnInQuest={handleTurnInQuest}
         />
       ) : (
         <CraftPanel

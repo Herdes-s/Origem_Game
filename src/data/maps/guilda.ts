@@ -24,10 +24,7 @@ export const GUILDA: MapDefinition = {
 
   wanderSpawns: [],
   patrolSpawns: [],
-
-  buildings: [
-    {spriteSrc: "/assets/furniture/quadro_missoes.png", tileX: 1, tileY: 3, tilesH: 2, tilesW: 1}
-  ],
+  buildings: [],
   npcs: [
     {
       id: "recepcionista_guilda",
@@ -37,6 +34,15 @@ export const GUILDA: MapDefinition = {
       tileY: 1,
       role: "guilda",
       interactionRadius: 90,
+    },
+    {
+      id: "mural_missoes",
+      name: "Mural de Missões",
+      spriteSrc: "/assets/furniture/quadro_missoes.png",
+      tileX: 2,
+      tileY: 0,
+      role: "mural",
+      interactionRadius: 80,
     },
   ],
   resourceNodes: [],

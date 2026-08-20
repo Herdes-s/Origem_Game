@@ -35,8 +35,8 @@ export function renderCraftReadyBadges(
 
     const worldX = npc.tileX * TILE_SIZE + TILE_SIZE / 2;
     const worldY = npc.tileY * TILE_SIZE + TILE_SIZE / 2;
-    const badgeX = worldX - camX + OFFSET_X;
-    const badgeY = worldY - camY + OFFSET_Y;
+    const badgeX = Math.round(worldX - camX + OFFSET_X);
+    const badgeY = Math.round(worldY - camY + OFFSET_Y);
 
     ctx.beginPath();
     ctx.arc(badgeX, badgeY, BADGE_RADIUS, 0, Math.PI * 2);

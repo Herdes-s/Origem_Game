@@ -35,8 +35,12 @@ export function renderEnemies(
   flashCtx: CanvasRenderingContext2D | null,
 ) {
   for (const enemy of enemies) {
-    const ex = enemy.x - camX;
-    const ey = enemy.y - camY;
+    // Arredondado UMA VEZ aqui (não só na sheet) — enemy.x/y são ponto
+    // flutuante (movimento contínuo), e desenhar numa posição fracionária
+    // borra a borda mesmo com imageSmoothingEnabled=false. Barra de HP e
+    // label reaproveitam esse mesmo ex/ey já arredondado.
+    const ex = Math.round(enemy.x - camX);
+    const ey = Math.round(enemy.y - camY);
     const drawSize = FRAME_SIZE * enemy.sizeScale;
 
     // Culling — pula inimigos fora da tela
