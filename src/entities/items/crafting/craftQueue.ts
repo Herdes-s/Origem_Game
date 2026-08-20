@@ -19,6 +19,19 @@ export function isOrderReady(order: CraftOrder, currentGameMs: number): boolean 
   return currentGameMs >= order.readyAtGameMs;
 }
 
+// Contador incrementado a cada pedido — mesmo padrão de nextPickupId em
+// itemPickup.ts. NÃO usa crypto.randomUUID(): essa função só existe em
+// contexto seguro (HTTPS, ou "localhost" especificamente) — testar no
+// celular via IP da rede local (http://192.168.x.x, não HTTPS) faz o
+// navegador nem expor ela, e chamar algo inexistente quebra a página
+// inteira. Um contador simples não depende de nada do navegador.
+let nextOrderSeq = 0;
+
+function generateOrderId(): string {
+  nextOrderSeq += 1;
+  return `order_${Date.now()}_${nextOrderSeq}`;
+}
+
 export function getQueueForShop(queue: CraftOrder[], shop: NpcRole): CraftOrder[] {
   return queue.filter((o) => o.shop === shop);
 }
@@ -46,7 +59,7 @@ export function enqueueCraftOrder(
   );
 
   const order: CraftOrder = {
-    id: crypto.randomUUID(),
+    id: generateOrderId(),
     recipeId: recipe.id,
     shop: recipe.shop,
     resultItemId: recipe.resultItemId,
