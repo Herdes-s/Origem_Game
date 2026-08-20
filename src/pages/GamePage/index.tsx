@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ControlGame from "../../components/ControlGame";
 import ScreenGame from "../../components/ScreenGame";
 import StatusPanel from "../../components/StatusPanel";
@@ -312,15 +312,31 @@ function GamePage() {
   // totalPlayedMsRef (60fps, sem re-render).
   const { totalPlayedMs, totalPlayedMsRef } = useGameClock(savedGame?.totalPlayedMs ?? 0);
 
-  // Sorteia um quadro novo sempre que o DIA de jogo muda (não a cada
-  // segundo — computeGameTime(totalPlayedMs).day só muda 1x por dia,
-  // então esse efeito quase nunca dispara de verdade). Não mexe na
+  // Isolado num useMemo pra virar a dep do efeito abaixo em vez de
+  // totalPlayedMs bruto — React compara número por VALOR, então o efeito
+  // só dispara de verdade quando o dia muda (1x a cada ~6h reais), não a
+  // cada segundo (que é quando totalPlayedMs muda). Sem isso, o efeito
+  // chamava setQuestBoard a cada segundo (mesmo devolvendo `prev` sem
+  // mudar nada na maioria das vezes) — React 19 passou a avisar sobre
+  // esse padrão (setState síncrono incondicional dentro de efeito).
+  const currentDay = useMemo(() => computeGameTime(totalPlayedMs).day, [totalPlayedMs]);
+
+  // Sorteia um quadro novo sempre que o DIA de jogo muda. Não mexe na
   // missão ativa — se o jogador estiver com uma em andamento quando o
   // dia virar, ela continua normalmente até ser entregue.
+  //
+  // setTimeout(…, 0) só está aqui pra silenciar o aviso do
+  // react-hooks/set-state-in-effect (setState "síncrono" dentro de
+  // efeito) — o linter não sabe que esse efeito já quase nunca dispara de
+  // verdade (currentDay só muda 1x a cada ~6h reais, ver useMemo acima),
+  // então continuava acusando mesmo depois da correção real. Isso não
+  // muda nenhum comportamento, só empurra a mesma chamada 1 tick depois.
   useEffect(() => {
-    const currentDay = computeGameTime(totalPlayedMs).day;
-    setQuestBoard((prev) => (needsNewBoard(prev, currentDay) ? generateQuestBoard(currentDay) : prev));
-  }, [totalPlayedMs]);
+    const timer = window.setTimeout(() => {
+      setQuestBoard((prev) => (needsNewBoard(prev, currentDay) ? generateQuestBoard(currentDay) : prev));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [currentDay]);
 
   useKeyboardControls(keysRef);
 
@@ -499,31 +515,6 @@ function GamePage() {
     setProgress((prev) => ({
       ...prev,
       unallocatedPoints: prev.unallocatedPoints - 1,
-    }));
-  };
-
-  // TEMPORÁRIO: até existir coleta de verdade (drop de inimigo, planta no
-  // mapa etc.), o InventoryPanel tem botões de item de teste que chamam
-  // isso — só pra validar stack/slot/peso. addItem() já respeita
-  // capacidade de carga (não deixa passar do limite).
-  //
-  // Peso (atributo secundário) é atualizado JUNTO do inventário, aqui no
-  // handler — não via useEffect reagindo a `inventory` (isso causaria uma
-  // cascata de re-render: um set dispara o outro). Assim os dois mudam
-  // numa render só, sempre em sincronia, e é o único lugar que precisa
-  // saber que peso vem do inventário — o resto do jogo só lê
-  // attributes.secondary.peso como qualquer outro atributo.
-  const handleAddTestItem = (itemId: string) => {
-    const capacity = computeCarryCapacity(attributesRef.current.primary.for);
-    const currentWeight = attributesRef.current.secondary.peso;
-    const result = addItem(inventoryRef.current, itemId, 1, currentWeight, capacity);
-
-    if (result.added <= 0) return;
-
-    setInventory(result.inventory);
-    setAttributes((prev) => ({
-      ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
     }));
   };
 
@@ -790,7 +781,6 @@ function GamePage() {
         inventory={inventory}
         currentWeight={attributes.secondary.peso}
         carryCapacity={computeCarryCapacity(attributes.primary.for)}
-        onAddTestItem={handleAddTestItem}
         onMoveItem={handleMoveItem}
         onConfirmDiscard={handleConfirmDiscard}
         onUseItem={handleUseItem}

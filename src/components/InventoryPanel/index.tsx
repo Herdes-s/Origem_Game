@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { Inventory } from "../../entities/items/itemTypes";
-import { getItemDefinition, ITEM_DEFINITIONS } from "../../entities/items/itemRegistry";
+import { getItemDefinition } from "../../entities/items/itemRegistry";
 import styles from "./InventoryPanel.module.scss";
 
 type Props = {
@@ -9,7 +9,6 @@ type Props = {
   inventory: Inventory;
   currentWeight: number;
   carryCapacity: number;
-  onAddTestItem: (itemId: string) => void;
   onMoveItem: (from: number, to: number) => void;
   onConfirmDiscard: (slotIndex: number) => void;
   onUseItem: (slotIndex: number) => void;
@@ -50,16 +49,14 @@ function resolveDropTarget(clientX: number, clientY: number): DropTarget {
 // Painel de inventário: 10 slots (item igual empilha, item diferente
 // ocupa slot próprio), barra de peso/capacidade (capacidade escala com
 // FOR — ver entities/items/weight.ts), arrastar pra mover/trocar/empilhar
-// entre slots, uma lixeira (com confirmação) que devolve o item pro
-// mundo, e uma fileira de botões de TESTE (temporária) pra popular o
-// inventário com itens que a coleta de verdade ainda não dropa.
+// entre slots, e uma lixeira (com confirmação) que devolve o item pro
+// mundo.
 function InventoryPanel({
   open,
   onClose,
   inventory,
   currentWeight,
   carryCapacity,
-  onAddTestItem,
   onMoveItem,
   onConfirmDiscard,
   onUseItem,
@@ -85,14 +82,6 @@ function InventoryPanel({
   // no pointerdown e precisa ler o valor MAIS RECENTE, não o que estava
   // em vigor quando ele foi criado (closure presa no state antigo).
   const dragRef = useRef<DragState>(null);
-
-  const clickAndBlur = (
-    e: React.MouseEvent<HTMLButtonElement>,
-    action: () => void,
-  ) => {
-    action();
-    e.currentTarget.blur();
-  };
 
   const weightPercent = Math.min(100, (currentWeight / carryCapacity) * 100);
   const isFull = currentWeight >= carryCapacity;
@@ -253,22 +242,6 @@ function InventoryPanel({
             className={[styles.trash, hoverTarget === "trash" ? styles.trash_hover : ""].join(" ")}
           >
             🗑 Arraste um item aqui pra descartar
-          </div>
-
-          <div className={styles.test_row}>
-            <small className={styles.test_label}>Itens de teste (temporário):</small>
-            <div className={styles.test_buttons}>
-              {Object.values(ITEM_DEFINITIONS).map((def) => (
-                <button
-                  key={def.id}
-                  type="button"
-                  className={styles.test_button}
-                  onClick={(e) => clickAndBlur(e, () => onAddTestItem(def.id))}
-                >
-                  +1 {def.name}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </div>
