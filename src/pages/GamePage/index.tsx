@@ -74,6 +74,15 @@ import type { ActiveQuest } from "../../entities/quests/questTypes";
 import { QUEST_POOL } from "../../entities/quests/questPool";
 import { computeGameTime } from "../../entities/time/gameTime";
 import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
+import DialoguePanel from "../../components/DialoguePanel";
+import { getFirstMeetingScript } from "../../data/dialogues";
+import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
+import {
+  createEmptyDialoguesSeen,
+  hasSeenDialogue,
+  markDialogueSeen,
+  type DialoguesSeen,
+} from "../../entities/dialogue/dialogueState";
 
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
 import { useGameLoop } from "./hooks/useGameLoop";
@@ -81,6 +90,16 @@ import { useGameClock } from "./hooks/useGameClock";
 import styles from "./GamePage.module.scss";
 
 const AUTOSAVE_INTERVAL_MS = 5000;
+
+// Rótulo do botão de interação DEPOIS do primeiro diálogo (ou pra NPCs
+// sem diálogo nenhum, como o mural) — "Falar" deixa de fazer sentido
+// nesse ponto, já que o player já conhece o NPC.
+const ROLE_ACTION_LABEL: Record<NpcRole, string> = {
+  pocoes: "🧪 Poções",
+  forja: "⚒️ Forjar",
+  guilda: "💰 Vender",
+  mural: "📜 Missões",
+};
 
 // GamePage monta o estado do jogo (tudo em refs, sem re-render a 60fps) e
 // pluga as duas peças que rodam em paralelo: o loop de update
@@ -279,6 +298,32 @@ function GamePage() {
   // painel serve pra qualquer NPC de loja (Loja de Poções, Forja...),
   // filtrando as receitas por isso (ver CraftPanel/index.tsx).
   const [craftShop, setCraftShop] = useState<NpcRole | null>(null);
+
+  // Quais NPCs já tiveram o primeiro diálogo visto — sobrevive ao save
+  // (ver entities/dialogue/dialogueState.ts). Ref-espelho só pra
+  // buildSnapshot ler sem closure velha, mesmo padrão de craftQueue.
+  const [dialoguesSeen, setDialoguesSeen] = useState<DialoguesSeen>(
+    savedGame?.dialoguesSeen ?? createEmptyDialoguesSeen(),
+  );
+  const dialoguesSeenRef = useRef<DialoguesSeen>(dialoguesSeen);
+
+  useEffect(() => {
+    dialoguesSeenRef.current = dialoguesSeen;
+  }, [dialoguesSeen]);
+
+  // Roteiro tocando agora (ou null) — enquanto não for null, nenhum
+  // outro painel de NPC pode abrir (ver botão de interação mais abaixo,
+  // que só aparece com craftShop === null && activeDialogue === null).
+  const [activeDialogue, setActiveDialogue] = useState<DialogueScript | null>(null);
+
+  const handleDialogueFinish = useCallback(() => {
+    setActiveDialogue((current) => {
+      if (current) {
+        setDialoguesSeen((prev) => markDialogueSeen(prev, current.npcId));
+      }
+      return null;
+    });
+  }, []);
   const handleNearbyPickupChange = useCallback((id: number | null) => {
     setNearbyPickupId(id);
   }, []);
@@ -370,7 +415,8 @@ function GamePage() {
     craftQueue: craftQueueRef.current,
     questBoard: questBoardRef.current,
     activeQuest: activeQuestRef.current,
-  }), [totalPlayedMsRef, questBoardRef, activeQuestRef]);
+    dialoguesSeen: dialoguesSeenRef.current,
+  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
@@ -793,15 +839,26 @@ function GamePage() {
         onAllocate={handleAllocate}
       />
 
-      {nearbyNpc !== null && craftShop === null && (
-        <button
-          className={styles.craft_reopen_button}
-          onClick={() => setCraftShop(nearbyNpc.role)}
-          type="button"
-        >
-          💬 Falar
-        </button>
+      {nearbyNpc !== null && craftShop === null && activeDialogue === null && (
+        hasSeenDialogue(dialoguesSeen, nearbyNpc.id) || getFirstMeetingScript(nearbyNpc.id) === null ? (
+          <button
+            className={styles.craft_reopen_button}
+            onClick={() => setCraftShop(nearbyNpc.role)}
+            type="button"
+          >
+            {ROLE_ACTION_LABEL[nearbyNpc.role]}
+          </button>
+        ) : (
+          <button
+            className={styles.craft_reopen_button}
+            onClick={() => setActiveDialogue(getFirstMeetingScript(nearbyNpc.id))}
+            type="button"
+          >
+            💬 Falar
+          </button>
+        )
       )}
+      <DialoguePanel script={activeDialogue} onFinish={handleDialogueFinish} />
       {craftShop === "guilda" ? (
         <SellPanel
           open={craftShop !== null}

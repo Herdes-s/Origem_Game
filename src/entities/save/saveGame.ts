@@ -6,6 +6,7 @@ import type { WorldEvents } from "../world/worldEvents";
 import type { CraftOrder } from "../items/crafting/craftQueue";
 import type { QuestBoard } from "../quests/questBoard";
 import type { ActiveQuest } from "../quests/questTypes";
+import type { DialoguesSeen } from "../dialogue/dialogueState";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -37,6 +38,10 @@ export type SaveData = {
   // GamePage sorteia um quadro novo na hora.
   questBoard?: QuestBoard;
   activeQuest?: ActiveQuest | null;
+  // Opcional: saves de antes do sistema de diálogo existir viram {}
+  // (nenhum NPC visto ainda — mostra o primeiro encontro de todos de
+  // novo). Ver entities/dialogue/dialogueState.ts.
+  dialoguesSeen?: DialoguesSeen;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

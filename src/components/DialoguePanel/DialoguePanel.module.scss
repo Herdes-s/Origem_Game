@@ -1,0 +1,72 @@
+// Mesma "linguagem" visual dos outros painéis de NPC (fundo escuro,
+// borda #475569, fonte monospace), mas ancorado embaixo — caixa de
+// diálogo clássica, não modal centralizado — pra não tampar o
+// personagem/cena enquanto fala.
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45; // acima do craft_reopen_button/collect_button do GamePage
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  padding: 0 0 24px;
+  cursor: pointer;
+}
+
+.box {
+  width: min(560px, 92vw);
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  color: #e2e8f0;
+  font-family: monospace;
+  cursor: default;
+}
+
+.box_npc {
+  border-color: #475569;
+}
+
+.box_player {
+  border-color: #38bdf8;
+}
+
+.speaker {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.box_npc .speaker {
+  color: #facc15;
+}
+
+.box_player .speaker {
+  color: #38bdf8;
+}
+
+.text {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.advance_button {
+  margin-left: auto;
+  display: block;
+
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #64748b;
+  background: rgba(30, 41, 59, 0.8);
+  color: #e2e8f0;
+  font: bold 12px monospace;
+  cursor: pointer;
+}
