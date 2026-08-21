@@ -1,0 +1,106 @@
+.card {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20; // acima do canvas do jogo, abaixo dos painéis modais (45+)
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  width: 190px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: rgba(15, 23, 42, 0.72);
+
+  font-family: monospace;
+  pointer-events: none; // não bloqueia clique no jogo por baixo
+}
+
+.top_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Retrato = 1 frame (64x64) recortado do spritesheet de idle do player
+// (mesmo arquivo usado no jogo, frame parado voltado pra baixo — 1º
+// frame da 1ª linha). image-rendering pixelated mantém o visual
+// pixel-art nítido mesmo ampliado/reduzido.
+.portrait {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #64748b;
+  background-color: #1e293b;
+  background-image: url("/assets/sprites/player/player_idle.png");
+  background-position: 6% 0;
+  background-size: 256px 256px; // sheet inteira (4 frames x 4 direções, 64px cada)
+  image-rendering: pixelated;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0; // permite o nome truncar em vez de estourar o card
+}
+
+.name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: bold;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.level {
+  margin: 0;
+  font-size: 11px;
+  color: #facc15;
+}
+
+.bar_track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  overflow: hidden;
+}
+
+.bar_fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.15s ease-out;
+}
+
+.hp_fill_high {
+  background: #22c55e;
+}
+
+.hp_fill_mid {
+  background: #eab308;
+}
+
+.hp_fill_low {
+  background: #ef4444;
+}
+
+.bar_label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  text-align: center;
+  line-height: 14px;
+  font-size: 10px;
+  color: #e2e8f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}

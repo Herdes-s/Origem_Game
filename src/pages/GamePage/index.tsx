@@ -74,6 +74,7 @@ import type { ActiveQuest } from "../../entities/quests/questTypes";
 import { QUEST_POOL } from "../../entities/quests/questPool";
 import { computeGameTime } from "../../entities/time/gameTime";
 import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
+import PlayerHud from "../../components/PlayerHud";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getFirstMeetingScript } from "../../data/dialogues";
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
@@ -188,6 +189,30 @@ function GamePage() {
   useEffect(() => {
     hudRef.current.moedas = moedas;
   }, [moedas]);
+
+  // hp/hpMax vivem só em hudRef (atualizados a 60fps dentro do game
+  // loop, sem passar por React state — ver useGameLoop) porque o canvas
+  // lia direto do ref. O PlayerHud (DOM, canto sup. esquerdo) precisa de
+  // state pra re-renderizar, mas não em 60fps — um polling leve (mesmo
+  // espírito do useGameClock) já deixa a barra visualmente responsiva
+  // sem re-renderizar a árvore inteira a cada frame do jogo.
+  const [hpDisplay, setHpDisplay] = useState({ hp: savedGame?.hp ?? startingHpMax, hpMax: startingHpMax });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHpDisplay((prev) => {
+        const { hp, hpMax } = hudRef.current;
+        if (prev.hp === hp && prev.hpMax === hpMax) return prev;
+        return { hp, hpMax };
+      });
+    }, 150);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Placeholder até a ficha de personagem existir (parte futura da
+  // v0.4) — quando o player puder digitar o nome na Hya, isso passa a
+  // vir do estado de identidade salvo, não mais fixo aqui.
+  const playerDisplayName = "Aventureiro";
 
   // Valor inicial de worldEvents — variável comum, NÃO ref, usada só pra
   // semear os refs abaixo (enemiesRef, resourceNodesRef, worldEventsRef).
@@ -802,6 +827,12 @@ function GamePage() {
         onRespawn={handleRespawn}
       />
       <ControlGame keysRef={keysRef} />
+      <PlayerHud
+        name={playerDisplayName}
+        level={progress.level}
+        hp={Math.round(hpDisplay.hp)}
+        hpMax={Math.round(hpDisplay.hpMax)}
+      />
       {!isHarvesting && (
         nearbyPickupId !== null ? (
           <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
