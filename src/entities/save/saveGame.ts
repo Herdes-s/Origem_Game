@@ -7,6 +7,7 @@ import type { CraftOrder } from "../items/crafting/craftQueue";
 import type { QuestBoard } from "../quests/questBoard";
 import type { ActiveQuest } from "../quests/questTypes";
 import type { DialoguesSeen } from "../dialogue/dialogueState";
+import type { PlayerIdentity } from "../player/playerIdentity";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -42,6 +43,9 @@ export type SaveData = {
   // (nenhum NPC visto ainda — mostra o primeiro encontro de todos de
   // novo). Ver entities/dialogue/dialogueState.ts.
   dialoguesSeen?: DialoguesSeen;
+  // Opcional: saves de antes da ficha existir viram undefined → GamePage
+  // cai no DEFAULT_IDENTITY (nome vazio, mostra "Aventureiro" no HUD).
+  identity?: PlayerIdentity;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

@@ -7,6 +7,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  align-items: stretch;
 
   width: 190px;
   padding: 8px;
@@ -15,7 +16,16 @@
   background: rgba(15, 23, 42, 0.72);
 
   font-family: monospace;
-  pointer-events: none; // não bloqueia clique no jogo por baixo
+  cursor: pointer;
+
+  // Card virou um <button> real (pra abrir a ficha) — reseta o visual
+  // padrão de botão nativo, mantém só a caixa que já tinha.
+  text-align: left;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: #94a3b8;
+  }
 }
 
 .top_row {

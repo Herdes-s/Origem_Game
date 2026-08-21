@@ -75,6 +75,8 @@ import { QUEST_POOL } from "../../entities/quests/questPool";
 import { computeGameTime } from "../../entities/time/gameTime";
 import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
 import PlayerHud from "../../components/PlayerHud";
+import IdentityPanel from "../../components/IdentityPanel";
+import { DEFAULT_IDENTITY, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getFirstMeetingScript } from "../../data/dialogues";
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
@@ -209,10 +211,13 @@ function GamePage() {
     return () => clearInterval(interval);
   }, []);
 
-  // Placeholder até a ficha de personagem existir (parte futura da
-  // v0.4) — quando o player puder digitar o nome na Hya, isso passa a
-  // vir do estado de identidade salvo, não mais fixo aqui.
-  const playerDisplayName = "Aventureiro";
+  // Ficha do aventureiro (Nome/Idade digitáveis, Raça/Classe fixos por
+  // enquanto) — ver entities/player/playerIdentity.ts. Sobrevive ao save
+  // igual dialoguesSeen: state pra IdentityPanel reagir, sem ref-espelho
+  // porque não é lido a 60fps em lugar nenhum.
+  const [identity, setIdentity] = useState<PlayerIdentity>(savedGame?.identity ?? DEFAULT_IDENTITY);
+
+  const playerDisplayName = identity.nome.trim().length > 0 ? identity.nome : "Aventureiro";
 
   // Valor inicial de worldEvents — variável comum, NÃO ref, usada só pra
   // semear os refs abaixo (enemiesRef, resourceNodesRef, worldEventsRef).
@@ -309,7 +314,7 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | null>(null);
+  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | null>(null);
   // NPC mais próxima agora (ou null) — mesmo padrão do nearbyPickupId,
   // só que quem ouve decide o que abrir de acordo com o `role` dela.
   const [nearbyNpc, setNearbyNpc] = useState<NpcConfig | null>(null);
@@ -441,7 +446,8 @@ function GamePage() {
     questBoard: questBoardRef.current,
     activeQuest: activeQuestRef.current,
     dialoguesSeen: dialoguesSeenRef.current,
-  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef]);
+    identity,
+  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
@@ -832,6 +838,7 @@ function GamePage() {
         level={progress.level}
         hp={Math.round(hpDisplay.hp)}
         hpMax={Math.round(hpDisplay.hpMax)}
+        onClick={() => setActivePanel("identity")}
       />
       {!isHarvesting && (
         nearbyPickupId !== null ? (
@@ -868,6 +875,13 @@ function GamePage() {
         attributes={attributes}
         progress={progress}
         onAllocate={handleAllocate}
+      />
+      <IdentityPanel
+        open={activePanel === "identity"}
+        onClose={() => setActivePanel(null)}
+        identity={identity}
+        progress={progress}
+        onSave={setIdentity}
       />
 
       {nearbyNpc !== null && craftShop === null && activeDialogue === null && (
