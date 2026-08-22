@@ -75,6 +75,8 @@ import { QUEST_POOL } from "../../entities/quests/questPool";
 import { computeGameTime } from "../../entities/time/gameTime";
 import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
 import PlayerHud from "../../components/PlayerHud";
+import QuestTracker from "../../components/QuestTracker";
+import QuestDetailPanel from "../../components/QuestDetailPanel";
 import IdentityPanel from "../../components/IdentityPanel";
 import { DEFAULT_IDENTITY, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
@@ -314,7 +316,7 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | null>(null);
+  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | null>(null);
   // NPC mais próxima agora (ou null) — mesmo padrão do nearbyPickupId,
   // só que quem ouve decide o que abrir de acordo com o `role` dela.
   const [nearbyNpc, setNearbyNpc] = useState<NpcConfig | null>(null);
@@ -732,6 +734,8 @@ function GamePage() {
     setActiveQuest({
       questId: quest.id,
       title: quest.title,
+      description: quest.description,
+      difficulty: quest.difficulty,
       targetRace: quest.targetRace,
       targetCount: quest.targetCount,
       progress: 0,
@@ -875,6 +879,13 @@ function GamePage() {
         attributes={attributes}
         progress={progress}
         onAllocate={handleAllocate}
+      />
+      <QuestTracker quest={activeQuest} onOpenDetail={() => setActivePanel("questDetail")} />
+      <QuestDetailPanel
+        open={activePanel === "questDetail"}
+        onClose={() => setActivePanel(null)}
+        quest={activeQuest}
+        onTurnInQuest={handleTurnInQuest}
       />
       <IdentityPanel
         open={activePanel === "identity"}

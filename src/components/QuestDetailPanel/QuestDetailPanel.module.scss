@@ -1,0 +1,94 @@
+// Mesma base visual do IdentityPanel.module.scss (backdrop/panel/close_button)
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.panel {
+  position: relative;
+  width: min(360px, 92vw);
+
+  padding: 44px 20px 20px;
+  border-radius: 14px;
+  border: 1px solid #475569;
+  background: #0f172a;
+
+  color: #e2e8f0;
+  font-family: monospace;
+}
+
+.close_button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #475569;
+  background: rgba(30, 41, 59, 0.8);
+  color: #e2e8f0;
+  font: bold 12px monospace;
+  cursor: pointer;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #fde68a;
+}
+
+.difficulty {
+  margin: 0 0 14px;
+  font-size: 12px;
+}
+
+.description {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.stat_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(71, 85, 105, 0.4);
+
+  strong {
+    font-size: 13px;
+  }
+}
+
+.label {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.action_button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #22c55e;
+  background: #166534;
+  color: #dcfce7;
+  font: bold 12px monospace;
+  cursor: pointer;
+
+  &:disabled {
+    border-color: #64748b;
+    background: #1e293b;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+}

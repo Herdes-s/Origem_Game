@@ -22,10 +22,14 @@ export type QuestDefinition = {
 // craftQueue.ts: autocontida, não depende de reconsultar o pool depois,
 // então mudar uma QuestDefinition no futuro não afeta missão já aceita).
 // `progress` avança a cada kill do `targetRace` — ver
-// entities/player/playerMovement.ts.
+// entities/player/playerMovement.ts. `description`/`difficulty` só
+// existem aqui pra alimentar o QuestDetailPanel (ver components/) — o
+// mural em si (QuestBoardPanel) não precisa deles.
 export type ActiveQuest = {
   questId: string;
   title: string;
+  description: string;
+  difficulty: QuestDifficulty;
   targetRace: EnemyRace;
   targetCount: number;
   progress: number;
