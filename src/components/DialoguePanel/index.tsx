@@ -1,27 +1,37 @@
 import { useState } from "react";
-import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
+import type { DialogueScript, DialogueStep } from "../../entities/dialogue/dialogueTypes";
+import type { PlayerIdentity } from "../../entities/player/playerIdentity";
 import styles from "./DialoguePanel.module.scss";
 
 type Props = {
   script: DialogueScript | null;
+  identity: PlayerIdentity;
+  onSaveIdentity: (identity: PlayerIdentity) => void;
   onFinish: () => void;
 };
 
-// Toca um DialogueScript linha a linha — clique (ou tecla, via
-// tabIndex/onKeyDown) avança pra próxima fala. Chegar na última linha
-// e clicar de novo chama onFinish (fecha o painel e, do lado de fora
-// em GamePage, é isso que decide o que abrir a seguir — ver comentário
-// lá). Sem ramificação: quem fala já vem fixo no roteiro (ver
-// dialogueTypes.ts), então esse componente só sabe "avançar".
-function DialoguePanel({ script, onFinish }: Props) {
+const MAX_NOME_LENGTH = 18;
+const MAX_IDADE_LENGTH = 3;
+
+// Toca um DialogueScript passo a passo. Dois tipos de passo (ver
+// dialogueTypes.ts):
+// - "line": clique/toque em qualquer lugar (backdrop ou botão) avança.
+// - "character_creation": só usado no roteiro da Hya — pausa o avanço
+//   automático e mostra Nome/Idade digitáveis; só avança depois de
+//   "Confirmar" (precisa de nome preenchido).
+// Chegar no último passo e avançar chama onFinish (fecha o painel — o
+// que abre a seguir é decisão de GamePage, não daqui).
+function DialoguePanel({ script, identity, onSaveIdentity, onFinish }: Props) {
   const [lineIndex, setLineIndex] = useState(0);
+  const [draftNome, setDraftNome] = useState("");
+  const [draftIdade, setDraftIdade] = useState("");
 
   if (!script) return null;
 
-  const line = script.lines[lineIndex];
+  const step: DialogueStep = script.lines[lineIndex];
   const isLast = lineIndex >= script.lines.length - 1;
 
-  const handleAdvance = () => {
+  const advanceStep = () => {
     if (isLast) {
       onFinish();
       setLineIndex(0); // reseta pra próxima vez que esse painel abrir com outro script
@@ -30,17 +40,68 @@ function DialoguePanel({ script, onFinish }: Props) {
     setLineIndex((i) => i + 1);
   };
 
-  const speakerName = line.speaker === "npc" ? script.npcDisplayName : "Você";
+  if (step.kind === "character_creation") {
+    const canConfirm = draftNome.trim().length > 0;
+
+    const handleConfirm = () => {
+      if (!canConfirm) return;
+      onSaveIdentity({
+        ...identity,
+        nome: draftNome.trim(),
+        idade: draftIdade.trim() || identity.idade,
+      });
+      setDraftNome("");
+      setDraftIdade("");
+      advanceStep();
+    };
+
+    return (
+      <div className={styles.backdrop}>
+        <div className={styles.box} onClick={(e) => e.stopPropagation()}>
+          <p className={styles.speaker}>{script.npcDisplayName}</p>
+          <p className={styles.text}>*a bola pede seu nome e sua idade pra terminar a ficha*</p>
+
+          <div className={styles.form_row}>
+            <input
+              className={styles.form_input}
+              value={draftNome}
+              onChange={(e) => setDraftNome(e.target.value.slice(0, MAX_NOME_LENGTH))}
+              placeholder="Seu nome"
+              autoFocus
+            />
+            <input
+              className={styles.form_input}
+              value={draftIdade}
+              onChange={(e) => setDraftIdade(e.target.value.replace(/\D/g, "").slice(0, MAX_IDADE_LENGTH))}
+              placeholder="Idade"
+              inputMode="numeric"
+            />
+          </div>
+
+          <button
+            className={styles.advance_button}
+            onClick={handleConfirm}
+            type="button"
+            disabled={!canConfirm}
+          >
+            Confirmar ▸
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const speakerName = step.speaker === "npc" ? script.npcDisplayName : "Você";
 
   return (
-    <div className={styles.backdrop} onClick={handleAdvance}>
+    <div className={styles.backdrop} onClick={advanceStep}>
       <div
-        className={`${styles.box} ${line.speaker === "player" ? styles.box_player : styles.box_npc}`}
+        className={`${styles.box} ${step.speaker === "player" ? styles.box_player : styles.box_npc}`}
         onClick={(e) => e.stopPropagation()}
       >
         <p className={styles.speaker}>{speakerName}</p>
-        <p className={styles.text}>{line.text}</p>
-        <button className={styles.advance_button} onClick={handleAdvance} type="button">
+        <p className={styles.text}>{step.text}</p>
+        <button className={styles.advance_button} onClick={advanceStep} type="button">
           {isLast ? "Encerrar ▸" : "Continuar ▸"}
         </button>
       </div>

@@ -1,10 +1,10 @@
-import { npcLine, playerLine, type DialogueScript } from "../../entities/dialogue/dialogueTypes";
+import { npcLine, playerLine, characterCreationStep, type DialogueScript } from "../../entities/dialogue/dialogueTypes";
 
 // Primeiro encontro com Hya (id do NPC: "recepcionista_guilda") — fiel
-// ao documento enviado. NOTA: o trecho da "ficha do aventureiro" (bola
-// de cristal + Nome/Idade/Raça/Nível/Classe) ainda está como texto
-// puro aqui — vira um passo interativo de criação de personagem numa
-// parte futura, sem mudar a estrutura desse roteiro.
+// ao documento enviado. O trecho da "ficha do aventureiro" (bola de
+// cristal + Nome/Idade/Raça/Nível/Classe) vira um passo interativo
+// (characterCreationStep) no meio do roteiro — ver DialoguePanel pra
+// como isso é renderizado.
 export const HYA_FIRST_MEETING: DialogueScript = {
   npcId: "recepcionista_guilda",
   npcDisplayName: "Hya",
@@ -36,7 +36,7 @@ export const HYA_FIRST_MEETING: DialogueScript = {
     playerLine("Eu devo me lembrar em algum momento."),
     npcLine("Ok, não se esforce demais, querido aventureiro."),
     npcLine("Na verdade preciso saber mais sobre você para terminar sua ficha de aventureiro."),
-    npcLine("Nome. Idade. Raça. Nível. Classe."),
+    characterCreationStep(),
     npcLine("Pronto, obrigado por esperar. Aqui está sua identificação de aventureiro."),
     playerLine("Obrigado, mas não eram 2 testes?"),
     npcLine("Era sim. Na verdade o segundo teste era para ver sua força, mas como pode ver, não temos nenhum aventureiro ativo nessa vila atualmente."),

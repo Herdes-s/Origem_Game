@@ -903,7 +903,12 @@ function GamePage() {
           </button>
         )
       )}
-      <DialoguePanel script={activeDialogue} onFinish={handleDialogueFinish} />
+      <DialoguePanel
+        script={activeDialogue}
+        identity={identity}
+        onSaveIdentity={setIdentity}
+        onFinish={handleDialogueFinish}
+      />
       {craftShop === "guilda" ? (
         <SellPanel
           open={craftShop !== null}

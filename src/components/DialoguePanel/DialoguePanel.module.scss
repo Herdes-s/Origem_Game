@@ -69,4 +69,31 @@
   color: #e2e8f0;
   font: bold 12px monospace;
   cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.form_row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.form_input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+  font: 13px monospace;
+
+  &:focus {
+    outline: none;
+    border-color: #38bdf8;
+  }
 }
