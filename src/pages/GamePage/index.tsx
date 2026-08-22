@@ -78,9 +78,10 @@ import PlayerHud from "../../components/PlayerHud";
 import QuestTracker from "../../components/QuestTracker";
 import QuestDetailPanel from "../../components/QuestDetailPanel";
 import IdentityPanel from "../../components/IdentityPanel";
-import { DEFAULT_IDENTITY, type PlayerIdentity } from "../../entities/player/playerIdentity";
+import { DEFAULT_IDENTITY, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
-import { getFirstMeetingScript } from "../../data/dialogues";
+import { getDialogueScript } from "../../data/dialogues";
+import { npcLine } from "../../entities/dialogue/dialogueTypes";
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
 import {
   createEmptyDialoguesSeen,
@@ -105,6 +106,12 @@ const ROLE_ACTION_LABEL: Record<NpcRole, string> = {
   guilda: "💰 Vender",
   mural: "📜 Missões",
 };
+
+// Craft/venda ficam bloqueados na cidade inteira até o player virar
+// aventureiro VERIFICADO (rank F) — ver playerIdentity.ts. O mural
+// nunca é bloqueado: é justamente cumprindo as missões de lá que o
+// player consegue o rank.
+const ROLES_REQUIRING_RANK: NpcRole[] = ["pocoes", "forja", "guilda"];
 
 // GamePage monta o estado do jogo (tudo em refs, sem re-render a 60fps) e
 // pluga as duas peças que rodam em paralelo: o loop de update
@@ -217,7 +224,13 @@ function GamePage() {
   // enquanto) — ver entities/player/playerIdentity.ts. Sobrevive ao save
   // igual dialoguesSeen: state pra IdentityPanel reagir, sem ref-espelho
   // porque não é lido a 60fps em lugar nenhum.
-  const [identity, setIdentity] = useState<PlayerIdentity>(savedGame?.identity ?? DEFAULT_IDENTITY);
+  //
+  // Merge com DEFAULT_IDENTITY (não só `?? DEFAULT_IDENTITY`) porque
+  // saves salvos ANTES de rank/questsCompletedTowardRank existirem têm
+  // um objeto `identity` sem esses dois campos — sem o merge, eles
+  // ficariam `undefined`, e `identity.rank !== null` (isVerifiedAdventurer)
+  // acertaria errado (undefined !== null é true).
+  const [identity, setIdentity] = useState<PlayerIdentity>({ ...DEFAULT_IDENTITY, ...savedGame?.identity });
 
   const playerDisplayName = identity.nome.trim().length > 0 ? identity.nome : "Aventureiro";
 
@@ -352,6 +365,9 @@ function GamePage() {
     setActiveDialogue((current) => {
       if (current) {
         setDialoguesSeen((prev) => markDialogueSeen(prev, current.npcId));
+        if (current.onCompleteEffect === "grant_rank_f") {
+          setIdentity((prev) => ({ ...prev, rank: "F" }));
+        }
       }
       return null;
     });
@@ -752,6 +768,9 @@ function GamePage() {
 
     setMoedas((prev) => prev + quest.reward);
     setActiveQuest(null);
+    setIdentity((prev) =>
+      prev.rank === null ? { ...prev, questsCompletedTowardRank: prev.questsCompletedTowardRank + 1 } : prev,
+    );
   };
 
   // Consumir um item com efeito (botão "Usar" no InventoryPanel) — só
@@ -816,6 +835,35 @@ function GamePage() {
     };
     gameStateRef.current = "playing";
     saveGame(buildSnapshot());
+  };
+
+  // Diálogo (se algum) a mostrar ao interagir com o NPC mais próximo
+  // agora — primeiro encontro, cena de rank up da Hya, ou null (nenhum
+  // pendente, botão mostra a ação normal do papel do NPC). Ver
+  // data/dialogues/index.ts pra regra completa.
+  const pendingDialogueScript = nearbyNpc ? getDialogueScript(nearbyNpc.id, hasSeenDialogue(dialoguesSeen, nearbyNpc.id), identity) : null;
+
+  const handleInteractionButtonClick = () => {
+    if (!nearbyNpc) return;
+
+    if (pendingDialogueScript) {
+      setActiveDialogue(pendingDialogueScript);
+      return;
+    }
+
+    // Craft/venda ficam bloqueados até virar aventureiro verificado
+    // (rank F) — ver playerIdentity.ts. Mostra uma fala curta de
+    // recusa em vez de abrir o painel.
+    if (ROLES_REQUIRING_RANK.includes(nearbyNpc.role) && !isVerifiedAdventurer(identity)) {
+      setActiveDialogue({
+        npcId: nearbyNpc.id,
+        npcDisplayName: nearbyNpc.name,
+        lines: [npcLine("Não posso aceitar seu pedido, vire um aventureiro verificado primeiro.")],
+      });
+      return;
+    }
+
+    setCraftShop(nearbyNpc.role);
   };
 
   return (
@@ -896,23 +944,9 @@ function GamePage() {
       />
 
       {nearbyNpc !== null && craftShop === null && activeDialogue === null && (
-        hasSeenDialogue(dialoguesSeen, nearbyNpc.id) || getFirstMeetingScript(nearbyNpc.id) === null ? (
-          <button
-            className={styles.craft_reopen_button}
-            onClick={() => setCraftShop(nearbyNpc.role)}
-            type="button"
-          >
-            {ROLE_ACTION_LABEL[nearbyNpc.role]}
-          </button>
-        ) : (
-          <button
-            className={styles.craft_reopen_button}
-            onClick={() => setActiveDialogue(getFirstMeetingScript(nearbyNpc.id))}
-            type="button"
-          >
-            💬 Falar
-          </button>
-        )
+        <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
+          {pendingDialogueScript ? "💬 Falar" : ROLE_ACTION_LABEL[nearbyNpc.role]}
+        </button>
       )}
       <DialoguePanel
         script={activeDialogue}

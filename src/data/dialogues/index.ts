@@ -1,22 +1,35 @@
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
+import { isReadyForRankUp, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import { ARLY_FIRST_MEETING } from "./arly";
 import { BELY_FIRST_MEETING } from "./bely";
-import { HYA_FIRST_MEETING } from "./hya";
+import { HYA_FIRST_MEETING, HYA_RANK_UP } from "./hya";
 
-// Mapa id do NPC → roteiro do primeiro encontro. Só existe "primeiro
-// encontro" por enquanto — depois que o save marca aquele NPC como já
-// visto (ver entities/dialogue/dialogueState.ts), o player não vê mais
-// diálogo nenhum, vai direto pro craft/venda. Quando existir um roteiro
-// "de volta" (não previsto ainda), essa função troca de assinatura pra
-// receber também um `seen: boolean` e escolher qual dos dois devolver.
+// Mapa id do NPC → roteiro do primeiro encontro.
 const FIRST_MEETING_SCRIPTS: Record<string, DialogueScript> = {
   ferreiro: ARLY_FIRST_MEETING,
   vendedora_pocoes: BELY_FIRST_MEETING,
   recepcionista_guilda: HYA_FIRST_MEETING,
 };
 
-// null pra NPCs sem roteiro (ex: "mural_missoes", que é um objeto, não
-// uma pessoa — não faz sentido ter diálogo).
-export function getFirstMeetingScript(npcId: string): DialogueScript | null {
-  return FIRST_MEETING_SCRIPTS[npcId] ?? null;
+// Decide qual roteiro (se algum) tocar ao interagir com um NPC:
+// 1. Nunca viu esse NPC → primeiro encontro.
+// 2. Já viu, é a Hya, e o player já fez a ficha + entregou as 5
+//    missões, mas ainda não tem rank → cena de virar aventureiro
+//    verificado (ver playerIdentity.ts → isReadyForRankUp).
+// 3. Qualquer outro caso → null (sem diálogo; GamePage decide se abre
+//    o painel funcional direto ou bloqueia por falta de rank).
+export function getDialogueScript(
+  npcId: string,
+  seenFirstMeeting: boolean,
+  identity: PlayerIdentity,
+): DialogueScript | null {
+  if (!seenFirstMeeting) {
+    return FIRST_MEETING_SCRIPTS[npcId] ?? null;
+  }
+
+  if (npcId === "recepcionista_guilda" && isReadyForRankUp(identity)) {
+    return HYA_RANK_UP;
+  }
+
+  return null;
 }

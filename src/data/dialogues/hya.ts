@@ -45,3 +45,23 @@ export const HYA_FIRST_MEETING: DialogueScript = {
     playerLine("Ok, vou dar o meu melhor."),
   ],
 };
+
+// 2ª cena com a Hya — só toca depois que o player já fez a ficha E já
+// entregou as 5 missões pedidas (ver playerIdentity.ts →
+// isReadyForRankUp). Termina com onCompleteEffect: "grant_rank_f", que
+// é o que de fato desbloqueia craft/venda na cidade inteira (ver
+// GamePage → handleInteractionButtonClick).
+export const HYA_RANK_UP: DialogueScript = {
+  npcId: "recepcionista_guilda",
+  npcDisplayName: "Hya",
+  onCompleteEffect: "grant_rank_f",
+  lines: [
+    npcLine("Voltou! Deixa eu ver aqui..."),
+    npcLine("5 missões cumpridas, exatamente como eu pedi."),
+    playerLine("Então já posso ser um aventureiro de verdade?"),
+    npcLine("Pode sim. Sua identidade agora tem classificação — rank F."),
+    npcLine("Não é muito, mas é um começo. Com isso, a Bely e o Arly já vão poder negociar com você."),
+    playerLine("Obrigado, Hya. Vou continuar me esforçando."),
+    npcLine("Vá com cuidado por aí. Essa vila já perdeu gente demais."),
+  ],
+};

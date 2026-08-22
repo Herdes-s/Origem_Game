@@ -27,6 +27,10 @@ export type DialogueScript = {
   npcId: string; // bate com NpcConfig.id — é a chave usada em dialogueState.ts
   npcDisplayName: string; // nome mostrado no balão (ex: "Arly", não "Ferreiro")
   lines: DialogueStep[];
+  // Efeito de sistema disparado quando esse script TERMINA (ver
+  // GamePage → handleDialogueFinish). Só existe "grant_rank_f" por
+  // enquanto (cena de virar aventureiro verificado da Hya).
+  onCompleteEffect?: "grant_rank_f";
 };
 
 // Atalho pra montar uma DialogueLine sem repetir `kind: "line"` toda

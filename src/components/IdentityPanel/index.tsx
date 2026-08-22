@@ -93,6 +93,11 @@ function IdentityPanel({ open, onClose, identity, progress, onSave }: Props) {
           <strong>{identity.classe}</strong>
         </div>
 
+        <div className={styles.readonly_row}>
+          <span className={styles.label}>Rank</span>
+          <strong>{identity.rank ?? "Não verificado"}</strong>
+        </div>
+
         <button className={styles.save_button} onClick={handleSave} type="button">
           Salvar
         </button>
