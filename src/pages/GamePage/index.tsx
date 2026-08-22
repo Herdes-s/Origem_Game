@@ -77,6 +77,8 @@ import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder 
 import PlayerHud from "../../components/PlayerHud";
 import QuestTracker from "../../components/QuestTracker";
 import QuestDetailPanel from "../../components/QuestDetailPanel";
+import TutorialOverlay from "../../components/TutorialOverlay";
+import { TUTORIAL_STEPS } from "../../entities/tutorial/tutorialSteps";
 import IdentityPanel from "../../components/IdentityPanel";
 import { DEFAULT_IDENTITY, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
@@ -234,6 +236,67 @@ function GamePage() {
 
   const playerDisplayName = identity.nome.trim().length > 0 ? identity.nome : "Aventureiro";
 
+  // Mini tutorial — só toca em jogo NOVO. `savedGame` existindo já basta
+  // pra pular (mesmo save de antes do tutorial existir, sem o campo
+  // `tutorialDone`, também pula — não faz sentido forçar quem já jogava).
+  const [tutorialDone, setTutorialDone] = useState<boolean>(() =>
+    savedGame ? (savedGame.tutorialDone ?? true) : false,
+  );
+  const [tutorialStepIndex, setTutorialStepIndex] = useState(0);
+  // Fica true assim que a ação pedida pelo passo atual (mover/atacar) é
+  // detectada via polling de keysRef (ver useEffect logo abaixo). Reseta
+  // a cada avanço de passo.
+  const [tutorialActionDetected, setTutorialActionDetected] = useState(false);
+  // Quantos itens o inventário tinha quando o passo "collect" começou —
+  // comparado contra inventoryRef.current a cada poll pra saber se o
+  // player coletou algo novo.
+  const tutorialCollectBaselineRef = useRef<number | null>(null);
+
+  const tutorialCurrentStep = tutorialDone ? null : TUTORIAL_STEPS[tutorialStepIndex] ?? null;
+
+  useEffect(() => {
+    if (tutorialDone || tutorialActionDetected) return;
+    const check = tutorialCurrentStep?.check;
+    if (check !== "move" && check !== "attack" && check !== "collect") return;
+
+    if (check === "collect" && tutorialCollectBaselineRef.current === null) {
+      tutorialCollectBaselineRef.current = inventoryRef.current.filter((s) => s !== null).length;
+    }
+
+    const interval = setInterval(() => {
+      if (check === "move") {
+        const keys = keysRef.current;
+        const moved = keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || keys.w || keys.a || keys.s || keys.d;
+        if (moved) setTutorialActionDetected(true);
+      } else if (check === "attack") {
+        if (keysRef.current[" "]) setTutorialActionDetected(true);
+      } else if (check === "collect") {
+        const count = inventoryRef.current.filter((s) => s !== null).length;
+        if (tutorialCollectBaselineRef.current !== null && count > tutorialCollectBaselineRef.current) {
+          setTutorialActionDetected(true);
+        }
+      }
+    }, 200);
+
+    return () => clearInterval(interval);
+  }, [tutorialDone, tutorialActionDetected, tutorialCurrentStep, keysRef, inventoryRef]);
+
+  const handleTutorialAdvance = () => {
+    const isLast = tutorialStepIndex >= TUTORIAL_STEPS.length - 1;
+    if (isLast) {
+      setTutorialDone(true);
+      return;
+    }
+    setTutorialStepIndex((i) => i + 1);
+    setTutorialActionDetected(false);
+    tutorialCollectBaselineRef.current = null;
+  };
+
+  const handleTutorialSkip = () => {
+    setTutorialDone(true);
+  };
+
+
   // Valor inicial de worldEvents — variável comum, NÃO ref, usada só pra
   // semear os refs abaixo (enemiesRef, resourceNodesRef, worldEventsRef).
   // Ler `.current` de OUTRO ref durante o render é proibido pelo
@@ -330,6 +393,21 @@ function GamePage() {
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
   const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | null>(null);
+
+  // "inventory" (mini tutorial) é detectado direto aqui, já que
+  // activePanel é state real — "move"/"attack"/"collect" precisam de
+  // polling porque vivem em refs (ver useEffect logo acima, junto do
+  // resto do state do tutorial). Ajuste de state durante o render (não
+  // useEffect): mesmo padrão do IdentityPanel, evita o re-render em
+  // cascata de um efeito chamando setState só pra sincronizar com uma
+  // mudança de state/prop.
+  const [prevActivePanel, setPrevActivePanel] = useState(activePanel);
+  if (activePanel !== prevActivePanel) {
+    setPrevActivePanel(activePanel);
+    if (!tutorialDone && tutorialCurrentStep?.check === "inventory" && activePanel === "inventory") {
+      setTutorialActionDetected(true);
+    }
+  }
   // NPC mais próxima agora (ou null) — mesmo padrão do nearbyPickupId,
   // só que quem ouve decide o que abrir de acordo com o `role` dela.
   const [nearbyNpc, setNearbyNpc] = useState<NpcConfig | null>(null);
@@ -465,7 +543,8 @@ function GamePage() {
     activeQuest: activeQuestRef.current,
     dialoguesSeen: dialoguesSeenRef.current,
     identity,
-  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity]);
+    tutorialDone,
+  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
@@ -885,6 +964,16 @@ function GamePage() {
         onRespawn={handleRespawn}
       />
       <ControlGame keysRef={keysRef} />
+      {tutorialCurrentStep && (
+        <TutorialOverlay
+          step={tutorialCurrentStep}
+          stepNumber={tutorialStepIndex + 1}
+          totalSteps={TUTORIAL_STEPS.length}
+          completed={tutorialActionDetected}
+          onAdvance={handleTutorialAdvance}
+          onSkip={handleTutorialSkip}
+        />
+      )}
       <PlayerHud
         name={playerDisplayName}
         level={progress.level}

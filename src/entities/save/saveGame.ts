@@ -46,6 +46,9 @@ export type SaveData = {
   // Opcional: saves de antes da ficha existir viram undefined → GamePage
   // cai no DEFAULT_IDENTITY (nome vazio, mostra "Aventureiro" no HUD).
   identity?: PlayerIdentity;
+  // Opcional: ausente = save de antes do tutorial existir → GamePage
+  // trata como "já jogou, pula o tutorial" (ver `savedGame ? (savedGame.tutorialDone ?? true) : false`).
+  tutorialDone?: boolean;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

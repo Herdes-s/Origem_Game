@@ -1,0 +1,73 @@
+.wrapper {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 25; // acima do canvas/HUD (20), abaixo dos painéis modais (40+)
+
+  display: flex;
+  justify-content: center;
+
+  pointer-events: none; // deixa clicar/tocar no jogo por baixo
+}
+
+.box {
+  width: min(480px, 92vw);
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #38bdf8;
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  color: #e2e8f0;
+  font-family: monospace;
+  pointer-events: auto; // a própria caixa volta a aceitar clique
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.progress {
+  font-size: 10px;
+  color: #38bdf8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.skip_button {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: transparent;
+  color: #94a3b8;
+  font: 10px monospace;
+  cursor: pointer;
+}
+
+.text {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.advance_button {
+  margin-left: auto;
+  display: block;
+
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #64748b;
+  background: rgba(30, 41, 59, 0.8);
+  color: #e2e8f0;
+  font: bold 12px monospace;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
