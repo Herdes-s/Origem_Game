@@ -17,6 +17,8 @@ export const TILE = {
   FLOOR_SOLID: 9,
   GRASS_SOLID: 10,
   BLOCK_RUINA: 11,
+  BLOCK_RUINA_2: 12,
+  VAO: 13,
 } as const;
 
 export type TileDefinition = {
@@ -113,7 +115,21 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#fff",
     textureSrc: "/assets/tiles/bloco_ruina.png",
     solid: true,
-  }
+  },
+  [TILE.BLOCK_RUINA_2]: {
+    id: TILE.BLOCK_RUINA_2,
+    name: "Bloco de ruina",
+    color: "#fff",
+    textureSrc: "/assets/tiles/bloco_ruina_lado.png",
+    solid: true,
+  },
+  [TILE.VAO]: {
+    id: TILE.VAO,
+    name: "Vão",
+    color: "#000",
+    textureSrc: "/assets/tiles/vao.png",
+    solid: true,
+  },
 };
 
 const FALLBACK_DEFINITION: TileDefinition = {

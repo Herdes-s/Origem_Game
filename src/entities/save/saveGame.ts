@@ -8,6 +8,7 @@ import type { QuestBoard } from "../quests/questBoard";
 import type { ActiveQuest } from "../quests/questTypes";
 import type { DialoguesSeen } from "../dialogue/dialogueState";
 import type { PlayerIdentity } from "../player/playerIdentity";
+import type { LabirintoProgress } from "../labirinto/labirintoProgress";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -49,6 +50,9 @@ export type SaveData = {
   // Opcional: ausente = save de antes do tutorial existir → GamePage
   // trata como "já jogou, pula o tutorial" (ver `savedGame ? (savedGame.tutorialDone ?? true) : false`).
   tutorialDone?: boolean;
+  // Opcional: ausente = save de antes do labirinto existir → GamePage
+  // cai no DEFAULT_LABIRINTO_PROGRESS (nenhuma sala concluída ainda).
+  labirintoProgress?: LabirintoProgress;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

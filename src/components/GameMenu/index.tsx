@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isMuted, toggleMute } from "../../entities/audio/soundEngine";
 import styles from "./GameMenu.module.scss";
 
@@ -7,6 +7,7 @@ type Props = {
   statusLabel: string;
   onOpenInventory: () => void;
   onOpenStatus: () => void;
+  onResetSave: () => void;
 };
 
 // Um botão só ("☰ Menu") que abre uma lista pequena com tudo que antes
@@ -14,9 +15,21 @@ type Props = {
 // problema de layout de empilhar botão do lado de botão conforme mais
 // abas forem entrando. Mudo não abre painel nenhum: já liga/desliga na
 // hora do clique e fecha o menu (é só um toggle, não uma tela).
-function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus }: Props) {
+//
+// "Resetar jogo" tem um passo extra de confirmação (clicar de novo em
+// até 4s) — apaga o save inteiro (entities/save/saveGame.ts →
+// clearSave), então não pode ser 1 clique só por engano.
+function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, onResetSave }: Props) {
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(() => isMuted());
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  const confirmTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimeoutRef.current) clearTimeout(confirmTimeoutRef.current);
+    };
+  }, []);
 
   const clickAndBlur = (
     e: React.MouseEvent<HTMLButtonElement>,
@@ -24,6 +37,18 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus }
   ) => {
     action();
     e.currentTarget.blur();
+  };
+
+  const handleResetClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!confirmingReset) {
+      setConfirmingReset(true);
+      confirmTimeoutRef.current = setTimeout(() => setConfirmingReset(false), 4000);
+      e.currentTarget.blur();
+      return;
+    }
+    if (confirmTimeoutRef.current) clearTimeout(confirmTimeoutRef.current);
+    setConfirmingReset(false);
+    clickAndBlur(e, onResetSave);
   };
 
   return (
@@ -58,6 +83,13 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus }
             type="button"
           >
             {muted ? "🔇 Ativar som" : "🔊 Desativar som"}
+          </button>
+          <button
+            className={`${styles.item} ${styles.item_danger}`}
+            onClick={handleResetClick}
+            type="button"
+          >
+            {confirmingReset ? "⚠️ Clique de novo pra confirmar" : "🗑️ Resetar jogo"}
           </button>
         </div>
       )}

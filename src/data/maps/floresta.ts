@@ -351,9 +351,9 @@ export const FLORESTA: MapDefinition = {
     // baixo → chegada na cidade perto da saída de lá
     { tx: 12, ty: 20, targetMapId: "cidade", targetTx: 10, targetTy: 2 },
 
-    { tx: 10, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
-    { tx: 11, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
-    { tx: 12, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
-    { tx: 13, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
+    { tx: 10, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
+    { tx: 11, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
+    { tx: 12, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
+    { tx: 13, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
   ],
 };

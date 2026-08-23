@@ -36,7 +36,7 @@ import {
   getCurrentMapId,
   type Portal,
 } from "../../data/maps";
-import { loadGame, saveGame } from "../../entities/save/saveGame";
+import { clearSave, loadGame, saveGame } from "../../entities/save/saveGame";
 import { playLevelUp } from "../../entities/audio/soundEngine";
 import GameMenu from "../../components/GameMenu";
 import InventoryPanel from "../../components/InventoryPanel";
@@ -83,6 +83,11 @@ import IdentityPanel from "../../components/IdentityPanel";
 import { DEFAULT_IDENTITY, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getDialogueScript } from "../../data/dialogues";
+import { getFloorByCorridorMapId, getNextFloorCorridorMapId, isFloorComplete } from "../../data/maps/labirinto";
+import {
+  DEFAULT_LABIRINTO_PROGRESS,
+  type LabirintoProgress,
+} from "../../entities/labirinto/labirintoProgress";
 import { npcLine } from "../../entities/dialogue/dialogueTypes";
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
 import {
@@ -187,6 +192,10 @@ function GamePage() {
 
   const posRef = useRef(savedGame?.position ?? getMapStartPixel());
   const keysRef = useRef<GameKeys>({});
+  // Ver comentário no useEffect de autosave (mais abaixo) pra por que
+  // isso existe — trava o autosave só durante o "Resetar jogo".
+  const isResettingRef = useRef(false);
+
   const hudRef = useRef<HudState>({
     hp: savedGame?.hp ?? startingHpMax,
     hpMax: startingHpMax,
@@ -235,6 +244,17 @@ function GamePage() {
   const [identity, setIdentity] = useState<PlayerIdentity>({ ...DEFAULT_IDENTITY, ...savedGame?.identity });
 
   const playerDisplayName = identity.nome.trim().length > 0 ? identity.nome : "Aventureiro";
+
+  // Progresso do Labirinto da Origem — quais salas já foram concluídas
+  // (ver entities/labirinto/labirintoProgress.ts). O `markRoomCompleted`
+  // que grava isso só entra em cena quando a 1ª sala de verdade existir
+  // e tiver um objetivo pra chamar — até lá, não tem nada que dispare
+  // isso, então não faz sentido ter uma função no ar sem quem a chame
+  // (o linter reclama, com razão: código morto).
+  const [labirintoProgress] = useState<LabirintoProgress>(
+    savedGame?.labirintoProgress ?? DEFAULT_LABIRINTO_PROGRESS,
+  );
+
 
   // Mini tutorial — só toca em jogo NOVO. `savedGame` existindo já basta
   // pra pular (mesmo save de antes do tutorial existir, sem o campo
@@ -544,12 +564,33 @@ function GamePage() {
     dialoguesSeen: dialoguesSeenRef.current,
     identity,
     tutorialDone,
-  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone]);
+    labirintoProgress,
+  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone, labirintoProgress]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
   // princípio do respawn: level e atributos são do PLAYER, não do mapa).
   const handlePortalEnter = useCallback((portal: Portal) => {
+    // Se esse portal É a escada pro próximo andar do labirinto (ver
+    // data/maps/labirinto/index.ts), só deixa passar quando todas as
+    // salas cadastradas do andar atual já foram concluídas.
+    const currentFloor = getFloorByCorridorMapId(getCurrentMapId());
+    if (currentFloor) {
+      const nextCorridorMapId = getNextFloorCorridorMapId(currentFloor.andar);
+      if (
+        nextCorridorMapId &&
+        portal.targetMapId === nextCorridorMapId &&
+        !isFloorComplete(currentFloor, labirintoProgress.completedRooms)
+      ) {
+        setActiveDialogue({
+          npcId: "labirinto",
+          npcDisplayName: "Labirinto",
+          lines: [npcLine("Ainda falta completar as salas deste andar antes de subir.")],
+        });
+        return;
+      }
+    }
+
     setCurrentMapId(portal.targetMapId);
     // Craft não abre mais sozinho ao entrar na sala — quem abre agora é
     // ficar perto da NPC (handleNearNpcChange). Trocar de mapa sempre
@@ -568,7 +609,8 @@ function GamePage() {
     densRef.current = spawnDensFromMap();
     pickupsRef.current = [];
     saveGame(buildSnapshot());
-  }, [buildSnapshot, totalPlayedMsRef]);
+  }, [buildSnapshot, totalPlayedMsRef, labirintoProgress]);
+
 
   const handlePlayerDeath = useCallback(() => {
     const result = applyDeathPenalty(
@@ -667,12 +709,21 @@ function GamePage() {
   // Posição/HP/score mudam a cada frame dentro de refs (não disparam
   // re-render), então autosave periódico + um último save ao fechar/trocar
   // de aba é o jeito de não perder esse progresso.
+  //
+  // isResettingRef existe só por causa do "Resetar jogo" (GameMenu): sem
+  // ele, o beforeunload dispara bem na hora do window.location.reload()
+  // e REGRAVA o save que acabou de ser apagado (clearSave), fazendo o
+  // reset parecer que não fez nada — o autosave e o reset brigando pelo
+  // mesmo localStorage. Setar essa ref antes do reload silencia os dois
+  // autosaves só naquele instante.
   useEffect(() => {
     const interval = setInterval(() => {
-      saveGame(buildSnapshot());
+      if (!isResettingRef.current) saveGame(buildSnapshot());
     }, AUTOSAVE_INTERVAL_MS);
 
-    const handleBeforeUnload = () => saveGame(buildSnapshot());
+    const handleBeforeUnload = () => {
+      if (!isResettingRef.current) saveGame(buildSnapshot());
+    };
     window.addEventListener("beforeunload", handleBeforeUnload);
 
     return () => {
@@ -998,6 +1049,11 @@ function GamePage() {
         statusLabel={`Status${progress.unallocatedPoints > 0 ? ` (${progress.unallocatedPoints})` : ""}`}
         onOpenInventory={() => setActivePanel("inventory")}
         onOpenStatus={() => setActivePanel("status")}
+        onResetSave={() => {
+          isResettingRef.current = true;
+          clearSave();
+          window.location.reload();
+        }}
       />
 
       <InventoryPanel
