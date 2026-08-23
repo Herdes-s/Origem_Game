@@ -6,6 +6,7 @@ import { CIDADE } from "./cidade";
 import { GUILDA } from "./guilda";
 import { FORJA } from "./forja";
 import { LOJA_POCOES } from "./lojaPocoes";
+import { TORRE } from "./labirinto/andar01";
 
 export type { MapDefinition, Portal, WanderSpawnConfig, PatrolSpawnConfig, EnemyRace, BuildingConfig } from "./types";
 export type { NpcConfig, NpcRole } from "../../entities/npc/npcTypes";
@@ -14,6 +15,7 @@ export type { ResourceNodeConfig, ResourceNodeState } from "../../entities/items
 export const MAPS: Record<string, MapDefinition> = {
   caverna: CAVERNA,
   floresta: FLORESTA,
+  torre: TORRE,
   cidade: CIDADE,
   guilda: GUILDA,
   forja: FORJA,

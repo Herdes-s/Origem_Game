@@ -290,6 +290,6 @@ export const CAVERNA: MapDefinition = {
   ],
   portals: [
     // canto superior direito → chegada na floresta perto do portal de lá
-    { tx: 14, ty: 20, targetMapId: "floresta", targetTx: 11, targetTy: 5 },
+    { tx: 14, ty: 20, targetMapId: "floresta", targetTx: 1, targetTy: 10 },
   ],
 };

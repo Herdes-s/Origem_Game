@@ -35,7 +35,7 @@ export const FLORESTA: MapDefinition = {
     [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 1],
     [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10, 3, 3, 1],
+    [3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 10, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 10, 3, 3, 3, 1],
@@ -347,11 +347,13 @@ export const FLORESTA: MapDefinition = {
   ], 
   portals: [
     // perto de onde o player chega vindo da caverna
-    { tx: 10, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
-    { tx: 11, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
-    { tx: 12, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
-    { tx: 13, ty: 4, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
-    // canto superior direito → chegada na cidade perto da saída de lá
+    { tx: 0, ty: 10, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
+    // baixo → chegada na cidade perto da saída de lá
     { tx: 12, ty: 20, targetMapId: "cidade", targetTx: 10, targetTy: 2 },
+
+    { tx: 10, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
+    { tx: 11, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
+    { tx: 12, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
+    { tx: 13, ty: 4, targetMapId: "torre", targetTx: 1, targetTy: 2 },
   ],
 };
