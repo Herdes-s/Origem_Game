@@ -11,7 +11,7 @@ export type TutorialStep = {
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
   {
-    text: 'Você acorda numa caverna, sem lembrar como chegou ali. A única coisa que ficou foi uma frase: "Espero que você tenha uma vida feliz, jovem #####".',
+    text: 'Você abre os olhos numa caverna. Não há dor de queda, nem cansaço de viagem — só um vazio estranho, como se você tivesse acabado de... começar a existir. A única coisa que ficou foi uma voz, quase apagada: "Espero que você tenha uma vida feliz, jovem #####..."',
     check: null,
   },
   {
@@ -23,7 +23,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     check: "attack",
   },
   {
-    text: 'Encontre um item no chão e aperte "✋ Coletar" quando o botão aparecer.',
+    text: 'Encontre um item no chão e aperte "Coletar" quando o botão aparecer.',
     check: "collect",
   },
   {

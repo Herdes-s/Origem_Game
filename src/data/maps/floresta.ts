@@ -30,7 +30,7 @@ export const FLORESTA: MapDefinition = {
       11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 3, 3, 3, 11, 11, 11, 11, 11,
       11, 11, 11, 11, 11,
     ],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 1],
     [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
@@ -89,7 +89,35 @@ export const FLORESTA: MapDefinition = {
       tilesW: 14,
     },
   ],
-  npcs: [],
+  npcs: [
+    {
+      id: "guarda_labirinto_1",
+      name: "guarda labirinto 1",
+      spriteSrc: "/assets/npcs/guarda01_idle.png",
+      tileX: 10,
+      tileY: 5,
+      role: "guarda",
+      interactionRadius: 90,
+    },
+    {
+      id: "guarda_labirinto_2",
+      name: "guarda labirinto 2",
+      spriteSrc: "/assets/npcs/guarda02_idle.png",
+      tileX: 13,
+      tileY: 5,
+      role: "guarda",
+      interactionRadius: 90,
+    },
+    // {
+    //   id: "guarda_cidade",
+    //   name: "guarda03",
+    //   spriteSrc: "/assets/npcs/guarda03_idle.png",
+    //   tileX: 11,
+    //   tileY: 19,
+    //   role: "guarda",
+    //   interactionRadius: 90,
+    // }
+  ],
   resourceNodes: [
     // Macieira: colhe maçã sem ferramenta (recarrega em 6h de tempo de
     // JOGO — com TIME_SCALE=4, ~1h30 reais). Depois de colher, vira
@@ -351,9 +379,9 @@ export const FLORESTA: MapDefinition = {
     // baixo → chegada na cidade perto da saída de lá
     { tx: 12, ty: 20, targetMapId: "cidade", targetTx: 10, targetTy: 2 },
 
-    { tx: 10, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
-    { tx: 11, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
-    { tx: 12, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
-    { tx: 13, ty: 4, targetMapId: "torre", targetTx: 3, targetTy: 4 },
+    { tx: 10, ty: 4, targetMapId: "torre", targetTx: 23, targetTy: 42 },
+    { tx: 11, ty: 4, targetMapId: "torre", targetTx: 24, targetTy: 42 },
+    { tx: 12, ty: 4, targetMapId: "torre", targetTx: 25, targetTy: 42 },
+    { tx: 13, ty: 4, targetMapId: "torre", targetTx: 26, targetTy: 42 },
   ],
 };

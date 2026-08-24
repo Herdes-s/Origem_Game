@@ -40,6 +40,7 @@ export const HYA_FIRST_MEETING: DialogueScript = {
     npcLine("Pronto, obrigado por esperar. Aqui está sua identificação de aventureiro."),
     playerLine("Obrigado, mas não eram 2 testes?"),
     npcLine("Era sim. Na verdade o segundo teste era para ver sua força, mas como pode ver, não temos nenhum aventureiro ativo nessa vila atualmente."),
+    npcLine("Depois da Ruptura, quase todo aventureiro daqui morreu ou fugiu. Você é o primeiro rosto novo que vejo em meses."),
     npcLine("Então vá ao quadro de missões e cumpra 5 missões de lá."),
     npcLine("Assim poderei te dar a identidade de aventureiro com classificação."),
     playerLine("Ok, vou dar o meu melhor."),
@@ -63,5 +64,6 @@ export const HYA_RANK_UP: DialogueScript = {
     npcLine("Não é muito, mas é um começo. Com isso, a Bely e o Arly já vão poder negociar com você."),
     playerLine("Obrigado, Hya. Vou continuar me esforçando."),
     npcLine("Vá com cuidado por aí. Essa vila já perdeu gente demais."),
-  ],
+    npcLine("...Ainda bem que você apareceu quando apareceu. Tem algo em você que eu não sei explicar. Mas isso é conversa pra outro dia."),
+    ],
 };

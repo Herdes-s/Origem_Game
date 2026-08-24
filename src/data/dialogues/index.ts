@@ -2,6 +2,7 @@ import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
 import { isReadyForRankUp, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import { ARLY_FIRST_MEETING } from "./arly";
 import { BELY_FIRST_MEETING } from "./bely";
+import { GUARDA_LABIRINTO_1_SEM_FICHA, GUARDA_LABIRINTO_2_SEM_FICHA } from "./guardas";
 import { HYA_FIRST_MEETING, HYA_RANK_UP } from "./hya";
 
 // Mapa id do NPC → roteiro do primeiro encontro.
@@ -9,6 +10,8 @@ const FIRST_MEETING_SCRIPTS: Record<string, DialogueScript> = {
   ferreiro: ARLY_FIRST_MEETING,
   vendedora_pocoes: BELY_FIRST_MEETING,
   recepcionista_guilda: HYA_FIRST_MEETING,
+  guarda_labirinto_1: GUARDA_LABIRINTO_1_SEM_FICHA,
+  guarda_labirinto_2: GUARDA_LABIRINTO_2_SEM_FICHA,
 };
 
 // Decide qual roteiro (se algum) tocar ao interagir com um NPC:
