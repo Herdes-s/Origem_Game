@@ -31,4 +31,13 @@ export const MATERIAIS: Record<string, ItemDefinition> = {
     iconSrc: "/assets/items/galho.png",
     description: "Galho solto",
   },
+  fragmento_labirinto_a1s01: {
+    id: "fragmento_labirinto_a1s01",
+    name: "Fragmento de Aventureiro",
+    category: "material",
+    weight: 0.5,
+    maxStack: 5,
+    color: "#a855f7",
+    description: "Um pedaço do que restou de alguém que entrou no labirinto antes de você.",
+  },
 };

@@ -1,24 +1,32 @@
 // Registro dos andares do Labirinto da Origem — NÃO é o mapa em si (isso
-// continua em cada arquivo tipo andar01.ts), é só o "índice": qual mapId
-// é o corredor de cada andar, e quais mapIds de sala pertencem a ele.
+// continua em cada arquivo tipo andar01.ts / andar01_salas/*.ts), é só o
+// "índice": qual mapId é o corredor de cada andar, quais salas pertencem
+// a ele, e o que marca cada sala como concluída.
 //
-// Preencher `roomMapIds` conforme as salas forem sendo criadas — um
-// andar com a lista vazia nunca é considerado "completo" (ver
-// isFloorComplete), então a escada pro próximo andar fica sempre
-// bloqueada até isso ser preenchido de verdade.
+// Preencher `rooms` conforme as salas forem sendo criadas — um andar com
+// a lista vazia nunca é considerado "completo" (ver isFloorComplete),
+// então a escada pro próximo andar fica sempre bloqueada até isso ser
+// preenchido de verdade.
+export type LabirintoRoom = {
+  mapId: string; // id do MapDefinition da sala
+  // Ter esse item no inventário É o objetivo da sala (decidido: cada
+  // sala tem seu próprio objetivo, não uma regra genérica tipo "matar
+  // tudo") — GamePage detecta e chama handleCompleteLabirintoRoom.
+  objectiveItemId: string;
+};
+
 export type LabirintoFloor = {
   andar: number;
   corridorMapId: string; // id do MapDefinition do corredor (ex: "torre")
-  roomMapIds: string[]; // ids das salas que se abrem a partir desse corredor
+  rooms: LabirintoRoom[];
 };
 
 export const LABIRINTO_FLOORS: LabirintoFloor[] = [
   {
     andar: 1,
     corridorMapId: "torre",
-    roomMapIds: [
-      // ex: "labirinto_a1_sala01" — adicionar aqui conforme as salas
-      // forem criadas e ligadas por portal no andar01.ts.
+    rooms: [
+      { mapId: "labirinto_a1_sala01", objectiveItemId: "fragmento_labirinto_a1s01" },
     ],
   },
 ];
@@ -35,6 +43,18 @@ export function getNextFloorCorridorMapId(andar: number): string | null {
 }
 
 export function isFloorComplete(floor: LabirintoFloor, completedRooms: string[]): boolean {
-  if (floor.roomMapIds.length === 0) return false;
-  return floor.roomMapIds.every((id) => completedRooms.includes(id));
+  if (floor.rooms.length === 0) return false;
+  return floor.rooms.every((r) => completedRooms.includes(r.mapId));
+}
+
+// Sala (com objetivo) correspondente a um mapId, se ele for de fato uma
+// sala do labirinto — null pra qualquer outro mapa (cidade, corredor,
+// floresta...). Usado pelo polling em GamePage pra saber SE deve checar
+// o inventário nesse mapa.
+export function getRoomByMapId(mapId: string): LabirintoRoom | null {
+  for (const floor of LABIRINTO_FLOORS) {
+    const room = floor.rooms.find((r) => r.mapId === mapId);
+    if (room) return room;
+  }
+  return null;
 }

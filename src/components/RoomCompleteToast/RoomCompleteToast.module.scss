@@ -1,0 +1,46 @@
+.wrapper {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 30; // acima do HUD (20), abaixo dos painéis modais (40+)
+
+  display: flex;
+  justify-content: center;
+
+  pointer-events: none;
+}
+
+.box {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid #22c55e;
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  color: #e2e8f0;
+  font-family: monospace;
+  text-align: center;
+
+  animation: fade_in_out 3.5s ease forwards;
+}
+
+.title {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #4ade80;
+}
+
+.room_name {
+  margin: 0;
+  font-size: 13px;
+  color: #fde68a;
+}
+
+@keyframes fade_in_out {
+  0% { opacity: 0; transform: translateY(-6px); }
+  10% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}

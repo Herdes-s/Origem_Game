@@ -34,6 +34,7 @@ import {
   DEFAULT_MAP_ID,
   setCurrentMapId,
   getCurrentMapId,
+  MAPS,
   type Portal,
 } from "../../data/maps";
 import { clearSave, loadGame, saveGame } from "../../entities/save/saveGame";
@@ -78,14 +79,16 @@ import PlayerHud from "../../components/PlayerHud";
 import QuestTracker from "../../components/QuestTracker";
 import QuestDetailPanel from "../../components/QuestDetailPanel";
 import TutorialOverlay from "../../components/TutorialOverlay";
+import RoomCompleteToast from "../../components/RoomCompleteToast";
 import { TUTORIAL_STEPS } from "../../entities/tutorial/tutorialSteps";
 import IdentityPanel from "../../components/IdentityPanel";
 import { DEFAULT_IDENTITY, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getDialogueScript } from "../../data/dialogues";
-import { getFloorByCorridorMapId, getNextFloorCorridorMapId, isFloorComplete } from "../../data/maps/labirinto";
+import { getFloorByCorridorMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete } from "../../data/maps/labirinto";
 import {
   DEFAULT_LABIRINTO_PROGRESS,
+  markRoomCompleted,
   type LabirintoProgress,
 } from "../../entities/labirinto/labirintoProgress";
 import { npcLine } from "../../entities/dialogue/dialogueTypes";
@@ -112,6 +115,7 @@ const ROLE_ACTION_LABEL: Record<NpcRole, string> = {
   forja: "⚒️ Forjar",
   guilda: "💰 Vender",
   mural: "📜 Missões",
+  guarda: "",
 };
 
 // Craft/venda ficam bloqueados na cidade inteira até o player virar
@@ -251,9 +255,41 @@ function GamePage() {
   // e tiver um objetivo pra chamar — até lá, não tem nada que dispare
   // isso, então não faz sentido ter uma função no ar sem quem a chame
   // (o linter reclama, com razão: código morto).
-  const [labirintoProgress] = useState<LabirintoProgress>(
+  const [labirintoProgress, setLabirintoProgress] = useState<LabirintoProgress>(
     savedGame?.labirintoProgress ?? DEFAULT_LABIRINTO_PROGRESS,
   );
+
+  // Nome da sala pra mostrar no RoomCompleteToast (null = nada pra
+  // mostrar). Ver useEffect de auto-dismiss logo abaixo.
+  const [roomCompleteToast, setRoomCompleteToast] = useState<string | null>(null);
+
+  // Detecta quando o objetivo de uma sala do labirinto foi cumprido —
+  // "cumprido" = ter o item objectiveItemId daquela sala no inventário
+  // (ver data/maps/labirinto/index.ts). Ajuste de state durante o render
+  // (não useEffect, mesmo padrão do IdentityPanel/tutorial): só reage
+  // quando `inventory` de fato muda de referência (pickup/craft/venda),
+  // lê o mapa atual imperativamente (getCurrentMapId() não é React
+  // state) no momento da mudança.
+  const [prevInventoryForLabirinto, setPrevInventoryForLabirinto] = useState(inventory);
+  if (inventory !== prevInventoryForLabirinto) {
+    setPrevInventoryForLabirinto(inventory);
+    const room = getRoomByMapId(getCurrentMapId());
+    if (room && !labirintoProgress.completedRooms.includes(room.mapId)) {
+      const hasObjective = inventory.some((slot) => slot?.itemId === room.objectiveItemId);
+      if (hasObjective) {
+        setLabirintoProgress((prev) => markRoomCompleted(prev, room.mapId));
+        setRoomCompleteToast(MAPS[room.mapId]?.name ?? "Sala do labirinto");
+      }
+    }
+  }
+
+  // Some sozinho depois de um tempo — combina com a duração da animação
+  // no CSS (RoomCompleteToast.module.scss → fade_in_out, 3.5s).
+  useEffect(() => {
+    if (!roomCompleteToast) return;
+    const timeout = setTimeout(() => setRoomCompleteToast(null), 3500);
+    return () => clearTimeout(timeout);
+  }, [roomCompleteToast]);
 
 
   // Mini tutorial — só toca em jogo NOVO. `savedGame` existindo já basta
@@ -1015,6 +1051,7 @@ function GamePage() {
         onRespawn={handleRespawn}
       />
       <ControlGame keysRef={keysRef} />
+      <RoomCompleteToast roomName={roomCompleteToast} />
       {tutorialCurrentStep && (
         <TutorialOverlay
           step={tutorialCurrentStep}
