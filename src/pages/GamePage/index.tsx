@@ -607,6 +607,20 @@ function GamePage() {
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
   // princípio do respawn: level e atributos são do PLAYER, não do mapa).
   const handlePortalEnter = useCallback((portal: Portal) => {
+    // Entrada do labirinto (torre) é guardada por dois guardas — mesmo
+    // andando por cima do portal sem falar com eles, o player não passa
+    // sem ser aventureiro verificado (rank F). O diálogo dos guardas em
+    // si (data/dialogues/guardas.ts, via getDialogueScript) já reflete
+    // esse status; aqui é só a barreira física do portal.
+    if (portal.targetMapId === "torre" && !isVerifiedAdventurer(identity)) {
+      setActiveDialogue({
+        npcId: "guarda_labirinto_1",
+        npcDisplayName: "Guarda do Labirinto",
+        lines: [npcLine("Parado. Sem ficha de aventureiro, ninguém entra no labirinto.")],
+      });
+      return;
+    }
+
     // Se esse portal É a escada pro próximo andar do labirinto (ver
     // data/maps/labirinto/index.ts), só deixa passar quando todas as
     // salas cadastradas do andar atual já foram concluídas.
@@ -645,7 +659,7 @@ function GamePage() {
     densRef.current = spawnDensFromMap();
     pickupsRef.current = [];
     saveGame(buildSnapshot());
-  }, [buildSnapshot, totalPlayedMsRef, labirintoProgress]);
+  }, [buildSnapshot, totalPlayedMsRef, labirintoProgress, identity]);
 
 
   const handlePlayerDeath = useCallback(() => {
