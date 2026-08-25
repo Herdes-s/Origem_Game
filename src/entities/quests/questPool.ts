@@ -14,6 +14,8 @@ export const QUEST_POOL: QuestDefinition[] = [
     targetCount: 10,
     difficulty: "facil",
     reward: 30,
+    issuerNpcId: "recepcionista_guilda",
+    issuerNpcName: "Recepcionista da Guilda",
   },
   {
     id: "derrote_10_slimes",
@@ -23,5 +25,7 @@ export const QUEST_POOL: QuestDefinition[] = [
     targetCount: 10,
     difficulty: "facil",
     reward: 25,
+    issuerNpcId: "recepcionista_guilda",
+    issuerNpcName: "Recepcionista da Guilda",
   },
 ];

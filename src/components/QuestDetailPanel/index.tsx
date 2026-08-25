@@ -1,27 +1,28 @@
-import type { ActiveQuest, QuestDifficulty } from "../../entities/quests/questTypes";
+import type { TrackedQuestView } from "../../entities/quests/questTypes";
 import styles from "./QuestDetailPanel.module.scss";
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  quest: ActiveQuest | null;
-  onTurnInQuest: () => void;
+  quest: TrackedQuestView | null;
 };
 
-const DIFFICULTY_LABEL: Record<QuestDifficulty, string> = {
+const DIFFICULTY_LABEL: Record<string, string> = {
   facil: "🟢 Fácil",
   medio: "🟡 Médio",
   dificil: "🔴 Difícil",
 };
 
-// Aberto ao clicar na etiqueta do QuestTracker (canto esquerdo) — mostra
-// tudo que o chip não mostra: descrição, dificuldade, recompensa e o
-// progresso atual. Mesmo botão de entrega que já existe no mural
-// (QuestBoardPanel), pra não precisar voltar lá só pra isso.
-function QuestDetailPanel({ open, onClose, quest, onTurnInQuest }: Props) {
+// Aberto ao clicar numa etiqueta do QuestTracker (canto esquerdo) —
+// mostra tudo que o chip não mostra: descrição, dificuldade (quando
+// tiver), recompensa e o progresso atual. NÃO tem botão de entrega — a
+// missão só fecha de verdade falando com quem a emitiu (issuerNpcName),
+// ver GamePage → handleInteractionButtonClick. Aqui só mostra a dica de
+// quem procurar.
+function QuestDetailPanel({ open, onClose, quest }: Props) {
   if (!open || !quest) return null;
 
-  const ready = quest.progress >= quest.targetCount;
+  const ready = quest.progress >= quest.target;
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -31,28 +32,21 @@ function QuestDetailPanel({ open, onClose, quest, onTurnInQuest }: Props) {
         </button>
 
         <h2 className={styles.title}>{quest.title}</h2>
-        <p className={styles.difficulty}>{DIFFICULTY_LABEL[quest.difficulty]}</p>
+        {quest.difficulty && <p className={styles.difficulty}>{DIFFICULTY_LABEL[quest.difficulty]}</p>}
 
         <p className={styles.description}>{quest.description}</p>
 
         <div className={styles.stat_row}>
           <span className={styles.label}>Progresso</span>
-          <strong>{Math.min(quest.progress, quest.targetCount)} / {quest.targetCount}</strong>
+          <strong>{Math.min(quest.progress, quest.target)} / {quest.target}</strong>
         </div>
 
         <div className={styles.stat_row}>
           <span className={styles.label}>Recompensa</span>
-          <strong>💰 {quest.reward} moedas</strong>
+          <strong>{quest.rewardLabel}</strong>
         </div>
 
-        <button
-          className={styles.action_button}
-          disabled={!ready}
-          onClick={onTurnInQuest}
-          type="button"
-        >
-          {ready ? "✅ Entregar missão" : "Em andamento..."}
-        </button>
+        <p className={styles.turn_in_hint}>{ready ? `✅ ${quest.turnInHint}` : quest.turnInHint}</p>
       </div>
     </div>
   );

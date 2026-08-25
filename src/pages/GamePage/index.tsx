@@ -71,7 +71,7 @@ import { RECIPES } from "../../entities/items/crafting/recipes";
 import { spendIngredients } from "../../entities/items/crafting/craftItem";
 import { GUILD_SELL_LIST, sellAllOfItem } from "../../entities/items/trading/sell";
 import { generateQuestBoard, needsNewBoard, type QuestBoard } from "../../entities/quests/questBoard";
-import type { ActiveQuest } from "../../entities/quests/questTypes";
+import type { ActiveQuest, TrackedQuestView } from "../../entities/quests/questTypes";
 import { QUEST_POOL } from "../../entities/quests/questPool";
 import { computeGameTime } from "../../entities/time/gameTime";
 import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
@@ -82,7 +82,7 @@ import TutorialOverlay from "../../components/TutorialOverlay";
 import RoomCompleteToast from "../../components/RoomCompleteToast";
 import { TUTORIAL_STEPS } from "../../entities/tutorial/tutorialSteps";
 import IdentityPanel from "../../components/IdentityPanel";
-import { DEFAULT_IDENTITY, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
+import { DEFAULT_IDENTITY, isVerifiedAdventurer, QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getDialogueScript } from "../../data/dialogues";
 import { getFloorByCorridorMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete } from "../../data/maps/labirinto";
@@ -449,6 +449,10 @@ function GamePage() {
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
   const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | null>(null);
+  // Qual missão (do QuestTracker) está aberta no QuestDetailPanel agora
+  // — precisa disso porque o tracker pode mostrar mais de uma etiqueta
+  // ao mesmo tempo (missão do mural + missão principal da Recepcionista).
+  const [selectedQuestId, setSelectedQuestId] = useState<string | null>(null);
 
   // "inventory" (mini tutorial) é detectado direto aqui, já que
   // activePanel é state real — "move"/"attack"/"collect" precisam de
@@ -936,12 +940,17 @@ function GamePage() {
       targetCount: quest.targetCount,
       progress: 0,
       reward: quest.reward,
+      issuerNpcId: quest.issuerNpcId,
+      issuerNpcName: quest.issuerNpcName,
     });
   };
 
   // Clique em "Entregar missão" — só entrega de verdade se já bateu a
-  // meta (o botão já vem desabilitado antes disso no SellPanel, mas
-  // confere de novo aqui, mesmo espírito de handleCraft/handleHarvestNode).
+  // meta. Diferente de antes, isso NÃO é mais chamado por um botão do
+  // mural/QuestDetailPanel: só dispara de dentro de
+  // handleInteractionButtonClick, quando o player fala com o NPC que
+  // EMITIU a missão (quest.issuerNpcId) — ver ROLE_ACTION_LABEL e o
+  // handler logo abaixo.
   const handleTurnInQuest = () => {
     const quest = activeQuestRef.current;
     if (!quest || quest.progress < quest.targetCount) return;
@@ -1023,11 +1032,33 @@ function GamePage() {
   // data/dialogues/index.ts pra regra completa.
   const pendingDialogueScript = nearbyNpc ? getDialogueScript(nearbyNpc.id, hasSeenDialogue(dialoguesSeen, nearbyNpc.id), identity) : null;
 
+  // A missão ativa só pode ser ENTREGUE falando com quem a emitiu
+  // (activeQuest.issuerNpcId) — nunca no mural, nunca pelo próprio
+  // QuestDetailPanel. Isso decide se o NPC ao lado do player agora é
+  // esse alguém, com a missão já pronta pra entregar.
+  const readyQuestForNearbyNpc =
+    nearbyNpc && activeQuest && activeQuest.issuerNpcId === nearbyNpc.id && activeQuest.progress >= activeQuest.targetCount
+      ? activeQuest
+      : null;
+
   const handleInteractionButtonClick = () => {
     if (!nearbyNpc) return;
 
     if (pendingDialogueScript) {
       setActiveDialogue(pendingDialogueScript);
+      return;
+    }
+
+    // Entrega da missão ativa — prioridade sobre a ação normal do papel
+    // do NPC (ex: a Recepcionista abriria o SellPanel por padrão, mas
+    // com a missão pronta a entrega vem primeiro).
+    if (readyQuestForNearbyNpc) {
+      handleTurnInQuest();
+      setActiveDialogue({
+        npcId: nearbyNpc.id,
+        npcDisplayName: nearbyNpc.name,
+        lines: [npcLine(`Missão entregue! Aqui está sua recompensa: 💰 ${readyQuestForNearbyNpc.reward} moedas.`)],
+      });
       return;
     }
 
@@ -1045,6 +1076,39 @@ function GamePage() {
 
     setCraftShop(nearbyNpc.role);
   };
+
+  // Lista de missões pra mostrar no QuestTracker (canto esquerdo): a
+  // missão do mural (se tiver uma ativa) + a missão principal da
+  // Recepcionista (virar aventureiro verificado), enquanto o player
+  // ainda não tiver rank. As duas entregam com NPC, nunca sozinhas.
+  const trackedQuests: TrackedQuestView[] = [];
+  if (activeQuest) {
+    trackedQuests.push({
+      id: activeQuest.questId,
+      title: activeQuest.title,
+      description: activeQuest.description,
+      difficulty: activeQuest.difficulty,
+      progress: activeQuest.progress,
+      target: activeQuest.targetCount,
+      rewardLabel: `💰 ${activeQuest.reward} moedas`,
+      turnInHint: `Fale com ${activeQuest.issuerNpcName} pra entregar`,
+    });
+  }
+  // Só aparece no tracker DEPOIS que o player fala com a Recepcionista
+  // pela primeira vez — antes disso a missão "virar aventureiro
+  // verificado" nem existe pra ele, não faz sentido já rastrear.
+  if (hasSeenDialogue(dialoguesSeen, "recepcionista_guilda") && !isVerifiedAdventurer(identity)) {
+    trackedQuests.push({
+      id: "aventureiro_verificado",
+      title: "Aventureiro Verificado",
+      description: "Entregue missões do mural com a Recepcionista da Guilda até ganhar a confiança dela.",
+      progress: identity.questsCompletedTowardRank,
+      target: QUESTS_REQUIRED_FOR_RANK_F,
+      rewardLabel: "🎖️ Libera compra e venda em toda a cidade",
+      turnInHint: "Fale com a Recepcionista da Guilda ao completar",
+    });
+  }
+  const selectedTrackedQuest = trackedQuests.find((q) => q.id === selectedQuestId) ?? null;
 
   return (
     <>
@@ -1124,12 +1188,17 @@ function GamePage() {
         progress={progress}
         onAllocate={handleAllocate}
       />
-      <QuestTracker quest={activeQuest} onOpenDetail={() => setActivePanel("questDetail")} />
+      <QuestTracker
+        quests={trackedQuests}
+        onOpenDetail={(questId) => {
+          setSelectedQuestId(questId);
+          setActivePanel("questDetail");
+        }}
+      />
       <QuestDetailPanel
         open={activePanel === "questDetail"}
         onClose={() => setActivePanel(null)}
-        quest={activeQuest}
-        onTurnInQuest={handleTurnInQuest}
+        quest={selectedTrackedQuest}
       />
       <IdentityPanel
         open={activePanel === "identity"}
@@ -1141,7 +1210,11 @@ function GamePage() {
 
       {nearbyNpc !== null && craftShop === null && activeDialogue === null && (
         <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
-          {pendingDialogueScript ? "💬 Falar" : ROLE_ACTION_LABEL[nearbyNpc.role]}
+          {pendingDialogueScript
+            ? "💬 Falar"
+            : readyQuestForNearbyNpc
+              ? "✅ Entregar missão"
+              : ROLE_ACTION_LABEL[nearbyNpc.role]}
         </button>
       )}
       <DialoguePanel
@@ -1165,7 +1238,6 @@ function GamePage() {
           questBoard={questBoard}
           activeQuest={activeQuest}
           onAcceptQuest={handleAcceptQuest}
-          onTurnInQuest={handleTurnInQuest}
         />
       ) : (
         <CraftPanel

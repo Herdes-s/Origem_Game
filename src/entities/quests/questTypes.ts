@@ -6,7 +6,11 @@ import type { EnemyRace } from "../../data/maps/types";
 export type QuestDifficulty = "facil" | "medio" | "dificil";
 
 // Definição ESTÁTICA de uma missão possível — vive no pool (ver
-// questPool.ts), nunca muda em runtime.
+// questPool.ts), nunca muda em runtime. `issuerNpcId`/`issuerNpcName`
+// dizem com QUEM o player precisa falar pra ENTREGAR essa missão depois
+// de completa — não necessariamente quem a disponibilizou (as missões
+// do mural, por exemplo, são aceitas no quadro mas entregues com a
+// Recepcionista, nunca no próprio quadro).
 export type QuestDefinition = {
   id: string;
   title: string;
@@ -15,6 +19,8 @@ export type QuestDefinition = {
   targetCount: number;
   difficulty: QuestDifficulty;
   reward: number; // moedas
+  issuerNpcId: string;
+  issuerNpcName: string;
 };
 
 // Missão ACEITA pelo jogador — cópia dos dados relevantes da
@@ -34,4 +40,21 @@ export type ActiveQuest = {
   targetCount: number;
   progress: number;
   reward: number;
+  issuerNpcId: string;
+  issuerNpcName: string;
+};
+
+// Formato genérico pra alimentar o rastreador do canto esquerdo
+// (QuestTracker/QuestDetailPanel) — cobre tanto uma missão normal do
+// mural quanto a "missão principal" da Recepcionista (virar aventureiro
+// verificado), que não vem do pool e não tem targetRace/kill nenhum.
+export type TrackedQuestView = {
+  id: string;
+  title: string;
+  description: string;
+  difficulty?: QuestDifficulty;
+  progress: number;
+  target: number;
+  rewardLabel: string;
+  turnInHint: string;
 };

@@ -8,15 +8,16 @@ type Props = {
   questBoard: QuestBoard;
   activeQuest: ActiveQuest | null;
   onAcceptQuest: (questId: string) => void;
-  onTurnInQuest: () => void;
 };
 
 // Mural de missões — objeto FIXO na parede da guilda, separado do Mestre
 // da Guilda (que só vende, ver SellPanel). Só pode ter 1 missão ATIVA
 // por vez: enquanto tiver uma, mostra ela e o progresso (some o mural até
 // entregar); sem nenhuma ativa, mostra o quadro do dia (até 10 sorteadas
-// — ver entities/quests/questBoard.ts) pra escolher uma.
-function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest, onTurnInQuest }: Props) {
+// — ver entities/quests/questBoard.ts) pra escolher uma. A entrega NÃO
+// acontece aqui — é sempre com quem emitiu a missão (issuerNpcName), ver
+// GamePage → handleInteractionButtonClick.
+function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest }: Props) {
   if (!open) return null;
 
   return (
@@ -37,14 +38,11 @@ function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest
                 {" — "}
                 {activeQuest.reward} moedas
               </p>
-              <button
-                type="button"
-                className={styles.action_button}
-                disabled={activeQuest.progress < activeQuest.targetCount}
-                onClick={onTurnInQuest}
-              >
-                {activeQuest.progress >= activeQuest.targetCount ? "✅ Entregar missão" : "Em andamento..."}
-              </button>
+              <p className={styles.quest_hint}>
+                {activeQuest.progress >= activeQuest.targetCount
+                  ? `✅ Pronta! Fale com ${activeQuest.issuerNpcName} pra entregar.`
+                  : `Entregue com ${activeQuest.issuerNpcName} quando completar.`}
+              </p>
             </li>
           </ul>
         ) : questBoard.slots.length > 0 ? (

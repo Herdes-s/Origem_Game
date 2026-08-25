@@ -1,22 +1,23 @@
 import { useState } from "react";
-import type { ActiveQuest } from "../../entities/quests/questTypes";
+import type { TrackedQuestView } from "../../entities/quests/questTypes";
 import styles from "./QuestTracker.module.scss";
 
 type Props = {
-  quest: ActiveQuest | null;
-  onOpenDetail: () => void;
+  quests: TrackedQuestView[];
+  onOpenDetail: (questId: string) => void;
 };
 
-// Fica embaixo do PlayerHud, canto esquerdo — só existe enquanto tem 1
-// missão ativa (o jogo só permite 1 por vez, ver handleAcceptQuest no
-// GamePage). Botão "Esconder/Mostrar" some só a etiqueta com o nome,
-// não o botão em si — assim o jogador sempre acha ele de novo pra
-// reabrir. Clicar na etiqueta abre o QuestDetailPanel (título,
-// dificuldade, recompensa, descrição).
-function QuestTracker({ quest, onOpenDetail }: Props) {
+// Fica embaixo do PlayerHud, canto esquerdo — mostra TODAS as missões
+// que o player está rastreando agora: a missão do mural (se tiver uma
+// ativa) e a "missão principal" da Recepcionista (virar aventureiro
+// verificado), enquanto ele ainda não tiver rank — ver GamePage. Botão
+// "Esconder/Mostrar" some só as etiquetas, não o botão em si — assim o
+// jogador sempre acha ele de novo pra reabrir. Clicar numa etiqueta abre
+// o QuestDetailPanel daquela missão específica.
+function QuestTracker({ quests, onOpenDetail }: Props) {
   const [visible, setVisible] = useState(true);
 
-  if (!quest) return null;
+  if (quests.length === 0) return null;
 
   return (
     <div className={styles.wrapper}>
@@ -25,14 +26,20 @@ function QuestTracker({ quest, onOpenDetail }: Props) {
         onClick={() => setVisible((v) => !v)}
         type="button"
       >
-        {visible ? "▾ Esconder missão" : "▸ Mostrar missão"}
+        {visible ? "▾ Esconder missões" : "▸ Mostrar missões"}
       </button>
 
-      {visible && (
-        <button className={styles.quest_chip} onClick={onOpenDetail} type="button">
-          📜 {quest.title}
-        </button>
-      )}
+      {visible &&
+        quests.map((quest) => (
+          <button
+            key={quest.id}
+            className={styles.quest_chip}
+            onClick={() => onOpenDetail(quest.id)}
+            type="button"
+          >
+            📜 {quest.title}
+          </button>
+        ))}
     </div>
   );
 }
