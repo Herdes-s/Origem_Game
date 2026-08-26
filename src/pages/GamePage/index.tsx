@@ -1031,10 +1031,13 @@ function GamePage() {
   };
 
   // Diálogo (se algum) a mostrar ao interagir com o NPC mais próximo
-  // agora — primeiro encontro, cena de rank up da Hya, ou null (nenhum
-  // pendente, botão mostra a ação normal do papel do NPC). Ver
-  // data/dialogues/index.ts pra regra completa.
-  const pendingDialogueScript = nearbyNpc ? getDialogueScript(nearbyNpc.id, hasSeenDialogue(dialoguesSeen, nearbyNpc.id), identity) : null;
+  // agora — primeiro encontro, cena de rank up da Hya, fala de
+  // acompanhamento, ou null (nenhum pendente, botão mostra a ação
+  // normal do papel do NPC). Ver data/dialogues/index.ts pra regra
+  // completa. `seenNearbyNpc` fica separado porque a entrega de missão
+  // (logo abaixo) precisa saber se é ou não o primeiro encontro.
+  const seenNearbyNpc = nearbyNpc ? hasSeenDialogue(dialoguesSeen, nearbyNpc.id) : false;
+  const pendingDialogueScript = nearbyNpc ? getDialogueScript(nearbyNpc.id, seenNearbyNpc, identity) : null;
 
   // A missão ativa só pode ser ENTREGUE falando com quem a emitiu
   // (activeQuest.issuerNpcId) — nunca no mural, nunca pelo próprio
@@ -1048,21 +1051,25 @@ function GamePage() {
   const handleInteractionButtonClick = () => {
     if (!nearbyNpc) return;
 
-    if (pendingDialogueScript) {
-      setActiveDialogue(pendingDialogueScript);
-      return;
-    }
-
-    // Entrega da missão ativa — prioridade sobre a ação normal do papel
-    // do NPC (ex: a Recepcionista abriria o SellPanel por padrão, mas
-    // com a missão pronta a entrega vem primeiro).
-    if (readyQuestForNearbyNpc) {
+    // Entrega da missão ativa — prioridade sobre QUALQUER fala de
+    // acompanhamento (ex: a Hya perguntando quantas missões faltam) e
+    // sobre a ação normal do papel do NPC (ex: a Recepcionista abriria
+    // o SellPanel por padrão). A ÚNICA coisa que ainda vem na frente é
+    // o primeiro encontro (!seenNearbyNpc) — ele só acontece uma vez na
+    // vida do save, então não faz sentido pular ele por causa de uma
+    // missão.
+    if (readyQuestForNearbyNpc && seenNearbyNpc) {
       handleTurnInQuest();
       setActiveDialogue({
         npcId: nearbyNpc.id,
         npcDisplayName: nearbyNpc.name,
         lines: [npcLine(`Missão entregue! Aqui está sua recompensa: 💰 ${readyQuestForNearbyNpc.reward} moedas.`)],
       });
+      return;
+    }
+
+    if (pendingDialogueScript) {
+      setActiveDialogue(pendingDialogueScript);
       return;
     }
 
@@ -1214,10 +1221,10 @@ function GamePage() {
 
       {nearbyNpc !== null && craftShop === null && activeDialogue === null && (
         <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
-          {pendingDialogueScript
-            ? "💬 Falar"
-            : readyQuestForNearbyNpc
-              ? "✅ Entregar missão"
+          {readyQuestForNearbyNpc && seenNearbyNpc
+            ? "✅ Entregar missão"
+            : pendingDialogueScript
+              ? "💬 Falar"
               : ROLE_ACTION_LABEL[nearbyNpc.role]}
         </button>
       )}
