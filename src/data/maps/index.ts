@@ -1,5 +1,7 @@
 import type { MapDefinition } from "./types";
 import type { ResourceNodeConfig } from "../../entities/items/world/resourceNode";
+import { isTileSolid } from "../tiles";
+import { TILE_SIZE } from "../map";
 import { CAVERNA } from "./caverna";
 import { FLORESTA } from "./floresta";
 import { CIDADE } from "./cidade";
@@ -48,6 +50,37 @@ export function getCurrentMap(): MapDefinition {
 
 export function getMapById(id: string): MapDefinition {
   return MAPS[id] ?? MAPS[DEFAULT_MAP_ID];
+}
+
+// Pixel de partida do mapa ATUAL — mesma fórmula de getMapStartPixel()
+// (entities/enemies/enemySpawner.ts), mas repetida aqui pra não criar
+// import circular (enemySpawner já importa deste arquivo).
+function currentMapStartPixel(): { x: number; y: number } {
+  const map = getCurrentMap();
+  return {
+    x: map.startTx * TILE_SIZE + TILE_SIZE / 2,
+    y: map.startTy * TILE_SIZE + TILE_SIZE / 2,
+  };
+}
+
+// Confere se uma posição salva ainda cabe de verdade no mapa atual —
+// dentro dos limites do grid e não em cima de um tile sólido. Chamada só
+// UMA vez, ao carregar o save (ver GamePage), pra pegar o caso de uma
+// posição salva ficar inválida (ex: o mapa foi editado/diminuído numa
+// atualização do jogo depois do save ter sido feito, ou o save
+// corrompeu) — antes disso, a única saída era resetar o jogo inteiro
+// (ver GameMenu → "Resetar jogo"). Se a posição salva não passar,
+// devolve o ponto de partida do mapa em vez dela.
+export function resolveSavedPosition(saved: { x: number; y: number } | undefined): { x: number; y: number } {
+  if (!saved) return currentMapStartPixel();
+
+  const map = getCurrentMap();
+  const tx = Math.floor(saved.x / TILE_SIZE);
+  const ty = Math.floor(saved.y / TILE_SIZE);
+  const row = map.tiles[ty];
+  const valid = row !== undefined && tx >= 0 && tx < row.length && !isTileSolid(row[tx]);
+
+  return valid ? saved : currentMapStartPixel();
 }
 
 // Todo spriteSrc único usado por algum prédio, em qualquer mapa

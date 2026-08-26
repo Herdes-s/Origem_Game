@@ -34,6 +34,7 @@ import {
   DEFAULT_MAP_ID,
   setCurrentMapId,
   getCurrentMapId,
+  resolveSavedPosition,
   MAPS,
   type Portal,
 } from "../../data/maps";
@@ -194,7 +195,10 @@ function GamePage() {
 
   const startingHpMax = computeDerivedStats(attributes).hpMax;
 
-  const posRef = useRef(savedGame?.position ?? getMapStartPixel());
+  // resolveSavedPosition confere se a posição salva ainda cabe no mapa
+  // (ver data/maps/index.ts) — se não couber, cai pro ponto de partida
+  // em vez de deixar o player preso/sumido fora dos limites.
+  const posRef = useRef(resolveSavedPosition(savedGame?.position));
   const keysRef = useRef<GameKeys>({});
   // Ver comentário no useEffect de autosave (mais abaixo) pra por que
   // isso existe — trava o autosave só durante o "Resetar jogo".
