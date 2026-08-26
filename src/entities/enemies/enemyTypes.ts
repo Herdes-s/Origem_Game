@@ -1,6 +1,7 @@
 import type { Direction, Position } from "../../types/game";
 import type { EnemyAttributes } from "./enemyAttributes";
 import type { EnemyRace } from "../../data/maps/types";
+import type { EnemyXpTier } from "../player/playerProgress";
 
 export type EnemyBehavior = "patrol" | "wander" | "chase" | "stationary";
 
@@ -57,7 +58,12 @@ export type EnemyTierConfig = {
   contactRadius: number;
   damageCooldown: number;
   color: string;
-  xpReward: number;
+  // XP não é mais um número fixo aqui — é calculado na hora de criar o
+  // inimigo (ver enemyFactory.ts → computeEnemyXpReward, em
+  // entities/player/playerProgress.ts), a partir do LEVEL do inimigo e
+  // dessa categoria de cargo. "normal"/"heroi"/"boss" são as mesmas 3
+  // categorias de RESPAWN_GAME_MS acima.
+  xpTier: EnemyXpTier;
   scoreReward: number;
 
   // Tempo de jogo até o slot desse tier poder respawnar depois de morto —

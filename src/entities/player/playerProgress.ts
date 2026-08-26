@@ -25,6 +25,31 @@ export function xpRequiredForLevel(level: number): number {
   return Math.round(BASE_XP * Math.pow(level, XP_GROWTH));
 }
 
+// ── XP DE INIMIGO ────────────────────────────────────────────────────────
+// Em vez de um número fixo por tier (como era antes — só criava trabalho
+// de rebalancear toda vez que a curva de level mudava), o XP que um
+// inimigo dá agora é uma FRAÇÃO do que o level DELE pede pra subir (ver
+// xpRequiredForLevel acima), multiplicada pelo "cargo" (tier) — assim o
+// XP sempre acompanha a curva automaticamente, e um mob comum sempre vale
+// a mesma fração de level dele, seja ele level 3 ou level 30. Categoria
+// vem do EnemyTierConfig.xpTier (ver entities/enemies/enemyTypes.ts) — as
+// mesmas 3 categorias já usadas em RESPAWN_GAME_MS.
+export type EnemyXpTier = "normal" | "heroi" | "boss";
+
+const ENEMY_XP_BASE_PERCENT = 0.2; // mob comum: 20% do xp que o level dele pede
+
+// Multiplicador SOBRE o base, por cargo — "40% a mais" e "80% a mais"
+// viram 1.4x e 1.8x aqui.
+const ENEMY_XP_TIER_MULTIPLIER: Record<EnemyXpTier, number> = {
+  normal: 1,
+  heroi: 1.4,
+  boss: 1.8,
+};
+
+export function computeEnemyXpReward(enemyLevel: number, xpTier: EnemyXpTier): number {
+  return Math.round(xpRequiredForLevel(enemyLevel) * ENEMY_XP_BASE_PERCENT * ENEMY_XP_TIER_MULTIPLIER[xpTier]);
+}
+
 export const DEFAULT_PROGRESS: PlayerProgress = {
   level: 1,
   xp: 0,

@@ -2,6 +2,7 @@ import type { Enemy, EnemyBehavior, EnemyTierConfig } from "./enemyTypes";
 import type { Position } from "../../types/game";
 import { rollEnemyAttributesForLevel, computeEnemyStats } from "./enemyAttributes";
 import { RACE_ATTRIBUTE_WEIGHTS } from "./raceConfigs";
+import { computeEnemyXpReward } from "../player/playerProgress";
 
 let nextId = 1;
 
@@ -68,7 +69,10 @@ export function createEnemy(
     baseBehavior: behavior,
 
     color: tierConfig.color,
-    xpReward: tierConfig.xpReward,
+    // XP calculado agora, não copiado fixo do tier — 20% do xp que o
+    // LEVEL desse inimigo pede pra subir, multiplicado pelo cargo dele
+    // (normal/herói/chefão) — ver playerProgress.ts.
+    xpReward: computeEnemyXpReward(level, tierConfig.xpTier),
     scoreReward: tierConfig.scoreReward,
     drop: tierConfig.drop,
 
