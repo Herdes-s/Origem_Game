@@ -27,3 +27,16 @@ export const ARLY_FIRST_MEETING: DialogueScript = {
     playerLine("Certo então..."),
   ],
 };
+
+// Fala de acompanhamento — toca em TODA visita depois do primeiro
+// encontro, enquanto o player ainda não tem rank F (substitui a recusa
+// genérica que existia antes, ver GamePage → ROLES_REQUIRING_RANK). É a
+// versão "antes de virar aventureiro" que o usuário escreveu; a versão
+// de depois do rank F ainda não existe — quando existir, entra aqui do
+// lado dela e getDialogueScript passa a escolher pelo rank, mesmo
+// esquema dos guardas do labirinto (ver guardas.ts/dialogues/index.ts).
+export const ARLY_PRE_RANK_FOLLOWUP: DialogueScript = {
+  npcId: "ferreiro",
+  npcDisplayName: "Arly",
+  lines: [npcLine("Ainda sem registro? Já disse, vá na guilda primeiro. Aqui não tenho nada pra você.")],
+};

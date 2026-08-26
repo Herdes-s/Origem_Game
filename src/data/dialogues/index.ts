@@ -1,20 +1,30 @@
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
 import { isReadyForRankUp, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
-import { ARLY_FIRST_MEETING } from "./arly";
-import { BELY_FIRST_MEETING } from "./bely";
+import { ARLY_FIRST_MEETING, ARLY_PRE_RANK_FOLLOWUP } from "./arly";
+import { BELY_FIRST_MEETING, BELY_PRE_RANK_FOLLOWUP } from "./bely";
 import {
   GUARDA_LABIRINTO_1_COM_FICHA,
   GUARDA_LABIRINTO_1_SEM_FICHA,
   GUARDA_LABIRINTO_2_COM_FICHA,
   GUARDA_LABIRINTO_2_SEM_FICHA,
 } from "./guardas";
-import { HYA_FIRST_MEETING, HYA_RANK_UP } from "./hya";
+import { HYA_FIRST_MEETING, HYA_RANK_UP, buildHyaMidProgress } from "./hya";
 
 // Mapa id do NPC → roteiro do primeiro encontro.
 const FIRST_MEETING_SCRIPTS: Record<string, DialogueScript> = {
   ferreiro: ARLY_FIRST_MEETING,
   vendedora_pocoes: BELY_FIRST_MEETING,
   recepcionista_guilda: HYA_FIRST_MEETING,
+};
+
+// Fala de acompanhamento pra quando o player já viu o primeiro encontro
+// mas ainda não tem rank F — mesma ideia do checkpoint dos guardas, só
+// que aqui é só ida (ainda não existe uma versão "com ficha" escrita
+// pra Arly/Bely; quando existir, entra do lado dessa aqui). A da Hya é
+// função porque muda com o progresso das missões (ver hya.ts).
+const PRE_RANK_FOLLOWUP_SCRIPTS: Record<string, DialogueScript> = {
+  ferreiro: ARLY_PRE_RANK_FOLLOWUP,
+  vendedora_pocoes: BELY_PRE_RANK_FOLLOWUP,
 };
 
 // Guardas do labirinto não seguem o padrão "só fala uma vez" dos outros
@@ -33,8 +43,11 @@ const GUARDA_LABIRINTO_SCRIPTS: Record<string, { semFicha: DialogueScript; comFi
 // 3. Já viu, é a Hya, e o player já fez a ficha + entregou as 5
 //    missões, mas ainda não tem rank → cena de virar aventureiro
 //    verificado (ver playerIdentity.ts → isReadyForRankUp).
-// 4. Qualquer outro caso → null (sem diálogo; GamePage decide se abre
-//    o painel funcional direto ou bloqueia por falta de rank).
+// 4. Já viu, ainda não tem rank F (e não é o caso 3) → fala de
+//    acompanhamento (Hya reflete quantas missões faltam; Arly/Bely
+//    repetem a recusa em personagem em vez do texto genérico).
+// 5. Qualquer outro caso (já tem rank F) → null (sem diálogo; GamePage
+//    abre o painel funcional direto).
 export function getDialogueScript(
   npcId: string,
   seenFirstMeeting: boolean,
@@ -49,8 +62,14 @@ export function getDialogueScript(
     return FIRST_MEETING_SCRIPTS[npcId] ?? null;
   }
 
-  if (npcId === "recepcionista_guilda" && isReadyForRankUp(identity)) {
-    return HYA_RANK_UP;
+  if (npcId === "recepcionista_guilda") {
+    if (isReadyForRankUp(identity)) return HYA_RANK_UP;
+    if (!isVerifiedAdventurer(identity)) return buildHyaMidProgress(identity);
+    return null;
+  }
+
+  if (!isVerifiedAdventurer(identity)) {
+    return PRE_RANK_FOLLOWUP_SCRIPTS[npcId] ?? null;
   }
 
   return null;

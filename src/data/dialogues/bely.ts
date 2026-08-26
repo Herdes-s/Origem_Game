@@ -29,3 +29,13 @@ export const BELY_FIRST_MEETING: DialogueScript = {
     playerLine("Então vou lá agora..."),
   ],
 };
+
+// Fala de acompanhamento — mesmo esquema de ARLY_PRE_RANK_FOLLOWUP (ver
+// arly.ts): toca em toda visita depois do primeiro encontro, enquanto o
+// player ainda não tem rank F. Versão "antes de virar aventureiro"; a
+// de depois ainda será escrita.
+export const BELY_PRE_RANK_FOLLOWUP: DialogueScript = {
+  npcId: "vendedora_pocoes",
+  npcDisplayName: "Bely",
+  lines: [npcLine("Sem identidade de aventureiro eu não posso te vender nada — já expliquei isso.")],
+};

@@ -1,4 +1,5 @@
 import { npcLine, playerLine, characterCreationStep, type DialogueScript } from "../../entities/dialogue/dialogueTypes";
+import { QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
 
 // Primeiro encontro com Hya (id do NPC: "recepcionista_guilda") — fiel
 // ao documento enviado. O trecho da "ficha do aventureiro" (bola de
@@ -67,3 +68,23 @@ export const HYA_RANK_UP: DialogueScript = {
     npcLine("...Ainda bem que você apareceu quando apareceu. Tem algo em você que eu não sei explicar. Mas isso é conversa pra outro dia."),
     ],
 };
+
+// Fala de acompanhamento — toca em toda visita ENTRE o primeiro encontro
+// (ficha feita) e a entrega da 5ª missão (HYA_RANK_UP acima). É uma
+// função (não um DialogueScript fixo) porque o número que falta muda
+// conforme identity.questsCompletedTowardRank — ver
+// entities/player/playerIdentity.ts. Substitui a recusa genérica que
+// existia antes pra esse período (ver GamePage → ROLES_REQUIRING_RANK).
+export function buildHyaMidProgress(identity: PlayerIdentity): DialogueScript {
+  const remaining = Math.max(QUESTS_REQUIRED_FOR_RANK_F - identity.questsCompletedTowardRank, 0);
+  const missoesLabel = remaining === 1 ? "1 missão" : `${remaining} missões`;
+
+  return {
+    npcId: "recepcionista_guilda",
+    npcDisplayName: "Hya",
+    lines:
+      identity.questsCompletedTowardRank > 0
+        ? [npcLine(`Continue assim! Faltam ${missoesLabel} no quadro pra eu te dar o rank F.`)]
+        : [npcLine("Vá até o quadro de missões e cumpra 5 delas — assim posso te dar o rank F.")],
+  };
+}
