@@ -2,6 +2,13 @@
 // borda #475569, fonte monospace), mas ancorado embaixo — caixa de
 // diálogo clássica, não modal centralizado — pra não tampar o
 // personagem/cena enquanto fala.
+//
+// No mobile os controles (D-pad + botão de ataque) também ficam presos
+// no rodapé (ver ControlGame.module.scss: ~328px de altura) — a caixa
+// embaixo cobria eles por cima. Mesma solução do TutorialOverlay (ver
+// lá o porquê de NÃO subir pro topo — bateria com o botão de Menu):
+// continua embaixo, só que com margem grande o bastante pra ficar
+// ACIMA dos controles em vez de sobre eles.
 .backdrop {
   position: fixed;
   inset: 0;
@@ -13,6 +20,11 @@
 
   padding: 0 0 24px;
   cursor: pointer;
+
+  @media (pointer: coarse) and (max-width: 767px),
+         (pointer: coarse) and (max-height: 767px) {
+    padding-bottom: 340px;
+  }
 }
 
 .box {

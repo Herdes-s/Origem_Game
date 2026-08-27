@@ -9,6 +9,22 @@
   justify-content: center;
 
   pointer-events: none; // deixa clicar/tocar no jogo por baixo
+
+  // No mobile os controles (D-pad + botão de ataque) ficam presos no
+  // rodapé (ver ControlGame.module.scss: padding-top 80px + ~216px do
+  // D-pad + 32px de padding-bottom ≈ 328px de altura) — o banner de
+  // 16px do rodapé cobria eles por cima. Subir ele todo pro TOPO da
+  // tela (tentativa anterior) resolvia isso mas criava um problema
+  // pior: passava a cobrir o botão de Menu (que abre o Inventário,
+  // ver GameMenu.module.scss, também no topo) — travando exatamente o
+  // passo do tutorial que pede pra abrir o inventário. Por isso o
+  // banner continua embaixo (não briga com o Menu lá no topo), só que
+  // com uma margem grande o bastante pra ficar ACIMA dos controles em
+  // vez de sobre eles.
+  @media (pointer: coarse) and (max-width: 767px),
+         (pointer: coarse) and (max-height: 767px) {
+    bottom: 340px;
+  }
 }
 
 .box {
