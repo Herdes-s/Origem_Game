@@ -30,16 +30,19 @@ function QuestTracker({ quests, onOpenDetail }: Props) {
       </button>
 
       {visible &&
-        quests.map((quest) => (
-          <button
-            key={quest.id}
-            className={styles.quest_chip}
-            onClick={() => onOpenDetail(quest.id)}
-            type="button"
-          >
-            📜 {quest.title}
-          </button>
-        ))}
+        quests.map((quest) => {
+          const ready = quest.progress >= quest.target;
+          return (
+            <button
+              key={quest.id}
+              className={ready ? `${styles.quest_chip} ${styles.quest_chip_ready}` : styles.quest_chip}
+              onClick={() => onOpenDetail(quest.id)}
+              type="button"
+            >
+              📜 {quest.title}
+            </button>
+          );
+        })}
     </div>
   );
 }

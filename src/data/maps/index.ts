@@ -11,9 +11,20 @@ import { LOJA_POCOES } from "./lojaPocoes";
 import { TORRE } from "./labirinto/andar01";
 import { LABIRINTO_A1_SALA01 } from "./labirinto/andar01_salas/sala01";
 
-export type { MapDefinition, Portal, WanderSpawnConfig, PatrolSpawnConfig, EnemyRace, BuildingConfig } from "./types";
+export type {
+  MapDefinition,
+  Portal,
+  WanderSpawnConfig,
+  PatrolSpawnConfig,
+  EnemyRace,
+  BuildingConfig,
+} from "./types";
 export type { NpcConfig, NpcRole } from "../../entities/npc/npcTypes";
-export type { ResourceNodeConfig, ResourceNodeState } from "../../entities/items/world/resourceNode";
+export { ROLES_REQUIRING_RANK } from "../../entities/npc/npcTypes";
+export type {
+  ResourceNodeConfig,
+  ResourceNodeState,
+} from "../../entities/items/world/resourceNode";
 
 export const MAPS: Record<string, MapDefinition> = {
   caverna: CAVERNA,
@@ -71,14 +82,17 @@ function currentMapStartPixel(): { x: number; y: number } {
 // corrompeu) — antes disso, a única saída era resetar o jogo inteiro
 // (ver GameMenu → "Resetar jogo"). Se a posição salva não passar,
 // devolve o ponto de partida do mapa em vez dela.
-export function resolveSavedPosition(saved: { x: number; y: number } | undefined): { x: number; y: number } {
+export function resolveSavedPosition(
+  saved: { x: number; y: number } | undefined,
+): { x: number; y: number } {
   if (!saved) return currentMapStartPixel();
 
   const map = getCurrentMap();
   const tx = Math.floor(saved.x / TILE_SIZE);
   const ty = Math.floor(saved.y / TILE_SIZE);
   const row = map.tiles[ty];
-  const valid = row !== undefined && tx >= 0 && tx < row.length && !isTileSolid(row[tx]);
+  const valid =
+    row !== undefined && tx >= 0 && tx < row.length && !isTileSolid(row[tx]);
 
   return valid ? saved : currentMapStartPixel();
 }
@@ -127,7 +141,9 @@ export function listResourceNodeSprites(): string[] {
 // cada nó precisa sobreviver a trocar de mapa, diferente de
 // inimigo/pickup, porque "recarregar em X horas de jogo" só faz sentido
 // contando o tempo mesmo enquanto o player está em outro lugar).
-export function listAllResourceNodes(): (ResourceNodeConfig & { mapId: string })[] {
+export function listAllResourceNodes(): (ResourceNodeConfig & {
+  mapId: string;
+})[] {
   const all: (ResourceNodeConfig & { mapId: string })[] = [];
   for (const map of Object.values(MAPS)) {
     for (const node of map.resourceNodes) {

@@ -3,17 +3,19 @@ import { getItemDefinition } from "../../entities/items/itemRegistry";
 import { countItem } from "../../entities/items/inventory";
 import { canCraft } from "../../entities/items/crafting/craftItem";
 import { RECIPES } from "../../entities/items/crafting/recipes";
-import { isOrderReady, type CraftOrder } from "../../entities/items/crafting/craftQueue";
+import {
+  isOrderReady,
+  type CraftOrder,
+} from "../../entities/items/crafting/craftQueue";
 import type { NpcRole } from "../../entities/npc/npcTypes";
 import styles from "./CraftPanel.module.scss";
 
-// CraftPanel nunca lida com "guilda" nem "mural" — quem compra/vende por
-// moeda é o SellPanel, e quem mostra o quadro de missão é o
-// QuestBoardPanel (ver GamePage/index.tsx, que decide qual dos três abrir
-// conforme o role do NPC). Excluir aqui no tipo é o que faz o compilador
-// confirmar isso sozinho, sem precisar de um `default` silencioso no
-// SHOP_TITLES.
-type CraftShop = Exclude<NpcRole, "guilda" | "mural">;
+// CraftPanel nunca lida com "guilda"/"mural" (SellPanel/QuestBoardPanel
+// cuidam deles) nem com "guarda" (nunca abre painel nenhum — os guardas
+// do labirinto sempre têm diálogo, ver data/dialogues/index.ts). Excluir
+// aqui no tipo é o que faz o compilador confirmar isso sozinho, sem
+// precisar de um `default` silencioso no SHOP_TITLES.
+type CraftShop = Exclude<NpcRole, "guilda" | "mural" | "guarda">;
 
 type Props = {
   open: boolean;
@@ -40,7 +42,16 @@ const SHOP_TITLES: Record<CraftShop, string> = {
 // Craft não é mais instantâneo (ver craftQueue.ts): cada receita pode ter
 // pedidos pendentes (ainda contando) e/ou prontos (esperando serem
 // coletados) — mostrados embaixo do botão "Craftar" quando existirem.
-function CraftPanel({ open, shop, onClose, inventory, onCraft, craftQueue, currentGameMs, onCollect }: Props) {
+function CraftPanel({
+  open,
+  shop,
+  onClose,
+  inventory,
+  onCraft,
+  craftQueue,
+  currentGameMs,
+  onCollect,
+}: Props) {
   if (!open || !shop) return null;
 
   const recipes = RECIPES.filter((r) => r.shop === shop);
@@ -48,7 +59,12 @@ function CraftPanel({ open, shop, onClose, inventory, onCraft, craftQueue, curre
   return (
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
-        <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
+        <button
+          className={styles.close_button}
+          onClick={onClose}
+          type="button"
+          aria-label="Fechar"
+        >
           ✕
         </button>
 
@@ -62,9 +78,15 @@ function CraftPanel({ open, shop, onClose, inventory, onCraft, craftQueue, curre
             // Pedidos dessa receita específica (pode ter mais de uma
             // fila diferente rolando na mesma loja ao mesmo tempo — ex:
             // 2 machados e 1 picareta pendentes na forja simultaneamente).
-            const ordersForRecipe = craftQueue.filter((o) => o.recipeId === recipe.id);
-            const readyOrders = ordersForRecipe.filter((o) => isOrderReady(o, currentGameMs));
-            const pendingOrders = ordersForRecipe.filter((o) => !isOrderReady(o, currentGameMs));
+            const ordersForRecipe = craftQueue.filter(
+              (o) => o.recipeId === recipe.id,
+            );
+            const readyOrders = ordersForRecipe.filter((o) =>
+              isOrderReady(o, currentGameMs),
+            );
+            const pendingOrders = ordersForRecipe.filter(
+              (o) => !isOrderReady(o, currentGameMs),
+            );
             // Mais antigo primeiro (ordem de chegada na fila) — é o que
             // está "na vez" agora.
             const activeOrder = pendingOrders[0] ?? null;
@@ -75,24 +97,40 @@ function CraftPanel({ open, shop, onClose, inventory, onCraft, craftQueue, curre
             // fim do pedido anterior + craftMs). Sem isso, um pedido que
             // ainda está na fila (esperando o de antes terminar) já
             // mostraria a barra andando, como se estivesse craftando.
-            const trueStartMs = activeOrder ? activeOrder.readyAtGameMs - recipe.craftMs : 0;
+            const trueStartMs = activeOrder
+              ? activeOrder.readyAtGameMs - recipe.craftMs
+              : 0;
             const percent = activeOrder
-              ? Math.max(0, Math.min(1, (currentGameMs - trueStartMs) / recipe.craftMs))
+              ? Math.max(
+                  0,
+                  Math.min(1, (currentGameMs - trueStartMs) / recipe.craftMs),
+                )
               : 0;
 
             return (
               <li key={recipe.id} className={styles.recipe}>
                 <div className={styles.recipe_header}>
                   {resultDef?.iconSrc ? (
-                    <img src={resultDef.iconSrc} alt={resultDef.name} className={styles.recipe_icon_img} />
+                    <img
+                      src={resultDef.iconSrc}
+                      alt={resultDef.name}
+                      className={styles.recipe_icon_img}
+                    />
                   ) : (
-                    <span className={styles.recipe_icon} style={{ background: resultDef?.color }}>
+                    <span
+                      className={styles.recipe_icon}
+                      style={{ background: resultDef?.color }}
+                    >
                       {resultDef?.name.charAt(0)}
                     </span>
                   )}
                   <div>
                     <strong>{resultDef?.name ?? recipe.resultItemId}</strong>
-                    {resultDef?.description && <p className={styles.recipe_desc}>{resultDef.description}</p>}
+                    {resultDef?.description && (
+                      <p className={styles.recipe_desc}>
+                        {resultDef.description}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -105,7 +143,11 @@ function CraftPanel({ open, shop, onClose, inventory, onCraft, craftQueue, curre
                     return (
                       <li
                         key={ing.itemId}
-                        className={enough ? styles.ingredient_ok : styles.ingredient_missing}
+                        className={
+                          enough
+                            ? styles.ingredient_ok
+                            : styles.ingredient_missing
+                        }
                       >
                         {def?.name ?? ing.itemId}: {have} / {ing.quantity}
                       </li>
@@ -127,10 +169,14 @@ function CraftPanel({ open, shop, onClose, inventory, onCraft, craftQueue, curre
                     {activeOrder && (
                       <>
                         <span className={styles.queue_count}>
-                          Craftando {ordersForRecipe.length}x {resultDef?.name ?? recipe.resultItemId}
+                          Craftando {ordersForRecipe.length}x{" "}
+                          {resultDef?.name ?? recipe.resultItemId}
                         </span>
                         <div className={styles.progress_track}>
-                          <div className={styles.progress_fill} style={{ width: `${percent * 100}%` }} />
+                          <div
+                            className={styles.progress_fill}
+                            style={{ width: `${percent * 100}%` }}
+                          />
                         </div>
                       </>
                     )}
@@ -141,7 +187,10 @@ function CraftPanel({ open, shop, onClose, inventory, onCraft, craftQueue, curre
                         className={styles.collect_order_button}
                         onClick={() => onCollect(readyOrders[0].id)}
                       >
-                        ✅ Coletar{readyOrders.length > 1 ? ` (${readyOrders.length} prontos)` : ""}
+                        ✅ Coletar
+                        {readyOrders.length > 1
+                          ? ` (${readyOrders.length} prontos)`
+                          : ""}
                       </button>
                     )}
                   </div>

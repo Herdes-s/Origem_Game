@@ -62,6 +62,7 @@ type Props = {
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
   harvestChannelRef: React.RefObject<HarvestChannel | null>;
   craftQueueRef: React.RefObject<CraftOrder[]>;
+  isVerifiedAdventurerRef: React.RefObject<boolean>;
   onRespawn: () => void;
 };
 
@@ -83,6 +84,7 @@ function ScreenGame({
   resourceNodesRef,
   harvestChannelRef,
   craftQueueRef,
+  isVerifiedAdventurerRef,
   onRespawn,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -189,7 +191,17 @@ function ScreenGame({
       renderPickups(ctx, pickupsRef.current, camX, camY, SCREEN_W, SCREEN_H, itemIconsRef.current);
 
       // 1.7 NPCs — parados, sem combate/animação
-      renderNpcs(ctx, activeMap.npcs, camX, camY, SCREEN_W, SCREEN_H, npcSpritesRef.current, npcFrameIndexRef.current);
+      renderNpcs(
+        ctx,
+        activeMap.npcs,
+        camX,
+        camY,
+        SCREEN_W,
+        SCREEN_H,
+        npcSpritesRef.current,
+        npcFrameIndexRef.current,
+        isVerifiedAdventurerRef.current,
+      );
 
       // Bolinha com nº de pedidos de craft prontos (não coletados) acima
       // de cada NPC que tiver algum
@@ -309,6 +321,7 @@ function ScreenGame({
     resourceNodesRef,
     harvestChannelRef,
     craftQueueRef,
+    isVerifiedAdventurerRef,
     npcSpritesRef,
     itemIconsRef,
     frameIndexRef,

@@ -15,6 +15,13 @@
 // renderização/detecção.
 export type NpcRole = "pocoes" | "forja" | "guilda" | "mural" | "guarda";
 
+// Papéis cujo painel funcional só abre depois que o player vira
+// aventureiro verificado (rank F) — ver playerIdentity.ts. Centralizado
+// aqui porque tanto GamePage (pra bloquear o clique) quanto o
+// renderizador do canvas (pra desenhar o cadeado, ver
+// ScreenGame/render/renderNpcs.ts) precisam da mesma lista.
+export const ROLES_REQUIRING_RANK: NpcRole[] = ["pocoes", "forja", "guilda"];
+
 export type NpcConfig = {
   id: string;
   name: string;

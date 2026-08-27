@@ -65,6 +65,7 @@ import {
 } from "../../entities/items/world/resourceNode";
 import { startHarvestChannel, type HarvestChannel } from "../../entities/items/world/harvestChannel";
 import type { NpcConfig, NpcRole } from "../../data/maps";
+import { ROLES_REQUIRING_RANK } from "../../data/maps";
 import type { EnemyRace } from "../../data/maps/types";
 import { listAllResourceNodes } from "../../data/maps";
 import { createEmptyWorldEvents, getEventTime, recordEvent, type WorldEvents } from "../../entities/world/worldEvents";
@@ -123,7 +124,6 @@ const ROLE_ACTION_LABEL: Record<NpcRole, string> = {
 // aventureiro VERIFICADO (rank F) — ver playerIdentity.ts. O mural
 // nunca é bloqueado: é justamente cumprindo as missões de lá que o
 // player consegue o rank.
-const ROLES_REQUIRING_RANK: NpcRole[] = ["pocoes", "forja", "guilda"];
 
 // GamePage monta o estado do jogo (tudo em refs, sem re-render a 60fps) e
 // pluga as duas peças que rodam em paralelo: o loop de update
@@ -250,6 +250,14 @@ function GamePage() {
   // ficariam `undefined`, e `identity.rank !== null` (isVerifiedAdventurer)
   // acertaria errado (undefined !== null é true).
   const [identity, setIdentity] = useState<PlayerIdentity>({ ...DEFAULT_IDENTITY, ...savedGame?.identity });
+  // Ref sincronizada com `identity` — o loop de desenho do ScreenGame lê
+  // refs (nunca state) porque roda fora do ciclo de render do React (ver
+  // ScreenGame/index.tsx); usada só pra desenhar o cadeado nos NPCs
+  // bloqueados (renderNpcs.ts) sem precisar reiniciar o loop a cada rank.
+  const isVerifiedAdventurerRef = useRef(isVerifiedAdventurer(identity));
+  useEffect(() => {
+    isVerifiedAdventurerRef.current = isVerifiedAdventurer(identity);
+  }, [identity]);
 
   const playerDisplayName = identity.nome.trim().length > 0 ? identity.nome : "Aventureiro";
 
@@ -1137,6 +1145,7 @@ function GamePage() {
         resourceNodesRef={resourceNodesRef}
         harvestChannelRef={harvestChannelRef}
         craftQueueRef={craftQueueRef}
+        isVerifiedAdventurerRef={isVerifiedAdventurerRef}
         onRespawn={handleRespawn}
       />
       <ControlGame keysRef={keysRef} />
@@ -1251,9 +1260,13 @@ function GamePage() {
           onAcceptQuest={handleAcceptQuest}
         />
       ) : (
+        // "guarda" nunca chega aqui de verdade (sempre tem diálogo, ver
+        // data/dialogues/index.ts) — o `null` explícito é só pro
+        // TypeScript aceitar (CraftShop exclui "guarda", ver
+        // components/CraftPanel/index.tsx).
         <CraftPanel
           open={craftShop !== null}
-          shop={craftShop}
+          shop={craftShop === "forja" || craftShop === "pocoes" ? craftShop : null}
           onClose={() => setCraftShop(null)}
           inventory={inventory}
           onCraft={handleCraft}
