@@ -1,4 +1,4 @@
-import type { GameKeys, Position, AttackState, DamageNumber, HudState } from "../../types/game";
+import type { GameKeys, Position, AttackState, DamageNumber, HudState, Direction } from "../../types/game";
 import { wouldCollide } from "../../utils/collision";
 import { PLAYER_CONFIG } from "./player";
 import type { DerivedPlayerStats } from "./playerAttributes";
@@ -59,6 +59,47 @@ function getHitbox(pos: Position, dir: string) {
     default:
       return { x: pos.x, y: pos.y, w: 0, h: 0 };
   }
+}
+
+// ── ATAQUE TELEGUIADO ────────────────────────────────────────────────────────
+// Acha o inimigo vivo mais próximo dentro do raio de detecção (ver
+// PLAYER_CONFIG.attackRadius) e devolve a direção cardinal até ele — ou
+// null se não tiver ninguém no alcance (o player mantém a direção que já
+// estava olhando, comportamento de sempre). Compara SEMPRE pela distância
+// ao quadrado (evita Math.sqrt em todo inimigo, todo frame que ataca).
+function findAutoTargetDirection(
+  pos: Position,
+  enemies: Enemy[],
+  radius: number,
+): Direction | null {
+  let closest: Enemy | null = null;
+  let closestDistSq = radius * radius;
+
+  for (const enemy of enemies) {
+    if (enemy.hp <= 0) continue;
+
+    const dx = enemy.x - pos.x;
+    const dy = enemy.y - pos.y;
+    const distSq = dx * dx + dy * dy;
+
+    if (distSq <= closestDistSq) {
+      closest = enemy;
+      closestDistSq = distSq;
+    }
+  }
+
+  if (!closest) return null;
+
+  const dx = closest.x - pos.x;
+  const dy = closest.y - pos.y;
+
+  // Eixo com a maior diferença decide a direção cardinal (não dá pra
+  // apontar na diagonal, só up/down/left/right, mesma limitação do
+  // hitbox retangular que já existia).
+  if (Math.abs(dx) > Math.abs(dy)) {
+    return dx > 0 ? "right" : "left";
+  }
+  return dy > 0 ? "down" : "up";
 }
 
 // ── SEPARAÇÃO PLAYER × INIMIGO ────────────────────────────────────────────────
@@ -138,7 +179,17 @@ export function updatePlayerMovement(
     attack.active = true;
     attack.duration = PLAYER_CONFIG.attackDuration;
     attack.cooldown = stats.attackCooldown;
-    attack.direction = dirRef.current as AttackState["direction"];
+
+    // Teleguiado: com um inimigo vivo dentro do raio de detecção, o
+    // player vira automaticamente pra encará-lo ANTES do golpe — não
+    // precisa mais estar de frente pra acertar quem tá do lado ou atrás.
+    // Sem ninguém no raio, ataca pra onde já estava olhando (de sempre).
+    // Também atualiza dirRef.current (não só attack.direction), porque é
+    // ele que decide o sprite exibido — o player precisa VISUALMENTE
+    // virar, não só a hitbox virar por baixo dos panos.
+    const targetDirection = findAutoTargetDirection(pos, enemies, PLAYER_CONFIG.attackRadius);
+    if (targetDirection) dirRef.current = targetDirection;
+    attack.direction = (targetDirection ?? dirRef.current) as AttackState["direction"];
 
     attack.hitEnemyIds = new Set();
   }

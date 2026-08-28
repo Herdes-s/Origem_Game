@@ -18,6 +18,13 @@ export const GOBLIN_ATTRIBUTE_WEIGHTS: AttributeWeights = {
 // "cargo". Sprite reaproveitado: as 3 tiers usam a mesma sheet (o goblin
 // já era compartilhado entre fraco/forte antes) — só o tamanho de desenho
 // muda, até ter arte própria pro chefão.
+//
+// contactRadius (distância pra encostar e causar dano) subiu em todos os
+// tiers — antes ficava bem menor que o alcance de ataque do player
+// (~70-72px, ver PLAYER_CONFIG.attackRadius/hitboxOffset+hitboxW em
+// player.ts), então dava pra ficar batendo e recuando sem nunca entrar
+// no alcance de contra-ataque do inimigo (kiting trivial). Agora chega
+// perto (boss praticamente empata com o player).
 export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
   goblin: {
     tier: "goblin",
@@ -28,7 +35,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     sizeScale: 1,
     behavior: "wander",
     visionRadius: 200,
-    contactRadius: 32,
+    contactRadius: 46,
     damageCooldown: 45,
     color: "#65a30d",
     xpTier: "normal",
@@ -45,7 +52,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     sizeScale: 1.2,
     behavior: "patrol",
     visionRadius: 280,
-    contactRadius: 38,
+    contactRadius: 56,
     damageCooldown: 38,
     color: "#3f6212",
     xpTier: "heroi",
@@ -62,7 +69,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     sizeScale: 1.6,
     behavior: "stationary",
     visionRadius: 340,
-    contactRadius: 48,
+    contactRadius: 68,
     damageCooldown: 30,
     color: "#1a2e05",
     xpTier: "boss",

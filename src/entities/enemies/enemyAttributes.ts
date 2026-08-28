@@ -33,12 +33,20 @@ export function rollEnemyAttributesForLevel(
   };
 }
 
-// Inimigos não têm uma "base" fixa como o player (PLAYER_CONFIG) — tudo
-// vem dos atributos sorteados. Base zerada = mesma fórmula, sem bônus fixo.
+// Inimigos não tinham uma "base" fixa como o player (PLAYER_CONFIG) —
+// tudo vinha só dos atributos sorteados. O PISO dos atributos primários
+// em si (FOR/DES/CON/RES = 5) já é igual ao do player desde sempre (ver
+// BASE_PRIMARY em enemyLeveling.ts) — o que faltava era isso aqui: o
+// player tem, ALÉM dos atributos, uma base fixa de combate embutida
+// (PLAYER_CONFIG: hpMax:100, damage:15), e o inimigo não tinha nenhuma,
+// então nascia em desvantagem em HP e principalmente em dano mesmo com
+// atributos idênticos aos do player. Valores menores que os do player de
+// propósito — o jogo pode ter vários inimigos na tela ao mesmo tempo,
+// não é uma luta 1 contra 1.
 const ENEMY_BASE: CombatBase = {
-  hpMax: 0,
+  hpMax: 30,
   speed: 0,
-  damage: 0,
+  damage: 5,
   attackCooldown: 0,
   knockbackForce: 0,
 };

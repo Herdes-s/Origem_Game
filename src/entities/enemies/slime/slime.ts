@@ -18,6 +18,13 @@ export const SLIME_ATTRIBUTE_WEIGHTS: AttributeWeights = {
 // "cargo". Sprite reaproveitado: ainda não existe arte própria pro tier
 // de chefão, então bossSlime usa a mesma sheet "forte" só que maior — até
 // ter sprite dedicado (mesmo espírito de placeholder do resto do jogo).
+//
+// contactRadius (distância pra encostar e causar dano) subiu em todos os
+// tiers — antes ficava bem menor que o alcance de ataque do player
+// (~70-72px, ver PLAYER_CONFIG.attackRadius/hitboxOffset+hitboxW em
+// player.ts), então dava pra ficar batendo e recuando sem nunca entrar
+// no alcance de contra-ataque do inimigo (kiting trivial). Agora chega
+// perto (boss praticamente empata com o player).
 export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
   slime: {
     tier: "slime",
@@ -28,7 +35,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     sizeScale: 1,
     behavior: "wander",
     visionRadius: 180,
-    contactRadius: 36,
+    contactRadius: 50,
     damageCooldown: 60,
     color: "#4ade80",
     xpTier: "normal",
@@ -45,7 +52,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     sizeScale: 1.25,
     behavior: "patrol",
     visionRadius: 260,
-    contactRadius: 44,
+    contactRadius: 60,
     damageCooldown: 50,
     color: "#16a34a",
     xpTier: "heroi",
@@ -62,7 +69,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     sizeScale: 1.7,
     behavior: "stationary",
     visionRadius: 320,
-    contactRadius: 56,
+    contactRadius: 72,
     damageCooldown: 40,
     color: "#0f5132",
     xpTier: "boss",
