@@ -201,6 +201,7 @@ function ScreenGame({
         npcSpritesRef.current,
         npcFrameIndexRef.current,
         isVerifiedAdventurerRef.current,
+        pos,
       );
 
       // Bolinha com nº de pedidos de craft prontos (não coletados) acima

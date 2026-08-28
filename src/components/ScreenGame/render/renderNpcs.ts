@@ -2,9 +2,16 @@ import type { NpcConfig } from "../../../data/maps";
 import { ROLES_REQUIRING_RANK } from "../../../data/maps";
 import { TILE_SIZE } from "../../../data/map";
 import { NPC_IDLE_SPRITE } from "../../../entities/npc/npcSprite";
+import type { Position } from "../../../types/game";
 
 const NPC_SIZE = 64; // mesmo tamanho de frame que player/inimigo — tamanho de DESENHO, não muda com a sheet virar animada
 const LOCK_BADGE_RADIUS = 11;
+
+// Margem extra sobre o interactionRadius do NPC pra decidir "perto o
+// bastante pra mostrar o cadeado" — um pouco maior que o raio real de
+// interação, assim o aviso já aparece um instante ANTES do botão de
+// ação, não exatamente no mesmo pixel.
+const LOCK_REVEAL_MARGIN = 24;
 
 // NPC não tem direção (sempre de frente) nem outro estado (sempre idle) —
 // só um frameIndex compartilhado (ver useNpcAnimation.ts), avançando
@@ -13,8 +20,10 @@ const LOCK_BADGE_RADIUS = 11;
 //
 // `isVerifiedAdventurer` decide se os NPCs de papel bloqueado (ver
 // ROLES_REQUIRING_RANK — forja/poções/guilda) desenham esmaecidos com um
-// 🔒 por cima, avisando de longe que ainda não dá pra craftar/vender ali,
-// sem precisar chegar perto e levar a fala de recusa.
+// 🔒 por cima — mas só quando o player está PERTO (dentro do
+// interactionRadius do NPC + uma margem, ver LOCK_REVEAL_MARGIN); de
+// longe o NPC aparece normal, pra não ficar esmaecido o mapa inteiro o
+// tempo todo.
 export function renderNpcs(
   ctx: CanvasRenderingContext2D,
   npcs: NpcConfig[],
@@ -25,6 +34,7 @@ export function renderNpcs(
   sprites: Map<string, HTMLImageElement>,
   frameIndex: number,
   isVerifiedAdventurer: boolean,
+  playerPos: Position,
 ) {
   for (const npc of npcs) {
     const img = sprites.get(npc.spriteSrc);
@@ -50,7 +60,11 @@ export function renderNpcs(
     const frameCount = Math.max(1, Math.round(img.width / NPC_IDLE_SPRITE.frameW));
     const srcX = (frameIndex % frameCount) * NPC_IDLE_SPRITE.frameW;
 
-    const locked = ROLES_REQUIRING_RANK.includes(npc.role) && !isVerifiedAdventurer;
+    const dx = playerPos.x - worldX;
+    const dy = playerPos.y - worldY;
+    const isNear = dx * dx + dy * dy <= (npc.interactionRadius + LOCK_REVEAL_MARGIN) ** 2;
+
+    const locked = isNear && ROLES_REQUIRING_RANK.includes(npc.role) && !isVerifiedAdventurer;
 
     ctx.save();
     if (locked) ctx.globalAlpha = 0.5;
