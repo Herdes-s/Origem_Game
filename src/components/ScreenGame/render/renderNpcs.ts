@@ -20,10 +20,32 @@ const LOCK_REVEAL_MARGIN = 24;
 //
 // `isVerifiedAdventurer` decide se os NPCs de papel bloqueado (ver
 // ROLES_REQUIRING_RANK — forja/poções/guilda) desenham esmaecidos com um
-// 🔒 por cima — mas só quando o player está PERTO (dentro do
+// ícone de cadeado por cima — mas só quando o player está PERTO (dentro do
 // interactionRadius do NPC + uma margem, ver LOCK_REVEAL_MARGIN); de
 // longe o NPC aparece normal, pra não ficar esmaecido o mapa inteiro o
 // tempo todo.
+// Ícone de cadeado desenhado com formas geométricas (sem depender de
+// fonte emoji). x/y é o centro do badge; r é o raio do badge.
+function drawLockIcon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  const bodyW = r * 1.1;
+  const bodyH = r * 0.9;
+  const bodyX = x - bodyW / 2;
+  const bodyY = y - bodyH / 4;
+  const shackleR = r * 0.45;
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = Math.max(1.5, r * 0.16);
+
+  // Argola (arco superior)
+  ctx.beginPath();
+  ctx.arc(x, bodyY, shackleR, Math.PI, 0, false);
+  ctx.stroke();
+
+  // Corpo do cadeado
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillRect(bodyX, bodyY, bodyW, bodyH);
+}
+
 export function renderNpcs(
   ctx: CanvasRenderingContext2D,
   npcs: NpcConfig[],
@@ -84,10 +106,11 @@ export function renderNpcs(
       ctx.fillStyle = "rgba(15, 15, 20, 0.85)";
       ctx.fill();
 
-      ctx.font = `${LOCK_BADGE_RADIUS * 1.4}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("🔒", badgeX, badgeY + 1);
+      // Cadeado desenhado com formas simples (em vez de um emoji, que
+      // renderiza diferente em cada SO/navegador) — corpo retangular +
+      // arco da argola por cima. Placeholder até existir um ícone em
+      // pixel art próprio pra isso.
+      drawLockIcon(ctx, badgeX, badgeY, LOCK_BADGE_RADIUS);
     }
   }
 }

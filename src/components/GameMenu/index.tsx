@@ -10,7 +10,7 @@ type Props = {
   onResetSave: () => void;
 };
 
-// Um botão só ("☰ Menu") que abre uma lista pequena com tudo que antes
+// Um botão só ("Menu") que abre uma lista pequena com tudo que antes
 // eram botões separados lado a lado (Inventário, Status, Mudo) — evita o
 // problema de layout de empilhar botão do lado de botão conforme mais
 // abas forem entrando. Mudo não abre painel nenhum: já liga/desliga na
@@ -58,7 +58,7 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
         onClick={(e) => clickAndBlur(e, () => setOpen((v) => !v))}
         type="button"
       >
-        {open ? "✕ Fechar" : "☰ Menu"}
+        {open ? "Fechar" : "Menu"}
       </button>
 
       {open && (
@@ -68,28 +68,28 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
             onClick={(e) => clickAndBlur(e, () => { setOpen(false); onOpenInventory(); })}
             type="button"
           >
-            🎒 {inventoryLabel}
+            {inventoryLabel}
           </button>
           <button
             className={styles.item}
             onClick={(e) => clickAndBlur(e, () => { setOpen(false); onOpenStatus(); })}
             type="button"
           >
-            📊 {statusLabel}
+            {statusLabel}
           </button>
           <button
             className={styles.item}
             onClick={(e) => clickAndBlur(e, () => { setMuted(toggleMute()); setOpen(false); })}
             type="button"
           >
-            {muted ? "🔇 Ativar som" : "🔊 Desativar som"}
+            {muted ? "Ativar som" : "Desativar som"}
           </button>
           <button
             className={`${styles.item} ${styles.item_danger}`}
             onClick={handleResetClick}
             type="button"
           >
-            {confirmingReset ? "⚠️ Clique de novo pra confirmar" : "🗑️ Resetar jogo"}
+            {confirmingReset ? "Clique de novo pra confirmar" : "Resetar jogo"}
           </button>
         </div>
       )}

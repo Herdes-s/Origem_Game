@@ -2,7 +2,7 @@ import { useState } from "react";
 import { isMuted, toggleMute } from "../../entities/audio/soundEngine";
 import styles from "./MuteButton.module.scss";
 
-// Botão de mudo, ao lado do "☰ Status". Preferência persistida pelo
+// Botão de mudo, ao lado do "Menu". Preferência persistida pelo
 // próprio soundEngine (localStorage separado do save de progresso — é
 // preferência de UI, não estado de partida).
 function MuteButton() {
@@ -20,7 +20,7 @@ function MuteButton() {
       type="button"
       aria-label={muted ? "Ativar som" : "Desativar som"}
     >
-      {muted ? "🔇" : "🔊"}
+      {muted ? "Mudo" : "Som"}
     </button>
   );
 }

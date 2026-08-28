@@ -48,6 +48,21 @@
 .difficulty {
   margin: 0 0 14px;
   font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.difficulty_facil {
+  color: #4ade80;
+}
+
+.difficulty_medio {
+  color: #fbbf24;
+}
+
+.difficulty_dificil {
+  color: #f87171;
 }
 
 .description {

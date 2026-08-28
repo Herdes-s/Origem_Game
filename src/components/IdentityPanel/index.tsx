@@ -49,10 +49,10 @@ function IdentityPanel({ open, onClose, identity, progress, onSave }: Props) {
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-          ✕
+          ×
         </button>
 
-        <h2 className={styles.title}>📋 Ficha de Aventureiro</h2>
+        <h2 className={styles.title}>Ficha de Aventureiro</h2>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="identity-nome">Nome</label>

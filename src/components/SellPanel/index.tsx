@@ -26,10 +26,10 @@ function SellPanel({ open, onClose, inventory, moedas, onSell }: Props) {
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-          ✕
+          ×
         </button>
 
-        <h2 className={styles.title}>🏰 Guilda dos Aventureiros</h2>
+        <h2 className={styles.title}>Guilda dos Aventureiros</h2>
         <p className={styles.subtitle}>Suas moedas: {moedas}</p>
 
         <ul className={styles.item_list}>

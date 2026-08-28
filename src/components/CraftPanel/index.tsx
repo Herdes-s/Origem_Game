@@ -29,8 +29,8 @@ type Props = {
 };
 
 const SHOP_TITLES: Record<CraftShop, string> = {
-  pocoes: "🧪 Alquimia",
-  forja: "🔨 Forja",
+  pocoes: "Alquimia",
+  forja: "Forja",
 };
 
 // Painel de craft — reaproveitado por qualquer loja (Loja de Poções,
@@ -65,7 +65,7 @@ function CraftPanel({
           type="button"
           aria-label="Fechar"
         >
-          ✕
+          ×
         </button>
 
         <h2 className={styles.title}>{SHOP_TITLES[shop]}</h2>
@@ -187,7 +187,7 @@ function CraftPanel({
                         className={styles.collect_order_button}
                         onClick={() => onCollect(readyOrders[0].id)}
                       >
-                        ✅ Coletar
+                        Coletar
                         {readyOrders.length > 1
                           ? ` (${readyOrders.length} prontos)`
                           : ""}

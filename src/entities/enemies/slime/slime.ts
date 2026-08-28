@@ -63,7 +63,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
   bossSlime: {
     tier: "bossSlime",
     race: "slime",
-    label: "★ Slime Chefão",
+    label: "Slime Chefão",
     spriteStyle: "directional",
     spriteKey: "slime_strong", // placeholder — reaproveita a sheet "forte", maior
     sizeScale: 1.7,

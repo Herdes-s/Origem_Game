@@ -24,10 +24,10 @@ function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-          ✕
+          ×
         </button>
 
-        <h2 className={styles.title}>📜 Mural de Missões</h2>
+        <h2 className={styles.title}>Mural de Missões</h2>
 
         {activeQuest ? (
           <ul className={styles.quest_list}>
@@ -40,7 +40,7 @@ function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest
               </p>
               <p className={styles.quest_hint}>
                 {activeQuest.progress >= activeQuest.targetCount
-                  ? `✅ Pronta! Fale com ${activeQuest.issuerNpcName} pra entregar.`
+                  ? `Pronta! Fale com ${activeQuest.issuerNpcName} pra entregar.`
                   : `Entregue com ${activeQuest.issuerNpcName} quando completar.`}
               </p>
             </li>
@@ -54,7 +54,7 @@ function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest
                   {quest.description} — {quest.reward} moedas
                 </p>
                 <button type="button" className={styles.action_button} onClick={() => onAcceptQuest(quest.id)}>
-                  Aceitar
+                  Aceitar missão
                 </button>
               </li>
             ))}

@@ -78,7 +78,7 @@ function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props)
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-          ✕
+          ×
         </button>
 
         <div className={styles.level_row}>

@@ -11,7 +11,7 @@ export type ResourceYield = {
   quantityMin: number;
   quantityMax: number;
   requiredTool?: string; // itemId da ferramenta (ex: "machado")
-  actionLabel: string; // texto do botão (ex: "🍎 Colher", "🪓 Cortar")
+  actionLabel: string; // texto do botão (ex: "Coletar", "Cortar")
   // Tempo de PAREDE (ms reais), não tempo de jogo — diferente de
   // regrowGameMs/respawnGameMs. O player precisa ficar parado, sem tomar
   // dano, por esse tempo pra colher (ver entities/items/world/harvestChannel.ts).

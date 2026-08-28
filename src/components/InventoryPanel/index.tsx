@@ -72,7 +72,7 @@ function InventoryPanel({
   // Fecha e já limpa a seleção — sem isso, ela ficaria presa pra próxima
   // vez que abrir (o componente não desmonta ao "fechar", só retorna
   // null aqui embaixo). Usado nos dois gestos de fechar que o próprio
-  // componente controla (fundo escurecido e botão ✕).
+  // componente controla (fundo escurecido e botão ×).
   const handleClose = () => {
     setSelectedSlot(null);
     onClose();
@@ -155,7 +155,7 @@ function InventoryPanel({
       <div className={styles.backdrop} onClick={handleClose}>
         <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
           <button className={styles.close_button} onClick={handleClose} type="button" aria-label="Fechar">
-            ✕
+            ×
           </button>
 
           <div className={styles.weight_row}>
@@ -241,7 +241,7 @@ function InventoryPanel({
             data-trash="true"
             className={[styles.trash, hoverTarget === "trash" ? styles.trash_hover : ""].join(" ")}
           >
-            🗑 Arraste um item aqui pra descartar
+            Arraste um item aqui pra descartar
           </div>
         </div>
       </div>

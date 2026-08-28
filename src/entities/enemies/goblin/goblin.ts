@@ -63,7 +63,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
   bossGoblin: {
     tier: "bossGoblin",
     race: "goblin",
-    label: "★ Goblin Chefão",
+    label: "Goblin Chefão",
     spriteStyle: "directional",
     spriteKey: "goblin", // placeholder — reaproveita a mesma sheet, maior
     sizeScale: 1.6,

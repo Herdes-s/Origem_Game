@@ -39,7 +39,7 @@ function QuestTracker({ quests, onOpenDetail }: Props) {
               onClick={() => onOpenDetail(quest.id)}
               type="button"
             >
-              📜 {quest.title}
+              {quest.title}
             </button>
           );
         })}

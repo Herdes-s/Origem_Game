@@ -8,9 +8,9 @@ type Props = {
 };
 
 const DIFFICULTY_LABEL: Record<string, string> = {
-  facil: "🟢 Fácil",
-  medio: "🟡 Médio",
-  dificil: "🔴 Difícil",
+  facil: "Fácil",
+  medio: "Médio",
+  dificil: "Difícil",
 };
 
 // Aberto ao clicar numa etiqueta do QuestTracker (canto esquerdo) —
@@ -22,17 +22,21 @@ const DIFFICULTY_LABEL: Record<string, string> = {
 function QuestDetailPanel({ open, onClose, quest }: Props) {
   if (!open || !quest) return null;
 
-  const ready = quest.progress >= quest.target;
+  // const ready = quest.progress >= quest.target;
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-          ✕
+          ×
         </button>
 
         <h2 className={styles.title}>{quest.title}</h2>
-        {quest.difficulty && <p className={styles.difficulty}>{DIFFICULTY_LABEL[quest.difficulty]}</p>}
+        {quest.difficulty && (
+          <p className={`${styles.difficulty} ${styles[`difficulty_${quest.difficulty}`]}`}>
+            {DIFFICULTY_LABEL[quest.difficulty]}
+          </p>
+        )}
 
         <p className={styles.description}>{quest.description}</p>
 
@@ -46,7 +50,7 @@ function QuestDetailPanel({ open, onClose, quest }: Props) {
           <strong>{quest.rewardLabel}</strong>
         </div>
 
-        <p className={styles.turn_in_hint}>{ready ? `✅ ${quest.turnInHint}` : quest.turnInHint}</p>
+        <p className={styles.turn_in_hint}>{quest.turnInHint}</p>
       </div>
     </div>
   );

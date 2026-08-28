@@ -113,10 +113,10 @@ const AUTOSAVE_INTERVAL_MS = 5000;
 // sem diálogo nenhum, como o mural) — "Falar" deixa de fazer sentido
 // nesse ponto, já que o player já conhece o NPC.
 const ROLE_ACTION_LABEL: Record<NpcRole, string> = {
-  pocoes: "🧪 Poções",
-  forja: "⚒️ Forjar",
-  guilda: "💰 Vender",
-  mural: "📜 Missões",
+  pocoes: "Poções",
+  forja: "Forjar",
+  guilda: "Vender",
+  mural: "Missões",
   guarda: "",
 };
 
@@ -485,7 +485,7 @@ function GamePage() {
   const [nearbyNpc, setNearbyNpc] = useState<NpcConfig | null>(null);
   // Nó de recurso disponível mais próximo agora (ou null) — mesmo padrão.
   const [nearbyNode, setNearbyNode] = useState<ResourceNodeState | null>(null);
-  // Rótulo do botão ("🍎 Colher", "🪓 Cortar"...) já resolvido dentro do
+  // Rótulo do botão ("Coletar", "Cortar"...) já resolvido dentro do
   // game loop (onNearNodeChange) — não recalculado aqui no render, que
   // não pode ler ref (getActiveYield precisa de totalPlayedMsRef).
   const [nearbyNodeLabel, setNearbyNodeLabel] = useState<string | null>(null);
@@ -1071,7 +1071,7 @@ function GamePage() {
       setActiveDialogue({
         npcId: nearbyNpc.id,
         npcDisplayName: nearbyNpc.name,
-        lines: [npcLine(`Missão entregue! Aqui está sua recompensa: 💰 ${readyQuestForNearbyNpc.reward} moedas.`)],
+        lines: [npcLine(`Missão entregue! Recompensa: ${readyQuestForNearbyNpc.reward} moedas.`)],
       });
       return;
     }
@@ -1109,7 +1109,7 @@ function GamePage() {
       difficulty: activeQuest.difficulty,
       progress: activeQuest.progress,
       target: activeQuest.targetCount,
-      rewardLabel: `💰 ${activeQuest.reward} moedas`,
+      rewardLabel: `${activeQuest.reward} moedas`,
       turnInHint: `Fale com ${activeQuest.issuerNpcName} pra entregar`,
     });
   }
@@ -1123,7 +1123,7 @@ function GamePage() {
       description: "Entregue missões do mural com a Recepcionista da Guilda até ganhar a confiança dela.",
       progress: identity.questsCompletedTowardRank,
       target: QUESTS_REQUIRED_FOR_RANK_F,
-      rewardLabel: "🎖️ Libera compra e venda em toda a cidade",
+      rewardLabel: "Libera compra e venda em toda a cidade",
       turnInHint: "Fale com a Recepcionista da Guilda ao completar",
     });
   }
@@ -1170,7 +1170,7 @@ function GamePage() {
       {!isHarvesting && (
         nearbyPickupId !== null ? (
           <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
-            ✋ Coletar
+            Coletar
           </button>
         ) : nearbyNode !== null && nearbyNodeLabel !== null ? (
           <button className={styles.collect_button} onClick={handleStartHarvest} type="button">
@@ -1231,9 +1231,9 @@ function GamePage() {
       {nearbyNpc !== null && craftShop === null && activeDialogue === null && (
         <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
           {readyQuestForNearbyNpc && seenNearbyNpc
-            ? "✅ Entregar missão"
+            ? "Entregar missão"
             : pendingDialogueScript
-              ? "💬 Falar"
+              ? "Falar"
               : ROLE_ACTION_LABEL[nearbyNpc.role]}
         </button>
       )}

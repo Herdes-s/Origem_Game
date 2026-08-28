@@ -48,7 +48,7 @@ export function renderDeathScreen(
 
   ctx.font = "bold 16px monospace";
   ctx.fillStyle = "#dcfce7";
-  ctx.fillText("↺  Renascer", screenW / 2, btn.y + 28);
+  ctx.fillText("Renascer", screenW / 2, btn.y + 28);
 
   ctx.textAlign = "left";
 }

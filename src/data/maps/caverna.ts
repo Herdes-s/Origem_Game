@@ -143,7 +143,7 @@ export const CAVERNA: MapDefinition = {
         itemId: "pedra",
         quantityMin: 1,
         quantityMax: 2,
-        actionLabel: "Pegar pedra",
+        actionLabel: "Coletar",
         harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
     },
@@ -157,7 +157,7 @@ export const CAVERNA: MapDefinition = {
         itemId: "pedra",
         quantityMin: 1,
         quantityMax: 2,
-        actionLabel: "Pegar pedra",
+        actionLabel: "Coletar",
         harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
     },
@@ -171,7 +171,7 @@ export const CAVERNA: MapDefinition = {
         itemId: "pedra",
         quantityMin: 1,
         quantityMax: 2,
-        actionLabel: "Pegar pedra",
+        actionLabel: "Coletar",
         harvestMs: 3000, // tempo real parado, não tempo de jogo
       },
     },
@@ -194,7 +194,7 @@ export const CAVERNA: MapDefinition = {
         quantityMin: 3,
         quantityMax: 5,
         requiredTool: "picareta",
-        actionLabel: "⛏️ Minerar",
+        actionLabel: "Minerar",
         harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
           {
@@ -220,7 +220,7 @@ export const CAVERNA: MapDefinition = {
         quantityMin: 3,
         quantityMax: 5,
         requiredTool: "picareta",
-        actionLabel: "⛏️ Minerar",
+        actionLabel: "Minerar",
         harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
           {
@@ -246,7 +246,7 @@ export const CAVERNA: MapDefinition = {
         quantityMin: 3,
         quantityMax: 5,
         requiredTool: "picareta",
-        actionLabel: "⛏️ Minerar",
+        actionLabel: "Minerar",
         harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
           {
@@ -272,7 +272,7 @@ export const CAVERNA: MapDefinition = {
         quantityMin: 3,
         quantityMax: 5,
         requiredTool: "picareta",
-        actionLabel: "⛏️ Minerar",
+        actionLabel: "Minerar",
         harvestMs: 6000, // tempo real parado, não tempo de jogo
         altDrops: [
           {

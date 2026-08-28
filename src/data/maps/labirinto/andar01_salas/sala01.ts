@@ -55,7 +55,7 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
         itemId: "fragmento_labirinto_a1s01",
         quantityMin: 1,
         quantityMax: 1,
-        actionLabel: "🔎 Revistar corpo",
+        actionLabel: "Coletar",
         harvestMs: 2500,
       },
     },

@@ -13,7 +13,7 @@ function RoomCompleteToast({ roomName }: Props) {
   return (
     <div className={styles.wrapper}>
       <div className={styles.box}>
-        <p className={styles.title}>✅ Sala concluída</p>
+        <p className={styles.title}>Sala concluída</p>
         <p className={styles.room_name}>{roomName}</p>
       </div>
     </div>

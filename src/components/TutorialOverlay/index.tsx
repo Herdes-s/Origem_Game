@@ -25,7 +25,7 @@ function TutorialOverlay({ step, stepNumber, totalSteps, completed, onAdvance, o
         <div className={styles.header}>
           <span className={styles.progress}>Tutorial {stepNumber}/{totalSteps}</span>
           <button className={styles.skip_button} onClick={onSkip} type="button">
-            Pular tutorial ✕
+            Pular tutorial
           </button>
         </div>
 
