@@ -6,10 +6,18 @@ import { QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/
 // cristal + Nome/Idade/Raça/Nível/Classe) vira um passo interativo
 // (characterCreationStep) no meio do roteiro — ver DialoguePanel pra
 // como isso é renderizado.
+
+// ---------------------------------------------------------------------------
+// PRIMEIRO ENCONTRO
+// Toca uma única vez na vida do save. No meio da cena, o trecho da ficha do
+// aventureiro (bola de cristal) vira um mini-formulário de verdade
+// (Nome/Idade) dentro da caixa de diálogo — isso é feito pelo componente de
+// UI, não faz parte do array de linhas abaixo.
+// ---------------------------------------------------------------------------
 export const HYA_FIRST_MEETING: DialogueScript = {
   npcId: "recepcionista_guilda",
   npcDisplayName: "Hya",
-  lines: [
+  lines:  [
     npcLine("Seja bem-vindo, no que eu poderia te ajudar?"),
     playerLine("Oi, eu me chamo Player, eu queria saber mais sobre onde estamos."),
     playerLine("Essa cidade parece uma cidade fantasma."),
@@ -26,13 +34,13 @@ export const HYA_FIRST_MEETING: DialogueScript = {
     npcLine("*a bola brilha branco e surge uma ficha*"),
     npcLine("Ok, você é um humano — isso consegue analisar sua alma e ver suas informações genéticas."),
     npcLine("Mas isso é estranho, você é... como eu posso dizer."),
-    npcLine("Como você chegou até aqui? As florestas estão cheias de monstros ao redor dessa vila."),
+    npcLine("Como você chegou até aqui? As florestas estão cheias de monstros ao redor dessa cidade."),
     playerLine("Eu... derrotei alguns monstros para chegar aqui."),
     npcLine("Sem armas? Você não parece estar carregando uma espada ou ser um mago."),
     playerLine("Eu não tenho armas, na verdade... eeh... não sei..."),
-    npcLine(
-      "*player não tem memórias de como chegou ali, ou de onde veio, apenas se lembra de uma frase antes de acordar na caverna: \"Espero que você tenha uma vida feliz, jovem #####\"*",
-    ),
+    // O player não tem memórias de como chegou ali, ou de onde veio — só se
+    // lembra de uma frase antes de acordar na caverna:
+    // "Espero que você tenha uma vida feliz, jovem #####"
     npcLine("Será que você foi afetado com algum ataque mental?"),
     playerLine("Eu devo me lembrar em algum momento."),
     npcLine("Ok, não se esforce demais, querido aventureiro."),
@@ -40,7 +48,7 @@ export const HYA_FIRST_MEETING: DialogueScript = {
     characterCreationStep(),
     npcLine("Pronto, obrigado por esperar. Aqui está sua identificação de aventureiro."),
     playerLine("Obrigado, mas não eram 2 testes?"),
-    npcLine("Era sim. Na verdade o segundo teste era para ver sua força, mas como pode ver, não temos nenhum aventureiro ativo nessa vila atualmente."),
+    npcLine("Era sim. Na verdade o segundo teste era para ver sua força, mas como pode ver, não temos nenhum aventureiro ativo nessa cidade atualmente."),
     npcLine("Depois da Ruptura, quase todo aventureiro daqui morreu ou fugiu. Você é o primeiro rosto novo que vejo em meses."),
     npcLine("Então vá ao quadro de missões e cumpra 5 missões de lá."),
     npcLine("Assim poderei te dar a identidade de aventureiro com classificação."),
@@ -53,6 +61,12 @@ export const HYA_FIRST_MEETING: DialogueScript = {
 // isReadyForRankUp). Termina com onCompleteEffect: "grant_rank_f", que
 // é o que de fato desbloqueia craft/venda na cidade inteira (ver
 // GamePage → handleInteractionButtonClick).
+
+// ---------------------------------------------------------------------------
+// FALA DE ACOMPANHAMENTO (entre a ficha e a 5ª missão)
+// Dinâmica — muda conforme quantas das 5 missões já foram entregues.
+// missionsDelivered: 0 a 4 (com 5 o jogo deve tocar HYA_RANK_UP em vez desta)
+// ---------------------------------------------------------------------------
 export const HYA_RANK_UP: DialogueScript = {
   npcId: "recepcionista_guilda",
   npcDisplayName: "Hya",
@@ -64,7 +78,7 @@ export const HYA_RANK_UP: DialogueScript = {
     npcLine("Pode sim. Sua identidade agora tem classificação — rank F."),
     npcLine("Não é muito, mas é um começo. Com isso, a Bely e o Arly já vão poder negociar com você."),
     playerLine("Obrigado, Hya. Vou continuar me esforçando."),
-    npcLine("Vá com cuidado por aí. Essa vila já perdeu gente demais."),
+    npcLine("Vá com cuidado por aí. Essa cidade já perdeu gente demais."),
     npcLine("...Ainda bem que você apareceu quando apareceu. Tem algo em você que eu não sei explicar. Mas isso é conversa pra outro dia."),
     ],
 };
@@ -75,6 +89,13 @@ export const HYA_RANK_UP: DialogueScript = {
 // conforme identity.questsCompletedTowardRank — ver
 // entities/player/playerIdentity.ts. Substitui a recusa genérica que
 // existia antes pra esse período (ver GamePage → ROLES_REQUIRING_RANK).
+
+// ---------------------------------------------------------------------------
+// 2ª CENA — RANK UP
+// Toca quando o player fala com Hya depois de já ter a ficha e ter entregue
+// as 5 missões. Ao terminar, concede o rank F — libera craft e venda em toda
+// a cidade.
+// ---------------------------------------------------------------------------
 export function buildHyaMidProgress(identity: PlayerIdentity): DialogueScript {
   const remaining = Math.max(QUESTS_REQUIRED_FOR_RANK_F - identity.questsCompletedTowardRank, 0);
   const missoesLabel = remaining === 1 ? "1 missão" : `${remaining} missões`;

@@ -35,8 +35,30 @@ export const ARLY_FIRST_MEETING: DialogueScript = {
 // de depois do rank F ainda não existe — quando existir, entra aqui do
 // lado dela e getDialogueScript passa a escolher pelo rank, mesmo
 // esquema dos guardas do labirinto (ver guardas.ts/dialogues/index.ts).
+
+// ---------------------------------------------------------------------------
+// FALA DE ACOMPANHAMENTO (antes do rank F)
+// Toca em toda visita depois do primeiro encontro, enquanto o player ainda
+// não tem rank F.
+// ---------------------------------------------------------------------------
 export const ARLY_PRE_RANK_FOLLOWUP: DialogueScript = {
   npcId: "ferreiro",
   npcDisplayName: "Arly",
   lines: [npcLine("Ainda sem registro? Já disse, vá na guilda primeiro. Aqui não tenho nada pra você.")],
+};
+
+// ---------------------------------------------------------------------------
+// FALA DE DEPOIS DO RANK F
+// Toca na primeira visita após o player conseguir o rank F com a Hya. Libera
+// negociação/crafting básico com o Arly.
+// ---------------------------------------------------------------------------
+export const ARLY_POS_RANK_F: DialogueScript = {
+  npcId: "ferreiro",
+  npcDisplayName: "Arly",
+  lines: [
+    npcLine("Rank F, hein? Não é grande coisa, mas já é o suficiente pra eu confiar em você."),
+    npcLine("Ainda não tenho minério bom, mas com uma ficha eu posso te ensinar o básico de forja com o que sobrou."),
+    playerLine("Vou aceitar. Preciso de qualquer vantagem que eu conseguir."),
+    npcLine("Bom. Só não espere milagre — sem minério decente, o melhor que faço é remendar equipamento."),
+  ],
 };
