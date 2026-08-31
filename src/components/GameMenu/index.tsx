@@ -57,8 +57,13 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
         className={styles.toggle_button}
         onClick={(e) => clickAndBlur(e, () => setOpen((v) => !v))}
         type="button"
+        aria-label={open ? "Fechar menu" : "Abrir menu"}
       >
-        {open ? "Fechar" : "Menu"}
+        <img
+          src={open ? "/assets/icons/fechar.png" : "/assets/icons/menu.png"}
+          alt=""
+          className={styles.toggle_icon}
+        />
       </button>
 
       {open && (
@@ -68,6 +73,7 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
             onClick={(e) => clickAndBlur(e, () => { setOpen(false); onOpenInventory(); })}
             type="button"
           >
+            <img src="/assets/icons/mochila.png" alt="" className={styles.item_icon} />
             {inventoryLabel}
           </button>
           <button
@@ -75,6 +81,7 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
             onClick={(e) => clickAndBlur(e, () => { setOpen(false); onOpenStatus(); })}
             type="button"
           >
+            <img src="/assets/icons/ficha.png" alt="" className={styles.item_icon} />
             {statusLabel}
           </button>
           <button
@@ -82,6 +89,11 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
             onClick={(e) => clickAndBlur(e, () => { setMuted(toggleMute()); setOpen(false); })}
             type="button"
           >
+            <img
+              src={muted ? "/assets/icons/mudo.png" : "/assets/icons/som.png"}
+              alt=""
+              className={styles.item_icon}
+            />
             {muted ? "Ativar som" : "Desativar som"}
           </button>
           <button
@@ -89,6 +101,7 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
             onClick={handleResetClick}
             type="button"
           >
+            <img src="/assets/icons/resetar.png" alt="" className={styles.item_icon} />
             {confirmingReset ? "Clique de novo pra confirmar" : "Resetar jogo"}
           </button>
         </div>

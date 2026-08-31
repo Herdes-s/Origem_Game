@@ -43,6 +43,15 @@
   color: #e2e8f0;
   font: bold 12px monospace;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close_icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
 }
 
 .weight_row {
@@ -198,6 +207,17 @@
   color: #64748b;
   font-size: 10px;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.trash_icon {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
 }
 
 .trash_hover {

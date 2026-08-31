@@ -39,6 +39,7 @@ function QuestTracker({ quests, onOpenDetail }: Props) {
               onClick={() => onOpenDetail(quest.id)}
               type="button"
             >
+              <img src="/assets/icons/pergaminho.png" alt="" className={styles.quest_icon} />
               {quest.title}
             </button>
           );

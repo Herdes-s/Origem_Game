@@ -41,11 +41,29 @@
   color: #e2e8f0;
   font: bold 12px monospace;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close_icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
 }
 
 .title {
   margin: 0 0 16px;
   font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title_icon {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
 }
 
 .quest_list {

@@ -33,6 +33,11 @@ const SHOP_TITLES: Record<CraftShop, string> = {
   forja: "Forja",
 };
 
+const SHOP_ICONS: Record<CraftShop, string> = {
+  pocoes: "/assets/icons/alquimia.png",
+  forja: "/assets/icons/forja.png",
+};
+
 // Painel de craft — reaproveitado por qualquer loja (Loja de Poções,
 // Forja...); `shop` decide quais receitas de RECIPES aparecem e o
 // título. Só existe dentro do local certo (abre sozinho perto do NPC
@@ -65,10 +70,13 @@ function CraftPanel({
           type="button"
           aria-label="Fechar"
         >
-          ×
+          <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
         </button>
 
-        <h2 className={styles.title}>{SHOP_TITLES[shop]}</h2>
+        <h2 className={styles.title}>
+          <img src={SHOP_ICONS[shop]} alt="" className={styles.title_icon} />
+          {SHOP_TITLES[shop]}
+        </h2>
 
         <ul className={styles.recipe_list}>
           {recipes.map((recipe) => {

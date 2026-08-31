@@ -58,7 +58,7 @@ function ControlGame({ keysRef }: Props) {
           onPointerLeave={() => handleRelease(ATTACK_KEY)}
           onContextMenu={preventContextMenu}
         >
-          👊
+          <img src="/assets/icons/atacar.png" alt="Atacar" className={styles.attack_icon} />
         </button>
       </div>
     </div>

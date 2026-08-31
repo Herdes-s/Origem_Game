@@ -23,6 +23,7 @@ const SPRITE_SOURCES: Record<string, string> = {
   goblin_death: GOBLIN_DEATH_SPRITE.src,
 
   hud_coin: "/assets/icons/moeda.png",
+  npc_locked: "/assets/icons/cadeado.png",
 }
 
 export function useGameSprites() {

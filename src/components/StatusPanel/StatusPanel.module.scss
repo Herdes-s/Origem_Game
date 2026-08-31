@@ -42,6 +42,15 @@
   color: #e2e8f0;
   font: bold 12px monospace;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close_icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
 }
 
 .level_row {

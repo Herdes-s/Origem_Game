@@ -24,10 +24,13 @@ function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-          ×
+          <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
         </button>
 
-        <h2 className={styles.title}>Mural de Missões</h2>
+        <h2 className={styles.title}>
+          <img src="/assets/icons/pergaminho.png" alt="" className={styles.title_icon} />
+          Mural de Missões
+        </h2>
 
         {activeQuest ? (
           <ul className={styles.quest_list}>

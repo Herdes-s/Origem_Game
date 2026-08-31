@@ -44,6 +44,14 @@
   }
 }
 
+.quest_icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+
 // Missão já pronta pra entregar (progress >= target) — borda dourada em
 // vez da cinza padrão, pra chamar atenção sem precisar abrir o detalhe
 // pra saber que já pode entregar.

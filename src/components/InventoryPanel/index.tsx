@@ -155,7 +155,7 @@ function InventoryPanel({
       <div className={styles.backdrop} onClick={handleClose}>
         <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
           <button className={styles.close_button} onClick={handleClose} type="button" aria-label="Fechar">
-            ×
+            <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
           </button>
 
           <div className={styles.weight_row}>
@@ -241,6 +241,7 @@ function InventoryPanel({
             data-trash="true"
             className={[styles.trash, hoverTarget === "trash" ? styles.trash_hover : ""].join(" ")}
           >
+            <img src="/assets/icons/descartar.png" alt="" className={styles.trash_icon} />
             Arraste um item aqui pra descartar
           </div>
         </div>

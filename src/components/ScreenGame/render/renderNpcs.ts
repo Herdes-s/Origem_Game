@@ -57,6 +57,7 @@ export function renderNpcs(
   frameIndex: number,
   isVerifiedAdventurer: boolean,
   playerPos: Position,
+  gameSprites: Map<string, HTMLImageElement>,
 ) {
   for (const npc of npcs) {
     const img = sprites.get(npc.spriteSrc);
@@ -106,11 +107,21 @@ export function renderNpcs(
       ctx.fillStyle = "rgba(15, 15, 20, 0.85)";
       ctx.fill();
 
-      // Cadeado desenhado com formas simples (em vez de um emoji, que
-      // renderiza diferente em cada SO/navegador) — corpo retangular +
-      // arco da argola por cima. Placeholder até existir um ícone em
-      // pixel art próprio pra isso.
-      drawLockIcon(ctx, badgeX, badgeY, LOCK_BADGE_RADIUS);
+      const lockIcon = gameSprites.get("npc_locked");
+      const size = LOCK_BADGE_RADIUS * 1.3;
+      if (lockIcon) {
+        // Desliga o suavizamento só pra esse desenho — o resto do canvas
+        // continua suave, mas o ícone (pixel art) sai nítido não importa
+        // a resolução do arquivo fonte.
+        const prevSmoothing = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(lockIcon, badgeX - size / 2, badgeY - size / 2, size, size);
+        ctx.imageSmoothingEnabled = prevSmoothing;
+      } else {
+        // Ainda carregando o ícone — mantém o desenho vetorial como
+        // fallback, pra nunca ficar sem indicação nenhuma de bloqueado.
+        drawLockIcon(ctx, badgeX, badgeY, LOCK_BADGE_RADIUS);
+      }
     }
   }
 }
