@@ -1,7 +1,7 @@
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
 import { isReadyForRankUp, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
-import { ARLY_FIRST_MEETING, ARLY_PRE_RANK_FOLLOWUP } from "./arly";
-import { BELY_FIRST_MEETING, BELY_PRE_RANK_FOLLOWUP } from "./bely";
+import { ARLY_FIRST_MEETING, ARLY_PRE_RANK_FOLLOWUP, ARLY_POS_RANK_F } from "./arly";
+import { BELY_FIRST_MEETING, BELY_PRE_RANK_FOLLOWUP, BELY_POS_RANK_F } from "./bely";
 import {
   GUARDA_LABIRINTO_1_COM_FICHA,
   GUARDA_LABIRINTO_1_SEM_FICHA,
@@ -27,6 +27,17 @@ const PRE_RANK_FOLLOWUP_SCRIPTS: Record<string, DialogueScript> = {
   vendedora_pocoes: BELY_PRE_RANK_FOLLOWUP,
 };
 
+// Fala de "depois do rank F" — toca só UMA vez, na primeira visita ao
+// Arly/Bely depois que o player já é aventureiro verificado (ver
+// GamePage → seenPosRankF, marcado via onCompleteEffect:
+// "mark_pos_rank_f_seen" quando o roteiro termina). Nas visitas
+// seguintes, getDialogueScript já retorna null e o painel de loja abre
+// direto.
+const POS_RANK_F_SCRIPTS: Record<string, DialogueScript> = {
+  ferreiro: ARLY_POS_RANK_F,
+  vendedora_pocoes: BELY_POS_RANK_F,
+};
+
 // Guardas do labirinto não seguem o padrão "só fala uma vez" dos outros
 // NPCs — eles são um checkpoint: sempre que o player interage, a fala
 // reflete o status ATUAL do rank (barra sem ficha, libera com rank F),
@@ -46,12 +57,15 @@ const GUARDA_LABIRINTO_SCRIPTS: Record<string, { semFicha: DialogueScript; comFi
 // 4. Já viu, ainda não tem rank F (e não é o caso 3) → fala de
 //    acompanhamento (Hya reflete quantas missões faltam; Arly/Bely
 //    repetem a recusa em personagem em vez do texto genérico).
-// 5. Qualquer outro caso (já tem rank F) → null (sem diálogo; GamePage
-//    abre o painel funcional direto).
+// 5. Já tem rank F e ainda não viu a fala de "depois do rank F" do
+//    Arly/Bely → toca ela uma vez (ver POS_RANK_F_SCRIPTS acima).
+// 6. Qualquer outro caso (já tem rank F e já viu a fala acima, ou é a
+//    Hya) → null (sem diálogo; GamePage abre o painel funcional direto).
 export function getDialogueScript(
   npcId: string,
   seenFirstMeeting: boolean,
   identity: PlayerIdentity,
+  seenPosRankF: boolean,
 ): DialogueScript | null {
   const guarda = GUARDA_LABIRINTO_SCRIPTS[npcId];
   if (guarda) {
@@ -70,6 +84,10 @@ export function getDialogueScript(
 
   if (!isVerifiedAdventurer(identity)) {
     return PRE_RANK_FOLLOWUP_SCRIPTS[npcId] ?? null;
+  }
+
+  if (!seenPosRankF) {
+    return POS_RANK_F_SCRIPTS[npcId] ?? null;
   }
 
   return null;

@@ -67,7 +67,7 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
       </button>
 
       {open && (
-        <div className={styles.dropdown}>
+        <div className={`${styles.dropdown} panel-frame-lite`}>
           <button
             className={styles.item}
             onClick={(e) => clickAndBlur(e, () => { setOpen(false); onOpenInventory(); })}

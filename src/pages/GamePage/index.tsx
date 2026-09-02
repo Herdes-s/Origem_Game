@@ -518,6 +518,9 @@ function GamePage() {
         if (current.onCompleteEffect === "grant_rank_f") {
           setIdentity((prev) => ({ ...prev, rank: "F" }));
         }
+        if (current.onCompleteEffect === "mark_pos_rank_f_seen") {
+          setDialoguesSeen((prev) => markDialogueSeen(prev, `${current.npcId}_pos_rank_f`));
+        }
       }
       return null;
     });
@@ -1045,7 +1048,13 @@ function GamePage() {
   // completa. `seenNearbyNpc` fica separado porque a entrega de missão
   // (logo abaixo) precisa saber se é ou não o primeiro encontro.
   const seenNearbyNpc = nearbyNpc ? hasSeenDialogue(dialoguesSeen, nearbyNpc.id) : false;
-  const pendingDialogueScript = nearbyNpc ? getDialogueScript(nearbyNpc.id, seenNearbyNpc, identity) : null;
+  // Só importa pro Arly/Bely (fala de "depois do rank F", ver
+  // data/dialogues/index.ts) — chave sintética separada da de
+  // seenFirstMeeting, mesmo DialoguesSeen (é só Record<string, boolean>).
+  const seenPosRankF = nearbyNpc ? hasSeenDialogue(dialoguesSeen, `${nearbyNpc.id}_pos_rank_f`) : false;
+  const pendingDialogueScript = nearbyNpc
+    ? getDialogueScript(nearbyNpc.id, seenNearbyNpc, identity, seenPosRankF)
+    : null;
 
   // A missão ativa só pode ser ENTREGUE falando com quem a emitiu
   // (activeQuest.issuerNpcId) — nunca no mural, nunca pelo próprio

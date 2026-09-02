@@ -12,6 +12,7 @@ import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playHurt } from "../audio/soundEngine";
 import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
 import { wouldCollide } from "../../utils/collision";
+import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
 
 // Frames que o número de dano fica visível — mesmo valor de playerMovement.ts
 const DAMAGE_NUMBER_LIFETIME = 50;
@@ -22,6 +23,7 @@ const DAMAGE_NUMBER_LIFETIME = 50;
 const FRAME_SPEED_BY_RACE: Record<string, Record<string, number>> = {
   slime: SLIME_FRAME_SPEED,
   goblin: GOBLIN_FRAME_SPEED,
+  esqueleto: ESQUELETO_FRAME_SPEED,
 };
 
 // Mede a distancia entre o ponto a e o ponto b

@@ -11,7 +11,7 @@
   align-items: flex-start;
   gap: 6px;
 
-  font-family: monospace;
+  font-family: 'Cinzel', serif;
 }
 
 .toggle_button {
@@ -20,18 +20,15 @@
   border: 1px solid #475569;
   background: rgba(15, 23, 42, 0.72);
   color: #94a3b8;
-  font: 10px monospace;
+  font: 10px 'Cinzel', serif;
   cursor: pointer;
 }
 
 .quest_chip {
   max-width: 190px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid #64748b;
-  background: rgba(15, 23, 42, 0.85);
   color: #cbd5e1;
-  font: bold 12px monospace;
+  font: bold 12px 'Cinzel', serif;
   text-align: left;
   cursor: pointer;
 
@@ -55,7 +52,7 @@
 // Missão já pronta pra entregar (progress >= target) — borda dourada em
 // vez da cinza padrão, pra chamar atenção sem precisar abrir o detalhe
 // pra saber que já pode entregar.
-.quest_chip_ready {
+.quest_chip.quest_chip_ready {
   border-color: #facc15;
   color: #fde68a;
 

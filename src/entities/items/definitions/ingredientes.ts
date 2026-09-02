@@ -24,5 +24,15 @@ export const INGREDIENTES: Record<string, ItemDefinition> = {
     color: "#4ad410",
     iconSrc: "/assets/items/sangue_de_goblin.png",
     description: "Sangue de um goblin, pode ser vendido na guilda."
+  },
+  osso: {
+    id: "osso",
+    name: "Ossada de Esqueleto",
+    category: "ingrediente",
+    weight: 0.5,
+    maxStack: 30,
+    color: "#e5e7eb",
+    iconSrc: "/assets/items/osso.png",
+    description: "Ossada de um esqueleto, pode ser vendido na guilda."
   }
 };

@@ -75,5 +75,6 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     xpTier: "boss",
     scoreReward: 60,
     respawnGameMs: RESPAWN_GAME_MS.boss,
+    drop: { itemId: "nucleo_slime", chance: 1, min: 1, max: 1 },
   },
 };

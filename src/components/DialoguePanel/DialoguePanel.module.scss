@@ -1,5 +1,5 @@
 // Mesma "linguagem" visual dos outros painéis de NPC (fundo escuro,
-// borda #475569, fonte monospace), mas ancorado embaixo — caixa de
+// borda #475569, fonte 'Cinzel', serif), mas ancorado embaixo — caixa de
 // diálogo clássica, não modal centralizado — pra não tampar o
 // personagem/cena enquanto fala.
 //
@@ -30,21 +30,17 @@
 .box {
   width: min(560px, 92vw);
   padding: 16px 18px;
-  border-radius: 12px;
-  border: 1px solid #475569;
-  background: #0f172a;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 
   color: #e2e8f0;
-  font-family: monospace;
+  font-family: 'Cinzel', serif;
   cursor: default;
 }
 
-.box_npc {
+.box.box_npc {
   border-color: #475569;
 }
 
-.box_player {
+.box.box_player {
   border-color: #38bdf8;
 }
 
@@ -79,7 +75,7 @@
   border: 1px solid #64748b;
   background: rgba(30, 41, 59, 0.8);
   color: #e2e8f0;
-  font: bold 12px monospace;
+  font: bold 12px 'Cinzel', serif;
   cursor: pointer;
 
   &:disabled {
@@ -102,7 +98,7 @@
   border: 1px solid #475569;
   background: #1e293b;
   color: #e2e8f0;
-  font: 13px monospace;
+  font: 13px 'Cinzel', serif;
 
   &:focus {
     outline: none;

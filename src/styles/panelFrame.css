@@ -1,0 +1,53 @@
+/* Moldura visual compartilhada de todos os painéis do jogo (inventário,
+   craft, missões, ficha, diálogo...) — inspirada no estilo de "janela de
+   sistema" de RPG/LitRPG: borda com brilho ciano, textura sutil de
+   hexágono no fundo e cantos com colchete. Usada junto da classe
+   `.panel`/`.box` de cada componente (que continua cuidando de largura,
+   padding, posição etc. — só background/border/box-shadow saem de lá). */
+
+.panel-frame {
+  position: relative;
+  border-radius: 0;
+  border: 1px solid #38bdf8;
+  background:
+    repeating-linear-gradient(60deg, rgba(56, 189, 248, 0.06) 0 2px, transparent 2px 18px),
+    repeating-linear-gradient(-60deg, rgba(56, 189, 248, 0.06) 0 2px, transparent 2px 18px),
+    rgba(8, 20, 38, 0.94);
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.5),
+    inset 0 0 24px rgba(56, 189, 248, 0.12);
+}
+
+.panel-frame::before,
+.panel-frame::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #e0f2fe;
+  pointer-events: none;
+}
+
+.panel-frame::before {
+  top: 8px;
+  left: 8px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.panel-frame::after {
+  bottom: 8px;
+  right: 8px;
+  border-left: none;
+  border-top: none;
+}
+
+/* Versão mais discreta pra elementos pequenos/inline (item do menu,
+   etiqueta de missão, toast) — mesma borda/brilho, sem os cantos e sem
+   a textura de hexágono, que não cabem bem em algo tão pequeno. */
+.panel-frame-lite {
+  border-radius: 0;
+  border: 1px solid #38bdf8;
+  background: rgba(8, 20, 38, 0.9);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}

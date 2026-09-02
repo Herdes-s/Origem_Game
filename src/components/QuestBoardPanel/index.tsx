@@ -22,7 +22,7 @@ function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles.panel} panel-frame`} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
           <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
         </button>

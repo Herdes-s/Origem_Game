@@ -22,11 +22,10 @@ const DIFFICULTY_LABEL: Record<string, string> = {
 function QuestDetailPanel({ open, onClose, quest }: Props) {
   if (!open || !quest) return null;
 
-  // const ready = quest.progress >= quest.target;
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles.panel} panel-frame`} onClick={(e) => e.stopPropagation()}>
         <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
           <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
         </button>

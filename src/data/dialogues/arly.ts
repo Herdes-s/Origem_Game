@@ -61,4 +61,5 @@ export const ARLY_POS_RANK_F: DialogueScript = {
     playerLine("Vou aceitar. Preciso de qualquer vantagem que eu conseguir."),
     npcLine("Bom. Só não espere milagre — sem minério decente, o melhor que faço é remendar equipamento."),
   ],
+  onCompleteEffect: "mark_pos_rank_f_seen",
 };

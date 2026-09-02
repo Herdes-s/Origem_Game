@@ -35,7 +35,11 @@ function QuestTracker({ quests, onOpenDetail }: Props) {
           return (
             <button
               key={quest.id}
-              className={ready ? `${styles.quest_chip} ${styles.quest_chip_ready}` : styles.quest_chip}
+              className={
+                ready
+                  ? `${styles.quest_chip} panel-frame-lite ${styles.quest_chip_ready}`
+                  : `${styles.quest_chip} panel-frame-lite`
+              }
               onClick={() => onOpenDetail(quest.id)}
               type="button"
             >

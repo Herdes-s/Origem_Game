@@ -39,7 +39,7 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
   // só reaproveitando (combinado: só bioma/monstro se repete, o mapa em
   // si é único).
   wanderSpawns: [
-    { race: "slime", tier: "slime", count: 3, levelRange: { min: 8, max: 14 } },
+    { race: "esqueleto", tier: "esqueleto", count: 3, levelRange: { min: 8, max: 14 } },
   ],
   patrolSpawns: [],
   buildings: [],

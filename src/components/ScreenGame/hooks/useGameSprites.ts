@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { PLAYER_ATTACK_SPRITE, PLAYER_IDLE_SPRITE, PLAYER_WALK_SPRITE } from "../../../entities/player/playerSprite";
 import { SLIME_STRONG_ATTACK_SPRITE, SLIME_STRONG_DEATH_SPRITE, SLIME_STRONG_IDLE_SPRITE, SLIME_STRONG_WALK_SPRITE, SLIME_WEAK_ATTACK_SPRITE, SLIME_WEAK_DEATH_SPRITE, SLIME_WEAK_IDLE_SPRITE, SLIME_WEAK_WALK_SPRITE } from "../../../entities/enemies/slime/slimeSprite";
 import { GOBLIN_ATTACK_SPRITE, GOBLIN_DEATH_SPRITE, GOBLIN_IDLE_SPRITE, GOBLIN_WALK_SPRITE } from "../../../entities/enemies/goblin/goblinSprite";
+import { ESQUELETO_ATTACK_SPRITE, ESQUELETO_DEATH_SPRITE, ESQUELETO_IDLE_SPRITE, ESQUELETO_WALK_SPRITE } from "../../../entities/enemies/esqueleto/esqueletoSprite";
 
 const SPRITE_SOURCES: Record<string, string> = {
   player_walk: PLAYER_WALK_SPRITE.src,
@@ -21,6 +22,11 @@ const SPRITE_SOURCES: Record<string, string> = {
   goblin_idle: GOBLIN_IDLE_SPRITE.src,
   goblin_attack: GOBLIN_ATTACK_SPRITE.src,
   goblin_death: GOBLIN_DEATH_SPRITE.src,
+
+  esqueleto_walk: ESQUELETO_WALK_SPRITE.src,
+  esqueleto_idle: ESQUELETO_IDLE_SPRITE.src,
+  esqueleto_attack: ESQUELETO_ATTACK_SPRITE.src,
+  esqueleto_death: ESQUELETO_DEATH_SPRITE.src,
 
   hud_coin: "/assets/icons/moeda.png",
   npc_locked: "/assets/icons/cadeado.png",

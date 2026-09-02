@@ -30,13 +30,9 @@
 .box {
   width: min(480px, 92vw);
   padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #38bdf8;
-  background: rgba(15, 23, 42, 0.88);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 
   color: #e2e8f0;
-  font-family: monospace;
+  font-family: 'Cinzel', serif;
   pointer-events: auto; // a própria caixa volta a aceitar clique
 }
 
@@ -60,7 +56,7 @@
   border: 1px solid #475569;
   background: transparent;
   color: #94a3b8;
-  font: 10px monospace;
+  font: 10px 'Cinzel', serif;
   cursor: pointer;
 }
 
@@ -79,7 +75,7 @@
   border: 1px solid #64748b;
   background: rgba(30, 41, 59, 0.8);
   color: #e2e8f0;
-  font: bold 12px monospace;
+  font: bold 12px 'Cinzel', serif;
   cursor: pointer;
 
   &:disabled {

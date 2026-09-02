@@ -57,7 +57,7 @@ function DialoguePanel({ script, identity, onSaveIdentity, onFinish }: Props) {
 
     return (
       <div className={styles.backdrop}>
-        <div className={styles.box} onClick={(e) => e.stopPropagation()}>
+        <div className={`${styles.box} panel-frame`} onClick={(e) => e.stopPropagation()}>
           <p className={styles.speaker}>{script.npcDisplayName}</p>
           <p className={styles.text}>*a bola pede seu nome e sua idade pra terminar a ficha*</p>
 
@@ -96,7 +96,7 @@ function DialoguePanel({ script, identity, onSaveIdentity, onFinish }: Props) {
   return (
     <div className={styles.backdrop} onClick={advanceStep}>
       <div
-        className={`${styles.box} ${step.speaker === "player" ? styles.box_player : styles.box_npc}`}
+        className={`${styles.box} panel-frame ${step.speaker === "player" ? styles.box_player : styles.box_npc}`}
         onClick={(e) => e.stopPropagation()}
       >
         <p className={styles.speaker}>{speakerName}</p>

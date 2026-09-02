@@ -21,7 +21,7 @@ function TutorialOverlay({ step, stepNumber, totalSteps, completed, onAdvance, o
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.box}>
+      <div className={`${styles.box} panel-frame`}>
         <div className={styles.header}>
           <span className={styles.progress}>Tutorial {stepNumber}/{totalSteps}</span>
           <button className={styles.skip_button} onClick={onSkip} type="button">

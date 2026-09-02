@@ -3,7 +3,7 @@ import type { LevelRange } from "../../entities/enemies/enemyLeveling";
 import type { NpcConfig } from "../../entities/npc/npcTypes";
 import type { ResourceNodeConfig } from "../../entities/items/world/resourceNode";
 
-export type EnemyRace = "slime" | "goblin";
+export type EnemyRace = "slime" | "goblin" | "esqueleto";
 
 // Inimigos que nascem em posições ALEATÓRIAS nesse mapa — o comportamento
 // (vagar solto) vem do próprio tier (ver entities/enemies/enemyTypes.ts),

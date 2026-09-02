@@ -153,7 +153,7 @@ function InventoryPanel({
   return (
     <>
       <div className={styles.backdrop} onClick={handleClose}>
-        <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
+        <div className={`${styles.panel} panel-frame`} onClick={(e) => e.stopPropagation()}>
           <button className={styles.close_button} onClick={handleClose} type="button" aria-label="Fechar">
             <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
           </button>

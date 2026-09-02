@@ -75,5 +75,6 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     xpTier: "boss",
     scoreReward: 65,
     respawnGameMs: RESPAWN_GAME_MS.boss,
+    drop: { itemId: "nucleo_goblin", chance: 1, min: 1, max: 1 },
   },
 };

@@ -63,4 +63,5 @@ export const BELY_POS_RANK_F: DialogueScript = {
     playerLine("Entendido. Vou economizar o quanto puder."),
     npcLine("Ah, e sobre aquela pergunta que você fez, sobre a Torre... ainda não é hora. Mas você vai voltar, eu sei que vai."),
   ],
+  onCompleteEffect: "mark_pos_rank_f_seen",
 };

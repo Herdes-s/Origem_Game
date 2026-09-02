@@ -12,6 +12,7 @@ export type SellableItem = {
 export const GUILD_SELL_LIST: SellableItem[] = [
   { itemId: "pedaco_slime", price: 2 },
   { itemId: "sangue_de_goblin", price: 3 },
+  { itemId: "osso", price: 3 },
 ];
 
 export type SellResult = {
@@ -22,7 +23,10 @@ export type SellResult = {
 // Vende TODAS as unidades de um item que o jogador tiver de uma vez —
 // instantâneo, sem fila (diferente do craft: não faz sentido "esperar"
 // pra vender algo que você já tem em mãos). null se não tiver nenhum.
-export function sellAllOfItem(inventory: Inventory, sellable: SellableItem): SellResult | null {
+export function sellAllOfItem(
+  inventory: Inventory,
+  sellable: SellableItem,
+): SellResult | null {
   const have = countItem(inventory, sellable.itemId);
   if (have <= 0) return null;
 

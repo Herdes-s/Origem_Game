@@ -48,9 +48,6 @@
 
   width: min(240px, 80vw);
   padding: 8px;
-  border-radius: 10px;
-  border: 1px solid #475569;
-  background: rgba(15, 23, 42, 0.95);
   backdrop-filter: blur(2px);
 }
 
@@ -66,7 +63,7 @@
   text-align: left;
 
   color: #e2e8f0;
-  font: 12px monospace;
+  font: 12px 'Cinzel', serif;
   cursor: pointer;
 
   &:active {

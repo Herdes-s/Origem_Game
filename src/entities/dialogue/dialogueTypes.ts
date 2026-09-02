@@ -28,9 +28,11 @@ export type DialogueScript = {
   npcDisplayName: string; // nome mostrado no balão (ex: "Arly", não "Ferreiro")
   lines: DialogueStep[];
   // Efeito de sistema disparado quando esse script TERMINA (ver
-  // GamePage → handleDialogueFinish). Só existe "grant_rank_f" por
-  // enquanto (cena de virar aventureiro verificado da Hya).
-  onCompleteEffect?: "grant_rank_f";
+  // GamePage → handleDialogueFinish). "grant_rank_f" é a cena de virar
+  // aventureiro verificado da Hya; "mark_pos_rank_f_seen" marca que o
+  // NPC (Arly/Bely) já mostrou a fala de "depois do rank F" uma vez, pra
+  // não repetir nas próximas visitas (aí abre a loja direto).
+  onCompleteEffect?: "grant_rank_f" | "mark_pos_rank_f_seen";
 };
 
 // Atalho pra montar uma DialogueLine sem repetir `kind: "line"` toda
