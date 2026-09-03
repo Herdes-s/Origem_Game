@@ -27,6 +27,10 @@ export const LABIRINTO_FLOORS: LabirintoFloor[] = [
     corridorMapId: "torre",
     rooms: [
       { mapId: "labirinto_a1_sala01", objectiveItemId: "fragmento_labirinto_a1s01" },
+      { mapId: "labirinto_a1_sala02", objectiveItemId: "fragmento_labirinto_a1s02" },
+      { mapId: "labirinto_a1_sala03", objectiveItemId: "fragmento_labirinto_a1s03" },
+      { mapId: "labirinto_a1_sala04", objectiveItemId: "fragmento_labirinto_a1s04" },
+      { mapId: "labirinto_a1_sala05", objectiveItemId: "fragmento_labirinto_a1s05" },
     ],
   },
 ];

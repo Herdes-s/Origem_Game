@@ -10,6 +10,10 @@ import { FORJA } from "./forja";
 import { LOJA_POCOES } from "./lojaPocoes";
 import { TORRE } from "./labirinto/andar01";
 import { LABIRINTO_A1_SALA01 } from "./labirinto/andar01_salas/sala01";
+import { LABIRINTO_A1_SALA02 } from "./labirinto/andar01_salas/sala02";
+import { LABIRINTO_A1_SALA03 } from "./labirinto/andar01_salas/sala03";
+import { LABIRINTO_A1_SALA04 } from "./labirinto/andar01_salas/sala04";
+import { LABIRINTO_A1_SALA05 } from "./labirinto/andar01_salas/sala05";
 
 export type {
   MapDefinition,
@@ -35,6 +39,10 @@ export const MAPS: Record<string, MapDefinition> = {
   loja_pocoes: LOJA_POCOES,
   torre: TORRE,
   labirinto_a1_sala01: LABIRINTO_A1_SALA01,
+  labirinto_a1_sala02: LABIRINTO_A1_SALA02,
+  labirinto_a1_sala03: LABIRINTO_A1_SALA03,
+  labirinto_a1_sala04: LABIRINTO_A1_SALA04,
+  labirinto_a1_sala05: LABIRINTO_A1_SALA05,
 };
 
 export const DEFAULT_MAP_ID = "caverna";

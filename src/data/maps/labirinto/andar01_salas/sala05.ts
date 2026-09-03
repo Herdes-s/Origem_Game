@@ -1,0 +1,63 @@
+import type { MapDefinition } from "../../types";
+
+// Sala 05 do andar 1 do Labirinto da Origem — última sala antes da
+// escada pro andar 2 (ainda não existe). Mesmo padrão das anteriores,
+// só com 1 esqueleto a mais e level mais alto (última sala do andar).
+// Objetivo: pegar "fragmento_labirinto_a1s05".
+export const LABIRINTO_A1_SALA05: MapDefinition = {
+  id: "labirinto_a1_sala05",
+  name: "Câmara Final da Ossada",
+  startTx: 11,
+  startTy: 13, // só usado se esse mapa virar o inicial (não é o caso)
+
+  tiles: [
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,1,1,1,1,5,1,1],
+  ],
+
+  wanderSpawns: [
+    { race: "esqueleto", tier: "esqueleto", count: 4, levelRange: { min: 16, max: 22 } },
+  ],
+  patrolSpawns: [],
+  buildings: [],
+  npcs: [],
+  resourceNodes: [
+    {
+      id: "restos_espalhados_a1s05",
+      tileX: 5,
+      tileY: 3,
+      interactionRadius: 64,
+      regrowGameMs: 24 * 60 * 60 * 1000,
+      primary: {
+        itemId: "fragmento_labirinto_a1s05",
+        quantityMin: 1,
+        quantityMax: 1,
+        actionLabel: "Coletar",
+        harvestMs: 2500,
+      },
+    },
+  ],
+  portals: [
+    // Porta de volta bate com a entrada aberta na parede ESQUERDA do
+    // corredor (torre.ty=30) — ver andar01.ts.
+    { tx: 11, ty: 19, targetMapId: "torre", targetTx: 3, targetTy: 30 },
+  ],
+};
