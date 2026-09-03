@@ -105,6 +105,7 @@ function playTone({
 const RACE_PITCH: Record<string, number> = {
   slime: 1,
   goblin: 1.15,
+  esqueleto: 0.85,
 };
 
 function pitchFor(race?: string): number {
