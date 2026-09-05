@@ -1,17 +1,41 @@
 import { useRef, useState } from "react";
 import type { Inventory } from "../../entities/items/itemTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
+import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
+import { canEquipInSlot } from "../../entities/items/equipment";
 import styles from "./InventoryPanel.module.scss";
+
+// Rótulo curto de cada slot de equipamento — usado nos botões de
+// "Equipar" (action bar) e no title/aria-label de cada slot.
+const EQUIP_SLOT_LABEL: Record<EquipmentSlotKey, string> = {
+  handRight: "Mão Direita",
+  handLeft: "Mão Esquerda",
+  pocket1: "Bolso 1",
+  pocket2: "Bolso 2",
+  armor1: "Armadura",
+  armor2: "Armadura",
+  armor3: "Armadura",
+  armor4: "Armadura",
+};
+
+// Só esses 4 aceitam alguma coisa hoje (armadura fica travada — ver
+// canEquipInSlot) — é a lista usada pra montar os botões "Equipar" e os
+// alvos de arrastar.
+const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = ["handRight", "handLeft", "pocket1", "pocket2"];
 
 type Props = {
   open: boolean;
   onClose: () => void;
   inventory: Inventory;
+  equipment: EquipmentState;
   currentWeight: number;
   carryCapacity: number;
   onMoveItem: (from: number, to: number) => void;
   onConfirmDiscard: (slotIndex: number) => void;
   onUseItem: (slotIndex: number) => void;
+  onEquipItem: (fromIndex: number, slotKey: EquipmentSlotKey) => void;
+  onUnequipItem: (slotKey: EquipmentSlotKey) => void;
+  onConsumeEquipped: (slotKey: EquipmentSlotKey) => void;
 };
 
 type DragState = {
@@ -28,7 +52,7 @@ type DragState = {
 // não confundir um toque tremido no celular com início de arrasto.
 const TAP_THRESHOLD = 8;
 
-type DropTarget = number | "trash" | null;
+type DropTarget = number | "trash" | EquipmentSlotKey | null;
 
 // Acha o que está embaixo do ponteiro AGORA (elemento real do DOM), em
 // vez de calcular retângulos de cada slot manualmente — mais robusto a
@@ -39,6 +63,9 @@ function resolveDropTarget(clientX: number, clientY: number): DropTarget {
   if (!el) return null;
 
   if (el.closest('[data-trash="true"]')) return "trash";
+
+  const equipEl = el.closest("[data-equip-slot]");
+  if (equipEl) return equipEl.getAttribute("data-equip-slot") as EquipmentSlotKey;
 
   const slotEl = el.closest("[data-slot-index]");
   if (slotEl) return Number(slotEl.getAttribute("data-slot-index"));
@@ -55,11 +82,15 @@ function InventoryPanel({
   open,
   onClose,
   inventory,
+  equipment,
   currentWeight,
   carryCapacity,
   onMoveItem,
   onConfirmDiscard,
   onUseItem,
+  onEquipItem,
+  onUnequipItem,
+  onConsumeEquipped,
 }: Props) {
   const [drag, setDrag] = useState<DragState>(null);
   const [hoverTarget, setHoverTarget] = useState<DropTarget>(null);
@@ -68,6 +99,10 @@ function InventoryPanel({
   // o botão "Usar" se for consumível. Arrastar continua servendo pra
   // mover/trocar/lixeira, sem conflito (ver TAP_THRESHOLD abaixo).
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  // Mesma ideia, mas pra um slot de EQUIPAMENTO selecionado (toque, sem
+  // arrastar) — mostra "Usar"/"Desequipar" na action bar. Nunca os dois
+  // selecionados ao mesmo tempo (selecionar um limpa o outro).
+  const [selectedEquipSlot, setSelectedEquipSlot] = useState<EquipmentSlotKey | null>(null);
 
   // Fecha e já limpa a seleção — sem isso, ela ficaria presa pra próxima
   // vez que abrir (o componente não desmonta ao "fechar", só retorna
@@ -75,6 +110,7 @@ function InventoryPanel({
   // componente controla (fundo escurecido e botão ×).
   const handleClose = () => {
     setSelectedSlot(null);
+    setSelectedEquipSlot(null);
     onClose();
   };
 
@@ -125,6 +161,7 @@ function InventoryPanel({
 
       if (moved < TAP_THRESHOLD) {
         // toque simples, sem arrastar de verdade — seleciona/deseleciona
+        setSelectedEquipSlot(null);
         setSelectedSlot((prev) => (prev === current.index ? null : current.index));
         return;
       }
@@ -137,8 +174,10 @@ function InventoryPanel({
         setPendingDiscard(current.index);
       } else if (typeof target === "number" && target !== current.index) {
         onMoveItem(current.index, target);
+      } else if (typeof target === "string") {
+        onEquipItem(current.index, target);
       }
-      // solto em qualquer outro lugar (fora de um slot/lixeira) → não faz nada
+      // solto em qualquer outro lugar (fora de um slot/equip/lixeira) → não faz nada
     };
 
     window.addEventListener("pointermove", handleMove);
@@ -157,6 +196,60 @@ function InventoryPanel({
           <button className={styles.close_button} onClick={handleClose} type="button" aria-label="Fechar">
             <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
           </button>
+
+          <div className={styles.equip_section}>
+            <div className={styles.armor_column}>
+              <div className={styles.player_skin} />
+              <div className={styles.armor_grid}>
+                {(["armor1", "armor2", "armor3", "armor4"] as EquipmentSlotKey[]).map((key) => (
+                  <div key={key} className={`${styles.slot} ${styles.slot_locked}`} title="Em breve">
+                    <span className={styles.locked_label}>—</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.hand_pocket_grid}>
+              {EQUIPPABLE_SLOT_KEYS.map((key) => {
+                const slot = equipment[key];
+                const def = slot ? getItemDefinition(slot.itemId) : undefined;
+                const isHovered = hoverTarget === key;
+                const isSelected = selectedEquipSlot === key;
+
+                return (
+                  <div
+                    key={key}
+                    data-equip-slot={key}
+                    className={[
+                      styles.slot,
+                      isHovered ? styles.slot_hover : "",
+                      isSelected ? styles.slot_selected : "",
+                    ].join(" ")}
+                    onClick={() => {
+                      setSelectedSlot(null);
+                      setSelectedEquipSlot((prev) => (prev === key ? null : key));
+                    }}
+                    title={def ? def.name : EQUIP_SLOT_LABEL[key]}
+                  >
+                    {def && slot ? (
+                      <>
+                        {def.iconSrc ? (
+                          <img src={def.iconSrc} alt={def.name} draggable={false} className={styles.icon_img} />
+                        ) : (
+                          <span className={styles.icon} style={{ background: def.color }}>
+                            {def.name.charAt(0)}
+                          </span>
+                        )}
+                        {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+                      </>
+                    ) : (
+                      <span className={styles.slot_placeholder}>{EQUIP_SLOT_LABEL[key]}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           <div className={styles.weight_row}>
             <span>
@@ -214,27 +307,84 @@ function InventoryPanel({
           </div>
 
           {(() => {
-            const selected = selectedSlot !== null ? inventory[selectedSlot] : null;
-            const selectedDef = selected ? getItemDefinition(selected.itemId) : undefined;
-            if (!selected || !selectedDef) return null;
+            if (selectedSlot !== null) {
+              const selected = inventory[selectedSlot];
+              const selectedDef = selected ? getItemDefinition(selected.itemId) : undefined;
+              if (!selected || !selectedDef) return null;
 
-            return (
-              <div className={styles.action_bar}>
-                <span>{selectedDef.name}</span>
-                {selectedDef.effect && (
-                  <button
-                    type="button"
-                    className={styles.use_button}
-                    onClick={() => {
-                      onUseItem(selectedSlot as number);
-                      setSelectedSlot(null);
-                    }}
-                  >
-                    Usar
-                  </button>
-                )}
-              </div>
-            );
+              const equipTargets = EQUIPPABLE_SLOT_KEYS.filter((key) => canEquipInSlot(selected.itemId, key));
+
+              return (
+                <div className={styles.action_bar}>
+                  <span>{selectedDef.name}</span>
+                  <div className={styles.action_buttons}>
+                    {selectedDef.effect && (
+                      <button
+                        type="button"
+                        className={styles.use_button}
+                        onClick={() => {
+                          onUseItem(selectedSlot);
+                          setSelectedSlot(null);
+                        }}
+                      >
+                        Usar
+                      </button>
+                    )}
+                    {equipTargets.map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={styles.equip_button}
+                        onClick={() => {
+                          onEquipItem(selectedSlot, key);
+                          setSelectedSlot(null);
+                        }}
+                      >
+                        Equipar ({EQUIP_SLOT_LABEL[key]})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+
+            if (selectedEquipSlot !== null) {
+              const selected = equipment[selectedEquipSlot];
+              const selectedDef = selected ? getItemDefinition(selected.itemId) : undefined;
+              if (!selected || !selectedDef) return null;
+
+              return (
+                <div className={styles.action_bar}>
+                  <span>{selectedDef.name}</span>
+                  <div className={styles.action_buttons}>
+                    {selectedDef.effect && (
+                      <button
+                        type="button"
+                        className={styles.use_button}
+                        onClick={() => {
+                          onConsumeEquipped(selectedEquipSlot);
+                          setSelectedEquipSlot(null);
+                        }}
+                      >
+                        Usar
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={styles.equip_button}
+                      onClick={() => {
+                        onUnequipItem(selectedEquipSlot);
+                        setSelectedEquipSlot(null);
+                      }}
+                    >
+                      Desequipar
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
+            return null;
           })()}
 
           <div

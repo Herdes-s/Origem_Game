@@ -99,6 +99,73 @@
   margin-bottom: 10px;
 }
 
+// Seção nova (v0.5) acima da barra de peso: skin do player + 4 slots de
+// armadura (travados, sem função ainda) à esquerda, e os 4 slots de
+// equipamento que já funcionam (2 mão + 2 bolso) à direita.
+.equip_section {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #334155;
+}
+
+.armor_column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+// Recorte de UM frame (64x64, direção "down", frame 0) da spritesheet
+// de idle do player — mesmo arquivo usado no mapa (ver
+// entities/player/playerSprite.ts), só ampliado via background-size
+// pra parecer um retrato/boneco parado.
+.player_skin {
+  width: 96px;
+  height: 96px;
+  background-image: url("/assets/sprites/player/player_idle.png");
+  background-position: 0 0;
+  background-size: 384px 384px; // 64px * 6 (fator de ampliação)
+  image-rendering: pixelated;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background-color: rgba(30, 41, 59, 0.6);
+}
+
+.armor_grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  width: 96px;
+}
+
+.slot_locked {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.locked_label {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.hand_pocket_grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.slot_placeholder {
+  font-size: 8px;
+  color: #64748b;
+  text-align: center;
+  padding: 2px;
+  line-height: 1.2;
+}
+
 .slot {
   position: relative;
   aspect-ratio: 1;
@@ -151,6 +218,13 @@
   font-size: 11px;
 }
 
+.action_buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
 .use_button {
   padding: 5px 12px;
   border-radius: 999px;
@@ -159,6 +233,17 @@
   color: #bbf7d0;
   font: bold 11px 'Cinzel', serif;
   cursor: pointer;
+}
+
+.equip_button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  color: #bae6fd;
+  font: bold 11px 'Cinzel', serif;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .icon {

@@ -1,11 +1,10 @@
 import type { Position } from "../../../types/game";
-import type { Inventory } from "../itemTypes";
-import { countItem } from "../inventory";
 import { TILE_SIZE } from "../../../data/map";
 
-// O que um nó entrega numa colheita — usado tanto pro yield PRIMÁRIO
-// quanto pro SECUNDÁRIO (ver ResourceNodeConfig). `requiredTool` é só
-// POSSUIR a ferramenta no inventário — não equipa, não gasta.
+// `requiredTool` é a ferramenta que precisa estar EQUIPADA na mão
+// direita (ver entities/items/equipmentTypes.ts) — só possuir no
+// inventário sem equipar não conta mais a partir da v0.5 (antes disso
+// bastava ter no inventário).
 export type ResourceYield = {
   itemId: string;
   quantityMin: number;
@@ -101,46 +100,47 @@ export function isSecondaryAvailable(node: ResourceNodeState, currentGameMs: num
   return node.secondaryHarvestedAtGameMs < (node.depletedAtGameMs ?? 0);
 }
 
-export function hasTool(inventory: Inventory, requiredTool?: string): boolean {
+export function hasTool(equippedToolId: string | null, requiredTool?: string): boolean {
   if (!requiredTool) return true;
-  return countItem(inventory, requiredTool) > 0;
+  return equippedToolId === requiredTool;
 }
 
 // O que dá pra colher AGORA nesse nó (ou null se nada) — já considera
-// tempo de recarga E se o player tem a ferramenta certa. Primário tem
+// tempo de recarga E se o player tem a ferramenta certa EQUIPADA na mão
+// direita (equippedToolId — ver equipmentTypes.ts). Primário tem
 // prioridade sobre secundário (nunca os dois ao mesmo tempo, por
 // definição — um só existe quando o outro está esgotado).
 export function getActiveYield(
   node: ResourceNodeState,
   currentGameMs: number,
-  inventory: Inventory,
+  equippedToolId: string | null,
 ): { yieldConfig: ResourceYield; isSecondary: boolean } | null {
-  if (isPrimaryAvailable(node, currentGameMs) && hasTool(inventory, node.primary.requiredTool)) {
+  if (isPrimaryAvailable(node, currentGameMs) && hasTool(equippedToolId, node.primary.requiredTool)) {
     return { yieldConfig: node.primary, isSecondary: false };
   }
-  if (node.secondary && isSecondaryAvailable(node, currentGameMs) && hasTool(inventory, node.secondary.requiredTool)) {
+  if (node.secondary && isSecondaryAvailable(node, currentGameMs) && hasTool(equippedToolId, node.secondary.requiredTool)) {
     return { yieldConfig: node.secondary, isSecondary: true };
   }
   return null;
 }
 
-// Acha o nó com ALGO colhível AGORA mais próximo do player (considera
-// ferramenta — um nó que precisa de picareta sem o player ter uma não
-// conta como disponível), dentro do alcance de CADA UM, só entre os nós
-// do mapa atual.
+// Acha o nó com ALGO colhível AGORA mais próximo do player (considera a
+// ferramenta EQUIPADA — um nó que precisa de picareta sem o player estar
+// com ela na mão direita não conta como disponível), dentro do alcance
+// de CADA UM, só entre os nós do mapa atual.
 export function findNearestAvailableNode(
   nodes: ResourceNodeState[],
   mapId: string,
   playerPos: Position,
   currentGameMs: number,
-  inventory: Inventory,
+  equippedToolId: string | null,
 ): ResourceNodeState | null {
   let nearest: ResourceNodeState | null = null;
   let nearestDist = Infinity;
 
   for (const node of nodes) {
     if (node.mapId !== mapId) continue;
-    if (!getActiveYield(node, currentGameMs, inventory)) continue;
+    if (!getActiveYield(node, currentGameMs, equippedToolId)) continue;
 
     const worldX = node.tileX * TILE_SIZE + TILE_SIZE / 2;
     const worldY = node.tileY * TILE_SIZE + TILE_SIZE / 2;

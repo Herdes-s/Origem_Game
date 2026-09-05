@@ -42,6 +42,7 @@ import { clearSave, loadGame, saveGame } from "../../entities/save/saveGame";
 import { playLevelUp } from "../../entities/audio/soundEngine";
 import GameMenu from "../../components/GameMenu";
 import InventoryPanel from "../../components/InventoryPanel";
+import EquipmentHud from "../../components/EquipmentHud";
 import CraftPanel from "../../components/CraftPanel";
 import SellPanel from "../../components/SellPanel";
 import QuestBoardPanel from "../../components/QuestBoardPanel";
@@ -54,6 +55,9 @@ import {
   moveItem,
   removeItem,
 } from "../../entities/items/inventory";
+import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
+import { createEmptyEquipment } from "../../entities/items/equipmentTypes";
+import { computeEquipmentWeight, consumeEquipped, equipToSlot, unequipSlot } from "../../entities/items/equipment";
 import { computeCarryCapacity } from "../../entities/items/weight";
 import { createItemPickup, type ItemPickup } from "../../entities/items/world/itemPickup";
 import {
@@ -154,16 +158,19 @@ function GamePage() {
   const [attributes, setAttributes] = useState<PlayerAttributes>(() => {
     const base = savedGame?.attributes ?? DEFAULT_ATTRIBUTES;
     const startingInventory = savedGame?.inventory ?? createEmptyInventory();
+    const startingEquipment = savedGame?.equipment ?? createEmptyEquipment();
     // Blindagem pra save antigo sem `peso` em secondary (feature nova) —
     // preenche o que faltar com o default, e recalcula peso a partir do
-    // inventário de verdade (fonte única), em vez de confiar num valor
-    // salvo que pode estar desatualizado.
+    // inventário + equipamento de verdade (fonte única), em vez de
+    // confiar num valor salvo que pode estar desatualizado. Não dá pra
+    // usar o helper computeTotalWeight aqui (definido mais abaixo, ainda
+    // não existe nesse ponto do render) — calcula direto só dessa vez.
     return {
       ...base,
       secondary: {
         ...DEFAULT_ATTRIBUTES.secondary,
         ...base.secondary,
-        peso: computeInventoryWeight(startingInventory),
+        peso: computeInventoryWeight(startingInventory) + computeEquipmentWeight(startingEquipment),
       },
     };
   });
@@ -192,6 +199,32 @@ function GamePage() {
   useEffect(() => {
     inventoryRef.current = inventory;
   }, [inventory]);
+
+  // Equipamento (v0.5) — 2 slots de mão (direita: ferramenta; esquerda:
+  // consumível por enquanto) + 2 de bolso (consumível) + 4 de armadura
+  // (reservados, nada equipável ainda). Mesmo padrão ref-espelho do
+  // inventário: equippedToolIdRef é o que o game loop realmente lê
+  // (só o itemId da mão direita, ver useGameLoop/resourceNode).
+  const [equipment, setEquipment] = useState<EquipmentState>(
+    savedGame?.equipment ?? createEmptyEquipment(),
+  );
+  const equipmentRef = useRef<EquipmentState>(equipment);
+  const equippedToolIdRef = useRef<string | null>(equipment.handRight?.itemId ?? null);
+
+  useEffect(() => {
+    equipmentRef.current = equipment;
+    equippedToolIdRef.current = equipment.handRight?.itemId ?? null;
+  }, [equipment]);
+
+  // Peso total = grid do inventário + o que está equipado (mão/bolso) —
+  // equipar não é "grátis", o item continua pesando na carga do
+  // player. Lê equipmentRef (não o state) porque essa função é chamada
+  // de dentro de handlers que já estão no meio de atualizar o
+  // inventário, antes do próximo render sincronizar o ref — mesmo
+  // motivo de todo resto do código usar *Ref.current em vez do state
+  // direto nesses pontos.
+  const computeTotalWeight = (inv: Inventory): number =>
+    computeInventoryWeight(inv) + computeEquipmentWeight(equipmentRef.current);
 
   const startingHpMax = computeDerivedStats(attributes).hpMax;
 
@@ -611,6 +644,7 @@ function GamePage() {
     moedas: hudRef.current.moedas,
     mapId: getCurrentMapId(),
     inventory: inventoryRef.current,
+    equipment: equipmentRef.current,
     totalPlayedMs: totalPlayedMsRef.current,
     worldEvents: worldEventsRef.current,
     craftQueue: craftQueueRef.current,
@@ -724,7 +758,7 @@ function GamePage() {
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
+      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
     }));
 
     if (channel.isSecondary) {
@@ -752,7 +786,7 @@ function GamePage() {
     pickupsRef,
     resourceNodesRef,
     harvestChannelRef,
-    inventoryRef,
+    equippedToolIdRef,
     totalPlayedMsRef,
     worldEventsRef,
     onXpGained: handleXpGained,
@@ -829,7 +863,7 @@ function GamePage() {
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
+      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
     }));
 
     if (result.added >= pickup.quantity) {
@@ -851,7 +885,7 @@ function GamePage() {
     const node = resourceNodesRef.current.find((n) => n.id === nearbyNode?.id);
     if (!node) return;
 
-    const active = getActiveYield(node, totalPlayedMsRef.current, inventoryRef.current);
+    const active = getActiveYield(node, totalPlayedMsRef.current, equippedToolIdRef.current);
     if (!active) return; // sem nada colhível agora (recarregando, ou falta ferramenta)
 
     harvestChannelRef.current = startHarvestChannel(
@@ -886,7 +920,7 @@ function GamePage() {
     setInventory(afterSpend);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(afterSpend) },
+      secondary: { ...prev.secondary, peso: computeTotalWeight(afterSpend) },
     }));
 
     setCraftQueue((prev) => {
@@ -912,7 +946,7 @@ function GamePage() {
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
+      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
     }));
     setCraftQueue((prev) => removeOrderFromQueue(prev, orderId));
   };
@@ -930,7 +964,7 @@ function GamePage() {
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) },
+      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
     }));
     setMoedas((prev) => prev + result.earned);
   };
@@ -977,9 +1011,20 @@ function GamePage() {
     );
   };
 
-  // Consumir um item com efeito (botão "Usar" no InventoryPanel) — só
-  // "heal" existe por enquanto (ver ItemEffect em itemTypes.ts). Some 1
-  // unidade do slot ao usar.
+  // Aplica o efeito de um item consumido — separado do handler que mexe
+  // no inventário/equipamento em si, porque agora tem DUAS origens
+  // possíveis (botão "Usar" no grid, e tocar num slot de bolso/mão
+  // esquerda), e as duas precisam do mesmo efeito. Só "heal" existe por
+  // enquanto (ver ItemEffect em itemTypes.ts).
+  const applyItemEffect = (effect: NonNullable<ReturnType<typeof getItemDefinition>>["effect"]) => {
+    if (effect?.type === "heal") {
+      const hpMax = computeDerivedStats(attributesRef.current).hpMax;
+      hudRef.current.hp = Math.min(hpMax, hudRef.current.hp + effect.amount);
+    }
+  };
+
+  // Consumir um item com efeito (botão "Usar" no InventoryPanel) — some
+  // 1 unidade do slot ao usar.
   const handleUseItem = (slotIndex: number) => {
     const slot = inventoryRef.current[slotIndex];
     if (!slot) return;
@@ -987,16 +1032,55 @@ function GamePage() {
     const def = getItemDefinition(slot.itemId);
     if (!def?.effect) return;
 
-    if (def.effect.type === "heal") {
-      const hpMax = computeDerivedStats(attributesRef.current).hpMax;
-      hudRef.current.hp = Math.min(hpMax, hudRef.current.hp + def.effect.amount);
-    }
+    applyItemEffect(def.effect);
 
     const nextInventory = removeItem(inventoryRef.current, slotIndex, 1);
     setInventory(nextInventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(nextInventory) },
+      secondary: { ...prev.secondary, peso: computeTotalWeight(nextInventory) },
+    }));
+  };
+
+  // Equipar (arrastar OU tocar item + tocar slot, no InventoryPanel) —
+  // move a pilha inteira do slot do grid pro slot de equipamento
+  // (trocando com o que já estava lá, se tinha algo). Não faz nada se o
+  // item não servir naquele slot (ver canEquipInSlot).
+  const handleEquipItem = (fromIndex: number, slotKey: EquipmentSlotKey) => {
+    const result = equipToSlot(inventoryRef.current, equipmentRef.current, fromIndex, slotKey);
+    setInventory(result.inventory);
+    setEquipment(result.equipment);
+    setAttributes((prev) => ({
+      ...prev,
+      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
+    }));
+  };
+
+  // Desequipar — devolve pro primeiro slot vazio do inventário. Não faz
+  // nada se o inventário estiver cheio (mantém equipado em vez de
+  // arriscar perder o item).
+  const handleUnequipItem = (slotKey: EquipmentSlotKey) => {
+    const result = unequipSlot(inventoryRef.current, equipmentRef.current, slotKey);
+    setInventory(result.inventory);
+    setEquipment(result.equipment);
+    setAttributes((prev) => ({
+      ...prev,
+      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
+    }));
+  };
+
+  // Tocar num slot de bolso/mão esquerda (fora do inventário, direto no
+  // HUD) — consome 1 sem precisar abrir o InventoryPanel. Mão direita e
+  // slots de armadura ignoram (ver CONSUMABLE_SLOT_KEYS).
+  const handleConsumeEquipped = (slotKey: EquipmentSlotKey) => {
+    const result = consumeEquipped(equipmentRef.current, slotKey);
+    if (!result) return;
+
+    applyItemEffect(result.effect);
+    setEquipment(result.equipment);
+    setAttributes((prev) => ({
+      ...prev,
+      secondary: { ...prev.secondary, peso: computeTotalWeight(inventoryRef.current) },
     }));
   };
 
@@ -1013,7 +1097,7 @@ function GamePage() {
     setInventory(nextInventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(nextInventory) },
+      secondary: { ...prev.secondary, peso: computeTotalWeight(nextInventory) },
     }));
 
     pickupsRef.current.push(createItemPickup(slot.itemId, slot.quantity, posRef.current));
@@ -1176,6 +1260,7 @@ function GamePage() {
         hpMax={Math.round(hpDisplay.hpMax)}
         onClick={() => setActivePanel("identity")}
       />
+      <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
       {!isHarvesting && (
         nearbyPickupId !== null ? (
           <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
@@ -1204,11 +1289,15 @@ function GamePage() {
         open={activePanel === "inventory"}
         onClose={() => setActivePanel(null)}
         inventory={inventory}
+        equipment={equipment}
         currentWeight={attributes.secondary.peso}
         carryCapacity={computeCarryCapacity(attributes.primary.for)}
         onMoveItem={handleMoveItem}
         onConfirmDiscard={handleConfirmDiscard}
         onUseItem={handleUseItem}
+        onEquipItem={handleEquipItem}
+        onUnequipItem={handleUnequipItem}
+        onConsumeEquipped={handleConsumeEquipped}
       />
       <StatusPanel
         open={activePanel === "status"}

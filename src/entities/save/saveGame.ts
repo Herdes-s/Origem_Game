@@ -9,6 +9,7 @@ import type { ActiveQuest } from "../quests/questTypes";
 import type { DialoguesSeen } from "../dialogue/dialogueState";
 import type { PlayerIdentity } from "../player/playerIdentity";
 import type { LabirintoProgress } from "../labirinto/labirintoProgress";
+import type { EquipmentState } from "../items/equipmentTypes";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -24,6 +25,10 @@ export type SaveData = {
   // Opcional: saves de antes do inventário existir não têm esse campo —
   // GamePage já trata isso com `savedGame?.inventory ?? createEmptyInventory()`.
   inventory?: Inventory;
+  // Opcional: saves de antes do sistema de equipamento (v0.5) existir
+  // viram createEmptyEquipment() — nada equipado, sem quebrar corte de
+  // árvore/mineração antiga que dependia só de posse (ver resourceNode.ts).
+  equipment?: EquipmentState;
   // Opcional: saves de antes do tempo de jogo existir viram 0 (Dia 1,
   // 00:00) — ver useGameClock.ts.
   totalPlayedMs?: number;

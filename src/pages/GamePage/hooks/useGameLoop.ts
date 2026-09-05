@@ -24,7 +24,6 @@ import { findNearestNpc } from "../../../entities/npc/npcInteraction";
 import { findNearestAvailableNode, getActiveYield, type ResourceNodeState } from "../../../entities/items/world/resourceNode";
 import { updateHarvestChannel, type HarvestChannel } from "../../../entities/items/world/harvestChannel";
 import { recordEvent, type WorldEvents } from "../../../entities/world/worldEvents";
-import type { Inventory } from "../../../entities/items/itemTypes";
 import type { NpcConfig } from "../../../data/maps";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
@@ -43,7 +42,10 @@ type Args = {
   pickupsRef: React.RefObject<ItemPickup[]>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
   harvestChannelRef: React.RefObject<HarvestChannel | null>;
-  inventoryRef: React.RefObject<Inventory>;
+  // Só o itemId da ferramenta EQUIPADA na mão direita (ou null) — desde
+  // a v0.5, cortar/minerar depende de estar equipada, não só de possuir
+  // no inventário (ver entities/items/equipmentTypes.ts).
+  equippedToolIdRef: React.RefObject<string | null>;
   totalPlayedMsRef: React.RefObject<number>;
   worldEventsRef: React.RefObject<WorldEvents>;
   onXpGained: (amount: number) => void;
@@ -75,7 +77,7 @@ export function useGameLoop({
   pickupsRef,
   resourceNodesRef,
   harvestChannelRef,
-  inventoryRef,
+  equippedToolIdRef,
   totalPlayedMsRef,
   worldEventsRef,
   onXpGained,
@@ -212,7 +214,7 @@ export function useGameLoop({
           getCurrentMap().id,
           posRef.current,
           totalPlayedMsRef.current,
-          inventoryRef.current,
+          equippedToolIdRef.current,
         );
         const nearestNodeId = nearestNode?.id ?? null;
         if (nearestNodeId !== lastNearNodeIdRef.current) {
@@ -221,7 +223,7 @@ export function useGameLoop({
           // é seguro) — não em GamePage/render, que é proibido ler ref
           // durante o render. GamePage só guarda o texto já pronto.
           const activeYield = nearestNode
-            ? getActiveYield(nearestNode, totalPlayedMsRef.current, inventoryRef.current)
+            ? getActiveYield(nearestNode, totalPlayedMsRef.current, equippedToolIdRef.current)
             : null;
           onNearNodeChange(nearestNode, activeYield?.yieldConfig.actionLabel ?? null);
         }
@@ -295,7 +297,7 @@ export function useGameLoop({
     pickupsRef,
     resourceNodesRef,
     harvestChannelRef,
-    inventoryRef,
+    equippedToolIdRef,
     totalPlayedMsRef,
     worldEventsRef,
     onXpGained,

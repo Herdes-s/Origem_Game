@@ -1,0 +1,75 @@
+import { getItemDefinition } from "../../entities/items/itemRegistry";
+import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
+import { CONSUMABLE_SLOT_KEYS } from "../../entities/items/equipmentTypes";
+import styles from "./EquipmentHud.module.scss";
+
+type Props = {
+  equipment: EquipmentState;
+  onConsume: (slotKey: EquipmentSlotKey) => void;
+};
+
+// Um slot individual — vazio mostra só a moldura tracejada; ocupado
+// mostra ícone (ou cor+letra de fallback, mesmo padrão do
+// InventoryPanel) + quantidade. Só os consumíveis (bolsos e mão
+// esquerda) reagem a toque; mão direita (ferramenta) é só indicador
+// visual aqui — equipar/desequipar continua sendo coisa do inventário.
+function EquipmentSlotIcon({
+  slotKey,
+  equipment,
+  onConsume,
+}: {
+  slotKey: EquipmentSlotKey;
+  equipment: EquipmentState;
+  onConsume: (slotKey: EquipmentSlotKey) => void;
+}) {
+  const slot = equipment[slotKey];
+  const def = slot ? getItemDefinition(slot.itemId) : undefined;
+  const isConsumable = CONSUMABLE_SLOT_KEYS.includes(slotKey);
+
+  return (
+    <button
+      type="button"
+      className={`${styles.slot} ${!def ? styles.slot_empty : ""}`}
+      disabled={!def || !isConsumable}
+      onClick={() => onConsume(slotKey)}
+      aria-label={def ? def.name : "Slot vazio"}
+    >
+      {def && slot && (
+        <>
+          {def.iconSrc ? (
+            <img src={def.iconSrc} alt="" className={styles.icon_img} draggable={false} />
+          ) : (
+            <span className={styles.icon_fallback} style={{ background: def.color }}>
+              {def.name.charAt(0)}
+            </span>
+          )}
+          {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+        </>
+      )}
+    </button>
+  );
+}
+
+// HUD dos slots de equipamento (v0.5) — fica sempre visível durante o
+// jogo, fora do InventoryPanel: 2 slots de bolso empilhados no canto
+// inferior direito (acima do botão de coletar) e 2 slots de mão
+// empilhados no canto superior direito (abaixo do tempo/moedas
+// desenhados no canvas, ver renderHud.ts). Equipar/desequipar só pelo
+// InventoryPanel — aqui só consome (bolsos e mão esquerda).
+function EquipmentHud({ equipment, onConsume }: Props) {
+  return (
+    <>
+      <div className={styles.hand_group}>
+        <EquipmentSlotIcon slotKey="handRight" equipment={equipment} onConsume={onConsume} />
+        <EquipmentSlotIcon slotKey="handLeft" equipment={equipment} onConsume={onConsume} />
+      </div>
+
+      <div className={styles.pocket_group}>
+        <EquipmentSlotIcon slotKey="pocket1" equipment={equipment} onConsume={onConsume} />
+        <EquipmentSlotIcon slotKey="pocket2" equipment={equipment} onConsume={onConsume} />
+      </div>
+    </>
+  );
+}
+
+export default EquipmentHud;
