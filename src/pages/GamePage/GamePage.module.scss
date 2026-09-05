@@ -1,9 +1,10 @@
-// Botão flutuante "Coletar" — aparece/some conforme a proximidade de um
-// item largado no mundo (ver useGameLoop.ts, detecção por frame com
-// aviso só na borda de mudança). Não tem `transform` — nenhum filho
-// fixed nasce daqui, mas é hábito manter o mesmo padrão de centralização
-// (left/right) usado em todo o resto, depois do bug do drag_ghost.
-.collect_button {
+// Wrapper que empilha os dois botões de ação (coleta em cima, NPC
+// embaixo) quando os dois são válidos ao mesmo tempo — antes cada um
+// tinha `position: fixed` própria, exatamente no mesmo lugar, e se
+// sobrepunham quando os dois apareciam juntos (item largado perto de
+// um NPC, por exemplo). Agora só o WRAPPER é posicionado; os botões
+// viram filhos normais de um flex column.
+.action_button_stack {
   position: fixed;
   bottom: 140px;
   left: 0;
@@ -12,6 +13,29 @@
   width: fit-content;
   z-index: 15;
 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  // Mesmo raciocínio de antes: no mobile (D-pad + ataque embaixo), o(s)
+  // botão(ões) encosta(m) em cima do botão de ataque em vez de ficar
+  // centralizado — ver ControlGame.module.scss pro layout dos controles.
+  @media (pointer: coarse) and (max-width: 767px),
+         (pointer: coarse) and (max-height: 767px) {
+    left: auto;
+    right: 2rem;
+    margin: 0;
+    bottom: 150px;
+    align-items: flex-end;
+  }
+}
+
+// Botão "Coletar/Cortar/Minerar" — aparece/some conforme a proximidade
+// de um item largado no mundo ou de um nó de recurso (ver
+// useGameLoop.ts). Não tem posição própria — fica dentro do
+// .action_button_stack, que cuida de onde ele aparece na tela.
+.collect_button {
   padding: 10px 20px;
   border-radius: 999px;
   border: 1px solid #eab308;
@@ -22,42 +46,13 @@
   font: bold 13px 'Cinzel', serif;
   cursor: pointer;
   white-space: nowrap;
-
-  // No layout mobile (mesma media query do ControlGame), o botão de
-  // ataque fica embaixo à DIREITA (D-pad à esquerda, ataque à direita —
-  // ver ControlGame.module.scss). Nesses casos o "Coletar" centralizado
-  // ficaria em cima do D-pad ou perto demais do ataque; encosta em cima
-  // do botão de ataque especificamente, que é o pedido.
-  //
-  // Ataque: 84px de botão + 2rem (32px) de padding do rodapé = topo do
-  // botão a ~116px do fundo da tela. 150px de bottom aqui dá uma folga
-  // segura acima disso. wrapper do ControlGame também tem padding
-  // horizontal de 2rem, então right:2rem alinha com a borda direita do
-  // botão de ataque.
-  @media (pointer: coarse) and (max-width: 767px),
-         (pointer: coarse) and (max-height: 767px) {
-    left: auto;
-    right: 2rem;
-    margin: 0;
-    bottom: 150px;
-  }
 }
 
-// Botão "🧪 Poções" — reabre o CraftPanel depois que o player fecha ele
-// Botão "💬 Falar" — aparece quando o player está perto da NPC que
-// vende poção (ver useGameLoop.ts, detecção de proximidade por NPC, e
-// GamePage/index.tsx). Tocar abre o CraftPanel. Mesmo raciocínio de
-// posição do .collect_button, mas do lado do D-pad (esquerda) no
-// mobile, não do ataque.
+// Botão de ação do NPC (Falar/Craft/Vender/Entregar missão) — aparece
+// quando o player está perto de um NPC (ver GamePage/index.tsx). Mesmo
+// raciocínio do .collect_button: sem posição própria, fica dentro do
+// .action_button_stack.
 .craft_reopen_button {
-  position: fixed;
-  bottom: 140px;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  width: fit-content;
-  z-index: 15;
-
   padding: 10px 20px;
   border-radius: 999px;
   border: 1px solid #a855f7;
@@ -68,12 +63,4 @@
   font: bold 13px 'Cinzel', serif;
   cursor: pointer;
   white-space: nowrap;
-
-  @media (pointer: coarse) and (max-width: 767px),
-         (pointer: coarse) and (max-height: 767px) {
-    left: auto;
-    right: 2rem;
-    margin: 0;
-    bottom: 150px;
-  }
 }

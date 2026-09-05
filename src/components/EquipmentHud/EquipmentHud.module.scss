@@ -4,20 +4,25 @@
   position: fixed;
   top: 56px;
   right: 12px;
-  z-index: 15; // mesma camada do collect_button/craft_reopen_button
+  z-index: 16;
 
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-// Grupo do bolso — canto inferior direito, na mesma faixa vertical do
-// collect_button (bottom: 140px), empilhados um em cima do outro.
+// Grupo do bolso — canto inferior direito, ACIMA do botão de ação
+// (collect_button/craft_reopen_button, que ocupam de bottom:140px até
+// uns 180px de altura) — antes ficava em bottom:150px, dentro da
+// mesma faixa vertical do botão, e como os dois tinham o mesmo
+// z-index, o botão (que vem depois no DOM) pintava por cima e escondia
+// os slots no mobile. z-index mais alto aqui é reforço, não a causa
+// principal — o espaçamento vertical (200px) é o que resolve de fato.
 .pocket_group {
   position: fixed;
-  bottom: 150px;
+  bottom: 200px;
   right: 12px;
-  z-index: 15;
+  z-index: 16;
 
   display: flex;
   flex-direction: column-reverse;

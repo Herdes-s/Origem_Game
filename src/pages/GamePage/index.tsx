@@ -1261,17 +1261,50 @@ function GamePage() {
         onClick={() => setActivePanel("identity")}
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
-      {!isHarvesting && (
-        nearbyPickupId !== null ? (
-          <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
-            Coletar
-          </button>
-        ) : nearbyNode !== null && nearbyNodeLabel !== null ? (
-          <button className={styles.collect_button} onClick={handleStartHarvest} type="button">
-            {nearbyNodeLabel}
-          </button>
-        ) : null
-      )}
+      {(() => {
+        // Antes: "Coletar/Cortar/Minerar" (perto de pickup/nó) e a ação
+        // do NPC (Falar/Craft/Vender/Entregar missão) podiam aparecer
+        // JUNTOS, exatamente no mesmo lugar da tela — os dois botões
+        // ficavam um em cima do outro. Agora, quando os DOIS são
+        // válidos ao mesmo tempo (ex: item caído perto de um NPC), os
+        // dois aparecem — só que EMPILHADOS (NPC embaixo, coleta em
+        // cima), então nenhuma das duas ações fica escondida/perdida.
+        const npcButton =
+          nearbyNpc !== null && craftShop === null && activeDialogue === null ? (
+            <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
+              {readyQuestForNearbyNpc && seenNearbyNpc
+                ? "Entregar missão"
+                : pendingDialogueScript
+                  ? "Falar"
+                  : ROLE_ACTION_LABEL[nearbyNpc.role]}
+            </button>
+          ) : null;
+
+        const collectButton = isHarvesting
+          ? null
+          : nearbyPickupId !== null
+            ? (
+                <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
+                  Coletar
+                </button>
+              )
+            : nearbyNode !== null && nearbyNodeLabel !== null
+              ? (
+                  <button className={styles.collect_button} onClick={handleStartHarvest} type="button">
+                    {nearbyNodeLabel}
+                  </button>
+                )
+              : null;
+
+        if (!npcButton && !collectButton) return null;
+
+        return (
+          <div className={styles.action_button_stack}>
+            {collectButton}
+            {npcButton}
+          </div>
+        );
+      })()}
 
       <GameMenu
         inventoryLabel={`Inventário (${inventory.filter((s) => s !== null).length}/${inventory.length})`}
@@ -1326,15 +1359,6 @@ function GamePage() {
         onSave={setIdentity}
       />
 
-      {nearbyNpc !== null && craftShop === null && activeDialogue === null && (
-        <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
-          {readyQuestForNearbyNpc && seenNearbyNpc
-            ? "Entregar missão"
-            : pendingDialogueScript
-              ? "Falar"
-              : ROLE_ACTION_LABEL[nearbyNpc.role]}
-        </button>
-      )}
       <DialoguePanel
         script={activeDialogue}
         identity={identity}
