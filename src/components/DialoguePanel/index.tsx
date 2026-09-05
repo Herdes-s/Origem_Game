@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { DialogueScript, DialogueStep } from "../../entities/dialogue/dialogueTypes";
 import type { PlayerIdentity } from "../../entities/player/playerIdentity";
+import { getPortraitSrc } from "../../data/dialogues/portraits";
 import styles from "./DialoguePanel.module.scss";
 
 type Props = {
@@ -55,55 +56,81 @@ function DialoguePanel({ script, identity, onSaveIdentity, onFinish }: Props) {
       advanceStep();
     };
 
+    const ccPortraitSrc = getPortraitSrc(script.npcId, "npc");
+
     return (
       <div className={styles.backdrop}>
-        <div className={`${styles.box} panel-frame`} onClick={(e) => e.stopPropagation()}>
-          <p className={styles.speaker}>{script.npcDisplayName}</p>
-          <p className={styles.text}>*a bola pede seu nome e sua idade pra terminar a ficha*</p>
+        <div className={styles.stage}>
+          {ccPortraitSrc && (
+            <img
+              className={`${styles.portrait} ${styles.portrait_npc}`}
+              src={ccPortraitSrc}
+              alt=""
+              aria-hidden="true"
+            />
+          )}
+          <div className={`${styles.box} panel-frame`} onClick={(e) => e.stopPropagation()}>
+            <p className={styles.speaker}>{script.npcDisplayName}</p>
+            <p className={styles.text}>*a bola pede seu nome e sua idade pra terminar a ficha*</p>
 
-          <div className={styles.form_row}>
-            <input
-              className={styles.form_input}
-              value={draftNome}
-              onChange={(e) => setDraftNome(e.target.value.slice(0, MAX_NOME_LENGTH))}
-              placeholder="Seu nome"
-              autoFocus
-            />
-            <input
-              className={styles.form_input}
-              value={draftIdade}
-              onChange={(e) => setDraftIdade(e.target.value.replace(/\D/g, "").slice(0, MAX_IDADE_LENGTH))}
-              placeholder="Idade"
-              inputMode="numeric"
-            />
+            <div className={styles.form_row}>
+              <input
+                className={styles.form_input}
+                value={draftNome}
+                onChange={(e) => setDraftNome(e.target.value.slice(0, MAX_NOME_LENGTH))}
+                placeholder="Seu nome"
+                autoFocus
+              />
+              <input
+                className={styles.form_input}
+                value={draftIdade}
+                onChange={(e) => setDraftIdade(e.target.value.replace(/\D/g, "").slice(0, MAX_IDADE_LENGTH))}
+                placeholder="Idade"
+                inputMode="numeric"
+              />
+            </div>
+
+            <button
+              className={styles.advance_button}
+              onClick={handleConfirm}
+              type="button"
+              disabled={!canConfirm}
+            >
+              Confirmar ▸
+            </button>
           </div>
-
-          <button
-            className={styles.advance_button}
-            onClick={handleConfirm}
-            type="button"
-            disabled={!canConfirm}
-          >
-            Confirmar ▸
-          </button>
         </div>
       </div>
     );
   }
 
   const speakerName = step.speaker === "npc" ? script.npcDisplayName : "Você";
+  const portraitSrc = getPortraitSrc(script.npcId, step.speaker);
 
   return (
     <div className={styles.backdrop} onClick={advanceStep}>
-      <div
-        className={`${styles.box} panel-frame ${step.speaker === "player" ? styles.box_player : styles.box_npc}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <p className={styles.speaker}>{speakerName}</p>
-        <p className={styles.text}>{step.text}</p>
-        <button className={styles.advance_button} onClick={advanceStep} type="button">
-          {isLast ? "Encerrar ▸" : "Continuar ▸"}
-        </button>
+      <div className={styles.stage}>
+        {portraitSrc && (
+          // key força trocar o elemento (não só o src) a cada fala, pra
+          // não herdar nenhum estado visual de transição no futuro.
+          <img
+            key={`${step.speaker}-${script.npcId}`}
+            className={`${styles.portrait} ${step.speaker === "player" ? styles.portrait_player : styles.portrait_npc}`}
+            src={portraitSrc}
+            alt=""
+            aria-hidden="true"
+          />
+        )}
+        <div
+          className={`${styles.box} panel-frame ${step.speaker === "player" ? styles.box_player : styles.box_npc}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <p className={styles.speaker}>{speakerName}</p>
+          <p className={styles.text}>{step.text}</p>
+          <button className={styles.advance_button} onClick={advanceStep} type="button">
+            {isLast ? "Encerrar ▸" : "Continuar ▸"}
+          </button>
+        </div>
       </div>
     </div>
   );

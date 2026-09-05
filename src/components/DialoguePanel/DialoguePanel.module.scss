@@ -27,7 +27,47 @@
   }
 }
 
+// Wrapper só pra ancorar o retrato relativo à caixa — não tem width
+// próprio, então herda a largura do .box (único filho em fluxo normal
+// dentro do flex do .backdrop), mantendo a centralização de sempre.
+.stage {
+  position: relative;
+}
+
+// Personagem de corpo inteiro (256x455, cabeça no topo/pés na base do
+// PNG — ver data/dialogues/portraits.ts), subindo por trás da caixa: a
+// caixa (z-index maior, fundo opaco do panel-frame) cobre os pés, só a
+// parte de cima fica visível acima da borda superior do painel. Sem
+// animação de troca por enquanto — troca direto junto com a fala.
+// Lado muda conforme quem fala: player encostado na borda DIREITA da
+// caixa, NPC encostado na borda ESQUERDA.
+.portrait {
+  position: absolute;
+  bottom: calc(100% - 46px); // 46px = quanto "afunda" atrás do topo da caixa
+  z-index: 0;
+
+  height: min(260px, 40vh);
+  width: auto;
+  aspect-ratio: 256 / 455;
+  object-fit: contain;
+  object-position: bottom;
+
+  pointer-events: none;
+  user-select: none;
+}
+
+.portrait_player {
+  right: 0;
+}
+
+.portrait_npc {
+  left: 0;
+}
+
 .box {
+  position: relative;
+  z-index: 1; // fica na frente do .portrait pra esconder os pés atrás
+
   width: min(560px, 92vw);
   padding: 16px 18px;
 
