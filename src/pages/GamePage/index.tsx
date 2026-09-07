@@ -1099,7 +1099,13 @@ function GamePage() {
     setEquipment(result.equipment);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
+      // Usa result.equipment (o valor NOVO) direto, não computeTotalWeight
+      // — esse helper lê equipmentRef.current, que só fica igual a
+      // result.equipment depois do próximo render (useEffect de sync),
+      // então nesse exato instante ainda estaria com o equipamento
+      // ANTIGO e o peso sairia errado por um cálculo (item contado zero
+      // vezes, ou duas, dependendo da direção da troca).
+      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) + computeEquipmentWeight(result.equipment) },
     }));
   };
 
@@ -1112,7 +1118,7 @@ function GamePage() {
     setEquipment(result.equipment);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
+      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) + computeEquipmentWeight(result.equipment) },
     }));
   };
 
@@ -1127,7 +1133,7 @@ function GamePage() {
     setEquipment(result.equipment);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeTotalWeight(inventoryRef.current) },
+      secondary: { ...prev.secondary, peso: computeInventoryWeight(inventoryRef.current) + computeEquipmentWeight(result.equipment) },
     }));
   };
 
