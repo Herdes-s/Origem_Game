@@ -58,6 +58,8 @@ import {
 import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
 import { createEmptyEquipment } from "../../entities/items/equipmentTypes";
 import { computeEquipmentWeight, consumeEquipped, equipToSlot, unequipSlot } from "../../entities/items/equipment";
+import { createCombatState, type CombatState } from "../../entities/combat/combatState";
+import { getDominantAttributes } from "../../entities/items/nucleo";
 import { computeCarryCapacity } from "../../entities/items/weight";
 import { createItemPickup, type ItemPickup } from "../../entities/items/world/itemPickup";
 import {
@@ -215,6 +217,46 @@ function GamePage() {
     equipmentRef.current = equipment;
     equippedToolIdRef.current = equipment.handRight?.itemId ?? null;
   }, [equipment]);
+
+  // "Em combate" pro sistema de núcleos (v0.5) — ver
+  // entities/combat/combatState.ts. Só ref, nunca vira state: é
+  // consultado e atualizado a 60fps dentro do game loop, um state aqui
+  // significaria re-render a cada golpe dado/recebido.
+  const combatRef = useRef<CombatState>(createCombatState());
+
+  // Quais RAÇAS já concederam o bônus permanente de núcleo pro
+  // personagem (ver entities/items/nucleo.ts) — matar o mesmo chefão de
+  // novo ainda dropa núcleo e ainda dá pra equipar pelo efeito
+  // temporário, só não soma pontos de atributo de novo. Precisa
+  // persistir (SaveData.nucleoBonusGranted), senão voltaria a valer a
+  // cada load.
+  const [nucleoBonusGranted, setNucleoBonusGranted] = useState<Record<string, boolean>>(
+    savedGame?.nucleoBonusGranted ?? {},
+  );
+  const nucleoBonusGrantedRef = useRef(nucleoBonusGranted);
+
+  useEffect(() => {
+    nucleoBonusGrantedRef.current = nucleoBonusGranted;
+  }, [nucleoBonusGranted]);
+
+  // Sincroniza a carga do núcleo equipado (mudada a cada frame dentro do
+  // game loop, direto no ref) pro state do React — chamado com throttle
+  // (ver useGameLoop.ts) pra UI (EquipmentHud/InventoryPanel) acompanhar
+  // sem virar 60 re-renders por segundo.
+  const handleNucleoChargeSync = (nextEquipment: EquipmentState) => {
+    setEquipment(nextEquipment);
+  };
+
+  // Um núcleo quebrou (carga zerou) — aplica o bônus permanente de +1 em
+  // cada um dos 2 atributos dominantes daquela raça, MAS só na 1ª vez
+  // que essa raça quebra um núcleo (ver nucleoBonusGranted acima).
+  const handleNucleoBreak = (raceId: string) => {
+    if (nucleoBonusGrantedRef.current[raceId]) return;
+
+    const dominant = getDominantAttributes(raceId);
+    setAttributes((prev) => dominant.reduce((acc, key) => allocatePoint(acc, key), prev));
+    setNucleoBonusGranted((prev) => ({ ...prev, [raceId]: true }));
+  };
 
   // Peso total = grid do inventário + o que está equipado (mão/bolso) —
   // equipar não é "grátis", o item continua pesando na carga do
@@ -645,6 +687,7 @@ function GamePage() {
     mapId: getCurrentMapId(),
     inventory: inventoryRef.current,
     equipment: equipmentRef.current,
+    nucleoBonusGranted: nucleoBonusGrantedRef.current,
     totalPlayedMs: totalPlayedMsRef.current,
     worldEvents: worldEventsRef.current,
     craftQueue: craftQueueRef.current,
@@ -789,6 +832,10 @@ function GamePage() {
     equippedToolIdRef,
     totalPlayedMsRef,
     worldEventsRef,
+    equipmentRef,
+    combatRef,
+    onNucleoChargeSync: handleNucleoChargeSync,
+    onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
     onEnemyKilled: handleEnemyKilled,
     onPortalEnter: handlePortalEnter,

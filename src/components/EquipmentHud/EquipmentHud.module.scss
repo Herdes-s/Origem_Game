@@ -86,3 +86,23 @@
   text-shadow: 0 1px 2px #000;
   pointer-events: none;
 }
+
+// Barra fininha na base do slot — só em itens com `nucleo` (ver
+// itemTypes.ts), mostra quanto de carga ainda resta antes de quebrar.
+.charge_bar {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.charge_bar_fill {
+  display: block;
+  height: 100%;
+  background: #facc15;
+}

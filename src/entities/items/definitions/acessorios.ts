@@ -1,24 +1,50 @@
 import type { ItemDefinition } from "../itemTypes";
 
-// Nenhum acessório ainda — gaveta pronta pra quando existir equipamento.
+// Núcleos de chefão (v0.5) — dropados por bossGoblin/bossSlime (ver
+// entities/enemies/goblin/goblin.ts e slime/slime.ts, campo `drop`).
+// maxStack: 1 é proposital: cada núcleo carrega sua PRÓPRIA carga
+// restante (campo `charge` no InventorySlot, ver itemTypes.ts) — dois
+// núcleos do mesmo chefão NUNCA são a "mesma coisa" empilhável, cada um
+// é uma instância independente com seu próprio desgaste.
+//
+// `raceId` aponta pra RACE_ATTRIBUTE_WEIGHTS (entities/enemies/
+// raceConfigs.ts) — os 2 atributos primários com maior peso naquela
+// raça são os que ganham o bônus permanente quando o núcleo quebra (ver
+// entities/items/nucleo.ts). totalChargeMs e o efeito temporário foram
+// decididos em conversa: 5 minutos de tempo de COMBATE (não tempo real
+// ocioso — ver entities/combat/combatState.ts) até quebrar.
+const NUCLEO_TOTAL_CHARGE_MS = 5 * 60 * 1000;
+
 export const ACESSORIOS: Record<string, ItemDefinition> = {
-   nucleo_goblin : {
+  nucleo_goblin: {
     id: "nucleo_goblin",
     name: "Núcleo do Goblin",
     category: "acessorio",
     weight: 5,
     maxStack: 1,
     color: "#00ff00",
-    iconSrc: "/assets/items/acessorios/nucleo_goblin.png",
+    iconSrc: "/assets/acessorios/nucleo_goblin.png",
+    description: "Pulsa com fúria contida. Enquanto ativo, aumenta dano e velocidade de ataque em combate.",
+    nucleo: {
+      raceId: "goblin",
+      totalChargeMs: NUCLEO_TOTAL_CHARGE_MS,
+      temporaryEffect: { type: "furia", damageBonusPct: 20, attackSpeedBonusPct: 20 },
+    },
   },
 
-  nucleo_slime : {
+  nucleo_slime: {
     id: "nucleo_slime",
     name: "Núcleo do Slime",
     category: "acessorio",
     weight: 5,
     maxStack: 1,
     color: "#00ff00",
-    iconSrc: "/assets/items/acessorios/nucleo_slime.png",
-  }
+    iconSrc: "/assets/acessorios/nucleo_slime.png",
+    description: "Gelatinoso e quente ao toque. Enquanto ativo, cura aos poucos em combate.",
+    nucleo: {
+      raceId: "slime",
+      totalChargeMs: NUCLEO_TOTAL_CHARGE_MS,
+      temporaryEffect: { type: "healOverTime", hpPerSecond: 2 },
+    },
+  },
 };

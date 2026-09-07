@@ -8,6 +8,7 @@ import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playCrit, playEnemyDeath, playHit } from "../audio/soundEngine";
 import { applyKnockback } from "../combat/knockback";
 import { createItemPickup, type ItemPickup } from "../items/world/itemPickup";
+import { markCombatAction, type CombatState } from "../combat/combatState";
 
 // Frames que o número de dano fica visível
 const DAMAGE_NUMBER_LIFETIME = 50;
@@ -138,6 +139,7 @@ export function updatePlayerMovement(
   damageNumbers: DamageNumber[],
   pickups: ItemPickup[], // itens largados no mundo — inimigo morto entra aqui
   stats: DerivedPlayerStats, // dano, velocidade, cooldown etc. já com bônus de atributos
+  combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number, // fator de escala de tempo (1.0 = ritmo normal a 60fps)
 ): CombatFrameResult {
   let xpGained = 0;
@@ -225,6 +227,7 @@ export function updatePlayerMovement(
 
         // Causa dano
         enemy.hp = Math.max(0, enemy.hp - dmg);
+        markCombatAction(combatState, performance.now());
 
         // Flash vermelho no inimigo
         enemy.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;

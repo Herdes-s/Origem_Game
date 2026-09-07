@@ -19,6 +19,7 @@ export type EquipmentSlotKey =
   | "handLeft"
   | "pocket1"
   | "pocket2"
+  | "nucleo"
   | "armor1"
   | "armor2"
   | "armor3"
@@ -29,9 +30,18 @@ export type EquipmentState = Record<EquipmentSlotKey, InventorySlot>;
 export const ARMOR_SLOT_KEYS: EquipmentSlotKey[] = ["armor1", "armor2", "armor3", "armor4"];
 
 // Slots que aceitam tocar-pra-consumir (bolsos + mão esquerda, já que
-// ela também guarda comida por enquanto) — mão direita (ferramenta) e
-// os de armadura nunca consomem ao tocar.
+// ela também guarda comida por enquanto) — mão direita (ferramenta),
+// núcleo e os de armadura nunca consomem ao tocar (núcleo se gasta
+// sozinho enquanto equipado, ver entities/items/nucleo.ts — não é um
+// "usar" manual).
 export const CONSUMABLE_SLOT_KEYS: EquipmentSlotKey[] = ["pocket1", "pocket2", "handLeft"];
+
+// O slot de núcleo NUNCA empilha/mescla mesmo com o mesmo itemId — cada
+// núcleo carrega sua própria carga restante (`charge` no InventorySlot),
+// então dois núcleos "iguais" são instâncias diferentes, não a mesma
+// pilha. equipToSlot/unequipSlot (equipment.ts) checam esse array pra
+// pular a lógica de empilhar e sempre trocar/usar slot vazio.
+export const NO_STACK_SLOT_KEYS: EquipmentSlotKey[] = ["nucleo"];
 
 export function createEmptyEquipment(): EquipmentState {
   return {
@@ -39,6 +49,7 @@ export function createEmptyEquipment(): EquipmentState {
     handLeft: null,
     pocket1: null,
     pocket2: null,
+    nucleo: null,
     armor1: null,
     armor2: null,
     armor3: null,

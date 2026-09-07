@@ -29,6 +29,10 @@ export type SaveData = {
   // viram createEmptyEquipment() — nada equipado, sem quebrar corte de
   // árvore/mineração antiga que dependia só de posse (ver resourceNode.ts).
   equipment?: EquipmentState;
+  // Quais raças já concederam o bônus permanente de atributo de núcleo
+  // (v0.5) — ver entities/items/nucleo.ts. Opcional: saves antigos sem
+  // isso viram {} (nenhuma raça já bonificou ainda).
+  nucleoBonusGranted?: Record<string, boolean>;
   // Opcional: saves de antes do tempo de jogo existir viram 0 (Dia 1,
   // 00:00) — ver useGameClock.ts.
   totalPlayedMs?: number;

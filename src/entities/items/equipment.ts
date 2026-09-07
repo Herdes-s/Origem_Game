@@ -1,6 +1,6 @@
 import type { Inventory } from "./itemTypes";
 import { getItemDefinition } from "./itemRegistry";
-import { ARMOR_SLOT_KEYS, CONSUMABLE_SLOT_KEYS, type EquipmentSlotKey, type EquipmentState } from "./equipmentTypes";
+import { ARMOR_SLOT_KEYS, CONSUMABLE_SLOT_KEYS, NO_STACK_SLOT_KEYS, type EquipmentSlotKey, type EquipmentState } from "./equipmentTypes";
 
 // Peso dos itens equipados — soma junto com computeInventoryWeight
 // (inventory.ts) pro peso total continuar contando ferramenta/poção
@@ -30,6 +30,7 @@ export function canEquipInSlot(itemId: string, slotKey: EquipmentSlotKey): boole
 
   if (ARMOR_SLOT_KEYS.includes(slotKey)) return false;
   if (slotKey === "handRight") return def.category === "ferramenta";
+  if (slotKey === "nucleo") return def.nucleo !== undefined;
   if (CONSUMABLE_SLOT_KEYS.includes(slotKey)) return def.effect !== undefined;
 
   return false;
@@ -64,7 +65,7 @@ export function equipToSlot(
   const nextEquipment = { ...equipment };
   const equipped = equipment[slotKey];
 
-  if (equipped && equipped.itemId === fromSlot.itemId) {
+  if (equipped && equipped.itemId === fromSlot.itemId && !NO_STACK_SLOT_KEYS.includes(slotKey)) {
     const def = getItemDefinition(fromSlot.itemId);
     const maxStack = def?.maxStack ?? Infinity;
     const space = maxStack - equipped.quantity;
@@ -101,9 +102,9 @@ export function unequipSlot(
   const maxStack = def?.maxStack ?? Infinity;
   const nextInventory = inventory.map((s) => (s ? { ...s } : null));
 
-  const stackIndex = nextInventory.findIndex(
-    (s) => s !== null && s.itemId === equipped.itemId && s.quantity < maxStack,
-  );
+  const stackIndex = NO_STACK_SLOT_KEYS.includes(slotKey)
+    ? -1
+    : nextInventory.findIndex((s) => s !== null && s.itemId === equipped.itemId && s.quantity < maxStack);
 
   if (stackIndex !== -1) {
     const target = nextInventory[stackIndex]!;

@@ -44,6 +44,14 @@ function EquipmentSlotIcon({
             </span>
           )}
           {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+          {def.nucleo && (
+            <span className={styles.charge_bar}>
+              <span
+                className={styles.charge_bar_fill}
+                style={{ width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%` }}
+              />
+            </span>
+          )}
         </>
       )}
     </button>
@@ -52,16 +60,19 @@ function EquipmentSlotIcon({
 
 // HUD dos slots de equipamento (v0.5) — fica sempre visível durante o
 // jogo, fora do InventoryPanel: 2 slots de bolso empilhados no canto
-// inferior direito (acima do botão de coletar) e 2 slots de mão
-// empilhados no canto superior direito (abaixo do tempo/moedas
-// desenhados no canvas, ver renderHud.ts). Equipar/desequipar só pelo
-// InventoryPanel — aqui só consome (bolsos e mão esquerda).
+// inferior direito (acima do botão de coletar) e 3 no canto superior
+// direito, abaixo do tempo/moedas desenhados no canvas (ver
+// renderHud.ts) — as 2 mãos + o núcleo de chefão (se equipado, se
+// gastando sozinho em combate, ver entities/items/nucleo.ts).
+// Equipar/desequipar só pelo InventoryPanel — aqui só consome (bolsos e
+// mão esquerda; núcleo e mão direita são só indicador visual).
 function EquipmentHud({ equipment, onConsume }: Props) {
   return (
     <>
       <div className={styles.hand_group}>
         <EquipmentSlotIcon slotKey="handRight" equipment={equipment} onConsume={onConsume} />
         <EquipmentSlotIcon slotKey="handLeft" equipment={equipment} onConsume={onConsume} />
+        <EquipmentSlotIcon slotKey="nucleo" equipment={equipment} onConsume={onConsume} />
       </div>
 
       <div className={styles.pocket_group}>

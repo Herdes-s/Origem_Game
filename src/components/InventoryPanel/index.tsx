@@ -12,16 +12,17 @@ const EQUIP_SLOT_LABEL: Record<EquipmentSlotKey, string> = {
   handLeft: "Mão Esquerda",
   pocket1: "Bolso 1",
   pocket2: "Bolso 2",
+  nucleo: "Núcleo",
   armor1: "Armadura",
   armor2: "Armadura",
   armor3: "Armadura",
   armor4: "Armadura",
 };
 
-// Só esses 4 aceitam alguma coisa hoje (armadura fica travada — ver
+// Só esses 5 aceitam alguma coisa hoje (armadura fica travada — ver
 // canEquipInSlot) — é a lista usada pra montar os botões "Equipar" e os
 // alvos de arrastar.
-const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = ["handRight", "handLeft", "pocket1", "pocket2"];
+const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = ["handRight", "handLeft", "pocket1", "pocket2", "nucleo"];
 
 type Props = {
   open: boolean;
@@ -38,8 +39,10 @@ type Props = {
   onConsumeEquipped: (slotKey: EquipmentSlotKey) => void;
 };
 
+type DragSource = { type: "grid"; index: number } | { type: "equip"; slotKey: EquipmentSlotKey };
+
 type DragState = {
-  index: number;
+  source: DragSource;
   itemId: string;
   x: number; // clientX atual do ponteiro (tela, não mundo)
   y: number; // clientY atual do ponteiro
@@ -122,14 +125,12 @@ function InventoryPanel({
   const weightPercent = Math.min(100, (currentWeight / carryCapacity) * 100);
   const isFull = currentWeight >= carryCapacity;
 
-  const handleSlotPointerDown = (e: React.PointerEvent, index: number) => {
-    const slot = inventory[index];
-    if (!slot) return;
+  const handlePointerDownOnSource = (e: React.PointerEvent, source: DragSource, itemId: string) => {
     e.preventDefault();
 
     const next: DragState = {
-      index,
-      itemId: slot.itemId,
+      source,
+      itemId,
       x: e.clientX,
       y: e.clientY,
       startX: e.clientX,
@@ -161,27 +162,59 @@ function InventoryPanel({
 
       if (moved < TAP_THRESHOLD) {
         // toque simples, sem arrastar de verdade — seleciona/deseleciona
-        setSelectedEquipSlot(null);
-        setSelectedSlot((prev) => (prev === current.index ? null : current.index));
+        if (current.source.type === "grid") {
+          const index = current.source.index;
+          setSelectedEquipSlot(null);
+          setSelectedSlot((prev) => (prev === index ? null : index));
+        } else {
+          const key = current.source.slotKey;
+          setSelectedSlot(null);
+          setSelectedEquipSlot((prev) => (prev === key ? null : key));
+        }
         return;
       }
 
       setSelectedSlot(null); // qualquer arrasto de verdade cancela a seleção
+      setSelectedEquipSlot(null);
 
       const target = resolveDropTarget(ev.clientX, ev.clientY);
 
-      if (target === "trash") {
-        setPendingDiscard(current.index);
-      } else if (typeof target === "number" && target !== current.index) {
-        onMoveItem(current.index, target);
-      } else if (typeof target === "string") {
-        onEquipItem(current.index, target);
+      if (current.source.type === "grid") {
+        const fromIndex = current.source.index;
+        if (target === "trash") {
+          setPendingDiscard(fromIndex);
+        } else if (typeof target === "number" && target !== fromIndex) {
+          onMoveItem(fromIndex, target);
+        } else if (typeof target === "string") {
+          onEquipItem(fromIndex, target);
+        }
+      } else {
+        // Arrastado PRA FORA de um slot de equipamento — tira ele de lá,
+        // não importa muito onde exatamente foi solto (no grid, na
+        // lixeira, ou até fora de qualquer slot): o gesto de "puxar" já
+        // significa "não quero mais isso equipado". Só ignora se soltar
+        // de volta no MESMO slot de onde saiu (não fez nada de fato).
+        if (target !== current.source.slotKey) {
+          onUnequipItem(current.source.slotKey);
+        }
       }
       // solto em qualquer outro lugar (fora de um slot/equip/lixeira) → não faz nada
     };
 
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleUp);
+  };
+
+  const handleSlotPointerDown = (e: React.PointerEvent, index: number) => {
+    const slot = inventory[index];
+    if (!slot) return;
+    handlePointerDownOnSource(e, { type: "grid", index }, slot.itemId);
+  };
+
+  const handleEquipSlotPointerDown = (e: React.PointerEvent, slotKey: EquipmentSlotKey) => {
+    const slot = equipment[slotKey];
+    if (!slot) return;
+    handlePointerDownOnSource(e, { type: "equip", slotKey }, slot.itemId);
   };
 
   const pendingSlot = pendingDiscard !== null ? inventory[pendingDiscard] : null;
@@ -213,7 +246,8 @@ function InventoryPanel({
               {EQUIPPABLE_SLOT_KEYS.map((key) => {
                 const slot = equipment[key];
                 const def = slot ? getItemDefinition(slot.itemId) : undefined;
-                const isHovered = hoverTarget === key;
+                const isDragSource = drag?.source.type === "equip" && drag.source.slotKey === key;
+                const isHovered = hoverTarget === key && !isDragSource;
                 const isSelected = selectedEquipSlot === key;
 
                 return (
@@ -223,12 +257,10 @@ function InventoryPanel({
                     className={[
                       styles.slot,
                       isHovered ? styles.slot_hover : "",
+                      isDragSource ? styles.slot_dragging : "",
                       isSelected ? styles.slot_selected : "",
                     ].join(" ")}
-                    onClick={() => {
-                      setSelectedSlot(null);
-                      setSelectedEquipSlot((prev) => (prev === key ? null : key));
-                    }}
+                    onPointerDown={(e) => handleEquipSlotPointerDown(e, key)}
                     title={def ? def.name : EQUIP_SLOT_LABEL[key]}
                   >
                     {def && slot ? (
@@ -241,6 +273,14 @@ function InventoryPanel({
                           </span>
                         )}
                         {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+                        {def.nucleo && (
+                          <span className={styles.charge_bar}>
+                            <span
+                              className={styles.charge_bar_fill}
+                              style={{ width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%` }}
+                            />
+                          </span>
+                        )}
                       </>
                     ) : (
                       <span className={styles.slot_placeholder}>{EQUIP_SLOT_LABEL[key]}</span>
@@ -267,7 +307,7 @@ function InventoryPanel({
           <div className={styles.grid}>
             {inventory.map((slot, i) => {
               const def = slot ? getItemDefinition(slot.itemId) : undefined;
-              const isDragSource = drag?.index === i;
+              const isDragSource = drag?.source.type === "grid" && drag.source.index === i;
               const isHovered = hoverTarget === i && !isDragSource;
               const isSelected = selectedSlot === i;
 

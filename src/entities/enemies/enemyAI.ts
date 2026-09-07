@@ -13,6 +13,7 @@ import { playHurt } from "../audio/soundEngine";
 import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
 import { wouldCollide } from "../../utils/collision";
 import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
+import { markCombatAction, type CombatState } from "../combat/combatState";
 
 // Frames que o número de dano fica visível — mesmo valor de playerMovement.ts
 const DAMAGE_NUMBER_LIFETIME = 50;
@@ -153,6 +154,7 @@ function tryDamagePlayer(
   defense: number,
   weightMultiplier: number, // peso do player reduzindo o knockback recebido (ver entities/items/weight.ts)
   damageNumbers: DamageNumber[],
+  combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number,
 ) {
   if (enemy.damageCooldownTimer > 0) {
@@ -169,6 +171,7 @@ function tryDamagePlayer(
       : enemy.damage;
     const finalDamage = Math.max(1, Math.round(rawDamage - defense));
     hud.hp = Math.max(0, hud.hp - finalDamage);
+    markCombatAction(combatState, performance.now());
     enemy.damageCooldownTimer = enemy.damageCooldown;
     playHurt();
 
@@ -216,6 +219,7 @@ export function updateEnemies(
   defense: number,
   weightMultiplier: number, // peso do player — reduz o knockback RECEBIDO (mesmo multiplicador do DADO)
   damageNumbers: DamageNumber[],
+  combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number,
 ) {
   for (const enemy of enemies) {
@@ -251,6 +255,7 @@ export function updateEnemies(
         defense,
         weightMultiplier,
         damageNumbers,
+        combatState,
         dt,
       );
       continue;
@@ -287,6 +292,7 @@ export function updateEnemies(
       defense,
       weightMultiplier,
       damageNumbers,
+      combatState,
       dt,
     );
     updateAnimation(enemy, dt);

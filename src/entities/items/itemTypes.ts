@@ -22,6 +22,23 @@ export type ItemEffect = {
   amount: number;
 };
 
+// Efeito TEMPORÁRIO de um núcleo de chefão enquanto ele está ativo (ver
+// nucleo.ts) — diferente de ItemEffect (que é instantâneo, ao consumir).
+// Cada tipo de núcleo tem UM efeito fixo, nunca escolhido pelo jogador.
+export type NucleoTemporaryEffect =
+  | { type: "healOverTime"; hpPerSecond: number }
+  | { type: "furia"; damageBonusPct: number; attackSpeedBonusPct: number };
+
+// Configuração de um item que é um núcleo de chefão (v0.5). `raceId`
+// aponta pra RACE_ATTRIBUTE_WEIGHTS (entities/enemies/raceConfigs.ts) —
+// os 2 atributos primários com maior peso naquela raça são os que
+// recebem o bônus permanente quando o núcleo quebra (ver nucleo.ts).
+export type NucleoConfig = {
+  raceId: string;
+  totalChargeMs: number;
+  temporaryEffect: NucleoTemporaryEffect;
+};
+
 export type ItemDefinition = {
   id: string;
   name: string;
@@ -32,16 +49,26 @@ export type ItemDefinition = {
   iconSrc?: string; // caminho pra imagem do item (public/assets/items/...) — opcional, sem isso cai no placeholder de cor+letra
   description?: string;
   effect?: ItemEffect;
+  nucleo?: NucleoConfig;
 };
 
 export const INVENTORY_SIZE = 10;
 
-// Um slot vazio é `null`. Um slot ocupado guarda só o id da definição (não
+// Um slot vazio é `null`. Um slot ocupado guarda o id da definição (não
 // o objeto inteiro) + quantidade — mesmo princípio de Enemy.race guardar
 // só o nome da raça e resolver a config via lookup (raceConfigs.ts).
+//
+// `charge` é OPCIONAL e só existe pra itens com `nucleo` definido —
+// quanto de carga (ms) ainda resta naquela unidade específica. undefined
+// = ainda intacto (cheio, nunca foi equipado). Diferente de quantity,
+// charge pertence à INSTÂNCIA do item, não ao tipo — por isso núcleos
+// nunca empilham de verdade (maxStack: 1 em todos, ver
+// definitions/acessorios.ts) e o slot de equipar núcleo (ver
+// equipmentTypes.ts) sempre TROCA em vez de somar quantidade.
 export type InventorySlot = {
   itemId: string;
   quantity: number;
+  charge?: number;
 } | null;
 
 export type Inventory = InventorySlot[];

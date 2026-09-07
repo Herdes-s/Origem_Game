@@ -17,7 +17,6 @@ import { updateSpawnDens, type SpawnDen } from "../../../entities/enemies/spawnD
 import { playPlayerDeath } from "../../../entities/audio/soundEngine";
 import { getCurrentMap, type Portal } from "../../../data/maps";
 import { TILE_SIZE } from "../../../data/map";
-import { computeDeltaScale } from "../../../entities/combat/deltaTime";
 import { computeCarryCapacity, computeKnockbackMultiplier } from "../../../entities/items/weight";
 import { findNearestPickup, type ItemPickup } from "../../../entities/items/world/itemPickup";
 import { findNearestNpc } from "../../../entities/npc/npcInteraction";
@@ -25,6 +24,10 @@ import { findNearestAvailableNode, getActiveYield, type ResourceNodeState } from
 import { updateHarvestChannel, type HarvestChannel } from "../../../entities/items/world/harvestChannel";
 import { recordEvent, type WorldEvents } from "../../../entities/world/worldEvents";
 import type { NpcConfig } from "../../../data/maps";
+import { computeDeltaScale, REFERENCE_FRAME_MS } from "../../../entities/combat/deltaTime";
+import { isInCombat, type CombatState } from "../../../entities/combat/combatState";
+import { tickNucleo } from "../../../entities/items/nucleo";
+import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
 
@@ -48,6 +51,16 @@ type Args = {
   equippedToolIdRef: React.RefObject<string | null>;
   totalPlayedMsRef: React.RefObject<number>;
   worldEventsRef: React.RefObject<WorldEvents>;
+  // Sistema de núcleos de chefão (v0.5) — ver entities/items/nucleo.ts.
+  // equipmentRef é mutado DIRETO aqui a cada frame (não passa por
+  // setEquipment, senão seria um re-render a 60fps) — onNucleoChargeSync
+  // sincroniza pro state do React só de vez em quando (throttle), pra UI
+  // acompanhar sem virar gargalo. onNucleoBreak dispara só no frame exato
+  // em que a carga zera.
+  equipmentRef: React.RefObject<EquipmentState>;
+  combatRef: React.RefObject<CombatState>;
+  onNucleoChargeSync: (equipment: EquipmentState) => void;
+  onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
   onEnemyKilled: (race: EnemyRace, count: number) => void;
   onPortalEnter: (portal: Portal) => void;
@@ -80,6 +93,10 @@ export function useGameLoop({
   equippedToolIdRef,
   totalPlayedMsRef,
   worldEventsRef,
+  equipmentRef,
+  combatRef,
+  onNucleoChargeSync,
+  onNucleoBreak,
   onXpGained,
   onEnemyKilled,
   onPortalEnter,
@@ -99,6 +116,10 @@ export function useGameLoop({
   const lastNearbyPickupIdRef = useRef<number | null>(null);
   const lastNearNpcIdRef = useRef<string | null>(null);
   const lastNearNodeIdRef = useRef<string | null>(null);
+  // Throttle de quando sincroniza a carga do núcleo pro state do React
+  // (ver onNucleoChargeSync) — o ref já é atualizado todo frame, isso só
+  // controla de quanto em quanto tempo a UI (barra de carga) acompanha.
+  const lastNucleoSyncAtRef = useRef(0);
 
   useEffect(() => {
     const loop = (timestamp: number) => {
@@ -112,6 +133,42 @@ export function useGameLoop({
         // o que estiver em attributesRef.
         const stats = computeDerivedStats(attributesRef.current);
         hudRef.current.hpMax = stats.hpMax;
+
+        // Núcleo de chefão equipado (v0.5) — avança um frame: só gasta
+        // carga/aplica efeito se estiver EM COMBATE (ver
+        // entities/combat/combatState.ts). Muta equipmentRef DIRETO (não
+        // passa por setEquipment) pra não re-renderizar a 60fps; a UI
+        // (barra de carga) só é sincronizada de vez em quando, mais
+        // abaixo. Cura e fúria entram no restante do frame como valores
+        // simples (hpDelta, multiplicadores), sem a HUD precisar saber
+        // que um núcleo existe.
+        const dtMs = dt * REFERENCE_FRAME_MS;
+        const inCombat = isInCombat(combatRef.current, timestamp);
+        const nucleoTick = tickNucleo(equipmentRef.current.nucleo, inCombat, dtMs);
+        equipmentRef.current = { ...equipmentRef.current, nucleo: nucleoTick.nextSlot };
+
+        if (nucleoTick.hpDelta > 0) {
+          hudRef.current.hp = Math.min(stats.hpMax, hudRef.current.hp + nucleoTick.hpDelta);
+        }
+        if (nucleoTick.brokeRaceId) {
+          onNucleoBreak(nucleoTick.brokeRaceId);
+          onNucleoChargeSync(equipmentRef.current); // quebra é rara e importante — sincroniza na hora, sem esperar o throttle
+        } else if (timestamp - lastNucleoSyncAtRef.current > 500) {
+          lastNucleoSyncAtRef.current = timestamp;
+          onNucleoChargeSync(equipmentRef.current);
+        }
+
+        // Fúria (núcleo de goblin) só afeta o COMBATE (dano e velocidade
+        // de ataque) — hpMax acima já usou `stats` sem o bônus de
+        // propósito, currency de vida máxima não devia mudar com um buff
+        // temporário.
+        const combatStats = nucleoTick.furia
+          ? {
+              ...stats,
+              damage: stats.damage * nucleoTick.furia.damageMultiplier,
+              attackCooldown: stats.attackCooldown / nucleoTick.furia.attackSpeedMultiplier,
+            }
+          : stats;
 
         // Multiplicador de peso pro knockback RECEBIDO (o DADO já vem
         // embutido em stats.knockbackForce) — mesma fórmula, reaproveitada
@@ -132,7 +189,8 @@ export function useGameLoop({
           hudRef.current,
           damageNumbersRef.current,
           pickupsRef.current,
-          stats,
+          combatStats,
+          combatRef.current,
           dt,
         );
 
@@ -154,6 +212,7 @@ export function useGameLoop({
           stats.defense,
           weightMultiplier,
           damageNumbersRef.current,
+          combatRef.current,
           dt,
         );
 
@@ -300,6 +359,10 @@ export function useGameLoop({
     equippedToolIdRef,
     totalPlayedMsRef,
     worldEventsRef,
+    equipmentRef,
+    combatRef,
+    onNucleoChargeSync,
+    onNucleoBreak,
     onXpGained,
     onEnemyKilled,
     onPortalEnter,
