@@ -43,6 +43,7 @@ import { playLevelUp } from "../../entities/audio/soundEngine";
 import GameMenu from "../../components/GameMenu";
 import InventoryPanel from "../../components/InventoryPanel";
 import EquipmentHud from "../../components/EquipmentHud";
+import AchievementBookPanel from "../../components/AchievementBookPanel";
 import CraftPanel from "../../components/CraftPanel";
 import SellPanel from "../../components/SellPanel";
 import QuestBoardPanel from "../../components/QuestBoardPanel";
@@ -60,6 +61,12 @@ import { createEmptyEquipment } from "../../entities/items/equipmentTypes";
 import { computeEquipmentWeight, consumeEquipped, equipToSlot, unequipSlot } from "../../entities/items/equipment";
 import { createCombatState, type CombatState } from "../../entities/combat/combatState";
 import { getDominantAttributes } from "../../entities/items/nucleo";
+import {
+  createEmptyDiscoveryState,
+  registerItemDiscovery,
+  registerMonsterDiscovery,
+  type DiscoveryState,
+} from "../../entities/discoveries/discoveries";
 import { computeCarryCapacity } from "../../entities/items/weight";
 import { createItemPickup, type ItemPickup } from "../../entities/items/world/itemPickup";
 import {
@@ -238,6 +245,37 @@ function GamePage() {
   useEffect(() => {
     nucleoBonusGrantedRef.current = nucleoBonusGranted;
   }, [nucleoBonusGranted]);
+
+  // Livro de conquistas (v0.5) — ver entities/discoveries/discoveries.ts.
+  // hasAchievementBook fica false até a Hya entregar (ver
+  // onCompleteEffect "grant_rank_f" mais abaixo, mesmo momento do rank
+  // F). Precisa de ref porque os pontos de registro (addItem, morte de
+  // inimigo) rodam dentro de closures/loops que não quero re-criar a
+  // cada render só por causa de discoveries mudar.
+  const [hasAchievementBook, setHasAchievementBook] = useState(savedGame?.hasAchievementBook ?? false);
+  const [discoveries, setDiscoveries] = useState<DiscoveryState>(
+    savedGame?.discoveries ?? createEmptyDiscoveryState(),
+  );
+  const discoveriesRef = useRef(discoveries);
+
+  useEffect(() => {
+    discoveriesRef.current = discoveries;
+  }, [discoveries]);
+
+  // Chamar depois de QUALQUER addItem() bem-sucedido — registra a
+  // descoberta se for a 1ª vez que esse item entra no inventário. Não-op
+  // (sem re-render) se já tinha sido descoberto antes, ver
+  // registerItemDiscovery.
+  const handleItemObtained = (itemId: string) => {
+    setDiscoveries((prev) => registerItemDiscovery(prev, itemId));
+  };
+
+  // Um TIER de monstro morreu (ver useGameLoop.ts/playerMovement.ts,
+  // killedTiers) — registra a descoberta na 1ª morte daquele tier
+  // específico (slime/slimeHeroi/bossSlime contam separado).
+  const handleTierKilled = (tier: string) => {
+    setDiscoveries((prev) => registerMonsterDiscovery(prev, tier));
+  };
 
   // Sincroniza a carga do núcleo equipado (mudada a cada frame dentro do
   // game loop, direto no ref) pro state do React — chamado com throttle
@@ -535,7 +573,7 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | null>(null);
+  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | null>(null);
   // Qual missão (do QuestTracker) está aberta no QuestDetailPanel agora
   // — precisa disso porque o tracker pode mostrar mais de uma etiqueta
   // ao mesmo tempo (missão do mural + missão principal da Recepcionista).
@@ -592,6 +630,7 @@ function GamePage() {
         setDialoguesSeen((prev) => markDialogueSeen(prev, current.npcId));
         if (current.onCompleteEffect === "grant_rank_f") {
           setIdentity((prev) => ({ ...prev, rank: "F" }));
+          setHasAchievementBook(true); // livro entregue pela Hya no mesmo momento (ver conversa)
         }
         if (current.onCompleteEffect === "mark_pos_rank_f_seen") {
           setDialoguesSeen((prev) => markDialogueSeen(prev, `${current.npcId}_pos_rank_f`));
@@ -688,6 +727,8 @@ function GamePage() {
     inventory: inventoryRef.current,
     equipment: equipmentRef.current,
     nucleoBonusGranted: nucleoBonusGrantedRef.current,
+    discoveries: discoveriesRef.current,
+    hasAchievementBook,
     totalPlayedMs: totalPlayedMsRef.current,
     worldEvents: worldEventsRef.current,
     craftQueue: craftQueueRef.current,
@@ -697,7 +738,7 @@ function GamePage() {
     identity,
     tutorialDone,
     labirintoProgress,
-  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone, labirintoProgress]);
+  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone, labirintoProgress, hasAchievementBook]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
@@ -797,6 +838,7 @@ function GamePage() {
     const result = addItem(inventoryRef.current, drop.itemId, drop.quantity, currentWeight, capacity);
 
     if (result.added <= 0) return; // inventário sem espaço — nó continua disponível
+    handleItemObtained(drop.itemId);
 
     setInventory(result.inventory);
     setAttributes((prev) => ({
@@ -838,6 +880,7 @@ function GamePage() {
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
     onEnemyKilled: handleEnemyKilled,
+    onTierKilled: handleTierKilled,
     onPortalEnter: handlePortalEnter,
     onPlayerDeath: handlePlayerDeath,
     onNearbyPickupChange: handleNearbyPickupChange,
@@ -906,6 +949,7 @@ function GamePage() {
     const result = addItem(inventoryRef.current, pickup.itemId, pickup.quantity, currentWeight, capacity);
 
     if (result.added <= 0) return; // nada coube, não faz nada (nem remove o pickup)
+    handleItemObtained(pickup.itemId);
 
     setInventory(result.inventory);
     setAttributes((prev) => ({
@@ -989,6 +1033,7 @@ function GamePage() {
     const result = addItem(inventoryRef.current, order.resultItemId, order.resultQuantity, currentWeight, capacity);
 
     if (result.added < order.resultQuantity) return; // não coube tudo — nada é gasto, pedido continua na fila
+    handleItemObtained(order.resultItemId);
 
     setInventory(result.inventory);
     setAttributes((prev) => ({
@@ -1314,6 +1359,16 @@ function GamePage() {
         onClick={() => setActivePanel("identity")}
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
+      {hasAchievementBook && (
+        <button
+          className={styles.achievement_book_button}
+          onClick={() => setActivePanel("achievements")}
+          type="button"
+          aria-label="Livro de Descobertas"
+        >
+          📖
+        </button>
+      )}
       {(() => {
         // Antes: "Coletar/Cortar/Minerar" (perto de pickup/nó) e a ação
         // do NPC (Falar/Craft/Vender/Entregar missão) podiam aparecer
@@ -1369,6 +1424,12 @@ function GamePage() {
           clearSave();
           window.location.reload();
         }}
+      />
+
+      <AchievementBookPanel
+        open={activePanel === "achievements"}
+        onClose={() => setActivePanel(null)}
+        discoveries={discoveries}
       />
 
       <InventoryPanel

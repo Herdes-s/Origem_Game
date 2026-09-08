@@ -35,6 +35,30 @@
 // de um item largado no mundo ou de um nó de recurso (ver
 // useGameLoop.ts). Não tem posição própria — fica dentro do
 // .action_button_stack, que cuida de onde ele aparece na tela.
+// Botão do livro de conquistas (v0.5) — só aparece depois que a Hya
+// entrega (rank F, ver GamePage/index.tsx hasAchievementBook). Canto
+// inferior esquerdo — lado oposto dos slots de bolso/botão de ação, que
+// ficam à direita/centro.
+.achievement_book_button {
+  position: fixed;
+  bottom: 20px;
+  left: 12px;
+  z-index: 15;
+
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid #facc15;
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(2px);
+
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .collect_button {
   padding: 10px 20px;
   border-radius: 999px;

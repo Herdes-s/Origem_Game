@@ -20,6 +20,10 @@ const DAMAGE_NUMBER_LIFETIME = 50;
 export type CombatFrameResult = {
   xpGained: number;
   killedRaces: Partial<Record<EnemyRace, number>>;
+  // Igual a killedRaces, mas por TIER (ex: "bossSlime") em vez de raça —
+  // usado só pelo livro de conquistas (v0.5, ver entities/discoveries/),
+  // que registra cada variante do monstro separadamente.
+  killedTiers: Partial<Record<string, number>>;
 };
 
 // ── HITBOX ────────────────────────────────────────────────────────────────────
@@ -144,6 +148,7 @@ export function updatePlayerMovement(
 ): CombatFrameResult {
   let xpGained = 0;
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
+  const killedTiers: Partial<Record<string, number>> = {};
 
   // ── MOVIMENTO ─────────────────────────────────────────────
   let dx = 0;
@@ -275,6 +280,7 @@ export function updatePlayerMovement(
           hud.score += enemy.scoreReward;
           xpGained += enemy.xpReward;
           killedRaces[enemy.race] = (killedRaces[enemy.race] ?? 0) + 1;
+          killedTiers[enemy.tier] = (killedTiers[enemy.tier] ?? 0) + 1;
 
           // Drop — rola a chance (config-driven, vem do tier via
           // enemy.drop) e nasce como um ItemPickup no local da morte, não
@@ -304,5 +310,5 @@ export function updatePlayerMovement(
     dn.y -= 0.4 * dt;
   }
 
-  return { xpGained, killedRaces };
+  return { xpGained, killedRaces, killedTiers };
 }

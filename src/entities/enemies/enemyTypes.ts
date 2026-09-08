@@ -58,6 +58,10 @@ export type EnemyTierConfig = {
   contactRadius: number;
   damageCooldown: number;
   color: string;
+  // Texto do livro de conquistas (v0.5) — ver entities/discoveries/. Só
+  // aparece quando o player já MATOU esse tier pelo menos uma vez.
+  // Opcional só por segurança de tipo; todo tier definido deveria ter.
+  description?: string;
   // XP não é mais um número fixo aqui — é calculado na hora de criar o
   // inimigo (ver enemyFactory.ts → computeEnemyXpReward, em
   // entities/player/playerProgress.ts), a partir do LEVEL do inimigo e

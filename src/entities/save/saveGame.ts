@@ -10,6 +10,7 @@ import type { DialoguesSeen } from "../dialogue/dialogueState";
 import type { PlayerIdentity } from "../player/playerIdentity";
 import type { LabirintoProgress } from "../labirinto/labirintoProgress";
 import type { EquipmentState } from "../items/equipmentTypes";
+import type { DiscoveryState } from "../discoveries/discoveries";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -33,6 +34,11 @@ export type SaveData = {
   // (v0.5) — ver entities/items/nucleo.ts. Opcional: saves antigos sem
   // isso viram {} (nenhuma raça já bonificou ainda).
   nucleoBonusGranted?: Record<string, boolean>;
+  // Livro de conquistas (v0.5, ver entities/discoveries/discoveries.ts) —
+  // opcional: saves antigos sem isso viram "sem livro ainda, nada
+  // descoberto" (mesmo estado de quem nunca chegou no rank F).
+  discoveries?: DiscoveryState;
+  hasAchievementBook?: boolean;
   // Opcional: saves de antes do tempo de jogo existir viram 0 (Dia 1,
   // 00:00) — ver useGameClock.ts.
   totalPlayedMs?: number;

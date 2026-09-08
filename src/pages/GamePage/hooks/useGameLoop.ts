@@ -63,6 +63,10 @@ type Args = {
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
   onEnemyKilled: (race: EnemyRace, count: number) => void;
+  // Igual a onEnemyKilled, mas por TIER — só usado pelo livro de
+  // conquistas (v0.5) pra registrar a variante certa (ver
+  // entities/discoveries/discoveries.ts).
+  onTierKilled: (tier: string, count: number) => void;
   onPortalEnter: (portal: Portal) => void;
   onPlayerDeath: () => void;
   onNearbyPickupChange: (pickupId: number | null) => void;
@@ -99,6 +103,7 @@ export function useGameLoop({
   onNucleoBreak,
   onXpGained,
   onEnemyKilled,
+  onTierKilled,
   onPortalEnter,
   onPlayerDeath,
   onNearbyPickupChange,
@@ -180,7 +185,7 @@ export function useGameLoop({
         );
 
         // Movimento do player — lógica isolada em playerMovement.ts
-        const { xpGained, killedRaces } = updatePlayerMovement(
+        const { xpGained, killedRaces, killedTiers } = updatePlayerMovement(
           posRef.current,
           keysRef.current,
           attackRef.current,
@@ -201,6 +206,12 @@ export function useGameLoop({
         for (const race in killedRaces) {
           const count = killedRaces[race as EnemyRace];
           if (count) onEnemyKilled(race as EnemyRace, count);
+        }
+
+        // Livro de conquistas (v0.5) — igual ao loop acima, mas por tier
+        for (const tier in killedTiers) {
+          const count = killedTiers[tier];
+          if (count) onTierKilled(tier, count);
         }
 
         // Atualiza todos os inimigos — IA, movimento e dano
@@ -365,6 +376,7 @@ export function useGameLoop({
     onNucleoBreak,
     onXpGained,
     onEnemyKilled,
+    onTierKilled,
     onPortalEnter,
     onPlayerDeath,
     onNearbyPickupChange,
