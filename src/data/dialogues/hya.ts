@@ -8,7 +8,7 @@ import { QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/
 // como isso é renderizado.
 
 // ---------------------------------------------------------------------------
-// PRIMEIRO ENCONTRO
+// PRIMEIRO ENCONTRO | PRIMEIRA MISSÃO PRINCIPAL
 // Toca uma única vez na vida do save. No meio da cena, o trecho da ficha do
 // aventureiro (bola de cristal) vira um mini-formulário de verdade
 // (Nome/Idade) dentro da caixa de diálogo — isso é feito pelo componente de
@@ -56,16 +56,31 @@ export const HYA_FIRST_MEETING: DialogueScript = {
   ],
 };
 
-// 2ª cena com a Hya — só toca depois que o player já fez a ficha E já
-// entregou as 5 missões pedidas (ver playerIdentity.ts →
-// isReadyForRankUp). Termina com onCompleteEffect: "grant_rank_f", que
-// é o que de fato desbloqueia craft/venda na cidade inteira (ver
-// GamePage → handleInteractionButtonClick).
-
 // ---------------------------------------------------------------------------
 // FALA DE ACOMPANHAMENTO (entre a ficha e a 5ª missão)
 // Dinâmica — muda conforme quantas das 5 missões já foram entregues.
 // missionsDelivered: 0 a 4 (com 5 o jogo deve tocar HYA_RANK_UP em vez desta)
+// ---------------------------------------------------------------------------
+export function buildHyaMidProgress(identity: PlayerIdentity): DialogueScript {
+  const remaining = Math.max(QUESTS_REQUIRED_FOR_RANK_F - identity.questsCompletedTowardRank, 0);
+  const missoesLabel = remaining === 1 ? "1 missão" : `${remaining} missões`;
+
+  return {
+    npcId: "recepcionista_guilda",
+    npcDisplayName: "Hya",
+    lines:
+      identity.questsCompletedTowardRank > 0
+        ? [npcLine(`Continue assim! Faltam ${missoesLabel} no quadro pra eu te dar o rank F.`)]
+        : [npcLine("Vá até o quadro de missões e cumpra 5 delas — assim posso te dar o rank F.")],
+  };
+}
+
+
+// ---------------------------------------------------------------------------
+// 2ª CENA — RANK UP
+// Toca quando o player fala com Hya depois de já ter a ficha e ter entregue
+// as 5 missões. Ao terminar, concede o rank F — libera craft e venda em toda
+// a cidade.
 // ---------------------------------------------------------------------------
 export const HYA_RANK_UP: DialogueScript = {
   npcId: "recepcionista_guilda",
@@ -80,32 +95,56 @@ export const HYA_RANK_UP: DialogueScript = {
     playerLine("Obrigado, Hya. Vou continuar me esforçando."),
     npcLine("Vá com cuidado por aí. Essa cidade já perdeu gente demais."),
     npcLine("...Ainda bem que você apareceu quando apareceu. Tem algo em você que eu não sei explicar. Mas isso é conversa pra outro dia."),
-    ],
+  ],
 };
 
-// Fala de acompanhamento — toca em toda visita ENTRE o primeiro encontro
-// (ficha feita) e a entrega da 5ª missão (HYA_RANK_UP acima). É uma
-// função (não um DialogueScript fixo) porque o número que falta muda
-// conforme identity.questsCompletedTowardRank — ver
-// entities/player/playerIdentity.ts. Substitui a recusa genérica que
-// existia antes pra esse período (ver GamePage → ROLES_REQUIRING_RANK).
 
 // ---------------------------------------------------------------------------
-// 2ª CENA — RANK UP
-// Toca quando o player fala com Hya depois de já ter a ficha e ter entregue
-// as 5 missões. Ao terminar, concede o rank F — libera craft e venda em toda
-// a cidade.
+// SEGUNDA MISSÃO PRINCIPAL
+// Toca na primeira vez que o player fala com a Hya depois de já ter o rank F
+// (ou seja, na visita seguinte a HYA_RANK_UP). Introduz o labirinto/torre
+// como uma estrutura de andares e dá a missão de limpar o 1º andar.
 // ---------------------------------------------------------------------------
-export function buildHyaMidProgress(identity: PlayerIdentity): DialogueScript {
-  const remaining = Math.max(QUESTS_REQUIRED_FOR_RANK_F - identity.questsCompletedTowardRank, 0);
-  const missoesLabel = remaining === 1 ? "1 missão" : `${remaining} missões`;
+export const HYA_SEGUNDA_MISSAO_PRINCIPAL: DialogueScript = {
+  npcId: "recepcionista_guilda",
+  npcDisplayName: "Hya",
+  // onCompleteEffect: "start_quest_andar_1",
+  lines: [
+    npcLine("Rank F já rendendo frutos, hein? Vim pensando numa coisa pra você."),
+    playerLine("Manda."),
+    npcLine("Aquele labirinto não é bem um labirinto — é a Torre. Ela é dividida em andares, e ninguém sabe ao certo quantos existem."),
+    npcLine("Cada andar guarda o que chamamos de Eco: um pedaço de outro lugar, preso ali dentro."),
+    playerLine("Outro lugar? Como assim?"),
+    npcLine("A Torre sempre existiu entre coisas que não deveriam se tocar. Às vezes o que vaza dela não é só mana — é um fragmento inteiro de outro mundo."),
+    npcLine("O primeiro andar guarda os restos de um reino que já caiu em algum lugar. Os esqueletos não estão vivos, exatamente — são a memória daquela queda, ainda se debatendo."),
+    playerLine("Isso é... bem mais estranho do que eu esperava."),
+    npcLine("E olha que essa é a explicação simples. O resto eu mesma não entendo direito."),
+    npcLine("O que importa agora: existem várias salas ali dentro. Feche todas, e a sala principal deve abrir — é lá que costuma ficar a passagem pro andar seguinte."),
+    npcLine("Quando terminar, quero um relatório completo do que você encontrou."),
+    playerLine("Relatório? Não basta eu voltar dizendo que limpei?"),
+    npcLine("Não pra guilda. Sem relatório formal, não temos como provar pra Capital que a Torre está sendo contida — e sem prova, o pouco de apoio que ainda recebemos de lá seca de vez."),
+    npcLine("Então: limpe o primeiro andar, e nos mande um relatório."),
+    playerLine("Entendido. Vou até lá."),
+  ],
+};
 
+// ---------------------------------------------------------------------------
+// REGISTRO DE MONSTRO — HYA (recepcionista da guilda)
+// Toca na primeira vez que o player tenta vender/entregar material de uma
+// espécie de monstro ainda não registrada. Depois de registrada, a guilda
+// passa a aceitar aquele material normalmente (sem precisar repetir a cena).
+// ---------------------------------------------------------------------------
+export function getHyaMonsterRegistryDialogue(monsterName: string): DialogueScript {
   return {
     npcId: "recepcionista_guilda",
     npcDisplayName: "Hya",
-    lines:
-      identity.questsCompletedTowardRank > 0
-        ? [npcLine(`Continue assim! Faltam ${missoesLabel} no quadro pra eu te dar o rank F.`)]
-        : [npcLine("Vá até o quadro de missões e cumpra 5 delas — assim posso te dar o rank F.")],
+    // onCompleteEffect: "unlock_monster_material_trade",
+    lines: [
+      playerLine(`Encontrei um(a) ${monsterName} lá dentro. Trouxe uma prova.`),
+      npcLine("Deixa eu registrar isso primeiro..."),
+      npcLine(`${monsterName}. Não é a primeira vez que ouço falar, mas precisava de confirmação de alguém em campo.`),
+      npcLine("Pronto, registrado. Agora posso aceitar material desse tipo sempre que você trouxer."),
+      playerLine("Ótimo, vou continuar explorando."),
+    ],
   };
 }

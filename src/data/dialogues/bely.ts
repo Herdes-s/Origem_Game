@@ -65,3 +65,23 @@ export const BELY_POS_RANK_F: DialogueScript = {
   ],
   onCompleteEffect: "mark_pos_rank_f_seen",
 };
+
+// ---------------------------------------------------------------------------
+// PERGAMINHO DE RECEITA — BELY (vendedora de poções)
+// Mesmo conceito, só que pro lado da alquimia.
+// ---------------------------------------------------------------------------
+export function getBelyRecipeLearnedDialogue(itemName: string): DialogueScript {
+  return {
+    npcId: "vendedora_pocoes",
+    npcDisplayName: "Bely",
+    // onCompleteEffect: "unlock_recipe",
+    lines: [
+      playerLine(`Achei esse pergaminho na Torre. Consegue usar?`),
+      npcLine("..."),
+      npcLine(`Uma receita de ${itemName}. Eu já soube preparar isso, há muito tempo.`),
+      npcLine("Vou precisar de um tempo pra lembrar o processo certo, mas com o pergaminho eu chego lá."),
+      npcLine(`A partir de agora já posso vender ${itemName}, contanto que você traga os ingredientes.`),
+      playerLine("Vou ficar de olho por mais pergaminhos, então."),
+    ],
+  };
+}

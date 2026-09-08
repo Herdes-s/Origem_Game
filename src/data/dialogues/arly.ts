@@ -63,3 +63,24 @@ export const ARLY_POS_RANK_F: DialogueScript = {
   ],
   onCompleteEffect: "mark_pos_rank_f_seen",
 };
+
+// ---------------------------------------------------------------------------
+// PERGAMINHO DE RECEITA — ARLY (ferreiro)
+// Toca quando o player entrega/mostra um pergaminho de receita de forja
+// encontrado na Torre pela primeira vez. Gere um DialogueScript por item.
+// ---------------------------------------------------------------------------
+export function getArlyRecipeLearnedDialogue(itemName: string): DialogueScript {
+  return {
+    npcId: "ferreiro",
+    npcDisplayName: "Arly",
+    // onCompleteEffect: "unlock_recipe",
+    lines: [
+      playerLine(`Achei isso na Torre. Você entende o que é?`),
+      npcLine("Deixa eu ver..."),
+      npcLine(`Isso é uma receita antiga. Faz tempo que ninguém forja um(a) ${itemName} por aqui.`),
+      npcLine("A guilda tinha registros assim, mas perdemos quase tudo na Ruptura."),
+      npcLine(`Com isso eu já consigo forjar ${itemName} pra você, se trouxer o material certo.`),
+      playerLine("Que bom que serviu de alguma coisa."),
+    ],
+  };
+}
