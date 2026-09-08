@@ -27,6 +27,13 @@ const FRAME_SPEED_BY_RACE: Record<string, Record<string, number>> = {
   esqueleto: ESQUELETO_FRAME_SPEED,
 };
 
+// Fração da velocidade de combate (enemy.speed) usada quando o inimigo
+// NÃO está perseguindo o player (patrol/wander/stationary voltando pro
+// ponto de origem) — só "chase" usa velocidade cheia. Um único valor
+// pra todo mundo por enquanto; se algum dia precisar variar por
+// raça/tier, isso vira um campo em EnemyTierConfig em vez de constante.
+const PASSIVE_SPEED_MULTIPLIER = 0.45;
+
 // Mede a distancia entre o ponto a e o ponto b
 function dist(ax: number, ay: number, bx: number, by: number): number {
   return Math.sqrt((bx - ax) ** 2 + (by - ay) ** 2);
@@ -39,8 +46,11 @@ function normalize(dx: number, dy: number): [number, number] {
   return [dx / len, dy / len];
 }
 
-// Move o inimigo para o normalize
-function moveEnemy(enemy: Enemy, dx: number, dy: number, dt: number) {
+// Move o inimigo para o normalize. speedMultiplier default = 1 (velocidade
+// cheia, usada por "chase"); comportamentos passivos (patrol/wander/
+// stationary) passam PASSIVE_SPEED_MULTIPLIER pra andar mais devagar
+// enquanto não veem o player.
+function moveEnemy(enemy: Enemy, dx: number, dy: number, dt: number, speedMultiplier = 1) {
   const [ndx, ndy] = normalize(dx, dy);
 
   // Direção que o sprite encara — só visível pra raças "directional"
@@ -56,8 +66,8 @@ function moveEnemy(enemy: Enemy, dx: number, dy: number, dt: number) {
           : "up";
   }
 
-  const nextX = enemy.x + ndx * enemy.speed * dt;
-  const nextY = enemy.y + ndy * enemy.speed * dt;
+  const nextX = enemy.x + ndx * enemy.speed * speedMultiplier * dt;
+  const nextY = enemy.y + ndy * enemy.speed * speedMultiplier * dt;
 
   if (!wouldCollide(nextX, enemy.y)) enemy.x = nextX;
   if (!wouldCollide(enemy.x, nextY)) enemy.y = nextY;
@@ -101,7 +111,7 @@ function patrol(enemy: Enemy, dt: number) {
   }
 
   enemy.animState = "move";
-  moveEnemy(enemy, target.x - enemy.x, target.y - enemy.y, dt);
+  moveEnemy(enemy, target.x - enemy.x, target.y - enemy.y, dt, PASSIVE_SPEED_MULTIPLIER);
 }
 
 function wander(enemy: Enemy, dt: number) {
@@ -122,7 +132,7 @@ function wander(enemy: Enemy, dt: number) {
   }
 
   enemy.wanderTimer -= dt;
-  moveEnemy(enemy, enemy.wanderDx, enemy.wanderDy, dt);
+  moveEnemy(enemy, enemy.wanderDx, enemy.wanderDy, dt, PASSIVE_SPEED_MULTIPLIER);
 }
 
 // Fica parado em patrolA (o "ponto de origem") — só se move quando ainda
@@ -143,7 +153,7 @@ function stationary(enemy: Enemy, dt: number) {
   }
 
   enemy.animState = "move";
-  moveEnemy(enemy, enemy.patrolA.x - enemy.x, enemy.patrolA.y - enemy.y, dt);
+  moveEnemy(enemy, enemy.patrolA.x - enemy.x, enemy.patrolA.y - enemy.y, dt, PASSIVE_SPEED_MULTIPLIER);
 }
 
 function tryDamagePlayer(
