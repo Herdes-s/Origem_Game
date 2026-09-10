@@ -48,4 +48,15 @@ export const RECIPES: Recipe[] = [
     ],
     craftMs: 20 * 60 * 1000,
   },
+  {
+    id: "picareta",
+    shop: "forja",
+    resultItemId: "espada_de_ferro",
+    resultQuantity: 1,
+    ingredients: [
+      { itemId: "ferro", quantity: 3 },
+      { itemId: "madeira", quantity: 2 },
+    ],
+    craftMs: 20 * 60 * 1000,
+  },
 ];
