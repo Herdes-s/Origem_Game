@@ -1,6 +1,8 @@
 import type { AttackState, Position } from "../../../types/game";
 import {
   PLAYER_ATTACK_SPRITE,
+  PLAYER_ATTACK_SPRITE_BY_TOOL,
+  PLAYER_HARVEST_SPRITE_BY_TOOL,
   PLAYER_IDLE_SPRITE,
   PLAYER_WALK_SPRITE,
 } from "../../../entities/player/playerSprite";
@@ -8,10 +10,17 @@ import { DIRECTION_ROW } from "../../../entities/combat/directionRow";
 import { PLAYER_CONFIG } from "../../../entities/player/player";
 import { drawSpriteWithHitFlash } from "../utils/hitFlash";
 
-// Desenha o player: escolhe o ARQUIVO certo (attack > walk > idle — são
-// sheets separadas) conforme attack.active e se está se movendo, e a
-// LINHA certa dentro dele pela direção. Com flash vermelho ao levar dano
-// (ou fallback em quadrado sem sprite).
+// Desenha o player: escolhe o ARQUIVO certo (colheita > attack > walk >
+// idle — são sheets separadas) conforme o canal de coleta, attack.active
+// e se está se movendo, e a LINHA certa dentro dele pela direção. Com
+// flash vermelho ao levar dano (ou fallback em quadrado sem sprite).
+//
+// `equippedToolId` é a ferramenta/arma na mão direita agora (troca a
+// sheet de ATAQUE se tiver entrada em PLAYER_ATTACK_SPRITE_BY_TOOL,
+// senão cai no soco genérico). `harvestToolId` é o requiredTool do que
+// está sendo colhido AGORA (harvestChannelRef.current?.yieldConfig.
+// requiredTool, ver ScreenGame/index.tsx) — undefined = não tem canal
+// ativo, ou o yield não pede ferramenta (aí não troca de sprite).
 export function renderPlayer(
   ctx: CanvasRenderingContext2D,
   pos: Position,
@@ -23,6 +32,9 @@ export function renderPlayer(
   frameIndex: number,
   idleFrameIndex: number,
   attackFrameIndex: number,
+  harvestFrameIndex: number,
+  equippedToolId: string | null,
+  harvestToolId: string | undefined,
   sprites: Map<string, HTMLImageElement>,
   flashCanvas: HTMLCanvasElement | null,
   flashCtx: CanvasRenderingContext2D | null,
@@ -30,7 +42,22 @@ export function renderPlayer(
   const screenX = pos.x - camX;
   const screenY = pos.y - camY;
 
-  const spriteKey = attack.active ? "player_attack" : moving ? "player_walk" : "player_idle";
+  const harvestSpriteMeta = harvestToolId ? PLAYER_HARVEST_SPRITE_BY_TOOL[harvestToolId] : undefined;
+  const attackSpriteMeta = equippedToolId ? PLAYER_ATTACK_SPRITE_BY_TOOL[equippedToolId] : undefined;
+
+  const isHarvesting = !!harvestSpriteMeta;
+  const isAttackingWithTool = attack.active && !!attackSpriteMeta;
+  const isAttackingBarehanded = attack.active && !isAttackingWithTool;
+
+  const spriteKey = isHarvesting
+    ? `player_harvest_${harvestToolId}`
+    : isAttackingWithTool
+      ? `player_attack_${equippedToolId}`
+      : isAttackingBarehanded
+        ? "player_attack"
+        : moving
+          ? "player_walk"
+          : "player_idle";
   const sprite = sprites.get(spriteKey) ?? null;
 
   if (!sprite) {
@@ -39,12 +66,22 @@ export function renderPlayer(
     return;
   }
 
-  const spriteMeta = attack.active
-    ? PLAYER_ATTACK_SPRITE
-    : moving
-      ? PLAYER_WALK_SPRITE
-      : PLAYER_IDLE_SPRITE;
-  const activeFrameIndex = attack.active ? attackFrameIndex : moving ? frameIndex : idleFrameIndex;
+  const spriteMeta = isHarvesting
+    ? harvestSpriteMeta!
+    : isAttackingWithTool
+      ? attackSpriteMeta!
+      : isAttackingBarehanded
+        ? PLAYER_ATTACK_SPRITE
+        : moving
+          ? PLAYER_WALK_SPRITE
+          : PLAYER_IDLE_SPRITE;
+  const activeFrameIndex = isHarvesting
+    ? harvestFrameIndex % spriteMeta.frameCount
+    : attack.active
+      ? attackFrameIndex
+      : moving
+        ? frameIndex
+        : idleFrameIndex;
 
   const srcX = activeFrameIndex * spriteMeta.frameW;
   const srcY = DIRECTION_ROW[direction as keyof typeof DIRECTION_ROW] * spriteMeta.frameH;

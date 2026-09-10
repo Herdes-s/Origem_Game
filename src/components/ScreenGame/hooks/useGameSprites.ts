@@ -1,13 +1,32 @@
 import { useEffect, useRef } from "react";
-import { PLAYER_ATTACK_SPRITE, PLAYER_IDLE_SPRITE, PLAYER_WALK_SPRITE } from "../../../entities/player/playerSprite";
+import {
+  PLAYER_ATTACK_SPRITE,
+  PLAYER_ATTACK_SPRITE_BY_TOOL,
+  PLAYER_HARVEST_SPRITE_BY_TOOL,
+  PLAYER_IDLE_SPRITE,
+  PLAYER_WALK_SPRITE,
+} from "../../../entities/player/playerSprite";
 import { SLIME_STRONG_ATTACK_SPRITE, SLIME_STRONG_DEATH_SPRITE, SLIME_STRONG_IDLE_SPRITE, SLIME_STRONG_WALK_SPRITE, SLIME_WEAK_ATTACK_SPRITE, SLIME_WEAK_DEATH_SPRITE, SLIME_WEAK_IDLE_SPRITE, SLIME_WEAK_WALK_SPRITE } from "../../../entities/enemies/slime/slimeSprite";
 import { GOBLIN_ATTACK_SPRITE, GOBLIN_DEATH_SPRITE, GOBLIN_IDLE_SPRITE, GOBLIN_WALK_SPRITE } from "../../../entities/enemies/goblin/goblinSprite";
 import { ESQUELETO_ATTACK_SPRITE, ESQUELETO_DEATH_SPRITE, ESQUELETO_IDLE_SPRITE, ESQUELETO_WALK_SPRITE } from "../../../entities/enemies/esqueleto/esqueletoSprite";
+
+// Sheets de ataque/colheita por ferramenta — geradas a partir dos
+// Records em playerSprite.ts, então adicionar uma ferramenta nova lá
+// (ex: uma foice futura) já registra o sprite aqui sozinho, sem precisar
+// tocar neste arquivo.
+const PLAYER_ATTACK_BY_TOOL_SOURCES = Object.fromEntries(
+  Object.entries(PLAYER_ATTACK_SPRITE_BY_TOOL).map(([tool, meta]) => [`player_attack_${tool}`, meta.src]),
+);
+const PLAYER_HARVEST_BY_TOOL_SOURCES = Object.fromEntries(
+  Object.entries(PLAYER_HARVEST_SPRITE_BY_TOOL).map(([tool, meta]) => [`player_harvest_${tool}`, meta.src]),
+);
 
 const SPRITE_SOURCES: Record<string, string> = {
   player_walk: PLAYER_WALK_SPRITE.src,
   player_idle: PLAYER_IDLE_SPRITE.src,
   player_attack: PLAYER_ATTACK_SPRITE.src,
+  ...PLAYER_ATTACK_BY_TOOL_SOURCES,
+  ...PLAYER_HARVEST_BY_TOOL_SOURCES,
 
   slime_weak_walk: SLIME_WEAK_WALK_SPRITE.src,
   slime_weak_idle: SLIME_WEAK_IDLE_SPRITE.src,

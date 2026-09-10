@@ -26,3 +26,66 @@ export const PLAYER_ATTACK_SPRITE = {
 }
 
 export const PLAYER_ATTACK_FRAME_SPEED = 3;
+
+// Formato comum de qualquer sheet de player direcional (64x64, 4 frames,
+// uma linha por direção na ordem de DIRECTION_ROW) — usado tanto pelas
+// sheets de ataque por ferramenta quanto pelas de colheita, abaixo.
+export type PlayerToolSpriteMeta = {
+    src: string;
+    frameW: number;
+    frameH: number;
+    frameCount: number;
+};
+
+// Ataque com ferramenta/arma equipada na mão direita — só entra em uso
+// se o itemId equipado tiver uma entrada aqui; sem entrada (mão vazia,
+// ou ferramenta futura ainda sem sprite próprio) cai no soco genérico
+// (PLAYER_ATTACK_SPRITE acima). Chave = itemId da ferramenta (ver
+// definitions/ferramentas.ts).
+export const PLAYER_ATTACK_SPRITE_BY_TOOL: Record<string, PlayerToolSpriteMeta> = {
+    machado: {
+        src: "/assets/sprites/player/player_attack_machado.png",
+        frameW: 64,
+        frameH: 64,
+        frameCount: 4,
+    },
+    picareta: {
+        src: "/assets/sprites/player/player_attack_picareta.png",
+        frameW: 64,
+        frameH: 64,
+        frameCount: 4,
+    },
+    espada: {
+        src: "/assets/sprites/player/player_attack_espada.png",
+        frameW: 64,
+        frameH: 64,
+        frameCount: 4,
+    }
+};
+
+// Balanço em LOOP tocado enquanto o canal de colheita estiver ativo
+// (ver harvestChannel.ts) — a ferramenta usada é a do requiredTool do
+// yield que está sendo colhido, não necessariamente a equipada agora
+// (na prática são sempre a mesma coisa, já que sem equipar não dá nem
+// pra iniciar o canal). Sem entrada aqui pro requiredTool em questão
+// (ex: "Coletar" sem ferramenta), a colheita não troca de sprite —
+// continua no idle normal.
+export const PLAYER_HARVEST_SPRITE_BY_TOOL: Record<string, PlayerToolSpriteMeta> = {
+    machado: {
+        src: "/assets/sprites/player/player_harvest_machado.png",
+        frameW: 64,
+        frameH: 64,
+        frameCount: 4,
+    },
+    picareta: {
+        src: "/assets/sprites/player/player_harvest_picareta.png",
+        frameW: 64,
+        frameH: 64,
+        frameCount: 4,
+    },
+};
+
+// Ritmo do balanço de colheita — mais lento que o ataque (PLAYER_ATTACK_
+// FRAME_SPEED=3) porque é uma ação repetida por vários segundos, não um
+// golpe rápido; ajuste livre, é só esse número.
+export const PLAYER_HARVEST_FRAME_SPEED = 6;

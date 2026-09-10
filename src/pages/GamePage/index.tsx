@@ -1335,6 +1335,7 @@ function GamePage() {
         totalPlayedMsRef={totalPlayedMsRef}
         resourceNodesRef={resourceNodesRef}
         harvestChannelRef={harvestChannelRef}
+        equippedToolIdRef={equippedToolIdRef}
         craftQueueRef={craftQueueRef}
         isVerifiedAdventurerRef={isVerifiedAdventurerRef}
         onRespawn={handleRespawn}

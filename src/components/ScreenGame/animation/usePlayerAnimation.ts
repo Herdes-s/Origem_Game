@@ -3,6 +3,7 @@ import type { AttackState, GameKeys, GameState } from "../../../types/game";
 import {
   PLAYER_ATTACK_FRAME_SPEED,
   PLAYER_ATTACK_SPRITE,
+  PLAYER_HARVEST_FRAME_SPEED,
   PLAYER_IDLE_SPRITE,
   PLAYER_WALK_SPRITE,
 } from "../../../entities/player/playerSprite";
@@ -24,14 +25,23 @@ export function usePlayerAnimation() {
   const attackFrameTimerRef = useRef(0);
   const isAttackingRef = useRef(false);
 
+  // Frame do balanço de colheita — ciclo PRÓPRIO, em loop contínuo
+  // enquanto `harvesting` for true (não reseta a cada golpe como o
+  // ataque; a barra de progresso em si é quem controla quando termina).
+  const harvestFrameIndexRef = useRef(0);
+  const harvestFrameTimerRef = useRef(0);
+
   // Chamado uma vez por frame do game loop. Atualiza directionRef.current
-  // conforme as teclas e avança os frames de walk/punch.
+  // conforme as teclas e avança os frames de walk/punch/colheita.
+  // `harvesting` vem de harvestChannelRef.current !== null (ver
+  // ScreenGame/index.tsx) — true do início ao fim do canal de coleta.
   function update(
     keys: GameKeys,
     attack: AttackState,
     gameState: GameState,
     directionRef: React.RefObject<string>,
     dt: number,
+    harvesting: boolean,
   ) {
     let moving = false;
 
@@ -67,6 +77,20 @@ export function usePlayerAnimation() {
       isAttackingRef.current = false;
     }
 
+    // Animação de colheita (cortar/minerar) — mesmo princípio do ataque,
+    // mas em loop livre (sem frameCount fixo aqui: renderPlayer sabe o
+    // frameCount certo da sheet da FERRAMENTA em uso e faz o módulo lá).
+    if (harvesting && gameState === "playing") {
+      harvestFrameTimerRef.current += dt;
+      if (harvestFrameTimerRef.current >= PLAYER_HARVEST_FRAME_SPEED) {
+        harvestFrameTimerRef.current = 0;
+        harvestFrameIndexRef.current += 1;
+      }
+    } else {
+      harvestFrameIndexRef.current = 0;
+      harvestFrameTimerRef.current = 0;
+    }
+
     // Animação de caminhada (walk) — e, quando parado, animação de idle
     // (ciclo próprio, não é mais frame 0 congelado)
     if (moving && gameState === "playing") {
@@ -93,5 +117,5 @@ export function usePlayerAnimation() {
     return moving;
   }
 
-  return { frameIndexRef, idleFrameIndexRef, attackFrameIndexRef, update };
+  return { frameIndexRef, idleFrameIndexRef, attackFrameIndexRef, harvestFrameIndexRef, update };
 }

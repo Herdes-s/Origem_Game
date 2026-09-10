@@ -61,6 +61,7 @@ type Props = {
   totalPlayedMsRef: React.RefObject<number>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
   harvestChannelRef: React.RefObject<HarvestChannel | null>;
+  equippedToolIdRef: React.RefObject<string | null>;
   craftQueueRef: React.RefObject<CraftOrder[]>;
   isVerifiedAdventurerRef: React.RefObject<boolean>;
   onRespawn: () => void;
@@ -83,6 +84,7 @@ function ScreenGame({
   totalPlayedMsRef,
   resourceNodesRef,
   harvestChannelRef,
+  equippedToolIdRef,
   craftQueueRef,
   isVerifiedAdventurerRef,
   onRespawn,
@@ -104,6 +106,7 @@ function ScreenGame({
     frameIndexRef,
     idleFrameIndexRef,
     attackFrameIndexRef,
+    harvestFrameIndexRef,
     update: updatePlayerAnimation,
   } = usePlayerAnimation();
   const { frameIndexRef: npcFrameIndexRef, update: updateNpcAnimation } = useNpcAnimation();
@@ -142,8 +145,15 @@ function ScreenGame({
       const mapW = activeMap.tiles[0].length * TILE_SIZE;
       const mapH = activeMap.tiles.length * TILE_SIZE;
 
-      // ANIMAÇÃO DO PLAYER — atualiza direção e avança frames de walk/idle/punch
-      const isMoving = updatePlayerAnimation(keys, attack, gameState, directionRef, dt);
+      // Ferramenta equipada agora (mão direita) e se há um canal de
+      // colheita ativo — usados tanto pra animação (linha abaixo) quanto
+      // pro sprite escolhido em renderPlayer mais adiante.
+      const equippedToolId = equippedToolIdRef.current;
+      const harvestToolId = harvestChannelRef.current?.yieldConfig.requiredTool;
+      const isHarvesting = !!harvestChannelRef.current;
+
+      // ANIMAÇÃO DO PLAYER — atualiza direção e avança frames de walk/idle/punch/colheita
+      const isMoving = updatePlayerAnimation(keys, attack, gameState, directionRef, dt, isHarvesting);
       const direction = directionRef.current;
 
       // ANIMAÇÃO DOS NPCS — um frameIndex só, compartilhado por todos
@@ -234,6 +244,9 @@ function ScreenGame({
         frameIndexRef.current,
         idleFrameIndexRef.current,
         attackFrameIndexRef.current,
+        harvestFrameIndexRef.current,
+        equippedToolId,
+        harvestToolId,
         spritesRef.current,
         flashCanvasRef.current,
         flashCtxRef.current,
@@ -322,6 +335,7 @@ function ScreenGame({
     resourceNodeSpritesRef,
     resourceNodesRef,
     harvestChannelRef,
+    equippedToolIdRef,
     craftQueueRef,
     isVerifiedAdventurerRef,
     npcSpritesRef,
@@ -329,6 +343,7 @@ function ScreenGame({
     frameIndexRef,
     idleFrameIndexRef,
     attackFrameIndexRef,
+    harvestFrameIndexRef,
     updatePlayerAnimation,
     npcFrameIndexRef,
     updateNpcAnimation,
