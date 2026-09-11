@@ -30,6 +30,7 @@ import { useNpcAnimation } from "./animation/useNpcAnimation";
 import { renderMap } from "./render/renderMap";
 import { renderBuildings } from "./render/renderBuildings";
 import { renderResourceNodes } from "./render/renderResourceNodes";
+import { renderChests } from "./render/renderChests";
 import { renderHarvestBar } from "./render/renderHarvestBar";
 import { renderCraftReadyBadges } from "./render/renderCraftReadyBadges";
 import { renderNpcs } from "./render/renderNpcs";
@@ -196,6 +197,12 @@ function ScreenGame({
         resourceNodeSpritesRef.current,
         itemIconsRef.current,
       );
+
+      // 1.4 BAÚS — objeto de mundo estático, próprio do mapa (não é uma
+      // lista global como resourceNodes/pickups, já que não precisa
+      // sobreviver a troca de mapa: o CONTEÚDO é que persiste, no save,
+      // não a posição do baú desenhado).
+      renderChests(ctx, activeMap.chests, camX, camY, SCREEN_W, SCREEN_H, spritesRef.current.get("chest"));
 
       // 1.5 ITENS NO CHÃO — desenhados sobre o mapa, mas sob os inimigos/player
       renderPickups(ctx, pickupsRef.current, camX, camY, SCREEN_W, SCREEN_H, itemIconsRef.current);

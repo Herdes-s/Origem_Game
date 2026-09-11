@@ -83,4 +83,5 @@ export const TORRE: MapDefinition = {
     // sala 5
     { tx: 2, ty: 30, targetMapId: "labirinto_a1_sala05", targetTx: 11, targetTy: 13 },
   ],
+  chests: [],
 };

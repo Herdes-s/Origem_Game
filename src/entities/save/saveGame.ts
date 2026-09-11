@@ -68,6 +68,12 @@ export type SaveData = {
   // Opcional: ausente = save de antes do labirinto existir → GamePage
   // cai no DEFAULT_LABIRINTO_PROGRESS (nenhuma sala concluída ainda).
   labirintoProgress?: LabirintoProgress;
+  // Baús (v0.5) — cada baú (identificado por chestKey, ver
+  // entities/items/world/chest.ts) guarda seu PRÓPRIO Inventory, sem
+  // ligação nenhuma com os outros baús nem com o inventário do player.
+  // Opcional: saves antigos sem isso viram {} (nenhum baú tem conteúdo
+  // ainda — todos nascem vazios na primeira vez que forem abertos).
+  chests?: Record<string, Inventory>;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

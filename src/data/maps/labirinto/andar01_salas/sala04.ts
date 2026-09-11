@@ -58,4 +58,5 @@ export const LABIRINTO_A1_SALA04: MapDefinition = {
     // corredor (torre.ty=25) — ver andar01.ts.
     { tx: 8, ty: 19, targetMapId: "torre", targetTx: 41, targetTy: 25 },
   ],
+  chests: [],
 };

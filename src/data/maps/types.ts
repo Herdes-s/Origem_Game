@@ -64,6 +64,20 @@ export type BuildingConfig = {
   tilesH: number;
 };
 
+// Baú — objeto de mundo com espaço de guardar item PRÓPRIO (ver
+// entities/items/world/chest.ts), independente do inventário do player
+// e de qualquer outro baú, mesmo no mesmo mapa. `tx`/`ty` também servem
+// de CHAVE do save (via chestKey) — não mova um baú de posição depois
+// de já ter itens guardados nele numa run existente, ou o conteúdo
+// antigo fica "órfão" na chave velha (o baú novo nasce vazio no tile
+// pra onde ele foi movido).
+export type ChestConfig = {
+  tx: number;
+  ty: number;
+  name?: string; // nome exibido no painel — padrão "Baú" se omitido
+  size?: number; // nº de slots — padrão CHEST_SIZE (16) se omitido
+};
+
 export type MapDefinition = {
   id: string;
   name: string;
@@ -76,4 +90,5 @@ export type MapDefinition = {
   buildings: BuildingConfig[];
   npcs: NpcConfig[];
   resourceNodes: ResourceNodeConfig[];
+  chests: ChestConfig[];
 };

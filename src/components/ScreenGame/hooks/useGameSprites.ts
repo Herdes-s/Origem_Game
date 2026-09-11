@@ -49,6 +49,7 @@ const SPRITE_SOURCES: Record<string, string> = {
 
   hud_coin: "/assets/icons/moeda.png",
   npc_locked: "/assets/icons/cadeado.png",
+  chest: "/assets/world/bau.png",
 }
 
 export function useGameSprites() {

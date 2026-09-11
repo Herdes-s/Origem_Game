@@ -50,4 +50,7 @@ export const GUILDA: MapDefinition = {
     // Porta de saída — devolve exatamente na frente da porta da Guilda na cidade
     { tx: 4, ty: 7, targetMapId: "cidade", targetTx: 5, targetTy: 7 },
   ],
+  chests: [
+    { tx: 6, ty: 5 },
+  ],
 };

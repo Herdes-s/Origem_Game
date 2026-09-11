@@ -55,6 +55,7 @@ import {
   createEmptyInventory,
   moveItem,
   removeItem,
+  transferItem,
 } from "../../entities/items/inventory";
 import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
 import { createEmptyEquipment } from "../../entities/items/equipmentTypes";
@@ -77,7 +78,10 @@ import {
   type ResourceNodeState,
 } from "../../entities/items/world/resourceNode";
 import { startHarvestChannel, type HarvestChannel } from "../../entities/items/world/harvestChannel";
+import { createEmptyChestInventory, chestKey, CHEST_SIZE } from "../../entities/items/world/chest";
+import ChestPanel from "../../components/ChestPanel";
 import type { NpcConfig, NpcRole } from "../../data/maps";
+import type { ChestConfig } from "../../data/maps/types";
 import { ROLES_REQUIRING_RANK } from "../../data/maps";
 import type { EnemyRace } from "../../data/maps/types";
 import { listAllResourceNodes } from "../../data/maps";
@@ -573,7 +577,7 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | null>(null);
+  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | null>(null);
   // Qual missão (do QuestTracker) está aberta no QuestDetailPanel agora
   // — precisa disso porque o tracker pode mostrar mais de uma etiqueta
   // ao mesmo tempo (missão do mural + missão principal da Recepcionista).
@@ -606,6 +610,35 @@ function GamePage() {
   // painel serve pra qualquer NPC de loja (Loja de Poções, Forja...),
   // filtrando as receitas por isso (ver CraftPanel/index.tsx).
   const [craftShop, setCraftShop] = useState<NpcRole | null>(null);
+
+  // Baú mais próximo agora (ou null) — mesmo padrão de nearbyNpc/
+  // nearbyNode (ver entities/items/world/chest.ts). Guarda o CONFIG do
+  // mapa (tx/ty/name/size), não o conteúdo — o conteúdo vem de `chests`
+  // abaixo, indexado por chestKey.
+  const [nearbyChest, setNearbyChest] = useState<ChestConfig | null>(null);
+  const handleNearChestChange = useCallback((chest: ChestConfig | null) => {
+    setNearbyChest(chest);
+  }, []);
+
+  // Conteúdo de TODOS os baús já abertos ao menos uma vez, indexado por
+  // chestKey(mapId, tx, ty) — cada chave é um Inventory PRÓPRIO, nunca
+  // compartilhado entre baús (ver entities/items/world/chest.ts). Baú
+  // que nunca foi aberto simplesmente não tem entrada aqui ainda (nasce
+  // vazio na hora, não precisa inicializar todo baú do jogo de antemão).
+  const [chests, setChests] = useState<Record<string, Inventory>>(savedGame?.chests ?? {});
+  const chestsRef = useRef<Record<string, Inventory>>(chests);
+  useEffect(() => {
+    chestsRef.current = chests;
+  }, [chests]);
+
+  // Qual baú está com o ChestPanel aberto agora (ou null) — guarda a
+  // chave/nome/tamanho JÁ resolvidos no momento de abrir (não fica
+  // reagindo a nearbyChest depois de aberto, então não fecha sozinho se
+  // o player se afastar um pouco enquanto olha o conteúdo).
+  const [openChest, setOpenChest] = useState<{ key: string; name: string; size: number } | null>(null);
+  const currentChestInventory = openChest
+    ? (chests[openChest.key] ?? createEmptyChestInventory(openChest.size))
+    : createEmptyChestInventory();
 
   // Quais NPCs já tiveram o primeiro diálogo visto — sobrevive ao save
   // (ver entities/dialogue/dialogueState.ts). Ref-espelho só pra
@@ -738,6 +771,7 @@ function GamePage() {
     identity,
     tutorialDone,
     labirintoProgress,
+    chests: chestsRef.current,
   }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone, labirintoProgress, hasAchievementBook]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
@@ -886,6 +920,7 @@ function GamePage() {
     onNearbyPickupChange: handleNearbyPickupChange,
     onNearNpcChange: handleNearNpcChange,
     onNearNodeChange: handleNearNodeChange,
+    onNearChestChange: handleNearChestChange,
     onHarvestChannelChange: setIsHarvesting,
     onHarvestComplete: handleHarvestComplete,
   });
@@ -994,6 +1029,71 @@ function GamePage() {
   // attributes.secondary.peso aqui.
   const handleMoveItem = (from: number, to: number) => {
     setInventory((prev) => moveItem(prev, from, to));
+  };
+
+  // Abre o ChestPanel do baú mais próximo agora — resolve a chave/nome/
+  // tamanho NA HORA de abrir (ver comentário de `openChest` acima).
+  const handleOpenChest = () => {
+    if (!nearbyChest) return;
+    setOpenChest({
+      key: chestKey(getCurrentMapId(), nearbyChest.tx, nearbyChest.ty),
+      name: nearbyChest.name ?? "Baú",
+      size: nearbyChest.size ?? CHEST_SIZE,
+    });
+    setActivePanel("chest");
+  };
+
+  const handleCloseChest = () => {
+    setActivePanel(null);
+    setOpenChest(null);
+  };
+
+  // Reorganizar slots DENTRO do baú aberto agora (arrastar) — mesmo
+  // princípio de handleMoveItem, só que no Inventory do baú em vez do
+  // do player.
+  const handleMoveWithinChest = (from: number, to: number) => {
+    if (!openChest) return;
+    const key = openChest.key;
+    setChests((prev) => ({
+      ...prev,
+      [key]: moveItem(prev[key] ?? createEmptyChestInventory(openChest.size), from, to),
+    }));
+  };
+
+  // Player → baú: baú não tem peso/capacidade, então não precisa checar
+  // nada além de ter item na origem (transferItem já cuida disso).
+  const handleTransferToChest = (fromPlayerIndex: number, toChestIndex: number) => {
+    if (!openChest) return;
+    const key = openChest.key;
+    const chestInv = chests[key] ?? createEmptyChestInventory(openChest.size);
+    const result = transferItem(inventory, chestInv, fromPlayerIndex, toChestIndex);
+    setInventory(result.from);
+    setChests((prev) => ({ ...prev, [key]: result.to }));
+  };
+
+  // Baú → player: aqui SIM precisa checar a capacidade de carga do
+  // player antes — baú não pesa nada guardado, mas o item pesa assim
+  // que volta pro inventário (mesma checagem de addItem, só que pra
+  // transferência de slot fixo em vez de empilhamento livre). Bloqueia
+  // a transferência inteira se não couber (sem transferência parcial).
+  const handleTransferToPlayer = (fromChestIndex: number, toPlayerIndex: number) => {
+    if (!openChest) return;
+    const key = openChest.key;
+    const chestInv = chests[key] ?? createEmptyChestInventory(openChest.size);
+    const movingSlot = chestInv[fromChestIndex];
+    if (!movingSlot) return;
+
+    const def = getItemDefinition(movingSlot.itemId);
+    if (def) {
+      const currentWeight = attributes.secondary.peso;
+      const capacity = computeCarryCapacity(attributes.primary.for);
+      const addedWeight = def.weight * movingSlot.quantity;
+      if (currentWeight + addedWeight > capacity) return; // não cabe no peso do player
+    }
+
+    const result = transferItem(chestInv, inventory, fromChestIndex, toPlayerIndex);
+    setChests((prev) => ({ ...prev, [key]: result.from }));
+    setInventory(result.to);
   };
 
   // Mandar craftar uma receita — gasta o ingrediente NA HORA (senão o
@@ -1405,11 +1505,23 @@ function GamePage() {
                 )
               : null;
 
-        if (!npcButton && !collectButton) return null;
+        // Baú — mesmo princípio do NPC (não abre por cima de outro
+        // painel/diálogo já aberto); entra na MESMA pilha, então um
+        // baú perto de um NPC ou de um item no chão mostra os dois
+        // botões, não some um pelo outro.
+        const chestButton =
+          nearbyChest !== null && craftShop === null && activeDialogue === null && activePanel === null ? (
+            <button className={styles.craft_reopen_button} onClick={handleOpenChest} type="button">
+              Abrir {nearbyChest.name ?? "baú"}
+            </button>
+          ) : null;
+
+        if (!npcButton && !collectButton && !chestButton) return null;
 
         return (
           <div className={styles.action_button_stack}>
             {collectButton}
+            {chestButton}
             {npcButton}
           </div>
         );
@@ -1446,6 +1558,17 @@ function GamePage() {
         onEquipItem={handleEquipItem}
         onUnequipItem={handleUnequipItem}
         onConsumeEquipped={handleConsumeEquipped}
+      />
+      <ChestPanel
+        open={activePanel === "chest"}
+        onClose={handleCloseChest}
+        chestName={openChest?.name ?? "Baú"}
+        chestInventory={currentChestInventory}
+        playerInventory={inventory}
+        onMoveWithinChest={handleMoveWithinChest}
+        onMoveWithinPlayer={handleMoveItem}
+        onTransferToChest={handleTransferToChest}
+        onTransferToPlayer={handleTransferToPlayer}
       />
       <StatusPanel
         open={activePanel === "status"}

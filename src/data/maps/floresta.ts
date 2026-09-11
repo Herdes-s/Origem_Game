@@ -384,4 +384,5 @@ export const FLORESTA: MapDefinition = {
     { tx: 12, ty: 4, targetMapId: "torre", targetTx: 25, targetTy: 42 },
     { tx: 13, ty: 4, targetMapId: "torre", targetTx: 26, targetTy: 42 },
   ],
+  chests: [],
 };

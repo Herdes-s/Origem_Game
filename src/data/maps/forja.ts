@@ -38,4 +38,5 @@ export const FORJA: MapDefinition = {
     // Porta de saída — devolve exatamente na frente da porta da Forja na cidade
     { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 15, targetTy: 6 },
   ],
+  chests: [],
 };

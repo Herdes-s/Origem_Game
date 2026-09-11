@@ -20,6 +20,8 @@ import { TILE_SIZE } from "../../../data/map";
 import { computeCarryCapacity, computeKnockbackMultiplier } from "../../../entities/items/weight";
 import { findNearestPickup, type ItemPickup } from "../../../entities/items/world/itemPickup";
 import { findNearestNpc } from "../../../entities/npc/npcInteraction";
+import { findNearestChest } from "../../../entities/items/world/chest";
+import type { ChestConfig } from "../../../data/maps/types";
 import { findNearestAvailableNode, getActiveYield, type ResourceNodeState } from "../../../entities/items/world/resourceNode";
 import { updateHarvestChannel, type HarvestChannel } from "../../../entities/items/world/harvestChannel";
 import { recordEvent, type WorldEvents } from "../../../entities/world/worldEvents";
@@ -72,6 +74,7 @@ type Args = {
   onNearbyPickupChange: (pickupId: number | null) => void;
   onNearNpcChange: (npc: NpcConfig | null) => void;
   onNearNodeChange: (node: ResourceNodeState | null, actionLabel: string | null) => void;
+  onNearChestChange: (chest: ChestConfig | null) => void;
   onHarvestChannelChange: (active: boolean) => void;
   onHarvestComplete: (channel: HarvestChannel) => void;
 };
@@ -109,6 +112,7 @@ export function useGameLoop({
   onNearbyPickupChange,
   onNearNpcChange,
   onNearNodeChange,
+  onNearChestChange,
   onHarvestChannelChange,
   onHarvestComplete,
 }: Args) {
@@ -121,6 +125,10 @@ export function useGameLoop({
   const lastNearbyPickupIdRef = useRef<number | null>(null);
   const lastNearNpcIdRef = useRef<string | null>(null);
   const lastNearNodeIdRef = useRef<string | null>(null);
+  // Baú não tem `id` próprio no config (só tx/ty) — usa a posição como
+  // chave de comparação, só pra saber quando avisar o React de novo
+  // (mesmo padrão dos outros três acima).
+  const lastNearChestPosRef = useRef<string | null>(null);
   // Throttle de quando sincroniza a carga do núcleo pro state do React
   // (ver onNucleoChargeSync) — o ref já é atualizado todo frame, isso só
   // controla de quanto em quanto tempo a UI (barra de carga) acompanha.
@@ -274,6 +282,16 @@ export function useGameLoop({
           onNearNpcChange(nearestNpc);
         }
 
+        // Baú mais próximo do player, dentro do alcance de interação —
+        // mesmo padrão do NPC acima (só avisa o React na borda de
+        // mudança). Ver entities/items/world/chest.ts.
+        const nearestChest = findNearestChest(getCurrentMap().chests, posRef.current);
+        const nearestChestPos = nearestChest ? `${nearestChest.tx}:${nearestChest.ty}` : null;
+        if (nearestChestPos !== lastNearChestPosRef.current) {
+          lastNearChestPosRef.current = nearestChestPos;
+          onNearChestChange(nearestChest);
+        }
+
         // Nó de recurso (pedra, macieira...) disponível mais próximo —
         // a lista é GLOBAL (todos os mapas, não só o atual — ver
         // resourceNode.ts), por isso passa getCurrentMapId() pra
@@ -382,6 +400,7 @@ export function useGameLoop({
     onNearbyPickupChange,
     onNearNpcChange,
     onNearNodeChange,
+    onNearChestChange,
     onHarvestChannelChange,
     onHarvestComplete,
   ]);

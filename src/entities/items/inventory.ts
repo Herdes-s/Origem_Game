@@ -189,3 +189,53 @@ export function moveItem(
   next[to] = fromSlot;
   return next;
 }
+
+// Mesmo princípio de moveItem, mas os dois lados podem ser arrays
+// DIFERENTES — usado pra transferir item entre DOIS inventários
+// separados (ex: baú <-> inventário do player, ver entities/items/
+// world/chest.ts e ChestPanel). Empilha se o destino tiver o mesmo item
+// (respeitando maxStack), troca (swap) os dois de lugar se tiver item
+// diferente, só move se o destino estiver vazio. Não muta nenhum dos
+// dois arrays, devolve os dois já atualizados.
+//
+// Não faz nenhuma checagem de PESO — isso é responsabilidade de quem
+// chama (ver handleTransferToPlayer em GamePage: baú não tem peso, só o
+// inventário do player tem capacidade de carga).
+export function transferItem(
+  from: Inventory,
+  to: Inventory,
+  fromIndex: number,
+  toIndex: number,
+): { from: Inventory; to: Inventory } {
+  const fromSlot = from[fromIndex];
+  if (!fromSlot) return { from, to };
+
+  const nextFrom = from.map((s) => (s ? { ...s } : null));
+  const nextTo = to.map((s) => (s ? { ...s } : null));
+  const toSlot = nextTo[toIndex];
+
+  if (!toSlot) {
+    nextTo[toIndex] = nextFrom[fromIndex];
+    nextFrom[fromIndex] = null;
+    return { from: nextFrom, to: nextTo };
+  }
+
+  if (toSlot.itemId === fromSlot.itemId) {
+    const def = getItemDefinition(fromSlot.itemId);
+    const maxStack = def?.maxStack ?? Infinity;
+    const space = maxStack - toSlot.quantity;
+    const move = Math.min(space, fromSlot.quantity);
+
+    if (move <= 0) return { from, to }; // destino já no máximo, não faz nada
+
+    nextTo[toIndex] = { ...toSlot, quantity: toSlot.quantity + move };
+    const remaining = fromSlot.quantity - move;
+    nextFrom[fromIndex] = remaining > 0 ? { ...fromSlot, quantity: remaining } : null;
+    return { from: nextFrom, to: nextTo };
+  }
+
+  // itens diferentes — troca de lugar entre os dois inventários
+  nextTo[toIndex] = fromSlot;
+  nextFrom[fromIndex] = toSlot;
+  return { from: nextFrom, to: nextTo };
+}

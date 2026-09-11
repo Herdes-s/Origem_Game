@@ -56,4 +56,5 @@ export const CIDADE: MapDefinition = {
     // Porta da Loja de Poções
     { tx: 10, ty: 14, targetMapId: "loja_pocoes", targetTx: 3, targetTy: 4 },
   ],
+  chests: [],
 };
