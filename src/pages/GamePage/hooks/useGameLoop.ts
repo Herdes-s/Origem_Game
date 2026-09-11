@@ -29,6 +29,7 @@ import type { NpcConfig } from "../../../data/maps";
 import { computeDeltaScale, REFERENCE_FRAME_MS } from "../../../entities/combat/deltaTime";
 import { isInCombat, type CombatState } from "../../../entities/combat/combatState";
 import { tickNucleo } from "../../../entities/items/nucleo";
+import { getWeaponDamageBonus } from "../../../entities/combat/weaponDamageBonus";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
@@ -175,13 +176,21 @@ export function useGameLoop({
         // de ataque) — hpMax acima já usou `stats` sem o bônus de
         // propósito, currency de vida máxima não devia mudar com um buff
         // temporário.
+        //
+        // Bônus de dano da ferramenta/arma equipada na mão direita (ver
+        // entities/combat/weaponDamageBonus.ts) entra ANTES da fúria —
+        // é dano FIXO somado ao dano base, então a fúria (multiplicador)
+        // também potencializa esse bônus, não só o dano vindo de FOR.
+        const weaponBonus = getWeaponDamageBonus(equipmentRef.current.handRight?.itemId);
+        const statsWithWeapon = weaponBonus > 0 ? { ...stats, damage: stats.damage + weaponBonus } : stats;
+
         const combatStats = nucleoTick.furia
           ? {
-              ...stats,
-              damage: stats.damage * nucleoTick.furia.damageMultiplier,
-              attackCooldown: stats.attackCooldown / nucleoTick.furia.attackSpeedMultiplier,
+              ...statsWithWeapon,
+              damage: statsWithWeapon.damage * nucleoTick.furia.damageMultiplier,
+              attackCooldown: statsWithWeapon.attackCooldown / nucleoTick.furia.attackSpeedMultiplier,
             }
-          : stats;
+          : statsWithWeapon;
 
         // Multiplicador de peso pro knockback RECEBIDO (o DADO já vem
         // embutido em stats.knockbackForce) — mesma fórmula, reaproveitada

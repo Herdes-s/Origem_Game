@@ -51,6 +51,6 @@ export const GUILDA: MapDefinition = {
     { tx: 4, ty: 7, targetMapId: "cidade", targetTx: 5, targetTy: 7 },
   ],
   chests: [
-    { tx: 6, ty: 5 },
+    { tx: 6, ty: 1 },
   ],
 };
