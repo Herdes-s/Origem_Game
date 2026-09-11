@@ -39,9 +39,9 @@ export type PlayerToolSpriteMeta = {
 
 // Ataque com ferramenta/arma equipada na mão direita — só entra em uso
 // se o itemId equipado tiver uma entrada aqui; sem entrada (mão vazia,
-// ou ferramenta futura ainda sem sprite próprio) cai no soco genérico
-// (PLAYER_ATTACK_SPRITE acima). Chave = itemId da ferramenta (ver
-// definitions/ferramentas.ts).
+// ou ferramenta/arma futura ainda sem sprite próprio) cai no soco
+// genérico (PLAYER_ATTACK_SPRITE acima). Chave = itemId equipado (ver
+// definitions/ferramentas.ts e definitions/armas.ts).
 export const PLAYER_ATTACK_SPRITE_BY_TOOL: Record<string, PlayerToolSpriteMeta> = {
     machado: {
         src: "/assets/sprites/player/player_attack_machado.png",
@@ -55,12 +55,12 @@ export const PLAYER_ATTACK_SPRITE_BY_TOOL: Record<string, PlayerToolSpriteMeta> 
         frameH: 64,
         frameCount: 4,
     },
-    espada: {
+    espada_de_ferro: {
         src: "/assets/sprites/player/player_attack_espada.png",
         frameW: 64,
         frameH: 64,
         frameCount: 4,
-    }
+    },
 };
 
 // Balanço em LOOP tocado enquanto o canal de colheita estiver ativo

@@ -42,16 +42,17 @@ export type EnemyTierConfig = {
   spriteKey: string; // qual sheet do registro (useGameSprites.ts) reaproveitar
   sizeScale: number; // multiplicador de tamanho de desenho (1 = 64px normal)
 
-  // Comportamento é decidido pelo TIER, não calculado a partir do level:
-  // tiers baixos vagam soltos (wander, spawn aleatório no mapa), tiers
-  // médios patrulham um caminho fixo (patrol, posição fixa no mapa),
-  // tiers "stationary" ficam parados num ponto fixo e só se movem pra
+  // Comportamento PADRÃO do tier (usado quando o mapa não escolhe outro).
+  // Qualquer entrada de patrolSpawns pode sobrescrever isso com seu
+  // próprio campo `behavior` (ver data/maps/types.ts) — então isso aqui
+  // só importa de verdade pra wanderSpawns (que não tem como escolher,
+  // sempre usa o padrão do tier) e como fallback quando o mapa não
+  // especifica nada. Tiers baixos costumam ter "wander" (vagam soltos,
+  // spawn aleatório), tiers médios "patrol" (caminho fixo), tiers
+  // "chefão" "stationary" (ficam parados num ponto e só se movem pra
   // perseguir o player quando ele entra em visionRadius — ao perder o
-  // player de vista, voltam a andar até esse mesmo ponto (não ficam onde
-  // pararam de perseguir). "stationary" usa patrolSpawns pra definir a
-  // posição (mesma fonte que "patrol"), mas o autor do mapa repete o
-  // MESMO ponto duas vezes em `patrol: [tx,ty,tx,ty]`, já que não existe
-  // segundo ponto — ver data/maps/types.ts.
+  // player de vista, voltam a andar até esse mesmo ponto, não ficam onde
+  // pararam de perseguir) — mas isso é só convenção, não regra.
   behavior: "wander" | "patrol" | "stationary";
 
   visionRadius: number;

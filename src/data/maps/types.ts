@@ -17,16 +17,27 @@ export type WanderSpawnConfig = {
 };
 
 // Posição FIXA de um inimigo — [tileX, tileY, patrolToTileX, patrolToTileY].
-// O comportamento (patrulhar ida-e-volta, ou ficar parado) vem do tier,
-// não é escolhido aqui (ver entities/enemies/enemyTypes.ts). Pra tier
-// "stationary", repita o MESMO ponto duas vezes (ex: [10, 10, 10, 10]) —
-// não existe segundo ponto nesse behavior, os dois últimos valores só são
-// ignorados.
+// Por padrão o comportamento vem do tier (ver entities/enemies/enemyTypes.ts),
+// mas dá pra ESCOLHER outro com o campo `behavior` abaixo — útil quando o
+// tier padrão da raça não é o comportamento que você quer numa sala
+// específica (ex: um esqueleto comum, tier "wander" por padrão, parado
+// numa sala de guarda). Se omitido, cai no comportamento do tier (mesmo
+// de sempre).
+// - "stationary": fica no 1º ponto, só sai pra perseguir o player;
+// - "patrol": vai e volta entre os dois pontos;
+// - "wander": nasce no 1º ponto e vaga livre a partir dali (livre de
+//   verdade, sem voltar pro ponto — diferente de wanderSpawns só porque
+//   a posição inicial é fixa em vez de sorteada).
+// Pra "stationary"/"wander" (só o 1º ponto importa), repita o MESMO
+// ponto duas vezes (ex: [10, 10, 10, 10]) — os dois últimos valores só
+// são ignorados nesses dois casos, mas ainda precisam ser um tile válido
+// (a validação de segurança confere os dois pontos sempre).
 export type PatrolSpawnConfig = {
   race: EnemyRace;
   tier: string; // ex: "slimeHeroi", "bossSlime"
   patrol: [number, number, number, number];
   levelRange: LevelRange;
+  behavior?: "wander" | "patrol" | "stationary";
 };
 
 // Um portal é um tile (TILE.PORTAL) que teleporta o player pra outro

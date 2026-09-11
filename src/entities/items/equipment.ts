@@ -20,16 +20,19 @@ export function computeEquipmentWeight(equipment: EquipmentState): number {
 
 // Um item pode ir num slot? Armadura nunca aceita nada por enquanto
 // (nenhuma armadura existe no jogo ainda — ver definitions/armaduras.ts
-// e o que foi decidido pra v0.5). Mão direita só ferramenta. Mão
-// esquerda e os dois bolsos só consumível (por enquanto só poção, mas
-// qualquer item com `effect` serve, sem precisar de categoria própria
-// pra "comida" ainda).
+// e o que foi decidido pra v0.5). Mão direita aceita ferramenta OU arma
+// (as duas categorias que fazem sentido empunhar — resourceNode.ts só
+// se importa com ferramenta pro requiredTool, arma não desbloqueia
+// corte/mineração nenhuma, só muda a animação de ataque, ver
+// playerSprite.ts). Mão esquerda e os dois bolsos só consumível (por
+// enquanto só poção, mas qualquer item com `effect` serve, sem precisar
+// de categoria própria pra "comida" ainda).
 export function canEquipInSlot(itemId: string, slotKey: EquipmentSlotKey): boolean {
   const def = getItemDefinition(itemId);
   if (!def) return false;
 
   if (ARMOR_SLOT_KEYS.includes(slotKey)) return false;
-  if (slotKey === "handRight") return def.category === "ferramenta";
+  if (slotKey === "handRight") return def.category === "ferramenta" || def.category === "arma";
   if (slotKey === "nucleo") return def.nucleo !== undefined;
   if (CONSUMABLE_SLOT_KEYS.includes(slotKey)) return def.effect !== undefined;
 

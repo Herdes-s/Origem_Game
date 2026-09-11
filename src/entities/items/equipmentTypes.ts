@@ -5,8 +5,12 @@ import type { InventorySlot } from "./itemTypes";
 // (itemId + quantity, ou null) pra reaproveitar toda a lógica de
 // pilha/quantidade que já existe pro inventário.
 //
-// - handRight: ferramentas (machado, picareta...) — precisa estar
-//   equipada aqui pra cortar árvore/minerar (ver resourceNode.ts).
+// - handRight: ferramentas (machado, picareta...) ou armas (espada...)
+//   — ferramenta precisa estar equipada aqui pra cortar árvore/minerar
+//   (ver resourceNode.ts); arma não desbloqueia nada, só troca a
+//   animação de ataque quando equipada (ver playerSprite.ts). Os dois
+//   tipos dividem o mesmo slot porque só faz sentido segurar UMA coisa
+//   na mão direita por vez.
 // - handLeft: por enquanto só aceita consumível (comida/poção) igual
 //   os bolsos; no futuro vai aceitar itens tipo luz/escudo.
 // - pocket1/pocket2: só consumível — tocar consome 1 e aplica o

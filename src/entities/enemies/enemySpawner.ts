@@ -152,7 +152,7 @@ export function spawnEnemies(worldEvents: WorldEvents, currentGameMs: number): E
     }
   });
 
-  map.patrolSpawns.forEach(({ race, tier, patrol, levelRange }, entryIndex) => {
+  map.patrolSpawns.forEach(({ race, tier, patrol, levelRange, behavior }, entryIndex) => {
     const [tx, ty, btx, bty] = patrol;
     if (!isSafeSpawnTile(map.tiles, tx, ty) || !isSafeSpawnTile(map.tiles, btx, bty)) return;
 
@@ -171,7 +171,7 @@ export function spawnEnemies(worldEvents: WorldEvents, currentGameMs: number): E
     const by = bty * TILE_SIZE + TILE_SIZE / 2;
 
     const level = rollLevelInRange(levelRange);
-    const enemy = createEnemy(tierConfig, level, x, y, { x, y }, { x: bx, y: by });
+    const enemy = createEnemy(tierConfig, level, x, y, { x, y }, { x: bx, y: by }, behavior);
     enemy.spawnId = slotId;
     enemies.push(enemy);
   });

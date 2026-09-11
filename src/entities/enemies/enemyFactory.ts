@@ -17,6 +17,7 @@ export function createEnemy(
   y:          number,
   patrolA?:   Position,
   patrolB?:   Position,
+  behaviorOverride?: "wander" | "patrol" | "stationary",
 ): Enemy {
   // Sorteia os atributos (FOR/DES/CON/RES/Precisão) pro level dado, com a
   // personalidade (pesos) da raça, e converte pra stats de combate com a
@@ -30,13 +31,16 @@ export function createEnemy(
   const damage = stats.damage;
   const speed = parseFloat(stats.speed.toFixed(2));
 
-  // Comportamento vem do TIER (não é mais calculado de fraco/forte).
-  // "patrol" e "stationary" exigem patrolA (posição fixa) pra valer,
-  // senão caem pra "wander" (mesma rede de segurança que já existia) —
-  // "patrol" também precisa de patrolB (o segundo ponto), "stationary"
-  // não usa.
-  const isPatrol = tierConfig.behavior === "patrol" && !!patrolA && !!patrolB;
-  const isStationary = tierConfig.behavior === "stationary" && !!patrolA;
+  // Comportamento vem do TIER por padrão, mas `behaviorOverride` (vindo
+  // do campo opcional `behavior` de um PatrolSpawnConfig — ver
+  // data/maps/types.ts) tem prioridade quando o mapa quiser um
+  // comportamento diferente do padrão daquele tier. "patrol" e
+  // "stationary" exigem patrolA (posição fixa) pra valer, senão caem pra
+  // "wander" (mesma rede de segurança que já existia) — "patrol" também
+  // precisa de patrolB (o segundo ponto), "stationary" não usa.
+  const effectiveBehavior = behaviorOverride ?? tierConfig.behavior;
+  const isPatrol = effectiveBehavior === "patrol" && !!patrolA && !!patrolB;
+  const isStationary = effectiveBehavior === "stationary" && !!patrolA;
   const behavior: EnemyBehavior = isPatrol ? "patrol" : isStationary ? "stationary" : "wander";
 
   return {
