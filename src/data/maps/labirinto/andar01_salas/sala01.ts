@@ -14,11 +14,12 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
 
   tiles: [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 7, 7, 7, 7, 7, 7, 7, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
@@ -66,13 +67,35 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
       levelRange: { min: 15, max: 25 },
     },
   ],
-  buildings: [],
+  buildings: [
+    {
+      spriteSrc: "/assets/buildings/muralha_quebrada.png",
+      tileX: 4,
+      tileY: 1,
+      tilesW: 14,
+      tilesH: 6,
+    },
+    {
+      spriteSrc: "/assets/buildings/torre_quebrada.png",
+      tileX: 1,
+      tileY: -2,
+      tilesW: 3,
+      tilesH: 9,
+    },
+    {
+      spriteSrc: "/assets/buildings/torre_quebrada.png",
+      tileX: 18,
+      tileY: -2,
+      tilesW: 3,
+      tilesH: 9,
+    },
+  ],
   npcs: [],
   resourceNodes: [
     {
       id: "corpo_aventureiro_a1s01",
-      tileX: 6,
-      tileY: 4,
+      tileX: 11,
+      tileY: 1,
       interactionRadius: 64,
       regrowGameMs: 24 * 60 * 60 * 1000, // 1 vez por dia de jogo — não importa muito, o objetivo já fica marcado no 1º pego
       primary: {
