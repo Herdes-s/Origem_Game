@@ -35,103 +35,120 @@ export function renderEnemies(
   flashCtx: CanvasRenderingContext2D | null,
 ) {
   for (const enemy of enemies) {
-    // Arredondado UMA VEZ aqui (não só na sheet) — enemy.x/y são ponto
-    // flutuante (movimento contínuo), e desenhar numa posição fracionária
-    // borra a borda mesmo com imageSmoothingEnabled=false. Barra de HP e
-    // label reaproveitam esse mesmo ex/ey já arredondado.
-    const ex = Math.round(enemy.x - camX);
-    const ey = Math.round(enemy.y - camY);
-    const drawSize = FRAME_SIZE * enemy.sizeScale;
+    renderSingleEnemy(ctx, enemy, camX, camY, screenW, screenH, sprites, flashCanvas, flashCtx);
+  }
+}
 
-    // Culling — pula inimigos fora da tela
-    if (ex < -drawSize || ex > screenW + drawSize || ey < -drawSize || ey > screenH + drawSize) continue;
+// Desenha UM inimigo só — corpo do loop de renderEnemies, extraído pra
+// poder ser chamado individualmente no Y-sort contra prédios com
+// occludesEntities: true (ver ScreenGame/index.tsx).
+export function renderSingleEnemy(
+  ctx: CanvasRenderingContext2D,
+  enemy: Enemy,
+  camX: number,
+  camY: number,
+  screenW: number,
+  screenH: number,
+  sprites: Map<string, HTMLImageElement>,
+  flashCanvas: HTMLCanvasElement | null,
+  flashCtx: CanvasRenderingContext2D | null,
+) {
+  // Arredondado UMA VEZ aqui (não só na sheet) — enemy.x/y são ponto
+  // flutuante (movimento contínuo), e desenhar numa posição fracionária
+  // borra a borda mesmo com imageSmoothingEnabled=false. Barra de HP e
+  // label reaproveitam esse mesmo ex/ey já arredondado.
+  const ex = Math.round(enemy.x - camX);
+  const ey = Math.round(enemy.y - camY);
+  const drawSize = FRAME_SIZE * enemy.sizeScale;
 
-    const isDead = enemy.hp <= 0;
-    const state: SpriteState = isDead
-      ? "death"
-      : enemy.animState === "attack"
-        ? "attack"
-        : enemy.animState === "idle"
-          ? "idle"
-          : "walk";
+  // Culling — pula inimigos fora da tela
+  if (ex < -drawSize || ex > screenW + drawSize || ey < -drawSize || ey > screenH + drawSize) return;
 
-    const spriteImg = sprites.get(enemySpriteKey(enemy, state)) ?? null;
-    const srcX = enemy.frameIndex * FRAME_SIZE;
-    const srcY = DIRECTION_ROW[enemy.direction] * FRAME_SIZE;
+  const isDead = enemy.hp <= 0;
+  const state: SpriteState = isDead
+    ? "death"
+    : enemy.animState === "attack"
+      ? "attack"
+      : enemy.animState === "idle"
+        ? "idle"
+        : "walk";
 
-    if (spriteImg) {
-      if (isDead) {
-        // Morte: animação de verdade (por direção) + fade de alpha
-        // conforme os frames avançam, pra sumir suave no fim
-        const alpha = Math.max(0, 1 - enemy.frameIndex / 4);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(
-          spriteImg,
-          srcX, srcY, FRAME_SIZE, FRAME_SIZE,
-          ex - drawSize / 2, ey - drawSize / 2, drawSize, drawSize,
-        );
-        ctx.restore();
-        continue;
-      }
+  const spriteImg = sprites.get(enemySpriteKey(enemy, state)) ?? null;
+  const srcX = enemy.frameIndex * FRAME_SIZE;
+  const srcY = DIRECTION_ROW[enemy.direction] * FRAME_SIZE;
 
-      if (enemy.hitFlashTimer > 0 && flashCanvas && flashCtx) {
-        drawSpriteWithHitFlash(
-          ctx, flashCanvas, flashCtx, spriteImg,
-          srcX, srcY, FRAME_SIZE, FRAME_SIZE,
-          ex - drawSize / 2, ey - drawSize / 2,
-          (enemy.hitFlashTimer / PLAYER_CONFIG.hitFlashDuration) * 0.9,
-          drawSize, drawSize,
-        );
-      } else {
-        ctx.drawImage(
-          spriteImg,
-          srcX, srcY, FRAME_SIZE, FRAME_SIZE,
-          ex - drawSize / 2, ey - drawSize / 2, drawSize, drawSize,
-        );
-      }
+  if (spriteImg) {
+    if (isDead) {
+      // Morte: animação de verdade (por direção) + fade de alpha
+      // conforme os frames avançam, pra sumir suave no fim
+      const alpha = Math.max(0, 1 - enemy.frameIndex / 4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(
+        spriteImg,
+        srcX, srcY, FRAME_SIZE, FRAME_SIZE,
+        ex - drawSize / 2, ey - drawSize / 2, drawSize, drawSize,
+      );
+      ctx.restore();
+      return;
+    }
+
+    if (enemy.hitFlashTimer > 0 && flashCanvas && flashCtx) {
+      drawSpriteWithHitFlash(
+        ctx, flashCanvas, flashCtx, spriteImg,
+        srcX, srcY, FRAME_SIZE, FRAME_SIZE,
+        ex - drawSize / 2, ey - drawSize / 2,
+        (enemy.hitFlashTimer / PLAYER_CONFIG.hitFlashDuration) * 0.9,
+        drawSize, drawSize,
+      );
     } else {
-      // Fallback sem sprite carregado — desenha um círculo (raio também
-      // escala com o tier, mesma ideia do sprite)
-      const radius = 12 * enemy.sizeScale;
-      if (isDead) {
-        const alpha = Math.max(0, 1 - enemy.frameIndex / 4);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = enemy.color;
-        ctx.beginPath();
-        ctx.arc(ex, ey, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        continue;
-      }
-      ctx.fillStyle = enemy.hitFlashTimer > 0 ? "#ef4444" : enemy.color;
+      ctx.drawImage(
+        spriteImg,
+        srcX, srcY, FRAME_SIZE, FRAME_SIZE,
+        ex - drawSize / 2, ey - drawSize / 2, drawSize, drawSize,
+      );
+    }
+  } else {
+    // Fallback sem sprite carregado — desenha um círculo (raio também
+    // escala com o tier, mesma ideia do sprite)
+    const radius = 12 * enemy.sizeScale;
+    if (isDead) {
+      const alpha = Math.max(0, 1 - enemy.frameIndex / 4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = enemy.color;
       ctx.beginPath();
       ctx.arc(ex, ey, radius, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+      return;
     }
-
-    // Barra de HP acima do inimigo
-    const barW = 40;
-    const barH = 4;
-    const barX = ex - barW / 2;
-    const barY = ey - drawSize / 2 - 8;
-    const hpPct = enemy.hp / enemy.hpMax;
-
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(barX, barY, barW, barH);
-    ctx.fillStyle = getHpColor(hpPct);
-    ctx.fillRect(barX, barY, barW * hpPct, barH);
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 0.8;
-    ctx.strokeRect(barX, barY, barW, barH);
-
-    // Label com o nome do tier (já vem com "★" pros tiers de chefão, ver
-    // slime.ts/goblin.ts) + o level sorteado dessa instância
-    ctx.font = "8px monospace";
-    ctx.fillStyle = "#e2e8f0";
-    ctx.textAlign = "center";
-    ctx.fillText(`${enemy.tierLabel} Lv.${enemy.level}`, ex, barY - 2);
-    ctx.textAlign = "left";
+    ctx.fillStyle = enemy.hitFlashTimer > 0 ? "#ef4444" : enemy.color;
+    ctx.beginPath();
+    ctx.arc(ex, ey, radius, 0, Math.PI * 2);
+    ctx.fill();
   }
+
+  // Barra de HP acima do inimigo
+  const barW = 40;
+  const barH = 4;
+  const barX = ex - barW / 2;
+  const barY = ey - drawSize / 2 - 8;
+  const hpPct = enemy.hp / enemy.hpMax;
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(barX, barY, barW, barH);
+  ctx.fillStyle = getHpColor(hpPct);
+  ctx.fillRect(barX, barY, barW * hpPct, barH);
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 0.8;
+  ctx.strokeRect(barX, barY, barW, barH);
+
+  // Label com o nome do tier (já vem com "★" pros tiers de chefão, ver
+  // slime.ts/goblin.ts) + o level sorteado dessa instância
+  ctx.font = "8px monospace";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.textAlign = "center";
+  ctx.fillText(`${enemy.tierLabel} Lv.${enemy.level}`, ex, barY - 2);
+  ctx.textAlign = "left";
 }

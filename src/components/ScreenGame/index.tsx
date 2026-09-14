@@ -28,13 +28,13 @@ import { usePlayerAnimation } from "./animation/usePlayerAnimation";
 import { useNpcAnimation } from "./animation/useNpcAnimation";
 
 import { renderMap } from "./render/renderMap";
-import { renderBuildings } from "./render/renderBuildings";
+import { renderBuildings, renderSingleBuilding } from "./render/renderBuildings";
 import { renderResourceNodes } from "./render/renderResourceNodes";
 import { renderChests } from "./render/renderChests";
 import { renderHarvestBar } from "./render/renderHarvestBar";
 import { renderCraftReadyBadges } from "./render/renderCraftReadyBadges";
 import { renderNpcs } from "./render/renderNpcs";
-import { renderEnemies } from "./render/renderEnemies";
+import { renderSingleEnemy } from "./render/renderEnemies";
 import { renderPickups } from "./render/renderPickups";
 import { renderPlayer } from "./render/renderPlayer";
 import { renderDamageNumbers } from "./render/renderDamageNumbers";
@@ -226,38 +226,73 @@ function ScreenGame({
       // de cada NPC que tiver algum
       renderCraftReadyBadges(ctx, activeMap.npcs, craftQueueRef.current, totalPlayedMsRef.current, camX, camY);
 
-      // 2 INIMIGOS
-      renderEnemies(
-        ctx,
-        enemies,
-        camX,
-        camY,
-        SCREEN_W,
-        SCREEN_H,
-        spritesRef.current,
-        flashCanvasRef.current,
-        flashCtxRef.current,
-      );
+      // 2/3 INIMIGOS + PLAYER + prédios com occludesEntities (Y-SORT) —
+      // por padrão prédios desenham sempre atrás (renderBuildings acima
+      // já pulou os que têm occludesEntities:true), então essa lista só
+      // tem algo além de inimigos/player quando o mapa atual tiver um
+      // prédio assim (ex: muralha em ruínas que dá pra andar por cima).
+      // Ordena por Y crescente (menor Y = mais "pra trás" = desenha
+      // primeiro) e desenha nessa ordem — é isso que faz o prédio
+      // esconder quem estiver atrás da base dele (tileY+tilesH) e ficar
+      // atrás de quem já passou. Sem prédio occludesEntities no mapa,
+      // isso vira só "desenha todo inimigo, depois o player", igual já
+      // era antes.
+      type YSortable = { sortY: number; draw: () => void };
+      const ySortables: YSortable[] = [];
 
-      // 3 PLAYER
-      renderPlayer(
-        ctx,
-        pos,
-        camX,
-        camY,
-        direction,
-        attack,
-        isMoving,
-        frameIndexRef.current,
-        idleFrameIndexRef.current,
-        attackFrameIndexRef.current,
-        harvestFrameIndexRef.current,
-        equippedToolId,
-        harvestToolId,
-        spritesRef.current,
-        flashCanvasRef.current,
-        flashCtxRef.current,
-      );
+      for (const building of activeMap.buildings) {
+        if (!building.occludesEntities) continue;
+        const anchorTileY = building.occludesAnchorTileY ?? building.tileY + building.tilesH;
+        ySortables.push({
+          sortY: anchorTileY * TILE_SIZE,
+          draw: () =>
+            renderSingleBuilding(ctx, building, camX, camY, SCREEN_W, SCREEN_H, buildingSpritesRef.current),
+        });
+      }
+
+      for (const enemy of enemies) {
+        ySortables.push({
+          sortY: enemy.y,
+          draw: () =>
+            renderSingleEnemy(
+              ctx,
+              enemy,
+              camX,
+              camY,
+              SCREEN_W,
+              SCREEN_H,
+              spritesRef.current,
+              flashCanvasRef.current,
+              flashCtxRef.current,
+            ),
+        });
+      }
+
+      ySortables.push({
+        sortY: pos.y,
+        draw: () =>
+          renderPlayer(
+            ctx,
+            pos,
+            camX,
+            camY,
+            direction,
+            attack,
+            isMoving,
+            frameIndexRef.current,
+            idleFrameIndexRef.current,
+            attackFrameIndexRef.current,
+            harvestFrameIndexRef.current,
+            equippedToolId,
+            harvestToolId,
+            spritesRef.current,
+            flashCanvasRef.current,
+            flashCtxRef.current,
+          ),
+      });
+
+      ySortables.sort((a, b) => a.sortY - b.sortY);
+      for (const s of ySortables) s.draw();
 
       // Barra de progresso da coleta (se tiver um canal ativo) — acima
       // da cabeça do player

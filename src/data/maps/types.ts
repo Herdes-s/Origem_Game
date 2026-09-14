@@ -62,6 +62,32 @@ export type BuildingConfig = {
   tileY: number;
   tilesW: number; // largura do footprint em tiles — a imagem já vem pronta nesse múltiplo de 64px
   tilesH: number;
+  // Por padrão (undefined/false) o prédio SEMPRE desenha atrás de
+  // player/inimigos, não importa a posição de ninguém — é assim que
+  // guilda/forja/loja de poções já funcionam, sem custo nenhum.
+  // `true` liga esse prédio no Y-SORT (ver ScreenGame/index.tsx): ele
+  // passa a desenhar ANTES ou DEPOIS de cada entidade dependendo se o Y
+  // dela é menor ou maior que a LINHA DE CORTE (ver occludesAnchorTileY
+  // abaixo) — usa isso quando o player/inimigo PODE ANDAR POR CIMA de
+  // parte da imagem (ex: muralha em ruínas com um trecho sem bloco
+  // sólido): a imagem então "esconde" quem estiver mais pra trás (Y
+  // menor que a linha) e deixa na frente quem já passou dela (Y maior).
+  // Não é pixel-perfect em imagens muito irregulares (compara só UMA
+  // linha pro prédio inteiro, não por coluna), mas resolve o caso comum.
+  occludesEntities?: boolean;
+  // Linha de corte do Y-sort acima, em TILE Y ABSOLUTO do mapa (mesma
+  // referência de tileY, não relativo ao prédio). Abaixo dessa linha
+  // (Y maior) desenha na FRENTE do prédio; a partir dela pra cima (Y
+  // menor ou igual) desenha ATRÁS. Só importa com occludesEntities:true.
+  // Padrão se omitido: `tileY + tilesH` (a base de TODA a imagem, só
+  // quem passou da imagem inteira fica na frente). Pra liberar mais
+  // linhas de tile como "frente" (ex: só a última fileira da imagem
+  // conta como frente, o resto conta como atrás), DIMINUA esse valor —
+  // cada -1 libera mais uma linha, contada de baixo pra cima. Ex: com
+  // tileY=10 e tilesH=8 (imagem ocupa as linhas 10 a 17), pra só a
+  // última linha (17) contar como frente: occludesAnchorTileY: 17
+  // (= tileY + tilesH - 1).
+  occludesAnchorTileY?: number;
 };
 
 // Baú — objeto de mundo com espaço de guardar item PRÓPRIO (ver

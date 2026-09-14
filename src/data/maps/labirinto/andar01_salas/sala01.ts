@@ -74,6 +74,8 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
       tileY: 1,
       tilesW: 14,
       tilesH: 6,
+      occludesEntities: true,
+      occludesAnchorTileY: 4,
     },
     {
       spriteSrc: "/assets/buildings/torre_quebrada.png",
@@ -81,6 +83,8 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
       tileY: -2,
       tilesW: 3,
       tilesH: 9,
+      occludesEntities: true,
+      occludesAnchorTileY: 4,
     },
     {
       spriteSrc: "/assets/buildings/torre_quebrada.png",
@@ -88,6 +92,8 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
       tileY: -2,
       tilesW: 3,
       tilesH: 9,
+      occludesEntities: true,
+      occludesAnchorTileY: 4,
     },
   ],
   npcs: [],
