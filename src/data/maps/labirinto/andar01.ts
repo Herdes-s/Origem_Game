@@ -73,7 +73,7 @@ export const TORRE: MapDefinition = {
     { tx: 26, ty: 43, targetMapId: "floresta", targetTx: 12, targetTy: 5 },
 
     // sala 1
-    { tx: 2, ty: 40, targetMapId: "labirinto_a1_sala01", targetTx: 20, targetTy: 9 },
+    { tx: 2, ty: 40, targetMapId: "labirinto_a1_sala01", targetTx: 20, targetTy: 18 },
     // sala 2
     { tx: 42, ty: 10, targetMapId: "labirinto_a1_sala02", targetTx: 7, targetTy: 13 },
     // sala 3
