@@ -11,7 +11,7 @@ import { GOBLIN_FRAME_SPEED } from "./goblin/goblinSprite";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playHurt } from "../audio/soundEngine";
 import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
-import { wouldCollide } from "../../utils/collision";
+import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
 import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
 import { markCombatAction, type CombatState } from "../combat/combatState";
 
@@ -49,7 +49,12 @@ function normalize(dx: number, dy: number): [number, number] {
 // Move o inimigo para o normalize. speedMultiplier default = 1 (velocidade
 // cheia, usada por "chase"); comportamentos passivos (patrol/wander/
 // stationary) passam PASSIVE_SPEED_MULTIPLIER pra andar mais devagar
-// enquanto não veem o player.
+// enquanto não veem o player. Além disso, estando NA ÁGUA (ver
+// TILE.WATER), aplica WATER_SPEED_MULTIPLIER por cima de QUALQUER
+// comportamento — inclusive chase, então um inimigo perseguindo o
+// player também nada mais devagar (não some no meio da água). Mob não
+// tem restrição de ataque na água (diferente do player, ver
+// playerMovement.ts) — isso aqui só afeta movimento.
 function moveEnemy(enemy: Enemy, dx: number, dy: number, dt: number, speedMultiplier = 1) {
   const [ndx, ndy] = normalize(dx, dy);
 
@@ -66,8 +71,9 @@ function moveEnemy(enemy: Enemy, dx: number, dy: number, dt: number, speedMultip
           : "up";
   }
 
-  const nextX = enemy.x + ndx * enemy.speed * speedMultiplier * dt;
-  const nextY = enemy.y + ndy * enemy.speed * speedMultiplier * dt;
+  const waterMultiplier = isWaterAt(enemy.x, enemy.y) ? WATER_SPEED_MULTIPLIER : 1;
+  const nextX = enemy.x + ndx * enemy.speed * speedMultiplier * waterMultiplier * dt;
+  const nextY = enemy.y + ndy * enemy.speed * speedMultiplier * waterMultiplier * dt;
 
   if (!wouldCollide(nextX, enemy.y)) enemy.x = nextX;
   if (!wouldCollide(enemy.x, nextY)) enemy.y = nextY;

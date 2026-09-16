@@ -18,6 +18,17 @@ export const PLAYER_IDLE_SPRITE = {
     frameSpeed: 14,
 };
 
+// Sprite de nado (dentro d'água, ver TILE.WATER) — PLACEHOLDER: aponta
+// pro mesmo arquivo do idle até a arte de nado de verdade existir.
+// Quando tiver a sprite própria, troque só o `src` abaixo (mesmo padrão
+// 64x64/4 frames/4 direções) — nada mais no código precisa mudar.
+export const PLAYER_SWIM_SPRITE = {
+    src: "/assets/sprites/player/player_swin.png",
+    frameW: 64,
+    frameH: 64,
+    frameCount: 4,
+};
+
 export const PLAYER_ATTACK_SPRITE = {
     src: "/assets/sprites/player/player_attack.png",
     frameW: 64,

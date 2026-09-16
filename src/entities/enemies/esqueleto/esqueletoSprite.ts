@@ -17,6 +17,18 @@ export const ESQUELETO_IDLE_SPRITE = {
   frameCount: 4,
 };
 
+// Sprite de nado (dentro d'água, ver TILE.WATER) — só o esqueleto tem
+// isso por enquanto (as outras raças ainda não trocam de sprite na
+// água, só ficam mais lentas, ver renderEnemies.ts). PLACEHOLDER:
+// aponta pro mesmo arquivo do idle até a arte de nado de verdade
+// existir — troque só o `src` quando tiver a sprite própria.
+export const ESQUELETO_SWIM_SPRITE = {
+  src: ESQUELETO_IDLE_SPRITE.src,
+  frameW: 64,
+  frameH: 64,
+  frameCount: 4,
+};
+
 export const ESQUELETO_ATTACK_SPRITE = {
   src: "/assets/sprites/enemies/esqueleto/esqueleto_attack.png",
   frameW: 64,

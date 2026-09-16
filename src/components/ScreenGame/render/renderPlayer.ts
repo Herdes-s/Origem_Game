@@ -4,16 +4,19 @@ import {
   PLAYER_ATTACK_SPRITE_BY_TOOL,
   PLAYER_HARVEST_SPRITE_BY_TOOL,
   PLAYER_IDLE_SPRITE,
+  PLAYER_SWIM_SPRITE,
   PLAYER_WALK_SPRITE,
 } from "../../../entities/player/playerSprite";
 import { DIRECTION_ROW } from "../../../entities/combat/directionRow";
 import { PLAYER_CONFIG } from "../../../entities/player/player";
 import { drawSpriteWithHitFlash } from "../utils/hitFlash";
+import { isWaterAt } from "../../../utils/collision";
 
-// Desenha o player: escolhe o ARQUIVO certo (colheita > attack > walk >
-// idle — são sheets separadas) conforme o canal de coleta, attack.active
-// e se está se movendo, e a LINHA certa dentro dele pela direção. Com
-// flash vermelho ao levar dano (ou fallback em quadrado sem sprite).
+// Desenha o player: escolhe o ARQUIVO certo (colheita > attack > nado >
+// walk > idle — são sheets separadas) conforme o canal de coleta,
+// attack.active, se está na água (ver TILE.WATER) e se está se movendo,
+// e a LINHA certa dentro dele pela direção. Com flash vermelho ao levar
+// dano (ou fallback em quadrado sem sprite).
 //
 // `equippedToolId` é a ferramenta/arma na mão direita agora (troca a
 // sheet de ATAQUE se tiver entrada em PLAYER_ATTACK_SPRITE_BY_TOOL,
@@ -48,6 +51,11 @@ export function renderPlayer(
   const isHarvesting = !!harvestSpriteMeta;
   const isAttackingWithTool = attack.active && !!attackSpriteMeta;
   const isAttackingBarehanded = attack.active && !isAttackingWithTool;
+  // Ataque já vem bloqueado na água pelo playerMovement.ts (attack.active
+  // nunca liga lá dentro estando na água), então isSwimming só concorre
+  // de verdade com moving/idle — a ordem de prioridade aqui é só pra
+  // deixar explícito, caso isso mude no futuro.
+  const isSwimming = !isHarvesting && !attack.active && isWaterAt(pos.x, pos.y);
 
   const spriteKey = isHarvesting
     ? `player_harvest_${harvestToolId}`
@@ -55,9 +63,11 @@ export function renderPlayer(
       ? `player_attack_${equippedToolId}`
       : isAttackingBarehanded
         ? "player_attack"
-        : moving
-          ? "player_walk"
-          : "player_idle";
+        : isSwimming
+          ? "player_swim"
+          : moving
+            ? "player_walk"
+            : "player_idle";
   const sprite = sprites.get(spriteKey) ?? null;
 
   if (!sprite) {
@@ -72,9 +82,13 @@ export function renderPlayer(
       ? attackSpriteMeta!
       : isAttackingBarehanded
         ? PLAYER_ATTACK_SPRITE
-        : moving
-          ? PLAYER_WALK_SPRITE
-          : PLAYER_IDLE_SPRITE;
+        : isSwimming
+          ? PLAYER_SWIM_SPRITE
+          : moving
+            ? PLAYER_WALK_SPRITE
+            : PLAYER_IDLE_SPRITE;
+  // Nado reaproveita o MESMO ciclo de frames de walk/idle (não tem
+  // contador próprio) — só troca qual sheet é lida.
   const activeFrameIndex = isHarvesting
     ? harvestFrameIndex % spriteMeta.frameCount
     : attack.active

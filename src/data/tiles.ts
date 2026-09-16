@@ -57,7 +57,10 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     name: "Água",
     color: "#1e40af",
     textureSrc: "/assets/tiles/water.png",
-    solid: true, // por enquanto água bloqueia — pode virar "lento" depois
+    // Não bloqueia mais — dá pra nadar através dela (10% de velocidade,
+    // ver WATER_SPEED_MULTIPLIER em utils/collision.ts). Continua tendo
+    // efeito na jogabilidade, só que "lento" em vez de "parede".
+    solid: false,
   },
   [TILE.GRASS]: {
     id: TILE.GRASS,
@@ -146,6 +149,13 @@ export function getTileDefinition(tileId: number | undefined): TileDefinition {
 
 export function isTileSolid(tileId: number | undefined): boolean {
   return getTileDefinition(tileId).solid;
+}
+
+// Água não é mais sólida (ver TILE_DEFINITIONS acima), mas ainda precisa
+// ser IDENTIFICÁVEL pra aplicar velocidade reduzida e trocar sprite —
+// ver WATER_SPEED_MULTIPLIER/isWaterAt em utils/collision.ts.
+export function isTileWater(tileId: number | undefined): boolean {
+  return tileId === TILE.WATER;
 }
 
 // Tamanho nativo das texturas dos tiles — bate com TILE_SIZE (data/map.ts)

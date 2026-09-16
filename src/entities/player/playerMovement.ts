@@ -1,5 +1,5 @@
 import type { GameKeys, Position, AttackState, DamageNumber, HudState, Direction } from "../../types/game";
-import { wouldCollide } from "../../utils/collision";
+import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
 import { PLAYER_CONFIG } from "./player";
 import type { DerivedPlayerStats } from "./playerAttributes";
 import type { Enemy } from "../enemies/enemyTypes";
@@ -165,8 +165,14 @@ export function updatePlayerMovement(
     dy = dy / len;
   }
 
-  const nextX = pos.x + dx * stats.speed * dt;
-  const nextY = pos.y + dy * stats.speed * dt;
+  // Na água (ver TILE.WATER em data/tiles.ts) o player "nada" a 10% da
+  // velocidade normal — checa a posição ATUAL (antes de mover), então o
+  // frame em que ele entra/sai da água já reflete a velocidade certa.
+  const inWater = isWaterAt(pos.x, pos.y);
+  const effectiveSpeed = inWater ? stats.speed * WATER_SPEED_MULTIPLIER : stats.speed;
+
+  const nextX = pos.x + dx * effectiveSpeed * dt;
+  const nextY = pos.y + dy * effectiveSpeed * dt;
 
   if (!wouldCollide(nextX, pos.y)) pos.x = nextX;
   if (!wouldCollide(pos.x, nextY)) pos.y = nextY;
@@ -181,8 +187,11 @@ export function updatePlayerMovement(
   // Decrementa cooldown pelo tempo real decorrido, não por 1 fixo
   if (attack.cooldown > 0) attack.cooldown -= dt;
 
-  // Inicia ataque ao pressionar Space ou x
-  if ((keys[" "] || keys["x"]) && attack.cooldown <= 0 && !attack.active) {
+  // Inicia ataque ao pressionar Space ou x — bloqueado na água: só dá
+  // pra nadar por enquanto, sem lutar (mobs não têm essa restrição, ver
+  // enemyAI.ts, então entrar na água pra escapar de um combate não é de
+  // graça).
+  if (!inWater && (keys[" "] || keys["x"]) && attack.cooldown <= 0 && !attack.active) {
     attack.active = true;
     attack.duration = PLAYER_CONFIG.attackDuration;
     attack.cooldown = stats.attackCooldown;

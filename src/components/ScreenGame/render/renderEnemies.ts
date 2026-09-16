@@ -3,10 +3,11 @@ import { DIRECTION_ROW } from "../../../entities/combat/directionRow";
 import { PLAYER_CONFIG } from "../../../entities/player/player";
 import { getHpColor } from "../utils/canvasHelpers";
 import { drawSpriteWithHitFlash } from "../utils/hitFlash";
+import { isWaterAt } from "../../../utils/collision";
 
 const FRAME_SIZE = 64; // todo personagem/inimigo usa frames 64x64 na SHEET
 
-type SpriteState = "walk" | "idle" | "attack" | "death";
+type SpriteState = "walk" | "idle" | "attack" | "death" | "swim";
 
 // A chave do registro de sprites (useGameSprites.ts) já vem PRONTA do
 // tier do inimigo (definida em createEnemy) — cada tier escolhe qual
@@ -65,13 +66,21 @@ export function renderSingleEnemy(
   if (ex < -drawSize || ex > screenW + drawSize || ey < -drawSize || ey > screenH + drawSize) return;
 
   const isDead = enemy.hp <= 0;
-  const state: SpriteState = isDead
-    ? "death"
-    : enemy.animState === "attack"
-      ? "attack"
-      : enemy.animState === "idle"
-        ? "idle"
-        : "walk";
+  const baseState: SpriteState = enemy.animState === "attack"
+    ? "attack"
+    : enemy.animState === "idle"
+      ? "idle"
+      : "walk";
+  // Nado é uma troca de SHEET só — reaproveita o frame de walk/idle/
+  // attack de sempre (enemy.frameIndex já vem certo pra isso, sem
+  // precisar de um ciclo próprio). Só troca pra "swim" se a raça TIVER
+  // essa sheet cadastrada (ver esqueletoSprite.ts) — sem entrada, a
+  // raça continua com o sprite normal na água, só mais lenta (ver
+  // WATER_SPEED_MULTIPLIER em enemyAI.ts).
+  let state: SpriteState = isDead ? "death" : baseState;
+  if (!isDead && isWaterAt(enemy.x, enemy.y) && sprites.has(`${enemy.spriteKey}_swim`)) {
+    state = "swim";
+  }
 
   const spriteImg = sprites.get(enemySpriteKey(enemy, state)) ?? null;
   const srcX = enemy.frameIndex * FRAME_SIZE;

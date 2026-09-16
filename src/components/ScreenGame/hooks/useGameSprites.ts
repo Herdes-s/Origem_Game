@@ -4,11 +4,12 @@ import {
   PLAYER_ATTACK_SPRITE_BY_TOOL,
   PLAYER_HARVEST_SPRITE_BY_TOOL,
   PLAYER_IDLE_SPRITE,
+  PLAYER_SWIM_SPRITE,
   PLAYER_WALK_SPRITE,
 } from "../../../entities/player/playerSprite";
 import { SLIME_STRONG_ATTACK_SPRITE, SLIME_STRONG_DEATH_SPRITE, SLIME_STRONG_IDLE_SPRITE, SLIME_STRONG_WALK_SPRITE, SLIME_WEAK_ATTACK_SPRITE, SLIME_WEAK_DEATH_SPRITE, SLIME_WEAK_IDLE_SPRITE, SLIME_WEAK_WALK_SPRITE } from "../../../entities/enemies/slime/slimeSprite";
 import { GOBLIN_ATTACK_SPRITE, GOBLIN_DEATH_SPRITE, GOBLIN_IDLE_SPRITE, GOBLIN_WALK_SPRITE } from "../../../entities/enemies/goblin/goblinSprite";
-import { ESQUELETO_ATTACK_SPRITE, ESQUELETO_DEATH_SPRITE, ESQUELETO_IDLE_SPRITE, ESQUELETO_WALK_SPRITE } from "../../../entities/enemies/esqueleto/esqueletoSprite";
+import { ESQUELETO_ATTACK_SPRITE, ESQUELETO_DEATH_SPRITE, ESQUELETO_IDLE_SPRITE, ESQUELETO_SWIM_SPRITE, ESQUELETO_WALK_SPRITE } from "../../../entities/enemies/esqueleto/esqueletoSprite";
 
 // Sheets de ataque/colheita por ferramenta — geradas a partir dos
 // Records em playerSprite.ts, então adicionar uma ferramenta nova lá
@@ -25,6 +26,7 @@ const SPRITE_SOURCES: Record<string, string> = {
   player_walk: PLAYER_WALK_SPRITE.src,
   player_idle: PLAYER_IDLE_SPRITE.src,
   player_attack: PLAYER_ATTACK_SPRITE.src,
+  player_swim: PLAYER_SWIM_SPRITE.src,
   ...PLAYER_ATTACK_BY_TOOL_SOURCES,
   ...PLAYER_HARVEST_BY_TOOL_SOURCES,
 
@@ -46,10 +48,11 @@ const SPRITE_SOURCES: Record<string, string> = {
   esqueleto_idle: ESQUELETO_IDLE_SPRITE.src,
   esqueleto_attack: ESQUELETO_ATTACK_SPRITE.src,
   esqueleto_death: ESQUELETO_DEATH_SPRITE.src,
+  esqueleto_swim: ESQUELETO_SWIM_SPRITE.src,
 
   hud_coin: "/assets/icons/moeda.png",
   npc_locked: "/assets/icons/cadeado.png",
-  chest: "/assets/world/bau.png",
+  chest: "/assets/sprites/world/bau.png",
 }
 
 export function useGameSprites() {
