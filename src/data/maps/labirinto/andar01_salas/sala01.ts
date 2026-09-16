@@ -22,9 +22,10 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
@@ -43,11 +44,54 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
     {
       race: "esqueleto",
       tier: "esqueleto",
-      count: 3,
+      count: 6,     
       levelRange: { min: 8, max: 20 },
     },
   ],
-  patrolSpawns: [],
+  patrolSpawns: [
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [3, 7, 3, 7],
+      levelRange: { min: 15, max: 25 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [6, 7, 6, 7],
+      levelRange: { min: 15, max: 25 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [9, 7, 9, 7],
+      levelRange: { min: 15, max: 25 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [12, 7, 12, 7],
+      levelRange: { min: 15, max: 25 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [15, 7, 15, 7],
+      levelRange: { min: 15, max: 25 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [18, 7, 18, 7],
+      levelRange: { min: 15, max: 25 },
+      behavior: "stationary"
+    },
+  ],
   buildings: [
     {
       spriteSrc: "/assets/buildings/muralha_quebrada.png",
@@ -94,8 +138,6 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
       },
     },
   ],
-  portals: [
-    { tx: 21, ty: 18, targetMapId: "torre", targetTx: 3, targetTy: 40 },
-  ],
+  portals: [{ tx: 21, ty: 18, targetMapId: "torre", targetTx: 3, targetTy: 40 }],
   chests: [],
 };
