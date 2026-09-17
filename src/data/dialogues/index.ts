@@ -8,7 +8,7 @@ import {
   GUARDA_LABIRINTO_2_COM_FICHA,
   GUARDA_LABIRINTO_2_SEM_FICHA,
 } from "./guardas";
-import { HYA_FIRST_MEETING, HYA_RANK_UP, buildHyaMidProgress } from "./hya";
+import { HYA_FIRST_MEETING, HYA_RANK_UP, HYA_SEGUNDA_MISSAO_PRINCIPAL, buildHyaMidProgress } from "./hya";
 
 // Mapa id do NPC → roteiro do primeiro encontro.
 const FIRST_MEETING_SCRIPTS: Record<string, DialogueScript> = {
@@ -59,8 +59,12 @@ const GUARDA_LABIRINTO_SCRIPTS: Record<string, { semFicha: DialogueScript; comFi
 //    repetem a recusa em personagem em vez do texto genérico).
 // 5. Já tem rank F e ainda não viu a fala de "depois do rank F" do
 //    Arly/Bely → toca ela uma vez (ver POS_RANK_F_SCRIPTS acima).
-// 6. Qualquer outro caso (já tem rank F e já viu a fala acima, ou é a
-//    Hya) → null (sem diálogo; GamePage abre o painel funcional direto).
+// 6. É a Hya, já tem rank F, e mainQuest2Status ainda é "not_started"
+//    → dá a missão principal 2 (HYA_SEGUNDA_MISSAO_PRINCIPAL), uma
+//    única vez (ver playerIdentity.ts).
+// 7. Qualquer outro caso (já tem rank F e já viu a fala acima, ou é a
+//    Hya com a missão 2 ativa/pronta pra entregar/concluída) → null
+//    (sem diálogo; GamePage abre o painel funcional direto).
 export function getDialogueScript(
   npcId: string,
   seenFirstMeeting: boolean,
@@ -79,6 +83,18 @@ export function getDialogueScript(
   if (npcId === "recepcionista_guilda") {
     if (isReadyForRankUp(identity)) return HYA_RANK_UP;
     if (!isVerifiedAdventurer(identity)) return buildHyaMidProgress(identity);
+    // Missão principal 2 — toca uma única vez, na primeira visita à
+    // Hya depois do rank F (ver playerIdentity.ts →
+    // MAIN_QUEST_2_TARGET_ANDAR e onCompleteEffect abaixo, que muda
+    // mainQuest2Status de "not_started" pra "active").
+    if (identity.mainQuest2Status === "not_started") return HYA_SEGUNDA_MISSAO_PRINCIPAL;
+    // "ready_to_report" = andar 1 já está 100% limpo (ver GamePage →
+    // efeito de conclusão de sala), mas AINDA NÃO EXISTE o roteiro de
+    // entrega/relatório que a Hya promete na fala. Enquanto não
+    // existir, cai pra null (painel funcional abre direto, igual
+    // sempre foi) — a missão fica "presa" nesse estágio até o roteiro
+    // ser escrito e um terceiro `if` entrar aqui pra tocá-lo (e mudar
+    // mainQuest2Status pra "completed" via um onCompleteEffect novo).
     return null;
   }
 

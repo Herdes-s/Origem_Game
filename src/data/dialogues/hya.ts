@@ -108,7 +108,7 @@ export const HYA_RANK_UP: DialogueScript = {
 export const HYA_SEGUNDA_MISSAO_PRINCIPAL: DialogueScript = {
   npcId: "recepcionista_guilda",
   npcDisplayName: "Hya",
-  // onCompleteEffect: "start_quest_andar_1",
+  onCompleteEffect: "start_missao_principal_2",
   lines: [
     npcLine("Rank F já rendendo frutos, hein? Vim pensando numa coisa pra você."),
     playerLine("Manda."),

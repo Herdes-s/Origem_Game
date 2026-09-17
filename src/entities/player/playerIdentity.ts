@@ -17,6 +17,17 @@ export type PlayerIdentity = {
   // diálogo (ver data/dialogues/hya.ts → HYA_RANK_UP) que, ao
   // terminar, define rank = "F".
   questsCompletedTowardRank: number;
+  // Missão principal 2 (ver data/dialogues/hya.ts →
+  // HYA_SEGUNDA_MISSAO_PRINCIPAL): "not_started" até a Hya dar a
+  // missão (1ª visita depois do rank F); "active" enquanto o andar alvo
+  // (MAIN_QUEST_2_TARGET_ANDAR) não está totalmente limpo;
+  // "ready_to_report" quando TODAS as salas do andar já foram
+  // concluídas mas o player ainda não voltou pra entregar o relatório
+  // pra Hya (ela pede isso na fala — sem isso, "completed" nunca
+  // acontece sozinho); "completed" só depois desse diálogo de entrega
+  // (ainda não escrito — ver getDialogueScript em data/dialogues/
+  // index.ts).
+  mainQuest2Status: "not_started" | "active" | "ready_to_report" | "completed";
 };
 
 export const DEFAULT_IDENTITY: PlayerIdentity = {
@@ -26,7 +37,13 @@ export const DEFAULT_IDENTITY: PlayerIdentity = {
   classe: "Sem classe",
   rank: null,
   questsCompletedTowardRank: 0,
+  mainQuest2Status: "not_started",
 };
+
+// Andar do labirinto que precisa estar 100% limpo (todas as salas) pra
+// missão principal 2 virar "ready_to_report" — ver LABIRINTO_FLOORS em
+// data/maps/labirinto/index.ts.
+export const MAIN_QUEST_2_TARGET_ANDAR = 1;
 
 export const QUESTS_REQUIRED_FOR_RANK_F = 5;
 

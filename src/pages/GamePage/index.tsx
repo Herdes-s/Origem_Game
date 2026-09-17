@@ -101,10 +101,10 @@ import TutorialOverlay from "../../components/TutorialOverlay";
 import RoomCompleteToast from "../../components/RoomCompleteToast";
 import { TUTORIAL_STEPS } from "../../entities/tutorial/tutorialSteps";
 import IdentityPanel from "../../components/IdentityPanel";
-import { DEFAULT_IDENTITY, isVerifiedAdventurer, QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
+import { DEFAULT_IDENTITY, isVerifiedAdventurer, MAIN_QUEST_2_TARGET_ANDAR, QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getDialogueScript } from "../../data/dialogues";
-import { getFloorByCorridorMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete } from "../../data/maps/labirinto";
+import { getFloorByCorridorMapId, getFloorByRoomMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete, LABIRINTO_FLOORS } from "../../data/maps/labirinto";
 import {
   DEFAULT_LABIRINTO_PROGRESS,
   markRoomCompleted,
@@ -408,6 +408,22 @@ function GamePage() {
       if (hasObjective) {
         setLabirintoProgress((prev) => markRoomCompleted(prev, room.mapId));
         setRoomCompleteToast(MAPS[room.mapId]?.name ?? "Sala do labirinto");
+
+        // Missão principal 2 (ver data/dialogues/hya.ts): quando a
+        // ÚLTIMA sala do andar alvo fecha, vira "ready_to_report" — não
+        // "completed" direto, porque a Hya pede um relatório (a
+        // entrega de verdade só acontece no diálogo dela, que ainda
+        // não foi escrito — ver getDialogueScript em data/dialogues/
+        // index.ts). completedRooms usa o valor JÁ COM essa sala nova,
+        // já que labirintoProgress (fora do setState acima) ainda
+        // reflete o estado ANTES dela.
+        if (identity.mainQuest2Status === "active") {
+          const floor = getFloorByRoomMapId(room.mapId);
+          const completedWithThisRoom = [...labirintoProgress.completedRooms, room.mapId];
+          if (floor && floor.andar === MAIN_QUEST_2_TARGET_ANDAR && isFloorComplete(floor, completedWithThisRoom)) {
+            setIdentity((prev) => ({ ...prev, mainQuest2Status: "ready_to_report" }));
+          }
+        }
       }
     }
   }
@@ -668,10 +684,19 @@ function GamePage() {
         if (current.onCompleteEffect === "mark_pos_rank_f_seen") {
           setDialoguesSeen((prev) => markDialogueSeen(prev, `${current.npcId}_pos_rank_f`));
         }
+        if (current.onCompleteEffect === "start_missao_principal_2") {
+          // Edge case: o player já pode ter concluído o andar alvo
+          // ANTES de ouvir essa missão da Hya (rank F não trava o
+          // acesso ao labirinto sozinho) — nesse caso já nasce
+          // "ready_to_report" em vez de "active".
+          const floor1 = LABIRINTO_FLOORS.find((f) => f.andar === MAIN_QUEST_2_TARGET_ANDAR);
+          const alreadyDone = floor1 ? isFloorComplete(floor1, labirintoProgress.completedRooms) : false;
+          setIdentity((prev) => ({ ...prev, mainQuest2Status: alreadyDone ? "ready_to_report" : "active" }));
+        }
       }
       return null;
     });
-  }, []);
+  }, [labirintoProgress]);
   const handleNearbyPickupChange = useCallback((id: number | null) => {
     setNearbyPickupId(id);
   }, []);
@@ -1389,8 +1414,9 @@ function GamePage() {
 
   // Lista de missões pra mostrar no QuestTracker (canto esquerdo): a
   // missão do mural (se tiver uma ativa) + a missão principal da
-  // Recepcionista (virar aventureiro verificado), enquanto o player
-  // ainda não tiver rank. As duas entregam com NPC, nunca sozinhas.
+  // Recepcionista (virar aventureiro verificado, enquanto sem rank) +
+  // a missão principal 2 (limpar o andar 1, enquanto ativa/pronta pra
+  // entregar). Todas entregam com NPC, nunca sozinhas.
   const trackedQuests: TrackedQuestView[] = [];
   if (activeQuest) {
     trackedQuests.push({
@@ -1416,6 +1442,29 @@ function GamePage() {
       target: QUESTS_REQUIRED_FOR_RANK_F,
       rewardLabel: "Libera compra e venda em toda a cidade",
       turnInHint: "Fale com a Recepcionista da Guilda ao completar",
+    });
+  }
+  // Missão principal 2 — aparece assim que a Hya dá a missão (ativa),
+  // e continua visível mesmo depois do andar limpo (ready_to_report),
+  // já que a entrega de verdade ainda depende de falar com ela (roteiro
+  // de relatório ainda não escrito, ver data/dialogues/index.ts).
+  if (identity.mainQuest2Status === "active" || identity.mainQuest2Status === "ready_to_report") {
+    const targetFloor = LABIRINTO_FLOORS.find((f) => f.andar === MAIN_QUEST_2_TARGET_ANDAR);
+    const totalRooms = targetFloor?.rooms.length ?? 0;
+    const completedCount = targetFloor
+      ? targetFloor.rooms.filter((r) => labirintoProgress.completedRooms.includes(r.mapId)).length
+      : 0;
+    trackedQuests.push({
+      id: "ecos_do_primeiro_andar",
+      title: "Ecos do Primeiro Andar",
+      description: "Conclua todas as salas do primeiro andar da Torre e volte pra dar um relatório à Hya.",
+      progress: completedCount,
+      target: totalRooms,
+      rewardLabel: "Avança a missão principal",
+      turnInHint:
+        identity.mainQuest2Status === "ready_to_report"
+          ? "Andar limpo — fale com a Recepcionista da Guilda pra entregar o relatório"
+          : "Fale com a Recepcionista da Guilda ao completar todas as salas",
     });
   }
   const selectedTrackedQuest = trackedQuests.find((q) => q.id === selectedQuestId) ?? null;

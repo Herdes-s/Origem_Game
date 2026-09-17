@@ -62,3 +62,10 @@ export function getRoomByMapId(mapId: string): LabirintoRoom | null {
   }
   return null;
 }
+
+// Andar DONO de uma sala, a partir do mapId dela — usado pra checar
+// isFloorComplete no momento em que UMA sala específica acaba de ser
+// concluída (ver GamePage → efeito de conclusão de sala do labirinto).
+export function getFloorByRoomMapId(mapId: string): LabirintoFloor | null {
+  return LABIRINTO_FLOORS.find((f) => f.rooms.some((r) => r.mapId === mapId)) ?? null;
+}
