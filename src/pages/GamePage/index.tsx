@@ -104,7 +104,7 @@ import IdentityPanel from "../../components/IdentityPanel";
 import { DEFAULT_IDENTITY, isVerifiedAdventurer, MAIN_QUEST_2_TARGET_ANDAR, QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getDialogueScript } from "../../data/dialogues";
-import { getFloorByCorridorMapId, getFloorByRoomMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete, LABIRINTO_FLOORS } from "../../data/maps/labirinto";
+import { getFloorByCorridorMapId, getFloorByRoomMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete, isRoomLocked, LABIRINTO_FLOORS } from "../../data/maps/labirinto";
 import {
   DEFAULT_LABIRINTO_PROGRESS,
   markRoomCompleted,
@@ -387,6 +387,15 @@ function GamePage() {
   const [labirintoProgress, setLabirintoProgress] = useState<LabirintoProgress>(
     savedGame?.labirintoProgress ?? DEFAULT_LABIRINTO_PROGRESS,
   );
+
+  // Ref sincronizada com `labirintoProgress.completedRooms` — mesmo
+  // motivo de isVerifiedAdventurerRef acima, usada pra desenhar o
+  // cadeado nas portas de sala trancadas (ver renderLockedPortals.ts)
+  // sem reiniciar o loop de desenho a cada sala concluída.
+  const completedRoomsRef = useRef(labirintoProgress.completedRooms);
+  useEffect(() => {
+    completedRoomsRef.current = labirintoProgress.completedRooms;
+  }, [labirintoProgress]);
 
   // Nome da sala pra mostrar no RoomCompleteToast (null = nada pra
   // mostrar). Ver useEffect de auto-dismiss logo abaixo.
@@ -835,6 +844,19 @@ function GamePage() {
         });
         return;
       }
+    }
+
+    // Sala do labirinto fora de ordem (ver isRoomLocked em data/maps/
+    // labirinto/index.ts) — só pode entrar na sala N+1 depois de já ter
+    // concluído a sala N. A 1ª sala do andar nunca tranca por essa
+    // regra (isRoomLocked já cobre isso).
+    if (isRoomLocked(portal.targetMapId, labirintoProgress.completedRooms)) {
+      setActiveDialogue({
+        npcId: "labirinto",
+        npcDisplayName: "Labirinto",
+        lines: [npcLine("Essa passagem ainda está selada — conclua a sala anterior primeiro.")],
+      });
+      return;
     }
 
     setCurrentMapId(portal.targetMapId);
@@ -1487,6 +1509,7 @@ function GamePage() {
         equippedToolIdRef={equippedToolIdRef}
         craftQueueRef={craftQueueRef}
         isVerifiedAdventurerRef={isVerifiedAdventurerRef}
+        completedRoomsRef={completedRoomsRef}
         onRespawn={handleRespawn}
       />
       <ControlGame keysRef={keysRef} />

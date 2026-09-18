@@ -69,3 +69,21 @@ export function getRoomByMapId(mapId: string): LabirintoRoom | null {
 export function getFloorByRoomMapId(mapId: string): LabirintoFloor | null {
   return LABIRINTO_FLOORS.find((f) => f.rooms.some((r) => r.mapId === mapId)) ?? null;
 }
+
+// Uma sala está TRANCADA se ela não for a 1ª do andar E a sala ANTERIOR
+// (na ordem do array `rooms` — é essa ordem que define a sequência,
+// sala01 → sala02 → ... → sala05) ainda não tiver sido concluída. Só
+// vale pra mapId que É sala de labirinto — qualquer outro mapId (torre,
+// cidade, floresta...) nunca tranca por essa regra. Usado tanto pra
+// bloquear a passagem (GamePage → handlePortalEnter) quanto pro
+// cadeado visual (ScreenGame → renderLockedPortals.ts).
+export function isRoomLocked(mapId: string, completedRooms: string[]): boolean {
+  const floor = getFloorByRoomMapId(mapId);
+  if (!floor) return false;
+
+  const index = floor.rooms.findIndex((r) => r.mapId === mapId);
+  if (index <= 0) return false; // 1ª sala do andar nunca tranca
+
+  const previousRoom = floor.rooms[index - 1];
+  return !completedRooms.includes(previousRoom.mapId);
+}

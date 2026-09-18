@@ -34,6 +34,7 @@ import { renderChests } from "./render/renderChests";
 import { renderHarvestBar } from "./render/renderHarvestBar";
 import { renderCraftReadyBadges } from "./render/renderCraftReadyBadges";
 import { renderNpcs } from "./render/renderNpcs";
+import { renderLockedPortals } from "./render/renderLockedPortals";
 import { renderSingleEnemy } from "./render/renderEnemies";
 import { renderPickups } from "./render/renderPickups";
 import { renderPlayer } from "./render/renderPlayer";
@@ -65,6 +66,7 @@ type Props = {
   equippedToolIdRef: React.RefObject<string | null>;
   craftQueueRef: React.RefObject<CraftOrder[]>;
   isVerifiedAdventurerRef: React.RefObject<boolean>;
+  completedRoomsRef: React.RefObject<string[]>;
   onRespawn: () => void;
 };
 
@@ -88,6 +90,7 @@ function ScreenGame({
   equippedToolIdRef,
   craftQueueRef,
   isVerifiedAdventurerRef,
+  completedRoomsRef,
   onRespawn,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -225,6 +228,19 @@ function ScreenGame({
       // Bolinha com nº de pedidos de craft prontos (não coletados) acima
       // de cada NPC que tiver algum
       renderCraftReadyBadges(ctx, activeMap.npcs, craftQueueRef.current, totalPlayedMsRef.current, camX, camY);
+
+      // Cadeado sobre porta de sala do labirinto ainda trancada (ver
+      // isRoomLocked em data/maps/labirinto/index.ts) — mesmo princípio
+      // visual do cadeado de NPC acima, só que na posição do portal.
+      renderLockedPortals(
+        ctx,
+        activeMap.portals,
+        completedRoomsRef.current,
+        pos,
+        camX,
+        camY,
+        spritesRef.current,
+      );
 
       // 2/3 INIMIGOS + PLAYER + prédios com occludesEntities (Y-SORT) —
       // por padrão prédios desenham sempre atrás (renderBuildings acima
@@ -380,6 +396,7 @@ function ScreenGame({
     equippedToolIdRef,
     craftQueueRef,
     isVerifiedAdventurerRef,
+    completedRoomsRef,
     npcSpritesRef,
     itemIconsRef,
     frameIndexRef,
