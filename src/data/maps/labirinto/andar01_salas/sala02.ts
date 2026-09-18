@@ -14,42 +14,252 @@ export const LABIRINTO_A1_SALA02: MapDefinition = {
   startTy: 13, // só usado se esse mapa virar o inicial (não é o caso)
 
   tiles: [
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,1,1,1,1,1,1,5,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,7,6,7,6,7,6,7,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,7,6,7,6,7,6,7,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
   ],
 
   // Esqueletos vagando pela sala — mesmo bicho já usado na sala01, só
   // reaproveitando (combinado: só bioma/monstro se repete, o mapa em
   // si é único). Level um pouco mais alto que a sala01 (progressão).
   wanderSpawns: [
-    { race: "esqueleto", tier: "esqueleto", count: 3, levelRange: { min: 10, max: 16 } },
+    // { race: "esqueleto", tier: "esqueleto", count: 3, levelRange: { min: 10, max: 16 } },  
   ],
-  patrolSpawns: [],
-  buildings: [],
+  patrolSpawns: [
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [3, 3, 3, 3],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [3, 4, 3, 4],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [15, 3, 15, 3],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [15, 4, 15, 4],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    // fileira 3
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 6, 7, 6, 7],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 8, 7, 8, 7],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 10, 7, 10, 7],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 12, 7, 12, 7],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    // fileira 4
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 6, 9, 6, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 8, 9, 8, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 10, 9, 10, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 12, 9, 12, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    // fileira 5
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 6, 9, 6, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 8, 9, 8, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 10, 9, 10, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 12, 9, 12, 9],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    // fileira 6
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 6, 8, 6, 8],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 8, 8, 8, 8],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 10, 8, 10, 8],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      patrol: [ 12, 8, 12, 8],
+      levelRange: { min: 10, max: 20 },
+      behavior: "stationary"
+    },
+  ],
+  buildings: [
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 6,
+      tileY: 2,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 8,
+      tileY: 2,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 10,
+      tileY: 2,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 12,
+      tileY: 2,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 6,
+      tileY: 4,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 8,
+      tileY: 4,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 10,
+      tileY: 4,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+    {
+      spriteSrc: "/assets/buildings/espantalho.png",
+      tileX: 12,
+      tileY: 4,
+      tilesW: 1,
+      tilesH: 1,
+      occludesEntities: true,
+    },
+  ],
   npcs: [],
   resourceNodes: [
     {
       id: "restos_espalhados_a1s02",
-      tileX: 4,
-      tileY: 5,
+      tileX: 10,
+      tileY: 1,
       interactionRadius: 64,
       regrowGameMs: 24 * 60 * 60 * 1000, // 1 vez por dia de jogo — não importa muito, o objetivo já fica marcado no 1º pego
       primary: {
@@ -64,7 +274,7 @@ export const LABIRINTO_A1_SALA02: MapDefinition = {
   portals: [
     // Porta de volta bate com a entrada aberta na parede DIREITA do
     // corredor (torre.ty=10) — ver andar01.ts.
-    { tx: 7, ty: 19, targetMapId: "torre", targetTx: 41, targetTy: 10 },
+    { tx: 0, ty: 15, targetMapId: "torre", targetTx: 41, targetTy: 10 },
   ],
   chests: [],
 };
