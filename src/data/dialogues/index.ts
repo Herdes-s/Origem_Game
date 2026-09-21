@@ -1,14 +1,20 @@
 import type { DialogueScript } from "../../entities/dialogue/dialogueTypes";
 import { isReadyForRankUp, isVerifiedAdventurer, type PlayerIdentity } from "../../entities/player/playerIdentity";
-import { ARLY_FIRST_MEETING, ARLY_PRE_RANK_FOLLOWUP, ARLY_POS_RANK_F } from "./arly";
-import { BELY_FIRST_MEETING, BELY_PRE_RANK_FOLLOWUP, BELY_POS_RANK_F } from "./bely";
+import { ARLY_FIRST_MEETING, ARLY_PRE_RANK_FOLLOWUP, ARLY_POS_RANK_F, getArlyIdleDialogue } from "./arly";
+import { BELY_FIRST_MEETING, BELY_PRE_RANK_FOLLOWUP, BELY_POS_RANK_F, getBelyIdleDialogue } from "./bely";
 import {
   GUARDA_LABIRINTO_1_COM_FICHA,
   GUARDA_LABIRINTO_1_SEM_FICHA,
   GUARDA_LABIRINTO_2_COM_FICHA,
   GUARDA_LABIRINTO_2_SEM_FICHA,
 } from "./guardas";
-import { HYA_FIRST_MEETING, HYA_RANK_UP, HYA_SEGUNDA_MISSAO_PRINCIPAL, buildHyaMidProgress } from "./hya";
+import {
+  HYA_FIRST_MEETING,
+  HYA_RANK_UP,
+  HYA_SEGUNDA_MISSAO_PRINCIPAL,
+  buildHyaMidProgress,
+  getHyaIdleDialogue,
+} from "./hya";
 
 // Mapa id do NPC → roteiro do primeiro encontro.
 const FIRST_MEETING_SCRIPTS: Record<string, DialogueScript> = {
@@ -106,5 +112,18 @@ export function getDialogueScript(
     return POS_RANK_F_SCRIPTS[npcId] ?? null;
   }
 
+  return null;
+}
+
+// Bate-papo puramente ambiental (opção "Falar") — só existe pros papéis
+// bloqueados por rank (forja/poções/guilda). GamePage só oferece o
+// botão extra quando getDialogueScript acima já retornou null (ou
+// seja, nenhum roteiro obrigatório pendente); sem essa checagem, o
+// player era jogado direto pro painel funcional (SellPanel/CraftPanel)
+// assim que virava aventureiro verificado, sem chance de só conversar.
+export function getIdleDialogue(npcId: string, identity: PlayerIdentity): DialogueScript | null {
+  if (npcId === "ferreiro") return getArlyIdleDialogue();
+  if (npcId === "vendedora_pocoes") return getBelyIdleDialogue();
+  if (npcId === "recepcionista_guilda") return getHyaIdleDialogue(identity);
   return null;
 }

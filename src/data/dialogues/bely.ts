@@ -67,6 +67,21 @@ export const BELY_POS_RANK_F: DialogueScript = {
 };
 
 // ---------------------------------------------------------------------------
+// BATE-PAPO (Falar) — mesmo esquema de ARLY_IDLE_LINES (ver arly.ts):
+// toca quando o player escolhe "Falar" em vez de abrir o SellPanel da
+// loja de poções direto. Puramente ambiental, sem onCompleteEffect.
+// ---------------------------------------------------------------------------
+const BELY_IDLE_LINES: DialogueScript[] = [
+  { npcId: "vendedora_pocoes", npcDisplayName: "Bely", lines: [npcLine("Precisando de poção ou só de conversa hoje?")] },
+  { npcId: "vendedora_pocoes", npcDisplayName: "Bely", lines: [npcLine("As prateleiras seguem vazias, mas o estoque de fundo ainda aguenta.")] },
+  { npcId: "vendedora_pocoes", npcDisplayName: "Bely", lines: [npcLine("Cuidado lá fora. Essa escuridão não perdoa desatenção.")] },
+];
+
+export function getBelyIdleDialogue(): DialogueScript {
+  return BELY_IDLE_LINES[Math.floor(Math.random() * BELY_IDLE_LINES.length)];
+}
+
+// ---------------------------------------------------------------------------
 // PERGAMINHO DE RECEITA — BELY (vendedora de poções)
 // Mesmo conceito, só que pro lado da alquimia.
 // ---------------------------------------------------------------------------

@@ -103,7 +103,7 @@ import { TUTORIAL_STEPS } from "../../entities/tutorial/tutorialSteps";
 import IdentityPanel from "../../components/IdentityPanel";
 import { DEFAULT_IDENTITY, isVerifiedAdventurer, MAIN_QUEST_2_TARGET_ANDAR, QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
 import DialoguePanel from "../../components/DialoguePanel";
-import { getDialogueScript } from "../../data/dialogues";
+import { getDialogueScript, getIdleDialogue } from "../../data/dialogues";
 import { getFloorByCorridorMapId, getFloorByRoomMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete, isRoomLocked, LABIRINTO_FLOORS } from "../../data/maps/labirinto";
 import {
   DEFAULT_LABIRINTO_PROGRESS,
@@ -1385,6 +1385,13 @@ function GamePage() {
     ? getDialogueScript(nearbyNpc.id, seenNearbyNpc, identity, seenPosRankF)
     : null;
 
+  // Bate-papo puramente ambiental (ver data/dialogues/index.ts →
+  // getIdleDialogue) — só existe pros papéis bloqueados por rank
+  // (forja/poções/guilda). É recalculado a cada render (sorteia entre
+  // algumas falas fixas), mas só é DE FATO usado quando o player clica
+  // no botão "Falar" abaixo — não precisa ser estável entre renders.
+  const nearbyNpcIdleDialogue = nearbyNpc ? getIdleDialogue(nearbyNpc.id, identity) : null;
+
   // A missão ativa só pode ser ENTREGUE falando com quem a emitiu
   // (activeQuest.issuerNpcId) — nunca no mural, nunca pelo próprio
   // QuestDetailPanel. Isso decide se o NPC ao lado do player agora é
@@ -1393,6 +1400,21 @@ function GamePage() {
     nearbyNpc && activeQuest && activeQuest.issuerNpcId === nearbyNpc.id && activeQuest.progress >= activeQuest.targetCount
       ? activeQuest
       : null;
+
+  // Só oferece o botão extra de "Falar" quando NENHUM diálogo
+  // obrigatório está pendente (rank up, acompanhamento, missão
+  // principal 2 etc. já cobrem a interação sozinhos — ver
+  // pendingDialogueScript acima) e não tem missão pronta pra entregar
+  // com esse NPC (entrega continua tendo prioridade, como sempre teve).
+  // Sem essa opção, o player era jogado direto pro painel funcional
+  // assim que virava aventureiro verificado, sem chance de só
+  // conversar.
+  const canChatCasually =
+    nearbyNpcIdleDialogue !== null && !pendingDialogueScript && !(readyQuestForNearbyNpc && seenNearbyNpc);
+
+  const handleTalkCasually = () => {
+    if (nearbyNpcIdleDialogue) setActiveDialogue(nearbyNpcIdleDialogue);
+  };
 
   const handleInteractionButtonClick = () => {
     if (!nearbyNpc) return;
@@ -1552,13 +1574,20 @@ function GamePage() {
         // cima), então nenhuma das duas ações fica escondida/perdida.
         const npcButton =
           nearbyNpc !== null && craftShop === null && activeDialogue === null ? (
-            <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
-              {readyQuestForNearbyNpc && seenNearbyNpc
-                ? "Entregar missão"
-                : pendingDialogueScript
-                  ? "Falar"
-                  : ROLE_ACTION_LABEL[nearbyNpc.role]}
-            </button>
+            <>
+              {canChatCasually && (
+                <button className={styles.craft_reopen_button} onClick={handleTalkCasually} type="button">
+                  Falar
+                </button>
+              )}
+              <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
+                {readyQuestForNearbyNpc && seenNearbyNpc
+                  ? "Entregar missão"
+                  : pendingDialogueScript
+                    ? "Falar"
+                    : ROLE_ACTION_LABEL[nearbyNpc.role]}
+              </button>
+            </>
           ) : null;
 
         const collectButton = isHarvesting

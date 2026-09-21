@@ -65,6 +65,23 @@ export const ARLY_POS_RANK_F: DialogueScript = {
 };
 
 // ---------------------------------------------------------------------------
+// BATE-PAPO (Falar) — separado da ação normal da forja
+// Toca quando o player escolhe "Falar" em vez de abrir o CraftPanel
+// direto (ver GamePage → canChatCasually). Puramente ambiental: não tem
+// onCompleteEffect e não avança nada. Uma linha é sorteada por vez entre
+// as opções abaixo, pra não repetir sempre a mesma.
+// ---------------------------------------------------------------------------
+const ARLY_IDLE_LINES: DialogueScript[] = [
+  { npcId: "ferreiro", npcDisplayName: "Arly", lines: [npcLine("Ainda de pé, hein? Bom sinal.")] },
+  { npcId: "ferreiro", npcDisplayName: "Arly", lines: [npcLine("Se achar minério bom por aí, me avisa.")] },
+  { npcId: "ferreiro", npcDisplayName: "Arly", lines: [npcLine("Essa forja já viu dias melhores. Mas ainda dá pro gasto.")] },
+];
+
+export function getArlyIdleDialogue(): DialogueScript {
+  return ARLY_IDLE_LINES[Math.floor(Math.random() * ARLY_IDLE_LINES.length)];
+}
+
+// ---------------------------------------------------------------------------
 // PERGAMINHO DE RECEITA — ARLY (ferreiro)
 // Toca quando o player entrega/mostra um pergaminho de receita de forja
 // encontrado na Torre pela primeira vez. Gere um DialogueScript por item.

@@ -129,6 +129,31 @@ export const HYA_SEGUNDA_MISSAO_PRINCIPAL: DialogueScript = {
 };
 
 // ---------------------------------------------------------------------------
+// BATE-PAPO (Falar) — mesmo esquema de getArlyIdleDialogue (ver
+// arly.ts): toca quando o player escolhe "Falar" em vez de abrir o
+// SellPanel da guilda direto. Puramente ambiental, sem
+// onCompleteEffect — mesmo a fala sobre o andar pronto pra relatório é
+// só lembrete, não substitui o roteiro de entrega (que ainda não
+// existe, ver data/dialogues/index.ts).
+// ---------------------------------------------------------------------------
+export function getHyaIdleDialogue(identity: PlayerIdentity): DialogueScript {
+  if (identity.mainQuest2Status === "ready_to_report") {
+    return {
+      npcId: "recepcionista_guilda",
+      npcDisplayName: "Hya",
+      lines: [npcLine("Não esquece do relatório do primeiro andar, hein?")],
+    };
+  }
+
+  const lines: DialogueScript[] = [
+    { npcId: "recepcionista_guilda", npcDisplayName: "Hya", lines: [npcLine("Precisando vender algo, ou só passou pra dar oi?")] },
+    { npcId: "recepcionista_guilda", npcDisplayName: "Hya", lines: [npcLine("A Capital anda devagar com o apoio. Mas seguimos.")] },
+    { npcId: "recepcionista_guilda", npcDisplayName: "Hya", lines: [npcLine("Cuidado lá dentro da Torre. Já vi gente boa não voltar.")] },
+  ];
+  return lines[Math.floor(Math.random() * lines.length)];
+}
+
+// ---------------------------------------------------------------------------
 // REGISTRO DE MONSTRO — HYA (recepcionista da guilda)
 // Toca na primeira vez que o player tenta vender/entregar material de uma
 // espécie de monstro ainda não registrada. Depois de registrada, a guilda
