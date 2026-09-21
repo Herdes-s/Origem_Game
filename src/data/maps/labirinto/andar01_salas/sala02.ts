@@ -29,7 +29,7 @@ export const LABIRINTO_A1_SALA02: MapDefinition = {
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
@@ -274,7 +274,7 @@ export const LABIRINTO_A1_SALA02: MapDefinition = {
   portals: [
     // Porta de volta bate com a entrada aberta na parede DIREITA do
     // corredor (torre.ty=10) — ver andar01.ts.
-    { tx: 0, ty: 15, targetMapId: "torre", targetTx: 41, targetTy: 10 },
+    { tx: 18, ty: 15, targetMapId: "torre", targetTx: 3, targetTy: 32 },
   ],
   chests: [],
 };

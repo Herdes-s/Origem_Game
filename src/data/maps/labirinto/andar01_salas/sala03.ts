@@ -229,7 +229,7 @@ export const LABIRINTO_A1_SALA03: MapDefinition = {
   portals: [
     // Porta de volta bate com a entrada aberta na parede ESQUERDA do
     // corredor (torre.ty=15) — ver andar01.ts.
-    { tx: 17, ty: 14, targetMapId: "torre", targetTx: 3, targetTy: 15 },
+    { tx: 17, ty: 14, targetMapId: "torre", targetTx: 3, targetTy: 26 },
   ],
   chests: [],
 };

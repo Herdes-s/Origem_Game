@@ -138,6 +138,6 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
       },
     },
   ],
-  portals: [{ tx: 21, ty: 19, targetMapId: "torre", targetTx: 3, targetTy: 40 }],
+  portals: [{ tx: 21, ty: 19, targetMapId: "torre", targetTx: 3, targetTy: 38 }],
   chests: [],
 };

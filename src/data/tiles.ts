@@ -19,6 +19,7 @@ export const TILE = {
   BLOCK_RUINA: 11,
   BLOCK_RUINA_2: 12,
   VAO: 13,
+  RED: 14,
 } as const;
 
 export type TileDefinition = {
@@ -132,6 +133,13 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#000",
     textureSrc: "/assets/tiles/vao.png",
     solid: true,
+  },
+  [TILE.RED]: {
+    id: TILE.RED,
+    name: "Vão",
+    color: "#ff0000",
+    textureSrc: "/assets/tiles/red.png",
+    solid: false,
   },
 };
 

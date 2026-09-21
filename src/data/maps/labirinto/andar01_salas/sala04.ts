@@ -5,8 +5,8 @@ import type { MapDefinition } from "../../types";
 export const LABIRINTO_A1_SALA04: MapDefinition = {
   id: "labirinto_a1_sala04",
   name: "Galeria dos Ossos",
-  startTx: 8,
-  startTy: 11, // só usado se esse mapa virar o inicial (não é o caso)
+  startTx: 16,
+  startTy: 10, // só usado se esse mapa virar o inicial (não é o caso)
 
   tiles: [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
@@ -19,7 +19,7 @@ export const LABIRINTO_A1_SALA04: MapDefinition = {
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [5,6,6,6,6,6,6,6,7,7,6,6,6,6,6,6,6,1],
+    [1,6,6,6,6,6,6,6,7,7,6,6,6,6,6,6,6,5],
     [1,6,6,6,6,6,6,6,7,7,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
     [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
@@ -192,7 +192,7 @@ export const LABIRINTO_A1_SALA04: MapDefinition = {
   portals: [
     // Porta de volta bate com a entrada aberta na parede DIREITA do
     // corredor (torre.ty=25) — ver andar01.ts.
-    { tx: 0, ty: 10, targetMapId: "torre", targetTx: 41, targetTy: 25 },
+    { tx: 17, ty: 10, targetMapId: "torre", targetTx: 3, targetTy: 20 },
   ],
   chests: [],
 };
