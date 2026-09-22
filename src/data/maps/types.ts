@@ -1,4 +1,4 @@
-import type { TileMap } from "../../types/game";
+import type { TileMap, Direction } from "../../types/game";
 import type { LevelRange } from "../../entities/enemies/enemyLeveling";
 import type { NpcConfig } from "../../entities/npc/npcTypes";
 import type { ResourceNodeConfig } from "../../entities/items/world/resourceNode";
@@ -40,14 +40,37 @@ export type PatrolSpawnConfig = {
   behavior?: "wander" | "patrol" | "stationary";
 };
 
+// Direções da sprite (aberta OU fechada) do portal — bate com a parede
+// em que ele está encostado (ex: sala1 no andar 1 fica na parede
+// ESQUERDA do corredor, então usa facing "left"). Reaproveita o mesmo
+// `Direction` já usado pro player (types/game.ts), não precisa de um
+// enum novo só pra isso.
+export type PortalVisual = {
+  kind: "mob" | "chefe"; // mob = verde, chefe = vermelho (fechado é preto pros dois)
+  facing: Direction;
+  // Retângulo da sprite, no MESMO espírito de BuildingConfig abaixo —
+  // desacoplado do tile de teleporte (tx/ty já existente): a colisão/
+  // gatilho continua sendo só o tile do portal, isso aqui é 100% visual,
+  // então dá pra centralizar um portal 3x3 (chefe) ou 2x2 em cima do
+  // tile de verdade ajustando tileX/tileY manualmente.
+  tileX: number;
+  tileY: number;
+  size: number; // quadrado size×size, em tiles
+};
+
 // Um portal é um tile (TILE.PORTAL) que teleporta o player pra outro
-// mapa quando ele pisa nele.
+// mapa quando ele pisa nele. `visual` é OPCIONAL — sem ele, o portal
+// continua 100% invisível como sempre foi (ex: portas de prédio da
+// cidade, que já são cobertas pela sprite do próprio prédio). Só
+// preenche pros portais de sala do labirinto, que precisam da imagem
+// de portal aberto/fechado por cima.
 export type Portal = {
   tx: number;
   ty: number;
   targetMapId: string;
   targetTx: number;
   targetTy: number;
+  visual?: PortalVisual;
 };
 
 // Um prédio é uma IMAGEM desenhada por cima do grid de tiles — a

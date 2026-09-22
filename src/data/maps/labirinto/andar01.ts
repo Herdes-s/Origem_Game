@@ -84,7 +84,108 @@ export const TORRE: MapDefinition = {
     // sala 5
     { tx: 2, ty: 14, targetMapId: "labirinto_a1_sala05", targetTx: 11, targetTy: 18 },
     // sala 6 nan
-    { tx: 42, ty: 25, targetMapId: "labirinto_a1_sala04", targetTx: 1, targetTy: 10 },
+    // { tx: 42, ty: 25, targetMapId: "labirinto_a1_sala04", targetTx: 1, targetTy: 10 },
+
+     // sala 1 — parede esquerda do corredor
+    {
+      tx: 2,
+      ty: 40,
+      targetMapId: "labirinto_a1_sala01",
+      targetTx: 20,
+      targetTy: 19,
+      visual: { kind: "mob", facing: "left", tileX: 2, tileY: 38, size: 1 },
+    },
+    // sala 2 — parede esquerda
+    {
+      tx: 42,
+      ty: 10,
+      targetMapId: "labirinto_a1_sala02",
+      targetTx: 1,
+      targetTy: 15,
+      visual: { kind: "mob", facing: "left", tileX: 2, tileY: 32, size: 1 },
+    },
+    // sala 3 — parede esquerda
+    {
+      tx: 2,
+      ty: 15,
+      targetMapId: "labirinto_a1_sala03",
+      targetTx: 16,
+      targetTy: 14,
+      visual: { kind: "mob", facing: "left", tileX: 2, tileY: 26, size: 1 },
+    },
+    // sala 4 — parede esquerda
+    {
+      tx: 42,
+      ty: 25,
+      targetMapId: "labirinto_a1_sala04",
+      targetTx: 1,
+      targetTy: 10,
+      visual: { kind: "mob", facing: "left", tileX: 2, tileY: 20, size: 1 },
+    },
+    // sala 5 — parede esquerda
+    {
+      tx: 2,
+      ty: 30,
+      targetMapId: "labirinto_a1_sala05",
+      targetTx: 11,
+      targetTy: 13,
+      visual: { kind: "mob", facing: "left", tileX: 2, tileY: 14, size: 1 },
+    },
+     // sala 6 — parede direita do corredor
+    {
+      tx: 2,
+      ty: 40,
+      targetMapId: "labirinto_a1_sala01",
+      targetTx: 20,
+      targetTy: 19,
+      visual: { kind: "mob", facing: "right", tileX: 42, tileY: 38, size: 1 },
+    },
+    // sala 7 — parede direita
+    {
+      tx: 42,
+      ty: 10,
+      targetMapId: "labirinto_a1_sala02",
+      targetTx: 1,
+      targetTy: 15,
+      visual: { kind: "mob", facing: "right", tileX: 42, tileY: 32, size: 1 },
+    },
+    // sala 8 — parede direita
+    {
+      tx: 2,
+      ty: 15,
+      targetMapId: "labirinto_a1_sala03",
+      targetTx: 16,
+      targetTy: 14,
+      visual: { kind: "mob", facing: "right", tileX: 42, tileY: 26, size: 1 },
+    },
+    // sala 9 — parede direita
+    {
+      tx: 42,
+      ty: 25,
+      targetMapId: "labirinto_a1_sala04",
+      targetTx: 1,
+      targetTy: 10,
+      visual: { kind: "mob", facing: "right", tileX: 42, tileY: 20, size: 1 },
+    },
+    // sala 10 — parede direita
+    {
+      tx: 2,
+      ty: 30,
+      targetMapId: "labirinto_a1_sala05",
+      targetTx: 11,
+      targetTy: 13,
+      visual: { kind: "mob", facing: "right", tileX: 42, tileY: 14, size: 1 },
+    },
+    // sala 11 — parede TOP
+    {
+      tx: 42,
+      ty: 25,
+      targetMapId: "labirinto_a1_sala04",
+      targetTx: 1,
+      targetTy: 10,
+      visual: { kind: "chefe", facing: "up", tileX: 20, tileY: 0, size: 3 },
+    },
+
   ],
   chests: [],
 };

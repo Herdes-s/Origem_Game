@@ -19,7 +19,9 @@ const PORTAL_LOCK_REVEAL_RADIUS = 90;
 // só que centralizado no TILE do portal em vez de num NPC. Portais que
 // não são sala de labirinto (torre→floresta, escada pro próximo andar
 // — essa já tem seu próprio aviso em texto) nunca aparecem aqui, porque
-// isRoomLocked só considera mapId de sala.
+// isRoomLocked só considera mapId de sala. Portais com `visual` (ver
+// renderPortalSprites.ts) também pulam esse badge — a sprite fechada
+// preta já avisa sozinha, o cadeado em cima seria redundante.
 export function renderLockedPortals(
   ctx: CanvasRenderingContext2D,
   portals: Portal[],
@@ -30,6 +32,7 @@ export function renderLockedPortals(
   gameSprites: Map<string, HTMLImageElement>,
 ) {
   for (const portal of portals) {
+    if (portal.visual) continue;
     if (!isRoomLocked(portal.targetMapId, completedRooms)) continue;
 
     const worldX = portal.tx * TILE_SIZE + TILE_SIZE / 2;

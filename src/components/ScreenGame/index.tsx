@@ -35,6 +35,7 @@ import { renderHarvestBar } from "./render/renderHarvestBar";
 import { renderCraftReadyBadges } from "./render/renderCraftReadyBadges";
 import { renderNpcs } from "./render/renderNpcs";
 import { renderLockedPortals } from "./render/renderLockedPortals";
+import { renderPortalSprites } from "./render/renderPortalSprites";
 import { renderSingleEnemy } from "./render/renderEnemies";
 import { renderPickups } from "./render/renderPickups";
 import { renderPlayer } from "./render/renderPlayer";
@@ -185,6 +186,20 @@ function ScreenGame({
       // 1.2 PRÉDIOS — sprite único desenhado por cima do mosaico de tile
       // (a colisão real já vem do grid, isso é só visual)
       renderBuildings(ctx, activeMap.buildings, camX, camY, SCREEN_W, SCREEN_H, buildingSpritesRef.current);
+
+      // 1.25 SPRITE DO PORTAL (aberto/fechado, ver data/maps/types.ts →
+      // PortalVisual) — mesmo princípio de renderBuildings acima: só
+      // visual, a colisão/gatilho de teleporte continua no tile mesmo.
+      renderPortalSprites(
+        ctx,
+        activeMap.portals,
+        completedRoomsRef.current,
+        camX,
+        camY,
+        SCREEN_W,
+        SCREEN_H,
+        spritesRef.current,
+      );
 
       // 1.3 NÓS DE RECURSO (pedra, macieira...) — lista global (sobrevive
       // a trocar de mapa), filtra pelo mapId aqui dentro

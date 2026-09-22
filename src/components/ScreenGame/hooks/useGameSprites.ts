@@ -22,6 +22,25 @@ const PLAYER_HARVEST_BY_TOOL_SOURCES = Object.fromEntries(
   Object.entries(PLAYER_HARVEST_SPRITE_BY_TOOL).map(([tool, meta]) => [`player_harvest_${tool}`, meta.src]),
 );
 
+const PORTAL_FACING_TO_SUFFIX: Record<string, string> = {
+  up: "cima",
+  down: "baixo",
+  left: "esquerda",
+  right: "direita",
+};
+
+// 12 sprites de portal (ver data/maps/types.ts → PortalVisual): 4
+// direções × (aberto verde / aberto vermelho / fechado preto). O
+// fechado é UM SÓ conjunto de 4, compartilhado entre mob e chefe — o
+// que muda entre eles é só a cor do aberto.
+const PORTAL_SPRITE_SOURCES: Record<string, string> = Object.fromEntries(
+  Object.entries(PORTAL_FACING_TO_SUFFIX).flatMap(([facing, suffix]) => [
+    [`portal_aberto_verde_${facing}`, `/assets/world/portais/portal_aberto_verde_${suffix}.png`],
+    [`portal_aberto_vermelho_${facing}`, `/assets/world/portais/portal_aberto_vermelho_${suffix}.png`],
+    [`portal_fechado_preto_${facing}`, `/assets/world/portais/portal_fechado_preto_${suffix}.png`],
+  ]),
+);
+
 const SPRITE_SOURCES: Record<string, string> = {
   player_walk: PLAYER_WALK_SPRITE.src,
   player_idle: PLAYER_IDLE_SPRITE.src,
@@ -29,6 +48,7 @@ const SPRITE_SOURCES: Record<string, string> = {
   player_swim: PLAYER_SWIM_SPRITE.src,
   ...PLAYER_ATTACK_BY_TOOL_SOURCES,
   ...PLAYER_HARVEST_BY_TOOL_SOURCES,
+  ...PORTAL_SPRITE_SOURCES,
 
   slime_weak_walk: SLIME_WEAK_WALK_SPRITE.src,
   slime_weak_idle: SLIME_WEAK_IDLE_SPRITE.src,
