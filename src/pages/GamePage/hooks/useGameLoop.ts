@@ -355,7 +355,10 @@ export function useGameLoop({
           const playerTx = Math.floor(posRef.current.x / TILE_SIZE);
           const playerTy = Math.floor(posRef.current.y / TILE_SIZE);
           const portal = getCurrentMap().portals.find(
-            (p) => p.tx === playerTx && p.ty === playerTy,
+            // disabled = portal decorativo sem destino real (ver
+            // data/maps/types.ts) — nunca deve teleportar, mesmo que o
+            // player pise exatamente no tile dele.
+            (p) => p.tx === playerTx && p.ty === playerTy && !p.disabled,
           );
 
           if (portal) {

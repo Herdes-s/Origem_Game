@@ -702,6 +702,9 @@ function GamePage() {
           const alreadyDone = floor1 ? isFloorComplete(floor1, labirintoProgress.completedRooms) : false;
           setIdentity((prev) => ({ ...prev, mainQuest2Status: alreadyDone ? "ready_to_report" : "active" }));
         }
+        if (current.onCompleteEffect === "complete_missao_principal_2") {
+          setIdentity((prev) => ({ ...prev, mainQuest2Status: "completed" }));
+        }
       }
       return null;
     });
@@ -1390,7 +1393,7 @@ function GamePage() {
   // (forja/poções/guilda). É recalculado a cada render (sorteia entre
   // algumas falas fixas), mas só é DE FATO usado quando o player clica
   // no botão "Falar" abaixo — não precisa ser estável entre renders.
-  const nearbyNpcIdleDialogue = nearbyNpc ? getIdleDialogue(nearbyNpc.id, identity) : null;
+  const nearbyNpcIdleDialogue = nearbyNpc ? getIdleDialogue(nearbyNpc.id) : null;
 
   // A missão ativa só pode ser ENTREGUE falando com quem a emitiu
   // (activeQuest.issuerNpcId) — nunca no mural, nunca pelo próprio

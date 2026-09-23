@@ -31,8 +31,11 @@ export type DialogueScript = {
   // GamePage → handleDialogueFinish). "grant_rank_f" é a cena de virar
   // aventureiro verificado da Hya; "mark_pos_rank_f_seen" marca que o
   // NPC (Arly/Bely) já mostrou a fala de "depois do rank F" uma vez, pra
-  // não repetir nas próximas visitas (aí abre a loja direto).
-  onCompleteEffect?: "grant_rank_f" | "mark_pos_rank_f_seen" | "start_missao_principal_2";
+  // não repetir nas próximas visitas (aí abre a loja direto);
+  // "start_missao_principal_2"/"complete_missao_principal_2" avançam
+  // PlayerIdentity.mainQuest2Status (not_started → active → completed,
+  // ver hya.ts).
+  onCompleteEffect?: "grant_rank_f" | "mark_pos_rank_f_seen" | "start_missao_principal_2" | "complete_missao_principal_2";
 };
 
 // Atalho pra montar uma DialogueLine sem repetir `kind: "line"` toda

@@ -129,22 +129,42 @@ export const HYA_SEGUNDA_MISSAO_PRINCIPAL: DialogueScript = {
 };
 
 // ---------------------------------------------------------------------------
+// RELATÓRIO DO 1º ANDAR — ENTREGA DA MISSÃO PRINCIPAL 2
+// Toca na primeira visita à Hya depois que o andar 1 já está 100% limpo
+// (mainQuest2Status === "ready_to_report", ver GamePage → efeito de
+// conclusão de sala). Ao terminar, fecha a missão (→ "completed") — ver
+// data/dialogues/index.ts, que passa a tocar isso em vez de cair em
+// null (painel abrindo direto).
+// ---------------------------------------------------------------------------
+export const HYA_MISSAO_PRINCIPAL_2_RELATORIO: DialogueScript = {
+  npcId: "recepcionista_guilda",
+  npcDisplayName: "Hya",
+  onCompleteEffect: "complete_missao_principal_2",
+  lines: [
+    playerLine("Voltei. O primeiro andar está limpo — todas as salas."),
+    npcLine("Já vi pelo seu jeito que não foi fácil. Senta, me conta com calma."),
+    playerLine("Os esqueletos guardavam pedaços de algo... um reino, eu acho. Era como você tinha dito."),
+    npcLine("E a sala principal? Chegou a abrir?"),
+    playerLine("Abriu. Tem uma passagem lá dentro, mas não desci."),
+    npcLine("Fez bem. Isso já é mais do que eu esperava pro primeiro relatório."),
+    npcLine("*ela anota tudo numa ficha e guarda numa gaveta*"),
+    npcLine("Vou mandar isso pra Capital ainda essa semana. Com prova concreta de que o andar 1 está contido, talvez o apoio volte a vir com mais regularidade."),
+    playerLine("Espero que ajude de verdade."),
+    npcLine("Ajuda, sim. Cada relatório desses é um motivo a menos pra acharem que já perdemos essa cidade."),
+    npcLine("Descansa um pouco. Quando tiver algo novo pra você, eu chamo."),
+  ],
+};
+
+// ---------------------------------------------------------------------------
 // BATE-PAPO (Falar) — mesmo esquema de getArlyIdleDialogue (ver
 // arly.ts): toca quando o player escolhe "Falar" em vez de abrir o
 // SellPanel da guilda direto. Puramente ambiental, sem
-// onCompleteEffect — mesmo a fala sobre o andar pronto pra relatório é
-// só lembrete, não substitui o roteiro de entrega (que ainda não
-// existe, ver data/dialogues/index.ts).
+// onCompleteEffect. Nunca é chamado quando mainQuest2Status ===
+// "ready_to_report" — nesse estado pendingDialogueScript já é
+// HYA_MISSAO_PRINCIPAL_2_RELATORIO, então o botão "Falar" único já
+// cobre a entrega (ver GamePage → canChatCasually).
 // ---------------------------------------------------------------------------
-export function getHyaIdleDialogue(identity: PlayerIdentity): DialogueScript {
-  if (identity.mainQuest2Status === "ready_to_report") {
-    return {
-      npcId: "recepcionista_guilda",
-      npcDisplayName: "Hya",
-      lines: [npcLine("Não esquece do relatório do primeiro andar, hein?")],
-    };
-  }
-
+export function getHyaIdleDialogue(): DialogueScript {
   const lines: DialogueScript[] = [
     { npcId: "recepcionista_guilda", npcDisplayName: "Hya", lines: [npcLine("Precisando vender algo, ou só passou pra dar oi?")] },
     { npcId: "recepcionista_guilda", npcDisplayName: "Hya", lines: [npcLine("A Capital anda devagar com o apoio. Mas seguimos.")] },

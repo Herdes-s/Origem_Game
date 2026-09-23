@@ -12,6 +12,7 @@ import {
   HYA_FIRST_MEETING,
   HYA_RANK_UP,
   HYA_SEGUNDA_MISSAO_PRINCIPAL,
+  HYA_MISSAO_PRINCIPAL_2_RELATORIO,
   buildHyaMidProgress,
   getHyaIdleDialogue,
 } from "./hya";
@@ -95,12 +96,10 @@ export function getDialogueScript(
     // mainQuest2Status de "not_started" pra "active").
     if (identity.mainQuest2Status === "not_started") return HYA_SEGUNDA_MISSAO_PRINCIPAL;
     // "ready_to_report" = andar 1 já está 100% limpo (ver GamePage →
-    // efeito de conclusão de sala), mas AINDA NÃO EXISTE o roteiro de
-    // entrega/relatório que a Hya promete na fala. Enquanto não
-    // existir, cai pra null (painel funcional abre direto, igual
-    // sempre foi) — a missão fica "presa" nesse estágio até o roteiro
-    // ser escrito e um terceiro `if` entrar aqui pra tocá-lo (e mudar
-    // mainQuest2Status pra "completed" via um onCompleteEffect novo).
+    // efeito de conclusão de sala) — toca o roteiro de entrega, que ao
+    // terminar muda mainQuest2Status pra "completed" (onCompleteEffect:
+    // "complete_missao_principal_2", ver hya.ts).
+    if (identity.mainQuest2Status === "ready_to_report") return HYA_MISSAO_PRINCIPAL_2_RELATORIO;
     return null;
   }
 
@@ -121,9 +120,9 @@ export function getDialogueScript(
 // seja, nenhum roteiro obrigatório pendente); sem essa checagem, o
 // player era jogado direto pro painel funcional (SellPanel/CraftPanel)
 // assim que virava aventureiro verificado, sem chance de só conversar.
-export function getIdleDialogue(npcId: string, identity: PlayerIdentity): DialogueScript | null {
+export function getIdleDialogue(npcId: string): DialogueScript | null {
   if (npcId === "ferreiro") return getArlyIdleDialogue();
   if (npcId === "vendedora_pocoes") return getBelyIdleDialogue();
-  if (npcId === "recepcionista_guilda") return getHyaIdleDialogue(identity);
+  if (npcId === "recepcionista_guilda") return getHyaIdleDialogue();
   return null;
 }

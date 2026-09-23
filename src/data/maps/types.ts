@@ -64,6 +64,18 @@ export type PortalVisual = {
 // cidade, que já são cobertas pela sprite do próprio prédio). Só
 // preenche pros portais de sala do labirinto, que precisam da imagem
 // de portal aberto/fechado por cima.
+//
+// `disabled` é pra portal 100% decorativo: aparece sempre com a sprite
+// FECHADA (ignora isRoomLocked de propósito) e nunca teleporta, mesmo
+// se o player pisar no tile — usado pros portais que já têm sprite mas
+// ainda não têm destino de verdade (ex: o de chefe, e as variações de
+// parede extras adicionadas só pra testar posicionamento). tx/ty/target*
+// continuam OBRIGATÓRIOS no tipo (evita mexer nos ~30 portais que já
+// existem no jogo só pra tornar 3 campos opcionais); a convenção pra um
+// portal `disabled` é apontar pra si mesmo (mesmo mapa, mesmo tx/ty) —
+// só por segurança, caso o `disabled` seja removido um dia sem querer:
+// o pior que acontece é teleportar pro mesmo lugar, não pra um mapId
+// inválido.
 export type Portal = {
   tx: number;
   ty: number;
@@ -71,6 +83,7 @@ export type Portal = {
   targetTx: number;
   targetTy: number;
   visual?: PortalVisual;
+  disabled?: boolean;
 };
 
 // Um prédio é uma IMAGEM desenhada por cima do grid de tiles — a

@@ -14,6 +14,12 @@ import { TILE_SIZE } from "../../../data/map";
 // mob / vermelha chefe). Por isso renderLockedPortals.ts (o cadeado
 // badge) pula todo portal que já tenha `visual`: a sprite fechada já
 // avisa sozinha, o cadeado em cima ficaria redundante.
+//
+// `disabled` pula isRoomLocked de propósito e força a fechada sempre —
+// é o caso do portal de chefe (ainda sem sala) e de qualquer portal
+// decorativo sem destino real: `isRoomLocked` só sabe responder sobre
+// mapId de sala de verdade, então nunca deve decidir a sprite de um
+// portal que não leva a lugar nenhum.
 export function renderPortalSprites(
   ctx: CanvasRenderingContext2D,
   portals: Portal[],
@@ -28,7 +34,8 @@ export function renderPortalSprites(
     if (!portal.visual) continue;
     const { kind, facing, tileX, tileY, size } = portal.visual;
 
-    const spriteKey = isRoomLocked(portal.targetMapId, completedRooms)
+    const isLocked = portal.disabled || isRoomLocked(portal.targetMapId, completedRooms);
+    const spriteKey = isLocked
       ? `portal_fechado_preto_${facing}`
       : `portal_aberto_${kind === "chefe" ? "vermelho" : "verde"}_${facing}`;
 
