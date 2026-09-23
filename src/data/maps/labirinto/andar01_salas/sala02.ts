@@ -10,8 +10,8 @@ import type { MapDefinition } from "../../types";
 export const LABIRINTO_A1_SALA02: MapDefinition = {
   id: "labirinto_a1_sala02",
   name: "Salão das Correntes",
-  startTx: 7,
-  startTy: 13, // só usado se esse mapa virar o inicial (não é o caso)
+  startTx: 18,
+  startTy: 15, // só usado se esse mapa virar o inicial (não é o caso)
 
   tiles: [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],

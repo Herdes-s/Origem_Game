@@ -8,7 +8,7 @@ export const LABIRINTO_A1_SALA05: MapDefinition = {
   id: "labirinto_a1_sala05",
   name: "Câmara Final da Ossada",
   startTx: 11,
-  startTy: 13, // só usado se esse mapa virar o inicial (não é o caso)
+  startTy: 18, // só usado se esse mapa virar o inicial (não é o caso)
 
   tiles: [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
@@ -34,7 +34,7 @@ export const LABIRINTO_A1_SALA05: MapDefinition = {
   ],
 
   wanderSpawns: [
-    // { race: "esqueleto", tier: "esqueleto", count: 4, levelRange: { min: 16, max: 22 } },
+    { race: "esqueleto", tier: "esqueleto", count: 4, levelRange: { min: 20, max: 25 } },
   ],
   patrolSpawns: [],
   buildings: [
