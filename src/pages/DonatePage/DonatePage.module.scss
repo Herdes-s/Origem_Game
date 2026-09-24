@@ -1,5 +1,5 @@
 .donate_page {
-  background: radial-gradient(circle, #0e4392, #061433);
+  background: radial-gradient(circle, var(--bg-primary), var(--bg-secondary));
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -17,8 +17,8 @@
     align-items: center;
     gap: 0.5rem;
     background: transparent;
-    border: 2px solid #00d9ff;
-    color: #00d9ff;
+    border: 2px solid var(--color-secondary);
+    color: var(--color-secondary);
     font-family: "Rajdhani", sans-serif;
     font-size: 1rem;
     padding: 0.4rem 1rem;
@@ -26,7 +26,7 @@
     transition: transform 0.2s ease, background 0.2s ease;
 
     &:hover {
-      background: rgba(0, 217, 255, 0.15);
+      background: rgba(201, 209, 217, 0.15);
       transform: translateY(-2px);
     }
   }
@@ -38,8 +38,8 @@
 
     background: radial-gradient(
       circle,
-      #bf00ff,
-      #00d9ff
+      var(--color-primary),
+      var(--color-secondary)
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -65,9 +65,9 @@
   .preset_btn {
     font-family: "Rajdhani", sans-serif;
     font-size: 1.1rem;
-    color: #00d9ff;
-    background: rgba(0, 217, 255, 0.1);
-    border: 2px solid #00d9ff;
+    color: var(--color-secondary);
+    background: rgba(201, 209, 217, 0.1);
+    border: 2px solid var(--color-secondary);
     padding: 0.4rem 1.2rem;
     cursor: pointer;
     transition: transform 0.2s ease, background 0.2s ease;
@@ -79,8 +79,8 @@
     &.active {
       background: linear-gradient(
         to right,
-        rgba(0, 217, 255, 0.3),
-        rgba(191, 0, 255, 0.3)
+        rgba(201, 209, 217, 0.3),
+        rgba(0, 209, 255, 0.3)
       );
     }
   }
@@ -102,7 +102,7 @@
 
     &:focus {
       outline: none;
-      border-color: #00d9ff;
+      border-color: var(--color-secondary);
     }
   }
 
@@ -120,13 +120,13 @@
     gap: 0.6rem;
     font-family: "Rajdhani", sans-serif;
     font-size: 1.1rem;
-    color: #00d9ff;
+    color: var(--color-secondary);
     background: linear-gradient(
       to right,
-      rgba(0, 217, 255, 0.2),
-      rgba(191, 0, 255, 0.2)
+      rgba(201, 209, 217, 0.2),
+      rgba(0, 209, 255, 0.2)
     );
-    border-block: 2px solid #00d9ff;
+    border-block: 2px solid var(--color-secondary);
     border-inline: none;
     padding: 0.5rem 1.5rem;
     cursor: pointer;

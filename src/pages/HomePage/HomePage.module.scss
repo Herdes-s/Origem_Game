@@ -3,7 +3,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap");
 
 .home_page {
-  background: radial-gradient(circle, #0e4392, #061433);
+  background: radial-gradient(circle, var(--bg-primary), var(--bg-secondary));
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -16,7 +16,7 @@
     font-family: "Orbitron", serif;
     margin-bottom: 1rem;
 
-    background: radial-gradient(circle, #bf00ff, #00d9ff);
+    background: radial-gradient(circle, var(--color-primary), var(--color-secondary));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -25,14 +25,14 @@
 
     @keyframes colorInfinit {
       0% {
-        background: radial-gradient(circle, #bf00ff, #00d9ff);
+        background: radial-gradient(circle, var(--color-primary), var(--color-secondary));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
         display: inline-block;
       }
       50% {
-        background: radial-gradient(circle, #00d9ff, #bf00ff);
+        background: radial-gradient(circle, var(--color-secondary), var(--color-primary));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -64,13 +64,13 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      color: #00d9ff;
+      color: var(--color-secondary);
       background: linear-gradient(
         to right,
-        rgba(0, 217, 255, 0.2),
-        rgba(191, 0, 255, 0.2)
+        rgba(201, 209, 217, 0.2),
+        rgba(0, 209, 255, 0.2)
       );
-      border-block: 2px solid #00d9ff;
+      border-block: 2px solid var(--color-secondary);
       border-inline: none;
 
       animation: bgInfinit 2.5s infinite ease-in-out;
@@ -81,15 +81,15 @@
         0% {
           background: linear-gradient(
             to right,
-            rgba(0, 217, 255, 0.2),
-            rgba(191, 0, 255, 0.2)
+            rgba(201, 209, 217, 0.2),
+            rgba(0, 209, 255, 0.2)
           );
         }
         50% {
           background: linear-gradient(
             to left,
-            rgba(0, 217, 255, 0.2),
-            rgba(191, 0, 255, 0.2)
+            rgba(201, 209, 217, 0.2),
+            rgba(0, 209, 255, 0.2)
           );
         }
       }
@@ -109,3 +109,6 @@
     }
   }
 }
+
+
+// primary é o rosa
