@@ -5,6 +5,7 @@ export const TORRE: MapDefinition = {
   name: "Torre",
   startTx: 24,
   startTy: 43,
+  indoor: true, // torre/masmorra — escura sem luz própria (v0.6)
 
   tiles: [
 [11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11],

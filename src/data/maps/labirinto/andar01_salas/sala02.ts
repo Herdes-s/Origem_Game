@@ -12,6 +12,7 @@ export const LABIRINTO_A1_SALA02: MapDefinition = {
   name: "Salão das Correntes",
   startTx: 18,
   startTy: 15, // só usado se esse mapa virar o inicial (não é o caso)
+  indoor: true, // sala do labirinto — escura sem luz própria (v0.6)
 
   tiles: [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],

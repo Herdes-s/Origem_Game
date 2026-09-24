@@ -10,6 +10,7 @@ export const GUILDA: MapDefinition = {
   name: "Guilda dos Aventureiros",
   startTx: 3,
   startTy: 2, // não usado — chegada sempre vem de um portal (cidade → aqui)
+  indoor: true, // interior de prédio — escuro sem luz própria (v0.6)
 
   tiles: [
     [1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -52,5 +53,10 @@ export const GUILDA: MapDefinition = {
   ],
   chests: [
     { tx: 6, ty: 1 },
+  ],
+  // EXEMPLO (v0.6) — 1 tocha perto do baú, só pra validar o sistema;
+  // usuário ajusta/adiciona o resto testando in-game.
+  lightSources: [
+    { tx: 5, ty: 2, radius: 3.5, kind: "fogo" },
   ],
 };

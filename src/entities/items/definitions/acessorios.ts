@@ -47,4 +47,19 @@ export const ACESSORIOS: Record<string, ItemDefinition> = {
       temporaryEffect: { type: "healOverTime", hpPerSecond: 2 },
     },
   },
+
+  // Lanterna (v0.6) — equipa na mão esquerda (ver equipment.ts →
+  // canEquipInSlot) e ilumina ao redor do player enquanto estiver
+  // equipada, sem gastar nada (sem óleo/carga). Raio em TILES.
+  lanterna: {
+    id: "lanterna",
+    name: "Lanterna",
+    category: "acessorio",
+    weight: 3,
+    maxStack: 1,
+    color: "#fbbf24",
+    iconSrc: "/assets/items/lanterna.png",
+    description: "Ilumina uma área ao redor de quem a carrega. Equipe na mão esquerda.",
+    lightSource: { radius: 4 },
+  },
 };

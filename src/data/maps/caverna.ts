@@ -5,6 +5,7 @@ export const CAVERNA: MapDefinition = {
   name: "Caverna",
   startTx: 15,
   startTy: 11, // centro do mapa (mesmo ponto que já era o START antigo)
+  indoor: true, // caverna não recebe sol — escura sem luz própria (v0.6)
 
   tiles: [
     [
@@ -293,4 +294,12 @@ export const CAVERNA: MapDefinition = {
     { tx: 14, ty: 20, targetMapId: "floresta", targetTx: 1, targetTy: 10 },
   ],
   chests: [],
+  // EXEMPLO (v0.6) — só 2 pontos de pedra luminosa pra validar o
+  // sistema; usuário espalha o resto pelas paredes de verdade depois
+  // (mesma convenção dos baús). Coordenadas escolhidas perto dos nós de
+  // pedra que já existem no mapa, só pra não cair em cima de parede.
+  lightSources: [
+    { tx: 6, ty: 7, radius: 3, kind: "pedra" },
+    { tx: 20, ty: 7, radius: 3, kind: "pedra" },
+  ],
 };

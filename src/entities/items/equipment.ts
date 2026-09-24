@@ -34,6 +34,10 @@ export function canEquipInSlot(itemId: string, slotKey: EquipmentSlotKey): boole
   if (ARMOR_SLOT_KEYS.includes(slotKey)) return false;
   if (slotKey === "handRight") return def.category === "ferramenta" || def.category === "arma";
   if (slotKey === "nucleo") return def.nucleo !== undefined;
+  // Mão esquerda aceita consumível OU item de luz (lanterna, v0.6) — os
+  // dois dividem o slot porque só faz sentido segurar UMA coisa ali por
+  // vez. Bolsos (pocket1/2) continuam só consumível.
+  if (slotKey === "handLeft") return def.effect !== undefined || def.lightSource !== undefined;
   if (CONSUMABLE_SLOT_KEYS.includes(slotKey)) return def.effect !== undefined;
 
   return false;

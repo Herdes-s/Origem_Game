@@ -15,8 +15,11 @@ import type { ItemPickup } from "../../entities/items/world/itemPickup";
 import type { ResourceNodeState } from "../../entities/items/world/resourceNode";
 import type { HarvestChannel } from "../../entities/items/world/harvestChannel";
 import type { CraftOrder } from "../../entities/items/crafting/craftQueue";
+import type { EquipmentState } from "../../entities/items/equipmentTypes";
+import { getItemDefinition } from "../../entities/items/itemRegistry";
 
 import { useScreenSize } from "./hooks/useScreenSize";
+import { useLightCanvas } from "./hooks/useLightCanvas";
 import { useGameSprites } from "./hooks/useGameSprites";
 import { useFlashCanvas } from "./hooks/useFlashCanvas";
 import { useTileTextures } from "./hooks/useTileTextures";
@@ -46,9 +49,10 @@ import {
   getRespawnButtonRect,
 } from "./render/renderDeathScreen";
 import { renderDebugHitbox } from "./render/renderDebugHitbox";
+import { renderLighting, type LightPoint } from "./render/renderLighting";
 import { DEBUG_HITBOX } from "./utils/hitbox";
 import { computeDeltaScale } from "../../entities/combat/deltaTime";
-import { computeGameTime, formatGameTime } from "../../entities/time/gameTime";
+import { computeGameTime, formatGameTime, computeAmbientDarkness } from "../../entities/time/gameTime";
 
 // PROPS
 type Props = {
@@ -66,6 +70,7 @@ type Props = {
   harvestChannelRef: React.RefObject<HarvestChannel | null>;
   equippedToolIdRef: React.RefObject<string | null>;
   craftQueueRef: React.RefObject<CraftOrder[]>;
+  equipmentRef: React.RefObject<EquipmentState>;
   isVerifiedAdventurerRef: React.RefObject<boolean>;
   completedRoomsRef: React.RefObject<string[]>;
   onRespawn: () => void;
@@ -90,6 +95,7 @@ function ScreenGame({
   harvestChannelRef,
   equippedToolIdRef,
   craftQueueRef,
+  equipmentRef,
   isVerifiedAdventurerRef,
   completedRoomsRef,
   onRespawn,
@@ -102,6 +108,7 @@ function ScreenGame({
     useScreenSize(canvasRef);
   const spritesRef = useGameSprites();
   const { flashCanvasRef, flashCtxRef } = useFlashCanvas();
+  const { lightCanvasRef, lightCtxRef } = useLightCanvas();
   const tileTexturesRef = useTileTextures();
   const buildingSpritesRef = useBuildingSprites();
   const resourceNodeSpritesRef = useResourceNodeSprites();
@@ -338,6 +345,53 @@ function ScreenGame({
 
       ctx.restore(); // remove zoom — daqui pra baixo é pixel de tela real
 
+      // ILUMINAÇÃO (v0.6) — escuridão ambiente (indoor sempre escuro,
+      // outdoor segue dia/noite) com furos de luz nas fontes do mapa
+      // (pedra luminosa, tocha...) + na lanterna equipada, se tiver uma.
+      // Trabalha em pixel de TELA (por isso vem depois do ctx.restore()
+      // acima), então cada luz é convertida de mundo pra tela lá dentro
+      // (camX/camY/ZOOM). Sem custo nenhum quando darkness é 0 (dia
+      // cheio ao ar livre) — renderLighting sai de cara nesse caso.
+      const gameTime = computeGameTime(totalPlayedMsRef.current);
+      const ambientDarkness = computeAmbientDarkness(gameTime, activeMap.indoor ?? false);
+
+      if (ambientDarkness > 0) {
+        const lights: LightPoint[] = [];
+
+        for (const src of activeMap.lightSources ?? []) {
+          // "fogo" pisca um pouco (tocha/fogueira) — variação de fase
+          // por posição só pra várias tochas não piscarem em sincronia.
+          const flicker =
+            src.kind === "fogo"
+              ? 1 + Math.sin(totalPlayedMsRef.current / 220 + src.tx * 13 + src.ty * 7) * 0.08
+              : 1;
+          lights.push({
+            x: src.tx * TILE_SIZE + TILE_SIZE / 2,
+            y: src.ty * TILE_SIZE + TILE_SIZE / 2,
+            radius: src.radius * TILE_SIZE * flicker,
+          });
+        }
+
+        const handLeftItemId = equipmentRef.current.handLeft?.itemId;
+        const handLeftDef = handLeftItemId ? getItemDefinition(handLeftItemId) : undefined;
+        if (handLeftDef?.lightSource) {
+          lights.push({ x: pos.x, y: pos.y, radius: handLeftDef.lightSource.radius * TILE_SIZE });
+        }
+
+        renderLighting(
+          ctx,
+          lightCanvasRef.current,
+          lightCtxRef.current,
+          SCREEN_W,
+          SCREEN_H,
+          camX,
+          camY,
+          ZOOM,
+          ambientDarkness,
+          lights,
+        );
+      }
+
       // 4 HUD
       renderHud(
         ctx,
@@ -346,7 +400,7 @@ function ScreenGame({
         hud.score,
         hud.moedas,
         SCREEN_W,
-        formatGameTime(computeGameTime(totalPlayedMsRef.current)),
+        formatGameTime(gameTime),
         spritesRef.current.get("hud_coin") ?? null,
       );
 
@@ -410,6 +464,9 @@ function ScreenGame({
     harvestChannelRef,
     equippedToolIdRef,
     craftQueueRef,
+    equipmentRef,
+    lightCanvasRef,
+    lightCtxRef,
     isVerifiedAdventurerRef,
     completedRoomsRef,
     npcSpritesRef,

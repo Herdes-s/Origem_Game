@@ -1533,6 +1533,7 @@ function GamePage() {
         harvestChannelRef={harvestChannelRef}
         equippedToolIdRef={equippedToolIdRef}
         craftQueueRef={craftQueueRef}
+        equipmentRef={equipmentRef}
         isVerifiedAdventurerRef={isVerifiedAdventurerRef}
         completedRoomsRef={completedRoomsRef}
         onRespawn={handleRespawn}

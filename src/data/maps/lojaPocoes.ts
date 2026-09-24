@@ -10,6 +10,7 @@ export const LOJA_POCOES: MapDefinition = {
   name: "Loja de Poções",
   startTx: 3,
   startTy: 2, // não usado — chegada sempre vem de um portal (cidade → aqui)
+  indoor: true, // interior de prédio — escuro sem luz própria (v0.6)
 
   tiles: [
     [1, 1, 1, 1, 1, 1, 1],

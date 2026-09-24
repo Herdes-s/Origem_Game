@@ -24,7 +24,11 @@ function EquipmentSlotIcon({
 }) {
   const slot = equipment[slotKey];
   const def = slot ? getItemDefinition(slot.itemId) : undefined;
-  const isConsumable = CONSUMABLE_SLOT_KEYS.includes(slotKey);
+  // Slot "consumível" só reage a toque de verdade se o item tiver
+  // `effect` — mão esquerda também aceita item de luz (lanterna, v0.6),
+  // que não consome ao tocar, então fica só indicador visual ali, igual
+  // mão direita/núcleo.
+  const isConsumable = CONSUMABLE_SLOT_KEYS.includes(slotKey) && !!def?.effect;
 
   return (
     <button

@@ -39,6 +39,16 @@ export type NucleoConfig = {
   temporaryEffect: NucleoTemporaryEffect;
 };
 
+// Item que ILUMINA enquanto está EQUIPADO (v0.6) — ex: lanterna, na mão
+// esquerda (ver entities/items/equipment.ts → canEquipInSlot). Diferente
+// de ItemEffect (instantâneo, ao consumir): esse efeito dura enquanto o
+// item continuar equipado, sem gastar/consumir nada — a luz segue a
+// posição do player a cada frame (ver ScreenGame/index.tsx). `radius` é
+// o alcance em TILES.
+export type ItemLightSource = {
+  radius: number;
+};
+
 export type ItemDefinition = {
   id: string;
   name: string;
@@ -50,6 +60,7 @@ export type ItemDefinition = {
   description?: string;
   effect?: ItemEffect;
   nucleo?: NucleoConfig;
+  lightSource?: ItemLightSource;
 };
 
 export const INVENTORY_SIZE = 10;

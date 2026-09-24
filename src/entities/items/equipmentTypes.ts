@@ -11,8 +11,9 @@ import type { InventorySlot } from "./itemTypes";
 //   animação de ataque quando equipada (ver playerSprite.ts). Os dois
 //   tipos dividem o mesmo slot porque só faz sentido segurar UMA coisa
 //   na mão direita por vez.
-// - handLeft: por enquanto só aceita consumível (comida/poção) igual
-//   os bolsos; no futuro vai aceitar itens tipo luz/escudo.
+// - handLeft: aceita consumível (comida/poção) igual os bolsos, OU item
+//   de luz (lanterna, v0.6 — ver itemTypes.ts → ItemLightSource); no
+//   futuro pode aceitar escudo também.
 // - pocket1/pocket2: só consumível — tocar consome 1 e aplica o
 //   efeito, sem precisar abrir o inventário.
 // - armor1..armor4: visual/reservado pra quando existir armadura no

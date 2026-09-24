@@ -11,6 +11,7 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
   name: "Câmara dos Ecos",
   startTx: 10,
   startTy: 17, // só usado se esse mapa virar o inicial (não é o caso)
+  indoor: true, // sala do labirinto — escura sem luz própria (v0.6)
 
   tiles: [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],

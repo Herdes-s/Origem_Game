@@ -30,3 +30,40 @@ export function formatGameTime(time: GameTime): string {
   const mm = String(time.minutes).padStart(2, "0");
   return `Dia ${time.day} · ${hh}:${mm}`;
 }
+
+// ILUMINAÇÃO (v0.6) — "escuridão ambiente": 0 = sem escurecer nada, até
+// ~0.85 = quase breu (só o que estiver dentro do raio de uma fonte de
+// luz aparece — tocha, lanterna equipada, pedra luminosa etc., ver
+// data/maps/types.ts → LightSourceConfig e render/renderLighting.ts).
+//
+// Ambiente FECHADO (MapDefinition.indoor: true) é SEMPRE escuro, não
+// importa a hora — caverna/masmorra não recebe sol. Ambiente ABERTO
+// segue o ciclo dia/noite: claro entre DAWN_END e DUSK_START, escuro
+// entre DUSK_END e DAWN_START, com transição linear nos dois períodos
+// de meio-termo (amanhecer/entardecer).
+export const INDOOR_DARKNESS = 0.85;
+export const NIGHT_DARKNESS = 0.8;
+
+const DAWN_START = 5;
+const DAWN_END = 7;
+const DUSK_START = 18;
+const DUSK_END = 20;
+
+export function computeAmbientDarkness(time: GameTime, indoor: boolean): number {
+  if (indoor) return INDOOR_DARKNESS;
+
+  const clock = time.hours + time.minutes / 60;
+
+  if (clock >= DAWN_END && clock < DUSK_START) return 0; // dia cheio
+  if (clock >= DUSK_END || clock < DAWN_START) return NIGHT_DARKNESS; // noite cheia
+
+  if (clock < DAWN_END) {
+    // amanhecendo (DAWN_START..DAWN_END): noite -> dia
+    const t = (clock - DAWN_START) / (DAWN_END - DAWN_START);
+    return NIGHT_DARKNESS * (1 - t);
+  }
+
+  // anoitecendo (DUSK_START..DUSK_END): dia -> noite
+  const t = (clock - DUSK_START) / (DUSK_END - DUSK_START);
+  return NIGHT_DARKNESS * t;
+}

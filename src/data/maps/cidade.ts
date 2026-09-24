@@ -81,4 +81,9 @@ export const CIDADE: MapDefinition = {
     { tx: 10, ty: 14, targetMapId: "loja_pocoes", targetTx: 3, targetTy: 4 },
   ],
   chests: [],
+  // EXEMPLO (v0.6) — fogueira na praça, só pra validar o efeito outdoor
+  // à noite (de dia não aparece nada, ambiente aberto fica claro).
+  lightSources: [
+    { tx: 10, ty: 8, radius: 4, kind: "fogo" },
+  ],
 };

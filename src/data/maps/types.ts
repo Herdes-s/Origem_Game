@@ -140,12 +140,32 @@ export type ChestConfig = {
   size?: number; // nº de slots — padrão CHEST_SIZE (16) se omitido
 };
 
+// Fonte de luz ESTÁTICA do mapa (v0.6) — pedra luminosa de parede,
+// tocha, fogueira etc. Só visual/ambiente, não tem colisão nem
+// interação: `tx`/`ty` marcam o centro (mesmo espírito de ChestConfig),
+// `radius` é o alcance da luz em TILES. `kind` só muda o comportamento
+// visual em renderLighting.ts: "fogo" pisca um pouco (tocha/fogueira),
+// "pedra" é luz constante (pedra luminosa) — padrão "pedra" se omitido.
+export type LightSourceConfig = {
+  tx: number;
+  ty: number;
+  radius: number;
+  kind?: "fogo" | "pedra";
+};
+
 export type MapDefinition = {
   id: string;
   name: string;
   tiles: TileMap;
   startTx: number; // onde o player aparece nesse mapa numa partida nova
   startTy: number;
+  // Ambiente FECHADO (masmorra, caverna, interior de prédio) é sempre
+  // escuro, não segue o ciclo dia/noite — ver computeAmbientDarkness em
+  // entities/time/gameTime.ts. Omitido = false (ambiente aberto, sol
+  // normal). Só marca a REGRA de escuridão; a luz de verdade vem de
+  // `lightSources` abaixo e/ou de item equipado (ver itemTypes.ts →
+  // ItemDefinition.lightSource).
+  indoor?: boolean;
   wanderSpawns: WanderSpawnConfig[];
   patrolSpawns: PatrolSpawnConfig[];
   portals: Portal[];
@@ -153,4 +173,7 @@ export type MapDefinition = {
   npcs: NpcConfig[];
   resourceNodes: ResourceNodeConfig[];
   chests: ChestConfig[];
+  // Opcional — mapa sem nenhuma fonte de luz própria (ex: ainda não
+  // precisa, ambiente aberto de dia) simplesmente omite o campo.
+  lightSources?: LightSourceConfig[];
 };
