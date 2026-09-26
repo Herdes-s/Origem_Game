@@ -1,8 +1,9 @@
 // Ficha de personagem — nasceu na cena da Hya (bola de cristal +
 // preenchimento da ficha, ver data/dialogues/hya.ts). Nome e Idade são
-// digitáveis pelo player. Raça e Classe ainda não têm escolha nenhuma
-// no jogo (só existe humano, só existe "sem classe"), então ficam
-// fixos aqui até essas mecânicas existirem.
+// digitáveis pelo player. Raça ainda não tem escolha nenhuma no jogo (só
+// existe humano), fica fixa aqui até essa mecânica existir. Classe (v0.6)
+// já é de verdade — `classe` guarda o ID da classe (ver entities/classes/
+// classRegistry.ts), não mais um texto solto pra mostrar.
 export type PlayerIdentity = {
   nome: string;
   idade: string;
@@ -34,7 +35,7 @@ export const DEFAULT_IDENTITY: PlayerIdentity = {
   nome: "",
   idade: "",
   raca: "Humano",
-  classe: "Sem classe",
+  classe: "aventureiro",
   rank: null,
   questsCompletedTowardRank: 0,
   mainQuest2Status: "not_started",

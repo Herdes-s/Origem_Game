@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PlayerIdentity } from "../../entities/player/playerIdentity";
 import type { PlayerProgress } from "../../entities/player/playerProgress";
+import { getClassDefinition } from "../../entities/classes/classRegistry";
 import styles from "./IdentityPanel.module.scss";
 
 type Props = {
@@ -90,7 +91,7 @@ function IdentityPanel({ open, onClose, identity, progress, onSave }: Props) {
 
         <div className={styles.readonly_row}>
           <span className={styles.label}>Classe</span>
-          <strong>{identity.classe}</strong>
+          <strong>{getClassDefinition(identity.classe)?.name ?? identity.classe}</strong>
         </div>
 
         <div className={styles.readonly_row}>

@@ -102,6 +102,7 @@ import RoomCompleteToast from "../../components/RoomCompleteToast";
 import { TUTORIAL_STEPS } from "../../entities/tutorial/tutorialSteps";
 import IdentityPanel from "../../components/IdentityPanel";
 import { DEFAULT_IDENTITY, isVerifiedAdventurer, MAIN_QUEST_2_TARGET_ANDAR, QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
+import { getClassDefinition } from "../../entities/classes/classRegistry";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getDialogueScript, getIdleDialogue } from "../../data/dialogues";
 import { getFloorByCorridorMapId, getFloorByRoomMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete, isRoomLocked, LABIRINTO_FLOORS } from "../../data/maps/labirinto";
@@ -372,7 +373,17 @@ function GamePage() {
   // um objeto `identity` sem esses dois campos — sem o merge, eles
   // ficariam `undefined`, e `identity.rank !== null` (isVerifiedAdventurer)
   // acertaria errado (undefined !== null é true).
-  const [identity, setIdentity] = useState<PlayerIdentity>({ ...DEFAULT_IDENTITY, ...savedGame?.identity });
+  const [identity, setIdentity] = useState<PlayerIdentity>(() => {
+    const merged = { ...DEFAULT_IDENTITY, ...savedGame?.identity };
+    // Migração (v0.6): save salvo antes do sistema de classe existir
+    // tinha `classe` como texto solto ("Sem classe"), não um ID de
+    // verdade — normaliza pro Aventureiro, que é a classe universal de
+    // início mesmo (ver entities/classes/classRegistry.ts).
+    if (!getClassDefinition(merged.classe)) {
+      merged.classe = "aventureiro";
+    }
+    return merged;
+  });
   // Ref sincronizada com `identity` — o loop de desenho do ScreenGame lê
   // refs (nunca state) porque roda fora do ciclo de render do React (ver
   // ScreenGame/index.tsx); usada só pra desenhar o cadeado nos NPCs
