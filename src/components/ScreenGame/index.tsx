@@ -38,6 +38,7 @@ import { renderHarvestBar } from "./render/renderHarvestBar";
 import { renderCraftReadyBadges } from "./render/renderCraftReadyBadges";
 import { renderNpcs } from "./render/renderNpcs";
 import { renderLockedPortals } from "./render/renderLockedPortals";
+import { isRoomLocked } from "../../data/maps/labirinto";
 import { renderPortalSprites } from "./render/renderPortalSprites";
 import { renderSingleEnemy } from "./render/renderEnemies";
 import { renderPickups } from "./render/renderPickups";
@@ -376,6 +377,25 @@ function ScreenGame({
         const handLeftDef = handLeftItemId ? getItemDefinition(handLeftItemId) : undefined;
         if (handLeftDef?.lightSource) {
           lights.push({ x: pos.x, y: pos.y, radius: handLeftDef.lightSource.radius * TILE_SIZE });
+        }
+
+        // Portal aberto ILUMINA com a cor da própria sprite (v0.6) — verde
+        // pra "mob", vermelho pra "chefe" — 100% automático a partir do
+        // estado que renderPortalSprites.ts já calcula (mesma condição de
+        // isLocked), sem precisar cadastrar nada em `lightSources` do mapa.
+        // Trancado (preto) não emite luz nenhuma.
+        for (const portal of activeMap.portals) {
+          if (!portal.visual) continue;
+          const isLocked = portal.disabled || isRoomLocked(portal.targetMapId, completedRoomsRef.current);
+          if (isLocked) continue;
+
+          const { kind, tileX, tileY, size } = portal.visual;
+          lights.push({
+            x: tileX * TILE_SIZE + (size * TILE_SIZE) / 2,
+            y: tileY * TILE_SIZE + (size * TILE_SIZE) / 2,
+            radius: (size + 2) * TILE_SIZE,
+            color: kind === "chefe" ? "239, 68, 68" : "34, 197, 94",
+          });
         }
 
         renderLighting(

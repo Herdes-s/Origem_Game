@@ -1,10 +1,14 @@
 // Uma fonte de luz já resolvida em coordenadas de MUNDO (pixels), pronta
 // pra ser convertida pra tela dentro de renderLighting. `radius` também
 // em pixels de mundo (quem monta a lista já multiplicou tiles*TILE_SIZE).
+// `color` é opcional — "r, g, b" (ex: "34, 197, 94") pra um brilho
+// TINGIDO (portal verde/vermelho, v0.6); sem `color`, a luz só revela a
+// cena original sem tingir de nada (pedra luminosa, tocha, lanterna).
 export type LightPoint = {
   x: number;
   y: number;
   radius: number;
+  color?: string;
 };
 
 // Camada de escuridão ambiente com "furos" de luz — mesmo princípio de
@@ -63,6 +67,32 @@ export function renderLighting(
     lightCtx.fill();
   }
   lightCtx.globalCompositeOperation = "source-over";
+
+  // Brilho COLORIDO (portal verde/vermelho, v0.6) — passe extra, aditivo,
+  // por cima do que a escuridão já revelou: tinge a área da luz sem
+  // apagar o que já foi desenhado, então o portal continua legível E
+  // ganha a cor dele. Só roda pras luzes que pediram `color`.
+  const tintedLights = lights.filter((light) => light.color);
+  if (tintedLights.length > 0) {
+    lightCtx.globalCompositeOperation = "lighter";
+    for (const light of tintedLights) {
+      const sx = (light.x - camX) * zoom;
+      const sy = (light.y - camY) * zoom;
+      const sr = light.radius * zoom;
+
+      if (sr <= 0) continue;
+      if (sx + sr < 0 || sx - sr > screenW || sy + sr < 0 || sy - sr > screenH) continue;
+
+      const gradient = lightCtx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      gradient.addColorStop(0, `rgba(${light.color}, 0.55)`);
+      gradient.addColorStop(1, `rgba(${light.color}, 0)`);
+      lightCtx.fillStyle = gradient;
+      lightCtx.beginPath();
+      lightCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+      lightCtx.fill();
+    }
+    lightCtx.globalCompositeOperation = "source-over";
+  }
 
   ctx.drawImage(lightCanvas, 0, 0);
 }
