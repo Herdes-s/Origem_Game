@@ -31,6 +31,9 @@ import { isInCombat, type CombatState } from "../../../entities/combat/combatSta
 import { tickNucleo } from "../../../entities/items/nucleo";
 import { getWeaponDamageBonus } from "../../../entities/combat/weaponDamageBonus";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
+import type { PlayerProgress } from "../../../entities/player/playerProgress";
+import { castSkill } from "../../../entities/skills/castSkill";
+import { getSkillDefinition } from "../../../entities/skills/skillRegistry";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
 
@@ -62,6 +65,10 @@ type Args = {
   // em que a carga zera.
   equipmentRef: React.RefObject<EquipmentState>;
   combatRef: React.RefObject<CombatState>;
+  // Só usado, por enquanto, pro requisito de nível da habilidade de
+  // teste do motor (v0.6, parte 4 — ver castSkill.ts). Não precisa de
+  // versão "ref-espelho" nova: GamePage já mantém uma sincronizada.
+  progressRef: React.RefObject<PlayerProgress>;
   onNucleoChargeSync: (equipment: EquipmentState) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
@@ -103,6 +110,7 @@ export function useGameLoop({
   worldEventsRef,
   equipmentRef,
   combatRef,
+  progressRef,
   onNucleoChargeSync,
   onNucleoBreak,
   onXpGained,
@@ -134,6 +142,11 @@ export function useGameLoop({
   // (ver onNucleoChargeSync) — o ref já é atualizado todo frame, isso só
   // controla de quanto em quanto tempo a UI (barra de carga) acompanha.
   const lastNucleoSyncAtRef = useRef(0);
+  // Timestamp (performance.now(), o mesmo `timestamp` do loop) do último
+  // uso da habilidade de teste do motor (v0.6, parte 4) — cooldown
+  // próprio, não reaproveita attackRef.cooldown (isso é do ataque normal,
+  // sistema separado de propósito).
+  const testSkillLastCastAtRef = useRef(0);
 
   useEffect(() => {
     const loop = (timestamp: number) => {
@@ -217,6 +230,25 @@ export function useGameLoop({
         );
 
         if (xpGained > 0) onXpGained(xpGained);
+
+        // Habilidade de TESTE do motor (v0.6, parte 4) — atalho de debug
+        // (tecla "k"), sem slot/mira de verdade ainda: cooldown próprio
+        // (não usa attack.cooldown) + requisito de nível checado aqui
+        // mesmo, antes de chamar o motor (castSkill.ts só aplica dano).
+        if (keysRef.current["k"]) {
+          const testSkill = getSkillDefinition("golpe_de_teste");
+          if (
+            testSkill &&
+            progressRef.current.level >= testSkill.requiredLevel &&
+            timestamp - testSkillLastCastAtRef.current >= testSkill.cooldownMs
+          ) {
+            const result = castSkill(testSkill, posRef.current, enemiesRef.current, damageNumbersRef.current);
+            if (result.used) {
+              testSkillLastCastAtRef.current = timestamp;
+              if (result.xpGained > 0) onXpGained(result.xpGained);
+            }
+          }
+        }
 
         // Progresso de missão de caça — só chama quando algo realmente
         // morreu nesse frame (raro), nunca a 60fps à toa
@@ -402,6 +434,7 @@ export function useGameLoop({
     worldEventsRef,
     equipmentRef,
     combatRef,
+    progressRef,
     onNucleoChargeSync,
     onNucleoBreak,
     onXpGained,

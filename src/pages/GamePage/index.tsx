@@ -977,6 +977,7 @@ function GamePage() {
     worldEventsRef,
     equipmentRef,
     combatRef,
+    progressRef,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
