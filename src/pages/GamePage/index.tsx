@@ -15,8 +15,8 @@ import {
   DEFAULT_ATTRIBUTES,
   allocatePoint,
   computeDerivedStats,
+  type AllocatableAttributeKey,
   type PlayerAttributes,
-  type PrimaryAttributes,
 } from "../../entities/player/playerAttributes";
 import {
   applyDeathPenalty,
@@ -180,6 +180,12 @@ function GamePage() {
     // não existe nesse ponto do render) — calcula direto só dessa vez.
     return {
       ...base,
+      // Blindagem pra save antigo sem `magic` (Mana/Espírito/INT, v0.6) —
+      // preenche com o default (5/5/5) se não existir.
+      magic: {
+        ...DEFAULT_ATTRIBUTES.magic,
+        ...base.magic,
+      },
       secondary: {
         ...DEFAULT_ATTRIBUTES.secondary,
         ...base.secondary,
@@ -1010,9 +1016,10 @@ function GamePage() {
     };
   }, [buildSnapshot]);
 
-  // Gasta 1 ponto de level up num atributo primário — chamado pela UI do
-  // StatusPanel quando o player clica em "+" ao lado de FOR/DES/CON/RES.
-  const handleAllocate = (key: keyof PrimaryAttributes) => {
+  // Gasta 1 ponto de level up num atributo (primário ou mágico) — chamado
+  // pela UI do StatusPanel quando o player clica em "+" ao lado de
+  // qualquer atributo, nas duas abas.
+  const handleAllocate = (key: AllocatableAttributeKey) => {
     if (progress.unallocatedPoints <= 0) return;
     setAttributes((prev) => allocatePoint(prev, key));
     setProgress((prev) => ({

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type {
+  AllocatableAttributeKey,
   PlayerAttributes,
-  PrimaryAttributes,
 } from "../../entities/player/playerAttributes";
 import { computeDerivedStats } from "../../entities/player/playerAttributes";
 import type { PlayerProgress } from "../../entities/player/playerProgress";
@@ -17,21 +17,23 @@ type Props = {
   onClose: () => void;
   attributes: PlayerAttributes;
   progress: PlayerProgress;
-  onAllocate: (key: keyof PrimaryAttributes) => void;
+  onAllocate: (key: AllocatableAttributeKey) => void;
 };
 
 type Tab = "primary" | "secondary";
 
-type PrimaryRow = {
-  key: keyof PrimaryAttributes;
+type AttributeRow = {
+  key: AllocatableAttributeKey;
   label: string;
   detail: string;
+  value: number;
 };
 
 // Painel de status do player: level/XP no topo, aba "Atributos" (FOR/DES/
-// CON/RES, primários — com botão de alocar ponto quando houver pontos
-// sobrando) e aba "Secundários" (Precisão e Peso). Controlado de fora
-// (open/onClose) — quem abre é o GameMenu, não um botão próprio.
+// CON/RES/Mana/Espírito/INT, todos juntos na mesma lista — com botão de
+// alocar ponto quando houver pontos sobrando) e aba "Secundários"
+// (Precisão e Peso). Controlado de fora (open/onClose) — quem abre é o
+// GameMenu, não um botão próprio.
 function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props) {
   const [tab, setTab] = useState<Tab>("primary");
 
@@ -51,26 +53,51 @@ function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props)
   const stats = computeDerivedStats(attributes);
   const xpPercent = Math.min(100, (progress.xp / progress.xpToNextLevel) * 100);
 
-  const primaryRows: PrimaryRow[] = [
+  const attributeRows: AttributeRow[] = [
     {
       key: "for",
       label: "Força (FOR)",
+      value: attributes.primary.for,
       detail: `${Math.round(stats.damage)} dano do soco · ${stats.knockbackForce.toFixed(1)} de knockback · ${computeCarryCapacity(attributes.primary.for).toFixed(1)} de carga máxima`,
     },
     {
       key: "des",
       label: "Destreza (DES)",
+      value: attributes.primary.des,
       detail: `${stats.speed.toFixed(2)} px/frame · ${Math.round(stats.attackCooldown)} frames de cooldown`,
     },
     {
       key: "con",
       label: "Constituição (CON)",
+      value: attributes.primary.con,
       detail: `${Math.round(stats.hpMax)} HP máximo`,
     },
     {
       key: "res",
       label: "Resistência (RES)",
+      value: attributes.primary.res,
       detail: `${stats.defense.toFixed(1)} de redução de dano recebido`,
+    },
+    // Mágicos (v0.6) — ainda sem fórmula própria (nenhuma habilidade usa
+    // isso ainda), só existem, acumulam ponto de level up e aparecem
+    // aqui junto com os outros, na mesma lista.
+    {
+      key: "mana",
+      label: "Mana",
+      value: attributes.magic.mana,
+      detail: "Vai ser gasta pra usar habilidades de magia.",
+    },
+    {
+      key: "espirito",
+      label: "Espírito (ESP)",
+      value: attributes.magic.espirito,
+      detail: "Força da mente — resistência a efeito mental/backfire de magia.",
+    },
+    {
+      key: "int",
+      label: "Inteligência (INT)",
+      value: attributes.magic.int,
+      detail: "Vai virar dano das habilidades de magia.",
     },
   ];
 
@@ -119,7 +146,7 @@ function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props)
 
         {tab === "primary" && (
           <ul className={styles.stat_list}>
-            {primaryRows.map((row) => (
+            {attributeRows.map((row) => (
               <li key={row.key}>
                 <div className={styles.stat_header}>
                   <span>{row.label}</span>
@@ -136,7 +163,7 @@ function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props)
                     </button>
                   )}
                 </div>
-                <strong>{attributes.primary[row.key]}</strong>
+                <strong>{row.value}</strong>
                 <small>{row.detail}</small>
               </li>
             ))}

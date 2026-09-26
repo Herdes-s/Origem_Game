@@ -20,13 +20,27 @@ export type PrimaryAttributes = SharedPrimaryAttributes;
 // e é armazenada normalmente junto do resto dos atributos.
 export type SecondaryAttributes = SharedSecondaryAttributes;
 
+// ── ATRIBUTOS MÁGICOS (v0.6) ─────────────────────────────────────────────
+// Também recebem ponto de level up, igual os primários acima — mas ainda
+// não entram na fórmula de combate (attributeFormulas.ts), porque ainda
+// não existe nenhuma habilidade que os use. Ficam guardados e visíveis
+// desde já pra quando o sistema de habilidade chegar (Mana = custo de
+// magia, Espírito/ESP = resistência mental, Inteligência = dano mágico).
+export type MagicAttributes = {
+  mana: number;
+  espirito: number;
+  int: number;
+};
+
 export type PlayerAttributes = {
   primary: PrimaryAttributes;
+  magic: MagicAttributes;
   secondary: SecondaryAttributes;
 };
 
 export const DEFAULT_ATTRIBUTES: PlayerAttributes = {
   primary: { for: 5, des: 5, con: 5, res: 5 },
+  magic: { mana: 5, espirito: 5, int: 5 },
   secondary: { precisao: 5, peso: 0 },
 };
 
@@ -57,12 +71,31 @@ export function computeDerivedStats(
   return stats;
 }
 
-// Gasta 1 ponto de level up num atributo primário — retorna um objeto novo
-// (não muta), pra combinar direto com setAttributes(prev => ...).
+// Gasta 1 ponto de level up num atributo — primário (FOR/DES/CON/RES) OU
+// mágico (Mana/Espírito/INT) — retorna um objeto novo (não muta), pra
+// combinar direto com setAttributes(prev => ...).
+export type AllocatableAttributeKey = keyof PrimaryAttributes | keyof MagicAttributes;
+
+const MAGIC_KEYS: (keyof MagicAttributes)[] = ["mana", "espirito", "int"];
+
+function isMagicKey(key: AllocatableAttributeKey): key is keyof MagicAttributes {
+  return (MAGIC_KEYS as string[]).includes(key);
+}
+
 export function allocatePoint(
   attributes: PlayerAttributes,
-  key: keyof PrimaryAttributes,
+  key: AllocatableAttributeKey,
 ): PlayerAttributes {
+  if (isMagicKey(key)) {
+    return {
+      ...attributes,
+      magic: {
+        ...attributes.magic,
+        [key]: attributes.magic[key] + 1,
+      },
+    };
+  }
+
   return {
     ...attributes,
     primary: {
@@ -72,12 +105,14 @@ export function allocatePoint(
   };
 }
 
-const PRIMARY_KEYS: (keyof PrimaryAttributes)[] = ["for", "des", "con", "res"];
+const PRIMARY_KEYS: AllocatableAttributeKey[] = ["for", "des", "con", "res", "mana", "espirito", "int"];
 
 // Penalidade de morte com regressão de level: remove `count` pontos de
-// atributos primários escolhidos aleatoriamente (com piso 0 — nunca fica
-// negativo). Cada chamada sorteia 1 dos 4 atributos, então pode tirar 2
-// do mesmo ou 1 de cada um dos dois.
+// atributos escolhidos aleatoriamente entre TODOS os principais (os 4 de
+// combate + os 3 mágicos, já que os mágicos também são "atributo
+// principal", só que numa aba separada) — com piso 0 — nunca fica
+// negativo. Cada chamada sorteia 1 dos 7, então pode tirar mais de um do
+// mesmo ou 1 de vários diferentes.
 export function removeRandomAttributePoints(
   attributes: PlayerAttributes,
   count: number,
@@ -86,13 +121,24 @@ export function removeRandomAttributePoints(
 
   for (let i = 0; i < count; i++) {
     const key = PRIMARY_KEYS[Math.floor(Math.random() * PRIMARY_KEYS.length)];
-    result = {
-      ...result,
-      primary: {
-        ...result.primary,
-        [key]: Math.max(0, result.primary[key] - 1),
-      },
-    };
+
+    if (isMagicKey(key)) {
+      result = {
+        ...result,
+        magic: {
+          ...result.magic,
+          [key]: Math.max(0, result.magic[key] - 1),
+        },
+      };
+    } else {
+      result = {
+        ...result,
+        primary: {
+          ...result.primary,
+          [key]: Math.max(0, result.primary[key] - 1),
+        },
+      };
+    }
   }
 
   return result;
