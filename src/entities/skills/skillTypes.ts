@@ -21,4 +21,9 @@ export type SkillDefinition = {
   // habilidade por requisito; requisito de verdade (classe, ponto de
   // habilidade gasto etc.) chega mais pra frente.
   requiredLevel: number;
+  // Mesmo padrão de ItemDefinition: `color` é o fundo do ícone de
+  // fallback (inicial do nome) enquanto `iconSrc` (sprite própria) não
+  // existir.
+  color: string;
+  iconSrc?: string;
 };

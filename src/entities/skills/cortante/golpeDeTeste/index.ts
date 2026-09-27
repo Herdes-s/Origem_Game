@@ -14,4 +14,5 @@ export const GOLPE_DE_TESTE: SkillDefinition = {
   damage: 15,
   cooldownMs: 3000,
   requiredLevel: 1,
+  color: "#dc2626",
 };

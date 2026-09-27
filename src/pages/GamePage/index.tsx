@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ControlGame from "../../components/ControlGame";
 import ScreenGame from "../../components/ScreenGame";
 import StatusPanel from "../../components/StatusPanel";
+import SkillBookPanel from "../../components/SkillBookPanel";
+import SkillBarHud from "../../components/SkillBarHud";
 import type {
   AttackState,
   DamageNumber,
@@ -18,6 +20,14 @@ import {
   type AllocatableAttributeKey,
   type PlayerAttributes,
 } from "../../entities/player/playerAttributes";
+import {
+  DEFAULT_PLAYER_SKILLS,
+  countUnlockedActiveSlots,
+  equipSkill,
+  unequipSkill,
+  type PlayerSkills,
+  type SkillSlotType,
+} from "../../entities/player/playerSkills";
 import {
   applyDeathPenalty,
   DEFAULT_PROGRESS,
@@ -230,6 +240,25 @@ function GamePage() {
   );
   const equipmentRef = useRef<EquipmentState>(equipment);
   const equippedToolIdRef = useRef<string | null>(equipment.handRight?.itemId ?? null);
+
+  // Slots de habilidade equipada (v0.6, parte 5 — ver
+  // entities/player/playerSkills.ts). Só React state por enquanto —
+  // ainda não precisa de ref-espelho pro game loop, isso chega junto da
+  // mira/uso em tempo real (parte 8).
+  const [skills, setSkills] = useState<PlayerSkills>(savedGame?.skills ?? DEFAULT_PLAYER_SKILLS);
+  const skillsRef = useRef<PlayerSkills>(skills);
+  useEffect(() => {
+    skillsRef.current = skills;
+  }, [skills]);
+
+  const handleEquipSkill = (skillId: string, slotType: SkillSlotType, slotIndex: number) => {
+    if (slotType === "active" && slotIndex >= countUnlockedActiveSlots(progress.level)) return; // slot travado — ignora
+    setSkills((prev) => equipSkill(prev, skillId, slotType, slotIndex));
+  };
+
+  const handleUnequipSkill = (slotType: SkillSlotType, slotIndex: number) => {
+    setSkills((prev) => unequipSkill(prev, slotType, slotIndex));
+  };
 
   useEffect(() => {
     equipmentRef.current = equipment;
@@ -619,7 +648,7 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | null>(null);
+  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | "skills" | null>(null);
   // Qual missão (do QuestTracker) está aberta no QuestDetailPanel agora
   // — precisa disso porque o tracker pode mostrar mais de uma etiqueta
   // ao mesmo tempo (missão do mural + missão principal da Recepcionista).
@@ -813,6 +842,7 @@ function GamePage() {
     mapId: getCurrentMapId(),
     inventory: inventoryRef.current,
     equipment: equipmentRef.current,
+    skills: skillsRef.current,
     nucleoBonusGranted: nucleoBonusGrantedRef.current,
     discoveries: discoveriesRef.current,
     hasAchievementBook,
@@ -1577,6 +1607,7 @@ function GamePage() {
         onClick={() => setActivePanel("identity")}
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
+      <SkillBarHud skills={skills} unlockedActiveSlots={countUnlockedActiveSlots(progress.level)} />
       {hasAchievementBook && (
         <button
           className={styles.achievement_book_button}
@@ -1654,8 +1685,10 @@ function GamePage() {
       <GameMenu
         inventoryLabel={`Inventário (${inventory.filter((s) => s !== null).length}/${inventory.length})`}
         statusLabel={`Status${progress.unallocatedPoints > 0 ? ` (${progress.unallocatedPoints})` : ""}`}
+        skillsLabel="Habilidades"
         onOpenInventory={() => setActivePanel("inventory")}
         onOpenStatus={() => setActivePanel("status")}
+        onOpenSkillBook={() => setActivePanel("skills")}
         onResetSave={() => {
           isResettingRef.current = true;
           clearSave();
@@ -1700,6 +1733,14 @@ function GamePage() {
         attributes={attributes}
         progress={progress}
         onAllocate={handleAllocate}
+      />
+      <SkillBookPanel
+        open={activePanel === "skills"}
+        onClose={() => setActivePanel(null)}
+        skills={skills}
+        unlockedActiveSlots={countUnlockedActiveSlots(progress.level)}
+        onEquipSkill={handleEquipSkill}
+        onUnequipSkill={handleUnequipSkill}
       />
       <QuestTracker
         quests={trackedQuests}

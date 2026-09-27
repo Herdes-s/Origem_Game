@@ -5,8 +5,10 @@ import styles from "./GameMenu.module.scss";
 type Props = {
   inventoryLabel: string;
   statusLabel: string;
+  skillsLabel: string;
   onOpenInventory: () => void;
   onOpenStatus: () => void;
+  onOpenSkillBook: () => void;
   onResetSave: () => void;
 };
 
@@ -19,7 +21,7 @@ type Props = {
 // "Resetar jogo" tem um passo extra de confirmação (clicar de novo em
 // até 4s) — apaga o save inteiro (entities/save/saveGame.ts →
 // clearSave), então não pode ser 1 clique só por engano.
-function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, onResetSave }: Props) {
+function GameMenu({ inventoryLabel, statusLabel, skillsLabel, onOpenInventory, onOpenStatus, onOpenSkillBook, onResetSave }: Props) {
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(() => isMuted());
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -83,6 +85,14 @@ function GameMenu({ inventoryLabel, statusLabel, onOpenInventory, onOpenStatus, 
           >
             <img src="/assets/icons/ficha.png" alt="" className={styles.item_icon} />
             {statusLabel}
+          </button>
+          <button
+            className={styles.item}
+            onClick={(e) => clickAndBlur(e, () => { setOpen(false); onOpenSkillBook(); })}
+            type="button"
+          >
+            <img src="/assets/icons/pergaminho.png" alt="" className={styles.item_icon} />
+            {skillsLabel}
           </button>
           <button
             className={styles.item}

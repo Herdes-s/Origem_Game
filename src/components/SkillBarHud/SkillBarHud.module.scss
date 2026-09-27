@@ -1,0 +1,71 @@
+// Topo-centro — livre hoje (PlayerHud fica top-left, EquipmentHud
+// top-right). Posição provisória: ajusta fácil depois de testar no
+// celular de verdade.
+.wrapper {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.row {
+  display: flex;
+  gap: 4px;
+}
+
+.slot {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  border: 1px dashed #475569;
+  background: rgba(15, 23, 42, 0.7);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Passivo tem borda sólida — só pra diferenciar visualmente da fileira
+// ativa de relance, sem precisar de rótulo escrito do lado.
+.slot_passive {
+  border-style: solid;
+  border-color: #334155;
+}
+
+.slot_locked {
+  opacity: 0.55;
+}
+
+.lock_icon {
+  width: 12px;
+  height: 12px;
+  image-rendering: pixelated;
+  opacity: 0.8;
+}
+
+.icon_img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  font-weight: bold;
+  font-size: 10px;
+  text-transform: uppercase;
+}

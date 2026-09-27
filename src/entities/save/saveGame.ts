@@ -11,6 +11,7 @@ import type { PlayerIdentity } from "../player/playerIdentity";
 import type { LabirintoProgress } from "../labirinto/labirintoProgress";
 import type { EquipmentState } from "../items/equipmentTypes";
 import type { DiscoveryState } from "../discoveries/discoveries";
+import type { PlayerSkills } from "../player/playerSkills";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -74,6 +75,10 @@ export type SaveData = {
   // Opcional: saves antigos sem isso viram {} (nenhum baú tem conteúdo
   // ainda — todos nascem vazios na primeira vez que forem abertos).
   chests?: Record<string, Inventory>;
+  // Slots de habilidade equipada (v0.6, parte 5 — ver
+  // entities/player/playerSkills.ts). Opcional: saves antigos sem isso
+  // viram DEFAULT_PLAYER_SKILLS (todos os slots vazios).
+  skills?: PlayerSkills;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)
