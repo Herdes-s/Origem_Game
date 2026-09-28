@@ -30,7 +30,7 @@ export function renderDamageNumbers(
           : 1.2;
 
     const fontSize = Math.round(8 * scale);
-    const label = dn.isCrit ? `${dn.value}!` : String(dn.value);
+    const label = dn.text ?? (dn.isCrit ? `${dn.value}!` : String(dn.value));
 
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -42,7 +42,7 @@ export function renderDamageNumbers(
     ctx.fillText(label, dnX + 1, dnY + 1);
 
     // Texto principal — dourado normal, vermelho-alaranjado no crítico
-    ctx.fillStyle = dn.isCrit ? (dn.taken ? "#ef4444" : "#f97316") : "#fde68a";
+    ctx.fillStyle = dn.color ?? (dn.isCrit ? (dn.taken ? "#ef4444" : "#f97316") : "#fde68a");
     ctx.fillText(label, dnX, dnY);
 
     ctx.restore();

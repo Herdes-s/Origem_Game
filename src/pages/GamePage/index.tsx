@@ -4,6 +4,8 @@ import ScreenGame from "../../components/ScreenGame";
 import StatusPanel from "../../components/StatusPanel";
 import SkillBookPanel from "../../components/SkillBookPanel";
 import SkillBarHud from "../../components/SkillBarHud";
+import EffectRingHud from "../../components/EffectRingHud";
+import EffectDetailPanel from "../../components/EffectDetailPanel";
 import type {
   AttackState,
   DamageNumber,
@@ -34,6 +36,7 @@ import {
   type SkillSlotType,
 } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
+import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import {
   applyDeathPenalty,
   DEFAULT_PROGRESS,
@@ -258,6 +261,19 @@ function GamePage() {
   useEffect(() => {
     skillsRef.current = skills;
   }, [skills]);
+
+  // Efeitos de status ativos no player (v0.6, parte 7 — ver
+  // entities/effects/). Mesmo padrão ref-espelho do núcleo: o loop muta
+  // effectsRef DIRETO a 60fps (dano contínuo, expiração), e só chama
+  // onEffectsSync quando algo muda de verdade pra atualizar o anel.
+  const [effects, setEffects] = useState<ActiveEffect[]>(savedGame?.effects ?? []);
+  const effectsRef = useRef<ActiveEffect[]>(effects);
+  useEffect(() => {
+    effectsRef.current = effects;
+  }, [effects]);
+  const handleEffectsSync = useCallback((next: ActiveEffect[]) => {
+    setEffects(next);
+  }, []);
 
   const handleEquipSkill = (skillId: string, slotType: SkillSlotType, slotIndex: number) => {
     if (!isSkillLearned(skills, skillId)) return; // não aprendida ainda — ignora
@@ -682,7 +698,7 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | "skills" | null>(null);
+  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | "skills" | "effects" | null>(null);
   // Qual missão (do QuestTracker) está aberta no QuestDetailPanel agora
   // — precisa disso porque o tracker pode mostrar mais de uma etiqueta
   // ao mesmo tempo (missão do mural + missão principal da Recepcionista).
@@ -885,6 +901,7 @@ function GamePage() {
     inventory: inventoryRef.current,
     equipment: equipmentRef.current,
     skills: skillsRef.current,
+    effects: effectsRef.current,
     nucleoBonusGranted: nucleoBonusGrantedRef.current,
     discoveries: discoveriesRef.current,
     hasAchievementBook,
@@ -1051,6 +1068,8 @@ function GamePage() {
     combatRef,
     progressRef,
     skillsRef,
+    effectsRef,
+    onEffectsSync: handleEffectsSync,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
@@ -1462,6 +1481,10 @@ function GamePage() {
       knockbackX: 0,
       knockbackY: 0,
     };
+    // Efeitos de status (v0.6, parte 7) somem no respawn — renasce "limpo",
+    // mesmo espírito de vida/inimigos/pickups resetando acima.
+    effectsRef.current = [];
+    setEffects([]);
     gameStateRef.current = "playing";
     saveGame(buildSnapshot());
   };
@@ -1652,6 +1675,7 @@ function GamePage() {
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
       <SkillBarHud skills={skills} unlockedActiveSlots={countUnlockedActiveSlots(progress.level)} />
+      <EffectRingHud effects={effects} onOpen={() => setActivePanel("effects")} />
       {hasAchievementBook && (
         <button
           className={styles.achievement_book_button}
@@ -1788,6 +1812,11 @@ function GamePage() {
         onUnequipSkill={handleUnequipSkill}
         onLearnSkill={handleLearnSkill}
         onLevelUpSkill={handleLevelUpSkill}
+      />
+      <EffectDetailPanel
+        open={activePanel === "effects"}
+        onClose={() => setActivePanel(null)}
+        effects={effects}
       />
       <QuestTracker
         quests={trackedQuests}

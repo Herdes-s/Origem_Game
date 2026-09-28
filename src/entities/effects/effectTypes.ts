@@ -1,0 +1,33 @@
+// Efeito de status (v0.6, parte 7) — sistema GENÉRICO e reaproveitável:
+// queimadura agora, e no futuro desidratação, cansaço, fraqueza, cegueira,
+// cura, fúria etc. entram só como mais uma definição (ver
+// effectRegistry.ts), sem inventar mecânica nova cada vez.
+export type EffectPolarity = "positive" | "negative";
+
+// Config de UM nível do efeito (queimadura 1, queimadura 2...). A
+// quantidade de níveis É o teto do empilhamento — quem decide é a
+// config do efeito (ex: queimadura de 1 a 5), como pedido.
+export type EffectLevelConfig = {
+  durationMs: number;
+  // Dano por segundo no player (ignora defesa) — só efeito de dano
+  // contínuo usa. Outros modificadores (lentidão, fraqueza...) entram
+  // aqui como campos novos quando o primeiro efeito que precisar existir.
+  damagePerSecond?: number;
+};
+
+export type EffectDefinition = {
+  id: string;
+  name: string;
+  description: string;
+  polarity: EffectPolarity;
+  color: string; // fundo do círculo enquanto não houver sprite própria
+  iconSrc?: string; // imagem dentro do círculo (pixel art própria dele)
+  levels: EffectLevelConfig[]; // índice 0 = nível 1
+};
+
+// Instância ativa no player. `level` é 1-based.
+export type ActiveEffect = {
+  effectId: string;
+  level: number;
+  remainingMs: number;
+};

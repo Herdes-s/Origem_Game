@@ -12,6 +12,7 @@ import type { LabirintoProgress } from "../labirinto/labirintoProgress";
 import type { EquipmentState } from "../items/equipmentTypes";
 import type { DiscoveryState } from "../discoveries/discoveries";
 import type { PlayerSkills } from "../player/playerSkills";
+import type { ActiveEffect } from "../effects/effectTypes";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -79,6 +80,9 @@ export type SaveData = {
   // entities/player/playerSkills.ts). Opcional: saves antigos sem isso
   // viram DEFAULT_PLAYER_SKILLS (todos os slots vazios).
   skills?: PlayerSkills;
+  // Efeitos de status ativos (v0.6, parte 7). Opcional: save antigo vira
+  // array vazio (sem efeito nenhum ativo).
+  effects?: ActiveEffect[];
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

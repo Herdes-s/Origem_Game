@@ -1,0 +1,59 @@
+import type { ActiveEffect } from "./effectTypes";
+import { getEffectDefinition } from "./effectRegistry";
+
+export type ApplyEffectResult = {
+  effects: ActiveEffect[];
+  // Preenchido quando algo foi aplicado — usado pro nome subir na tela
+  // ("Queimadura 2!"). null se o efeito não existe.
+  applied: { name: string; level: number } | null;
+};
+
+// Aplica um efeito: se já está ativo, sobe 1 nível (até o teto da
+// config) e renova a duração pra do novo nível; senão entra no nível 1.
+// Efeitos diferentes convivem lado a lado. Não muta o array recebido.
+export function applyEffect(effects: ActiveEffect[], effectId: string): ApplyEffectResult {
+  const def = getEffectDefinition(effectId);
+  if (!def) return { effects, applied: null };
+
+  const existing = effects.find((e) => e.effectId === effectId);
+  const level = existing ? Math.min(def.levels.length, existing.level + 1) : 1;
+  const remainingMs = def.levels[level - 1].durationMs;
+
+  const next: ActiveEffect = { effectId, level, remainingMs };
+  const rest = effects.filter((e) => e.effectId !== effectId);
+
+  return { effects: [...rest, next], applied: { name: def.name, level } };
+}
+
+export type TickEffectsResult = {
+  effects: ActiveEffect[];
+  // Dano contínuo total a tirar do HP nesse tick (soma de todos os efeitos).
+  damage: number;
+  // true se algum efeito expirou nesse tick (a UI sincroniza na hora).
+  expired: boolean;
+};
+
+export function tickEffects(effects: ActiveEffect[], dtMs: number): TickEffectsResult {
+  if (effects.length === 0) return { effects, damage: 0, expired: false };
+
+  let damage = 0;
+  let expired = false;
+  const next: ActiveEffect[] = [];
+
+  for (const effect of effects) {
+    const def = getEffectDefinition(effect.effectId);
+    if (!def) continue;
+
+    const dps = def.levels[effect.level - 1]?.damagePerSecond ?? 0;
+    damage += (dps * dtMs) / 1000;
+
+    const remainingMs = effect.remainingMs - dtMs;
+    if (remainingMs <= 0) {
+      expired = true;
+      continue;
+    }
+    next.push({ ...effect, remainingMs });
+  }
+
+  return { effects: next, damage, expired };
+}

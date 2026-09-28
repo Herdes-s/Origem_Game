@@ -34,6 +34,9 @@ import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
 import { isSkillLearned, SKILL_XP_PER_USE, type PlayerSkills } from "../../../entities/player/playerSkills";
 import { castSkill } from "../../../entities/skills/castSkill";
+import type { ActiveEffect } from "../../../entities/effects/effectTypes";
+import { applyEffect, tickEffects } from "../../../entities/effects/activeEffects";
+import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
 import { getSkillDefinition } from "../../../entities/skills/skillRegistry";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
@@ -74,6 +77,12 @@ type Args = {
   // enquanto, pra checar se a habilidade de teste foi APRENDIDA antes de
   // deixar o atalho de debug usar ela.
   skillsRef: React.RefObject<PlayerSkills>;
+  // Efeitos de status ativos no player (v0.6, parte 7). Mutado direto
+  // pelo loop (mesmo padrão do núcleo); a UI (anel) só é avisada via
+  // onEffectsSync quando muda (aplicou/expirou) e de vez em quando pra
+  // atualizar a duração restante.
+  effectsRef: React.RefObject<ActiveEffect[]>;
+  onEffectsSync: (effects: ActiveEffect[]) => void;
   onNucleoChargeSync: (equipment: EquipmentState) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
@@ -120,6 +129,8 @@ export function useGameLoop({
   combatRef,
   progressRef,
   skillsRef,
+  effectsRef,
+  onEffectsSync,
   onNucleoChargeSync,
   onNucleoBreak,
   onXpGained,
@@ -157,6 +168,12 @@ export function useGameLoop({
   // próprio, não reaproveita attackRef.cooldown (isso é do ataque normal,
   // sistema separado de propósito).
   const testSkillLastCastAtRef = useRef(0);
+  // Atalho de debug da parte 7 (tecla "j" aplica queimadura no player) —
+  // intervalo mínimo entre aplicações, senão segurar a tecla empilharia
+  // o nível a 60 vezes por segundo. Some quando habilidade/backfire de
+  // verdade puderem aplicar o efeito.
+  const debugEffectLastAtRef = useRef(0);
+  const lastEffectsSyncAtRef = useRef(0);
 
   useEffect(() => {
     const loop = (timestamp: number) => {
@@ -193,6 +210,42 @@ export function useGameLoop({
         } else if (timestamp - lastNucleoSyncAtRef.current > 500) {
           lastNucleoSyncAtRef.current = timestamp;
           onNucleoChargeSync(equipmentRef.current);
+        }
+
+        // Efeitos de status (v0.6, parte 7): dano contínuo (queimadura...)
+        // e expiração. Debug: tecla "j" aplica queimadura (reaplicar sobe
+        // o nível), com o nome do efeito subindo na tela.
+        if (keysRef.current["j"] && timestamp - debugEffectLastAtRef.current > 800) {
+          debugEffectLastAtRef.current = timestamp;
+          const result = applyEffect(effectsRef.current, "queimadura");
+          effectsRef.current = result.effects;
+          if (result.applied) {
+            damageNumbersRef.current.push({
+              id: nextDamageNumberId(),
+              x: posRef.current.x,
+              y: posRef.current.y - 30,
+              value: 0,
+              timer: 60,
+              maxTimer: 60,
+              isCrit: false,
+              taken: true,
+              text: `${result.applied.name} ${result.applied.level}!`,
+              color: "#fb923c",
+            });
+          }
+          onEffectsSync(effectsRef.current);
+        }
+
+        const effectTick = tickEffects(effectsRef.current, dtMs);
+        if (effectsRef.current.length > 0) {
+          effectsRef.current = effectTick.effects;
+          if (effectTick.damage > 0) {
+            hudRef.current.hp = Math.max(0, hudRef.current.hp - effectTick.damage);
+          }
+          if (effectTick.expired || timestamp - lastEffectsSyncAtRef.current > 500) {
+            lastEffectsSyncAtRef.current = timestamp;
+            onEffectsSync(effectsRef.current);
+          }
         }
 
         // Fúria (núcleo de goblin) só afeta o COMBATE (dano e velocidade
@@ -450,6 +503,8 @@ export function useGameLoop({
     combatRef,
     progressRef,
     skillsRef,
+    effectsRef,
+    onEffectsSync,
     onNucleoChargeSync,
     onNucleoBreak,
     onXpGained,

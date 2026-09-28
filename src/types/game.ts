@@ -46,4 +46,8 @@ export type DamageNumber = {
   maxTimer: number;
   isCrit: boolean;
   taken: boolean;
+  // Opcionais (v0.6, parte 7): texto livre no lugar do número (ex:
+  // "Queimadura 2!") e cor própria — usados pelo nome do efeito subindo.
+  text?: string;
+  color?: string;
 }
