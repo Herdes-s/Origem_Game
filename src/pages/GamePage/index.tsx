@@ -25,9 +25,15 @@ import {
   countUnlockedActiveSlots,
   equipSkill,
   unequipSkill,
+  isSkillLearned,
+  canLevelUpSkill,
+  learnSkill,
+  levelUpSkill,
+  gainSkillXp,
   type PlayerSkills,
   type SkillSlotType,
 } from "../../entities/player/playerSkills";
+import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import {
   applyDeathPenalty,
   DEFAULT_PROGRESS,
@@ -205,7 +211,7 @@ function GamePage() {
     };
   });
   const [progress, setProgress] = useState<PlayerProgress>(
-    savedGame?.progress ?? DEFAULT_PROGRESS,
+    { ...DEFAULT_PROGRESS, ...savedGame?.progress },
   );
   const attributesRef = useRef<PlayerAttributes>(attributes);
   const progressRef = useRef<PlayerProgress>(progress);
@@ -241,23 +247,51 @@ function GamePage() {
   const equipmentRef = useRef<EquipmentState>(equipment);
   const equippedToolIdRef = useRef<string | null>(equipment.handRight?.itemId ?? null);
 
-  // Slots de habilidade equipada (v0.6, parte 5 — ver
-  // entities/player/playerSkills.ts). Só React state por enquanto —
-  // ainda não precisa de ref-espelho pro game loop, isso chega junto da
-  // mira/uso em tempo real (parte 8).
-  const [skills, setSkills] = useState<PlayerSkills>(savedGame?.skills ?? DEFAULT_PLAYER_SKILLS);
+  // Slots de habilidade equipada (v0.6, parte 5) + aprendizado/evolução
+  // (parte 6 — ver entities/player/playerSkills.ts). Só React state por
+  // enquanto — ainda não precisa de ref-espelho pro game loop, isso
+  // chega junto da mira/uso em tempo real (parte 8). Merge com
+  // DEFAULT_PLAYER_SKILLS (não só `?? DEFAULT`) porque save da parte 5
+  // não tinha `learned` — sem o merge ficaria `undefined`.
+  const [skills, setSkills] = useState<PlayerSkills>({ ...DEFAULT_PLAYER_SKILLS, ...savedGame?.skills });
   const skillsRef = useRef<PlayerSkills>(skills);
   useEffect(() => {
     skillsRef.current = skills;
   }, [skills]);
 
   const handleEquipSkill = (skillId: string, slotType: SkillSlotType, slotIndex: number) => {
+    if (!isSkillLearned(skills, skillId)) return; // não aprendida ainda — ignora
     if (slotType === "active" && slotIndex >= countUnlockedActiveSlots(progress.level)) return; // slot travado — ignora
     setSkills((prev) => equipSkill(prev, skillId, slotType, slotIndex));
   };
 
   const handleUnequipSkill = (slotType: SkillSlotType, slotIndex: number) => {
     setSkills((prev) => unequipSkill(prev, slotType, slotIndex));
+  };
+
+  // Aprende uma habilidade nova gastando 1 ponto de habilidade — exige
+  // nível mínimo da própria habilidade (ver SkillDefinition.requiredLevel)
+  // e não deixa aprender 2x a mesma.
+  const handleLearnSkill = (skillId: string) => {
+    const def = getSkillDefinition(skillId);
+    if (!def) return;
+    if (progress.skillPoints <= 0) return;
+    if (progress.level < def.requiredLevel) return;
+    if (isSkillLearned(skills, skillId)) return;
+
+    setSkills((prev) => learnSkill(prev, skillId));
+    setProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
+  };
+
+  // Evolui 1 nível de uma habilidade já aprendida — só funciona quando a
+  // XP dela já está cheia (ver canLevelUpSkill), e também gasta 1 ponto
+  // de habilidade (evolução é deliberada, não automática).
+  const handleLevelUpSkill = (skillId: string) => {
+    if (progress.skillPoints <= 0) return;
+    if (!canLevelUpSkill(skills, skillId)) return; // XP ainda não encheu
+
+    setSkills((prev) => levelUpSkill(prev, skillId));
+    setProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
   };
 
   useEffect(() => {
@@ -827,6 +861,14 @@ function GamePage() {
     });
   }, []);
 
+  // XP própria de uma habilidade ao ser usada (v0.6, parte 6) — mesmo
+  // padrão de handleXpGained acima: useCallback com deps vazias, senão o
+  // game loop reiniciaria a cada render só porque a função mudou de
+  // referência.
+  const handleSkillXpGained = useCallback((skillId: string, amount: number) => {
+    setSkills((prev) => gainSkillXp(prev, skillId, amount));
+  }, []);
+
   // Monta o snapshot pra salvar, sempre lendo os refs mais recentes (não
   // captura valor "velho" de closure, mesmo chamado de dentro de um
   // interval configurado uma vez só no mount). useCallback com deps
@@ -1008,9 +1050,11 @@ function GamePage() {
     equipmentRef,
     combatRef,
     progressRef,
+    skillsRef,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
+    onSkillXpGained: handleSkillXpGained,
     onEnemyKilled: handleEnemyKilled,
     onTierKilled: handleTierKilled,
     onPortalEnter: handlePortalEnter,
@@ -1738,9 +1782,12 @@ function GamePage() {
         open={activePanel === "skills"}
         onClose={() => setActivePanel(null)}
         skills={skills}
+        progress={progress}
         unlockedActiveSlots={countUnlockedActiveSlots(progress.level)}
         onEquipSkill={handleEquipSkill}
         onUnequipSkill={handleUnequipSkill}
+        onLearnSkill={handleLearnSkill}
+        onLevelUpSkill={handleLevelUpSkill}
       />
       <QuestTracker
         quests={trackedQuests}

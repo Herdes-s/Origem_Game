@@ -1,6 +1,13 @@
 import { useRef, useState } from "react";
 import type { PlayerSkills, SkillSlotType } from "../../entities/player/playerSkills";
-import { ACTIVE_SKILL_SLOT_COUNT, PASSIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
+import {
+  ACTIVE_SKILL_SLOT_COUNT,
+  PASSIVE_SKILL_SLOT_COUNT,
+  canLevelUpSkill,
+  isSkillLearned,
+  xpRequiredForSkillLevel,
+} from "../../entities/player/playerSkills";
+import type { PlayerProgress } from "../../entities/player/playerProgress";
 import { SKILLS, getSkillDefinition } from "../../entities/skills/skillRegistry";
 import styles from "./SkillBookPanel.module.scss";
 
@@ -8,9 +15,12 @@ type Props = {
   open: boolean;
   onClose: () => void;
   skills: PlayerSkills;
+  progress: PlayerProgress;
   unlockedActiveSlots: number;
   onEquipSkill: (skillId: string, slotType: SkillSlotType, slotIndex: number) => void;
   onUnequipSkill: (slotType: SkillSlotType, slotIndex: number) => void;
+  onLearnSkill: (skillId: string) => void;
+  onLevelUpSkill: (skillId: string) => void;
 };
 
 type DragSource =
@@ -28,8 +38,8 @@ type DragState = {
 type DropTarget = { slotType: SkillSlotType; index: number } | null;
 
 // Abaixo disso, em pixels, pointerdown+up conta como TOQUE (não faz
-// nada ainda — parte 5 não tem ação de toque simples, só arrasto),
-// mesmo padrão/limiar do InventoryPanel.
+// nada ainda — parte 5/6 não têm ação de toque simples nos slots, só
+// arrasto), mesmo padrão/limiar do InventoryPanel.
 const TAP_THRESHOLD = 8;
 
 function resolveSkillSlotTarget(clientX: number, clientY: number): DropTarget {
@@ -48,21 +58,22 @@ function resolveSkillSlotTarget(clientX: number, clientY: number): DropTarget {
   return { slotType, index: Number(indexStr) };
 }
 
-// Livro de habilidades (v0.6, parte 5) — lista as habilidades
-// "conhecidas" (por enquanto, TODAS as do registro — aprendizado de
-// verdade com ponto de habilidade é a parte 6) e os slots pra equipar:
-// 6 ativos (destravando com o nível — placeholder até "nível de classe"
-// existir, ver countUnlockedActiveSlots) + 3 passivos (sempre
-// destravados). Arrastar da lista pra um slot equipa; arrastar de um
-// slot pra outro move; arrastar de um slot pra FORA desequipa — mesmo
-// princípio de arrasto do InventoryPanel.
+// Livro de habilidades (v0.6) — parte 5 deu os slots (arrastar), parte 6
+// dá o aprendizado de verdade: uma habilidade só pode ser arrastada pro
+// slot depois de APRENDIDA (gasta 1 ponto de habilidade + nível mínimo,
+// ver playerSkills.ts), e cada habilidade aprendida acumula XP sozinha
+// ao ser usada — quando a XP enche, mais 1 ponto evolui ela de nível
+// (deliberado, não automático, como decidido em conversa).
 function SkillBookPanel({
   open,
   onClose,
   skills,
+  progress,
   unlockedActiveSlots,
   onEquipSkill,
   onUnequipSkill,
+  onLearnSkill,
+  onLevelUpSkill,
 }: Props) {
   const [drag, setDrag] = useState<DragState>(null);
   const [hoverTarget, setHoverTarget] = useState<DropTarget>(null);
@@ -70,7 +81,9 @@ function SkillBookPanel({
 
   if (!open) return null;
 
-  const knownSkillIds = Object.keys(SKILLS);
+  const allSkillIds = Object.keys(SKILLS);
+  const learnedIds = allSkillIds.filter((id) => isSkillLearned(skills, id));
+  const learnableIds = allSkillIds.filter((id) => !isSkillLearned(skills, id));
 
   const isSlotUnlocked = (slotType: SkillSlotType, index: number) =>
     slotType === "passive" || index < unlockedActiveSlots;
@@ -177,6 +190,9 @@ function SkillBookPanel({
         </button>
 
         <h2 className={styles.title}>Livro de Habilidades</h2>
+        <p className={styles.points_row}>
+          Pontos de habilidade: <strong>{progress.skillPoints}</strong>
+        </p>
 
         <p className={styles.section_label}>
           Ativas ({unlockedActiveSlots}/{ACTIVE_SKILL_SLOT_COUNT})
@@ -192,28 +208,82 @@ function SkillBookPanel({
 
         <p className={styles.section_label}>Conhecidas</p>
         <div className={styles.known_list}>
-          {knownSkillIds.length === 0 && <p className={styles.empty}>Nenhuma habilidade conhecida ainda.</p>}
-          {knownSkillIds.map((skillId) => {
+          {learnedIds.length === 0 && <p className={styles.empty}>Nenhuma habilidade aprendida ainda.</p>}
+          {learnedIds.map((skillId) => {
             const def = getSkillDefinition(skillId);
-            if (!def) return null;
+            const skillProgress = skills.learned[skillId];
+            if (!def || !skillProgress) return null;
+
             const isDragSource = drag?.source.type === "known" && drag.source.skillId === skillId;
+            const required = xpRequiredForSkillLevel(skillProgress.level);
+            const xpPercent = Math.min(100, (skillProgress.xp / required) * 100);
+            const readyToLevelUp = canLevelUpSkill(skills, skillId);
 
             return (
-              <div
-                key={skillId}
-                className={styles.known_card}
-                onPointerDown={(e) => startDrag(e, { type: "known", skillId })}
-                title={def.description}
-              >
-                {!isDragSource &&
-                  (def.iconSrc ? (
-                    <img src={def.iconSrc} alt={def.name} draggable={false} className={styles.icon_img} />
-                  ) : (
-                    <span className={styles.icon} style={{ background: def.color }}>
-                      {def.name.charAt(0)}
-                    </span>
-                  ))}
+              <div key={skillId} className={styles.known_card}>
+                <div
+                  className={styles.known_drag_area}
+                  onPointerDown={(e) => startDrag(e, { type: "known", skillId })}
+                  title={def.description}
+                >
+                  {!isDragSource &&
+                    (def.iconSrc ? (
+                      <img src={def.iconSrc} alt={def.name} draggable={false} className={styles.icon_img} />
+                    ) : (
+                      <span className={styles.icon} style={{ background: def.color }}>
+                        {def.name.charAt(0)}
+                      </span>
+                    ))}
+                  <span className={styles.known_name}>{def.name}</span>
+                  <span className={styles.skill_level}>Nv. {skillProgress.level}</span>
+                </div>
+                <div className={styles.xp_bar}>
+                  <div className={styles.xp_bar_fill} style={{ width: `${xpPercent}%` }} />
+                </div>
+                {readyToLevelUp && (
+                  <button
+                    type="button"
+                    className={styles.level_up_button}
+                    disabled={progress.skillPoints <= 0}
+                    onClick={() => onLevelUpSkill(skillId)}
+                  >
+                    Evoluir (1 ponto)
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <p className={styles.section_label}>Disponíveis pra aprender</p>
+        <div className={styles.known_list}>
+          {learnableIds.length === 0 && <p className={styles.empty}>Nada novo pra aprender por agora.</p>}
+          {learnableIds.map((skillId) => {
+            const def = getSkillDefinition(skillId);
+            if (!def) return null;
+
+            const meetsLevel = progress.level >= def.requiredLevel;
+            const canLearn = meetsLevel && progress.skillPoints > 0;
+
+            return (
+              <div key={skillId} className={`${styles.known_card} ${styles.learnable_card}`}>
+                {def.iconSrc ? (
+                  <img src={def.iconSrc} alt={def.name} draggable={false} className={styles.icon_img} />
+                ) : (
+                  <span className={styles.icon} style={{ background: def.color }}>
+                    {def.name.charAt(0)}
+                  </span>
+                )}
                 <span className={styles.known_name}>{def.name}</span>
+                <span className={styles.requirement_label}>Requer nível {def.requiredLevel}</span>
+                <button
+                  type="button"
+                  className={styles.learn_button}
+                  disabled={!canLearn}
+                  onClick={() => onLearnSkill(skillId)}
+                >
+                  Aprender (1 ponto)
+                </button>
               </div>
             );
           })}

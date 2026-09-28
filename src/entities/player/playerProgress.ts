@@ -9,10 +9,21 @@ export type PlayerProgress = {
   xp: number; // xp acumulado dentro do level atual
   xpToNextLevel: number; // quanto falta pra subir pro próximo level
   unallocatedPoints: number; // pontos de atributo esperando o player escolher onde ir
+  // Ponto de HABILIDADE (v0.6, parte 6) — gasto pra aprender uma
+  // habilidade nova OU evoluir uma já aprendida (ver
+  // entities/player/playerSkills.ts). PLACEHOLDER: concedido por level do
+  // PERSONAGEM até "nível de CLASSE" existir de verdade (parte 10) — a
+  // decisão real é level da classe + missão de classe.
+  skillPoints: number;
 };
 
 // Quantos pontos de atributo cada level concede
 export const POINTS_PER_LEVEL = 2;
+
+// Quantos pontos de HABILIDADE cada level concede — separado de
+// POINTS_PER_LEVEL de propósito (são pontos de "potes" diferentes,
+// mesmo os dois vindo do mesmo level up por enquanto).
+export const SKILL_POINTS_PER_LEVEL = 1;
 
 // ── CURVA DE XP ───────────────────────────────────────────────────────────
 // Crescimento suave: cada level pede um pouco mais de XP que o anterior,
@@ -55,6 +66,7 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   xp: 0,
   xpToNextLevel: xpRequiredForLevel(1),
   unallocatedPoints: 0,
+  skillPoints: 0,
 };
 
 // Concede XP e processa quantos level ups forem necessários de uma vez
@@ -62,17 +74,18 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
 // muta o progress recebido — devolve um novo, pra combinar direto com
 // setProgress(prev => gainXp(prev, valor)).
 export function gainXp(progress: PlayerProgress, amount: number): PlayerProgress {
-  let { level, xp, xpToNextLevel, unallocatedPoints } = progress;
+  let { level, xp, xpToNextLevel, unallocatedPoints, skillPoints } = progress;
   xp += amount;
 
   while (xp >= xpToNextLevel) {
     xp -= xpToNextLevel;
     level += 1;
     unallocatedPoints += POINTS_PER_LEVEL;
+    skillPoints += SKILL_POINTS_PER_LEVEL;
     xpToNextLevel = xpRequiredForLevel(level);
   }
 
-  return { level, xp, xpToNextLevel, unallocatedPoints };
+  return { level, xp, xpToNextLevel, unallocatedPoints, skillPoints };
 }
 
 // ── PENALIDADE DE MORTE ────────────────────────────────────────────────────
@@ -120,7 +133,7 @@ export function applyDeathPenalty(
   }
 
   return {
-    progress: {level, xp, xpToNextLevel: xpRequiredForLevel(level), unallocatedPoints },
+    progress: {level, xp, xpToNextLevel: xpRequiredForLevel(level), unallocatedPoints, skillPoints: progress.skillPoints },
     attributes: newAttributes,
   }
 }

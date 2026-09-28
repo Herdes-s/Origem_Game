@@ -32,6 +32,7 @@ import { tickNucleo } from "../../../entities/items/nucleo";
 import { getWeaponDamageBonus } from "../../../entities/combat/weaponDamageBonus";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
+import { isSkillLearned, SKILL_XP_PER_USE, type PlayerSkills } from "../../../entities/player/playerSkills";
 import { castSkill } from "../../../entities/skills/castSkill";
 import { getSkillDefinition } from "../../../entities/skills/skillRegistry";
 
@@ -69,9 +70,16 @@ type Args = {
   // teste do motor (v0.6, parte 4 — ver castSkill.ts). Não precisa de
   // versão "ref-espelho" nova: GamePage já mantém uma sincronizada.
   progressRef: React.RefObject<PlayerProgress>;
+  // Habilidades aprendidas/equipadas (v0.6, partes 5-6) — só usado, por
+  // enquanto, pra checar se a habilidade de teste foi APRENDIDA antes de
+  // deixar o atalho de debug usar ela.
+  skillsRef: React.RefObject<PlayerSkills>;
   onNucleoChargeSync: (equipment: EquipmentState) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
+  // Habilidade de teste ganhando XP própria ao ser usada com sucesso
+  // (v0.6, parte 6 — ver playerSkills.ts → gainSkillXp).
+  onSkillXpGained: (skillId: string, amount: number) => void;
   onEnemyKilled: (race: EnemyRace, count: number) => void;
   // Igual a onEnemyKilled, mas por TIER — só usado pelo livro de
   // conquistas (v0.5) pra registrar a variante certa (ver
@@ -111,9 +119,11 @@ export function useGameLoop({
   equipmentRef,
   combatRef,
   progressRef,
+  skillsRef,
   onNucleoChargeSync,
   onNucleoBreak,
   onXpGained,
+  onSkillXpGained,
   onEnemyKilled,
   onTierKilled,
   onPortalEnter,
@@ -231,14 +241,17 @@ export function useGameLoop({
 
         if (xpGained > 0) onXpGained(xpGained);
 
-        // Habilidade de TESTE do motor (v0.6, parte 4) — atalho de debug
-        // (tecla "k"), sem slot/mira de verdade ainda: cooldown próprio
-        // (não usa attack.cooldown) + requisito de nível checado aqui
-        // mesmo, antes de chamar o motor (castSkill.ts só aplica dano).
+        // Habilidade de TESTE do motor (v0.6, parte 4-6) — atalho de
+        // debug (tecla "k"), sem slot/mira de verdade ainda: precisa
+        // estar APRENDIDA (parte 6), cooldown próprio (não usa
+        // attack.cooldown) + requisito de nível, checados aqui mesmo,
+        // antes de chamar o motor (castSkill.ts só aplica dano). Cada
+        // uso com sucesso também dá XP PRÓPRIA da habilidade.
         if (keysRef.current["k"]) {
           const testSkill = getSkillDefinition("golpe_de_teste");
           if (
             testSkill &&
+            isSkillLearned(skillsRef.current, testSkill.id) &&
             progressRef.current.level >= testSkill.requiredLevel &&
             timestamp - testSkillLastCastAtRef.current >= testSkill.cooldownMs
           ) {
@@ -246,6 +259,7 @@ export function useGameLoop({
             if (result.used) {
               testSkillLastCastAtRef.current = timestamp;
               if (result.xpGained > 0) onXpGained(result.xpGained);
+              onSkillXpGained(testSkill.id, SKILL_XP_PER_USE);
             }
           }
         }
@@ -435,9 +449,11 @@ export function useGameLoop({
     equipmentRef,
     combatRef,
     progressRef,
+    skillsRef,
     onNucleoChargeSync,
     onNucleoBreak,
     onXpGained,
+    onSkillXpGained,
     onEnemyKilled,
     onTierKilled,
     onPortalEnter,

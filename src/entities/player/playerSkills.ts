@@ -8,11 +8,24 @@ export const PASSIVE_SKILL_SLOT_COUNT = 3;
 export type PlayerSkills = {
   active: (string | null)[]; // tamanho fixo ACTIVE_SKILL_SLOT_COUNT
   passive: (string | null)[]; // tamanho fixo PASSIVE_SKILL_SLOT_COUNT
+  // Habilidades já APRENDIDAS (v0.6, parte 6) — id → progresso próprio
+  // dela. Só uma habilidade aqui dentro pode ser arrastada pro slot (ver
+  // SkillBookPanel.tsx); estar no registro (skillRegistry.ts) não é mais
+  // suficiente sozinho, precisa ter sido aprendida gastando ponto.
+  learned: Record<string, SkillProgress>;
+};
+
+export type SkillProgress = {
+  level: number;
+  xp: number; // xp acumulado no level atual — pode passar do requisito e
+  // ficar "esperando" até o player gastar 1 ponto de habilidade pra
+  // evoluir de verdade (ver levelUpSkill abaixo)
 };
 
 export const DEFAULT_PLAYER_SKILLS: PlayerSkills = {
   active: Array(ACTIVE_SKILL_SLOT_COUNT).fill(null),
   passive: Array(PASSIVE_SKILL_SLOT_COUNT).fill(null),
+  learned: {},
 };
 
 // Quantos slots ATIVOS já estão destravados — PLACEHOLDER (v0.6, parte 5)
@@ -26,6 +39,78 @@ export function countUnlockedActiveSlots(level: number): number {
 }
 
 export type SkillSlotType = "active" | "passive";
+
+// ── APRENDIZADO E EVOLUÇÃO (v0.6, parte 6) ─────────────────────────────────
+// XP por uso — mesmo valor pra toda habilidade por enquanto (rank/raridade
+// mudando isso é a parte 12).
+export const SKILL_XP_PER_USE = 5;
+
+// Curva de XP por nível da habilidade — placeholder simples e linear
+// (10, 20, 30...); pode virar mais elaborada (ou variar por raridade)
+// quando o balanceamento de verdade começar.
+export function xpRequiredForSkillLevel(level: number): number {
+  return level * 10;
+}
+
+export function isSkillLearned(skills: PlayerSkills, skillId: string): boolean {
+  return skills.learned[skillId] !== undefined;
+}
+
+// Aprende uma habilidade nova (level 1, xp 0) — não faz nada se já
+// estava aprendida (nunca reseta progresso por engano). Não valida
+// requisito de nível nem desconta ponto de habilidade — quem chama
+// decide isso antes (ver GamePage/index.tsx → handleLearnSkill), essa
+// função só aplica o resultado.
+export function learnSkill(skills: PlayerSkills, skillId: string): PlayerSkills {
+  if (isSkillLearned(skills, skillId)) return skills;
+  return {
+    ...skills,
+    learned: { ...skills.learned, [skillId]: { level: 1, xp: 0 } },
+  };
+}
+
+// Soma XP a uma habilidade já aprendida (não faz nada se não estiver
+// aprendida ainda). Pode ultrapassar o requisito do level atual — fica
+// "esperando" até o player gastar 1 ponto pra evoluir de verdade (ver
+// levelUpSkill), exatamente como decidido em conversa: XP cheia é só o
+// REQUISITO pra poder evoluir, a evolução em si é um gasto deliberado.
+export function gainSkillXp(skills: PlayerSkills, skillId: string, amount: number): PlayerSkills {
+  const current = skills.learned[skillId];
+  if (!current) return skills;
+
+  return {
+    ...skills,
+    learned: {
+      ...skills.learned,
+      [skillId]: { ...current, xp: current.xp + amount },
+    },
+  };
+}
+
+export function canLevelUpSkill(skills: PlayerSkills, skillId: string): boolean {
+  const current = skills.learned[skillId];
+  if (!current) return false;
+  return current.xp >= xpRequiredForSkillLevel(current.level);
+}
+
+// Evolui 1 nível — só faz efeito se a XP já estiver cheia (ver
+// canLevelUpSkill); quem chama já checou ponto de habilidade disponível
+// antes (mesmo padrão de learnSkill acima). Consome só o XP do
+// requisito, o excedente continua acumulado pro próximo nível.
+export function levelUpSkill(skills: PlayerSkills, skillId: string): PlayerSkills {
+  const current = skills.learned[skillId];
+  if (!current) return skills;
+  const required = xpRequiredForSkillLevel(current.level);
+  if (current.xp < required) return skills;
+
+  return {
+    ...skills,
+    learned: {
+      ...skills.learned,
+      [skillId]: { level: current.level + 1, xp: current.xp - required },
+    },
+  };
+}
 
 // Equipa `skillId` no slot pedido — se essa habilidade já estava em
 // OUTRO slot (ativo ou passivo), some de lá primeiro (não duplica, só
@@ -49,7 +134,7 @@ export function equipSkill(
     passive[slotIndex] = skillId;
   }
 
-  return { active, passive };
+  return { ...skills, active, passive };
 }
 
 export function unequipSkill(
