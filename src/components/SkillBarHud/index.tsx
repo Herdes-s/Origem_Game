@@ -6,14 +6,20 @@ import styles from "./SkillBarHud.module.scss";
 type Props = {
   skills: PlayerSkills;
   unlockedActiveSlots: number;
+  // Habilidade de longo alcance armada esperando o toque de mira no
+  // cenário (v0.6, parte 8) — só pra destacar visualmente o slot dela.
+  aimingSkillId: string | null;
+  // Toque num slot ATIVO com habilidade equipada. Slot vazio, travado ou
+  // passivo não chama nada (passiva não se "ativa" — fica sempre ligada
+  // enquanto equipada).
+  onActivate: (skillId: string) => void;
 };
 
-// Barra de habilidades — sempre visível, só MOSTRA o que está equipado
-// por enquanto (cadeado nos slots ainda travados, ícone/inicial nos
-// equipados). Tocar pra usar a habilidade (e mirar de longo alcance) é a
-// Parte 8 — aqui é só o "espelho" de tela do que o livro de habilidades
-// (SkillBookPanel, aberto pelo menu) equipou.
-function SkillBarHud({ skills, unlockedActiveSlots }: Props) {
+// Barra de habilidades — sempre visível. Ativos agora são BOTÕES de
+// verdade (v0.6, parte 8): tocar dispara curto alcance na hora, ou arma
+// a mira de longo alcance (ver GamePage → handleActivateSkill). Passivos
+// continuam só mostrando (nenhuma lógica de passiva existe ainda).
+function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate }: Props) {
   return (
     <div className={styles.wrapper}>
       <div className={styles.row}>
@@ -21,11 +27,15 @@ function SkillBarHud({ skills, unlockedActiveSlots }: Props) {
           const locked = i >= unlockedActiveSlots;
           const skillId = skills.active[i];
           const def = !locked && skillId ? getSkillDefinition(skillId) : undefined;
+          const isAiming = !!def && aimingSkillId === def.id;
 
           return (
-            <div
+            <button
               key={i}
-              className={`${styles.slot} ${locked ? styles.slot_locked : ""}`}
+              type="button"
+              className={`${styles.slot} ${locked ? styles.slot_locked : ""} ${isAiming ? styles.slot_aiming : ""}`}
+              disabled={locked || !def}
+              onClick={() => def && onActivate(def.id)}
               title={locked ? "Travado" : def?.name}
             >
               {locked ? (
@@ -39,7 +49,7 @@ function SkillBarHud({ skills, unlockedActiveSlots }: Props) {
                   </span>
                 )
               ) : null}
-            </div>
+            </button>
           );
         })}
       </div>

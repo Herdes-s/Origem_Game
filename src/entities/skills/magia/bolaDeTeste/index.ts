@@ -1,0 +1,20 @@
+import type { SkillDefinition } from "../../skillTypes";
+
+// Habilidade de TESTE de longo alcance (v0.6, parte 8) — valida mira +
+// projétil fim a fim: toca o ícone (arma), toca no cenário (mira), sai
+// um projétil que viaja até 6 tiles ou até colidir com qualquer coisa.
+// Mesmo espírito da golpeDeTeste (cortante/curto alcance): existe só
+// pra provar o motor, não pra ser uma habilidade de verdade balanceada.
+export const BOLA_DE_TESTE: SkillDefinition = {
+  id: "bola_de_teste",
+  name: "Bola de Teste",
+  category: "magia",
+  description: "Habilidade de teste do motor — projétil simples de longo alcance.",
+  damage: 12,
+  cooldownMs: 2000,
+  requiredLevel: 1,
+  color: "#0ea5e9",
+  range: "longo",
+  rangeDistance: 6,
+  projectileSpeed: 6,
+};

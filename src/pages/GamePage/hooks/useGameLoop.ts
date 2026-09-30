@@ -32,12 +32,11 @@ import { tickNucleo } from "../../../entities/items/nucleo";
 import { getWeaponDamageBonus } from "../../../entities/combat/weaponDamageBonus";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
-import { isSkillLearned, SKILL_XP_PER_USE, type PlayerSkills } from "../../../entities/player/playerSkills";
-import { castSkill } from "../../../entities/skills/castSkill";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { applyEffect, tickEffects } from "../../../entities/effects/activeEffects";
 import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
-import { getSkillDefinition } from "../../../entities/skills/skillRegistry";
+import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
+import type { Projectile } from "../../../entities/skills/projectile";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
 
@@ -69,14 +68,12 @@ type Args = {
   // em que a carga zera.
   equipmentRef: React.RefObject<EquipmentState>;
   combatRef: React.RefObject<CombatState>;
-  // Só usado, por enquanto, pro requisito de nível da habilidade de
-  // teste do motor (v0.6, parte 4 — ver castSkill.ts). Não precisa de
-  // versão "ref-espelho" nova: GamePage já mantém uma sincronizada.
   progressRef: React.RefObject<PlayerProgress>;
-  // Habilidades aprendidas/equipadas (v0.6, partes 5-6) — só usado, por
-  // enquanto, pra checar se a habilidade de teste foi APRENDIDA antes de
-  // deixar o atalho de debug usar ela.
-  skillsRef: React.RefObject<PlayerSkills>;
+  // Projéteis de habilidade de longo alcance ativos (v0.6, parte 8) —
+  // mutados aqui a cada frame (movimento + colisão, ver
+  // updateProjectiles.ts). O DISPARO em si (criar um projétil novo)
+  // acontece fora do loop, direto no toque (ver activateSkill.ts).
+  projectilesRef: React.RefObject<Projectile[]>;
   // Efeitos de status ativos no player (v0.6, parte 7). Mutado direto
   // pelo loop (mesmo padrão do núcleo); a UI (anel) só é avisada via
   // onEffectsSync quando muda (aplicou/expirou) e de vez em quando pra
@@ -86,9 +83,6 @@ type Args = {
   onNucleoChargeSync: (equipment: EquipmentState) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
-  // Habilidade de teste ganhando XP própria ao ser usada com sucesso
-  // (v0.6, parte 6 — ver playerSkills.ts → gainSkillXp).
-  onSkillXpGained: (skillId: string, amount: number) => void;
   onEnemyKilled: (race: EnemyRace, count: number) => void;
   // Igual a onEnemyKilled, mas por TIER — só usado pelo livro de
   // conquistas (v0.5) pra registrar a variante certa (ver
@@ -128,13 +122,12 @@ export function useGameLoop({
   equipmentRef,
   combatRef,
   progressRef,
-  skillsRef,
+  projectilesRef,
   effectsRef,
   onEffectsSync,
   onNucleoChargeSync,
   onNucleoBreak,
   onXpGained,
-  onSkillXpGained,
   onEnemyKilled,
   onTierKilled,
   onPortalEnter,
@@ -163,11 +156,6 @@ export function useGameLoop({
   // (ver onNucleoChargeSync) — o ref já é atualizado todo frame, isso só
   // controla de quanto em quanto tempo a UI (barra de carga) acompanha.
   const lastNucleoSyncAtRef = useRef(0);
-  // Timestamp (performance.now(), o mesmo `timestamp` do loop) do último
-  // uso da habilidade de teste do motor (v0.6, parte 4) — cooldown
-  // próprio, não reaproveita attackRef.cooldown (isso é do ataque normal,
-  // sistema separado de propósito).
-  const testSkillLastCastAtRef = useRef(0);
   // Atalho de debug da parte 7 (tecla "j" aplica queimadura no player) —
   // intervalo mínimo entre aplicações, senão segurar a tecla empilharia
   // o nível a 60 vezes por segundo. Some quando habilidade/backfire de
@@ -294,26 +282,28 @@ export function useGameLoop({
 
         if (xpGained > 0) onXpGained(xpGained);
 
-        // Habilidade de TESTE do motor (v0.6, parte 4-6) — atalho de
-        // debug (tecla "k"), sem slot/mira de verdade ainda: precisa
-        // estar APRENDIDA (parte 6), cooldown próprio (não usa
-        // attack.cooldown) + requisito de nível, checados aqui mesmo,
-        // antes de chamar o motor (castSkill.ts só aplica dano). Cada
-        // uso com sucesso também dá XP PRÓPRIA da habilidade.
-        if (keysRef.current["k"]) {
-          const testSkill = getSkillDefinition("golpe_de_teste");
-          if (
-            testSkill &&
-            isSkillLearned(skillsRef.current, testSkill.id) &&
-            progressRef.current.level >= testSkill.requiredLevel &&
-            timestamp - testSkillLastCastAtRef.current >= testSkill.cooldownMs
-          ) {
-            const result = castSkill(testSkill, posRef.current, enemiesRef.current, damageNumbersRef.current);
-            if (result.used) {
-              testSkillLastCastAtRef.current = timestamp;
-              if (result.xpGained > 0) onXpGained(result.xpGained);
-              onSkillXpGained(testSkill.id, SKILL_XP_PER_USE);
-            }
+        // Projéteis de habilidade de longo alcance (v0.6, parte 8) — o
+        // DISPARO em si acontece fora do loop, direto no clique/toque
+        // (ver activateSkill.ts, chamado pelo GamePage); aqui só avança
+        // quem já está voando e resolve colisão (parede ou inimigo).
+        if (projectilesRef.current.length > 0) {
+          const projResult = updateProjectiles(
+            projectilesRef.current,
+            dt,
+            enemiesRef.current,
+            damageNumbersRef.current,
+            hudRef.current,
+            pickupsRef.current,
+          );
+          projectilesRef.current = projResult.projectiles;
+          if (projResult.xpGained > 0) onXpGained(projResult.xpGained);
+          for (const race in projResult.killedRaces) {
+            const count = projResult.killedRaces[race as EnemyRace];
+            if (count) onEnemyKilled(race as EnemyRace, count);
+          }
+          for (const tier in projResult.killedTiers) {
+            const count = projResult.killedTiers[tier];
+            if (count) onTierKilled(tier, count);
           }
         }
 
@@ -502,13 +492,12 @@ export function useGameLoop({
     equipmentRef,
     combatRef,
     progressRef,
-    skillsRef,
+    projectilesRef,
     effectsRef,
     onEffectsSync,
     onNucleoChargeSync,
     onNucleoBreak,
     onXpGained,
-    onSkillXpGained,
     onEnemyKilled,
     onTierKilled,
     onPortalEnter,

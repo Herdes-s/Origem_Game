@@ -9,9 +9,11 @@ import EffectDetailPanel from "../../components/EffectDetailPanel";
 import type {
   AttackState,
   DamageNumber,
+  Direction,
   GameKeys,
   GameState,
   HudState,
+  Position,
 } from "../../types/game";
 import type { Enemy } from "../../entities/enemies/enemyTypes";
 import type { SpawnDen } from "../../entities/enemies/spawnDen";
@@ -32,10 +34,13 @@ import {
   learnSkill,
   levelUpSkill,
   gainSkillXp,
+  SKILL_XP_PER_USE,
   type PlayerSkills,
   type SkillSlotType,
 } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
+import { activateSkill } from "../../entities/skills/activateSkill";
+import type { Projectile } from "../../entities/skills/projectile";
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import {
   applyDeathPenalty,
@@ -827,7 +832,7 @@ function GamePage() {
     knockbackY: 0,
   });
 
-  const directionRef = useRef("down");
+  const directionRef = useRef<Direction>("down");
   const gameStateRef = useRef<GameState>("playing");
 
   // Tempo de jogo — tempo real, só conta enquanto a aba está visível (ver
@@ -875,14 +880,6 @@ function GamePage() {
       if (next.level > prev.level) playLevelUp();
       return next;
     });
-  }, []);
-
-  // XP própria de uma habilidade ao ser usada (v0.6, parte 6) — mesmo
-  // padrão de handleXpGained acima: useCallback com deps vazias, senão o
-  // game loop reiniciaria a cada render só porque a função mudou de
-  // referência.
-  const handleSkillXpGained = useCallback((skillId: string, amount: number) => {
-    setSkills((prev) => gainSkillXp(prev, skillId, amount));
   }, []);
 
   // Monta o snapshot pra salvar, sempre lendo os refs mais recentes (não
@@ -1010,6 +1007,96 @@ function GamePage() {
     });
   }, []);
 
+  // Projéteis de habilidade de longo alcance (v0.6, parte 8) — só ref: o
+  // game loop muta a 60fps (movimento/colisão), a UI (renderProjectiles)
+  // só lê, não precisa de state/re-render nenhum pra isso.
+  const projectilesRef = useRef<Projectile[]>([]);
+
+  // Cooldown por habilidade — id → timestamp do último uso (mesma escala
+  // de tempo do `performance.now()`/timestamp do loop). Vive numa ref
+  // pura (não state) porque é escrito e lido em resposta a EVENTO
+  // discreto (toque), não precisa de re-render.
+  const skillCooldownsRef = useRef<Record<string, number>>({});
+
+  // Habilidade "armada" esperando o toque de mira no cenário (só
+  // habilidade de longo alcance passa por isso — curto alcance dispara
+  // na hora, ver handleActivateSkill). Estado (pro destaque visual no
+  // SkillBarHud) + ref (pro handler de toque no canvas ler sem precisar
+  // depender de closure de state).
+  const [aimingSkillId, setAimingSkillId] = useState<string | null>(null);
+  const aimingSkillIdRef = useRef<string | null>(null);
+
+  // Ativa de fato uma habilidade equipada — chamado tanto por um toque
+  // de curto alcance quanto pela confirmação de mira de longo alcance.
+  // Só usa REFs (não state) internamente, então é seguro deixar
+  // [] nas deps do useCallback: sempre lê o valor mais recente de cada
+  // .current na hora que roda. Também processa drop/score/missão de
+  // caça de uma morte de curto alcance (bugfix da parte 8 — antes só
+  // dava XP, sem chamar resolveEnemyKill nem essas duas callbacks).
+  const fireSkill = useCallback((skillId: string, aimAt: Position | null) => {
+    const result = activateSkill(
+      skillId,
+      aimAt,
+      posRef.current,
+      directionRef.current,
+      skillsRef.current,
+      progressRef.current.level,
+      skillCooldownsRef.current,
+      performance.now(),
+      enemiesRef.current,
+      damageNumbersRef.current,
+      projectilesRef.current,
+      hudRef.current,
+      pickupsRef.current,
+    );
+    if (!result.fired) return;
+    if (result.xpGained > 0) handleXpGained(result.xpGained);
+    if (result.skillXpGained) setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
+    for (const race in result.killedRaces) {
+      const count = result.killedRaces[race as EnemyRace];
+      if (count) handleEnemyKilled(race as EnemyRace, count);
+    }
+    for (const tier in result.killedTiers) {
+      const count = result.killedTiers[tier];
+      if (count) handleTierKilled(tier);
+    }
+  }, [handleXpGained, handleEnemyKilled]);
+
+  // Toque num slot ATIVO do SkillBarHud. Curto alcance dispara na hora,
+  // na direção que o player está olhando; longo alcance só arma a mira
+  // (espera o próximo toque no cenário, ver handleCanvasTap). Tocar de
+  // novo na mesma habilidade já armada cancela, sem gastar nada.
+  const handleActivateSkill = (skillId: string) => {
+    if (aimingSkillIdRef.current === skillId) {
+      aimingSkillIdRef.current = null;
+      setAimingSkillId(null);
+      return;
+    }
+
+    const def = getSkillDefinition(skillId);
+    if (!def) return;
+
+    if (def.range === "longo") {
+      aimingSkillIdRef.current = skillId;
+      setAimingSkillId(skillId);
+      return;
+    }
+
+    fireSkill(skillId, null);
+  };
+
+  // Toque no CENÁRIO (canvas do jogo) — só faz algo se tinha uma
+  // habilidade de longo alcance armada esperando mira; do contrário é
+  // um toque qualquer no mundo e não devia acontecer nada (ScreenGame
+  // sempre chama isso, quem decide é aqui).
+  const handleCanvasTap = useCallback((worldX: number, worldY: number) => {
+    const skillId = aimingSkillIdRef.current;
+    if (!skillId) return;
+    aimingSkillIdRef.current = null;
+    setAimingSkillId(null);
+    fireSkill(skillId, { x: worldX, y: worldY });
+  }, [fireSkill]);
+
   // Chamado pelo game loop quando um canal de coleta termina SEM ser
   // cancelado (ver useGameLoop.ts) — é aqui que o item realmente entra no
   // inventário. Mesma lógica que já existia quando a coleta era
@@ -1067,13 +1154,12 @@ function GamePage() {
     equipmentRef,
     combatRef,
     progressRef,
-    skillsRef,
+    projectilesRef,
     effectsRef,
     onEffectsSync: handleEffectsSync,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
-    onSkillXpGained: handleSkillXpGained,
     onEnemyKilled: handleEnemyKilled,
     onTierKilled: handleTierKilled,
     onPortalEnter: handlePortalEnter,
@@ -1650,6 +1736,8 @@ function GamePage() {
         equippedToolIdRef={equippedToolIdRef}
         craftQueueRef={craftQueueRef}
         equipmentRef={equipmentRef}
+        projectilesRef={projectilesRef}
+        onCanvasTap={handleCanvasTap}
         isVerifiedAdventurerRef={isVerifiedAdventurerRef}
         completedRoomsRef={completedRoomsRef}
         onRespawn={handleRespawn}
@@ -1674,7 +1762,12 @@ function GamePage() {
         onClick={() => setActivePanel("identity")}
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
-      <SkillBarHud skills={skills} unlockedActiveSlots={countUnlockedActiveSlots(progress.level)} />
+      <SkillBarHud
+        skills={skills}
+        unlockedActiveSlots={countUnlockedActiveSlots(progress.level)}
+        aimingSkillId={aimingSkillId}
+        onActivate={handleActivateSkill}
+      />
       <EffectRingHud effects={effects} onOpen={() => setActivePanel("effects")} />
       {hasAchievementBook && (
         <button

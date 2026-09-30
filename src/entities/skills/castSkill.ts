@@ -1,41 +1,47 @@
-import type { DamageNumber, Position } from "../../types/game";
+import type { DamageNumber, HudState, Position } from "../../types/game";
 import type { Enemy } from "../enemies/enemyTypes";
+import type { EnemyRace } from "../../data/maps/types";
+import type { ItemPickup } from "../items/world/itemPickup";
 import { nextDamageNumberId } from "../combat/damageNumberId";
+import { resolveEnemyKill } from "../combat/resolveEnemyKill";
+import { TILE_SIZE } from "../../data/map";
 import { PLAYER_CONFIG } from "../player/player";
 import type { SkillDefinition } from "./skillTypes";
 
 const DAMAGE_NUMBER_LIFETIME = 50; // mesmo valor usado pro ataque normal (playerMovement.ts)
 
-// Alcance curto genérico pra habilidade de perto (v0.6, parte 4) — pega
-// o inimigo vivo mais próximo dentro desse raio. NÃO é a hitbox
-// retangular do ataque normal (essa pertence só ao sistema de ataque) —
-// quando mira/projétil de longo alcance existir (parte 8), esse alcance
-// vira só o caso "curto alcance" descrito lá.
-const SHORT_RANGE_RADIUS = 60;
-
 export type SkillCastResult = {
   // false = não fez nada (sem alvo no alcance) — cooldown/requisito são
-  // checados por fora, antes de chamar essa função (ver useGameLoop.ts).
+  // checados por fora, antes de chamar essa função (ver activateSkill.ts).
   used: boolean;
   xpGained: number;
+  killedRaces: Partial<Record<EnemyRace, number>>;
+  killedTiers: Partial<Record<string, number>>;
 };
 
-// Motor de habilidade (v0.6, parte 4) — versão MÍNIMA de propósito: dano
-// fixo da habilidade aplicado no inimigo vivo mais próximo dentro do
-// alcance curto. Sem crítico, sem defesa do inimigo, sem knockback, sem
-// drop, sem som — isso aqui é a prova de que requisito + cooldown + dano
-// de uma habilidade funcionam fim a fim, não uma habilidade de verdade
-// balanceada. Essas peças (e a fusão com o sistema de ataque normal, pra
-// não duplicar lógica de combate pra sempre) entram junto com mira/
-// projétil, elemento e categoria de arma nas próximas partes.
+// Motor de habilidade de CURTO alcance (v0.6) — dano fixo aplicado no
+// inimigo vivo mais próximo dentro de `skill.rangeDistance` (tiles). Sem
+// crítico, sem defesa do inimigo, sem knockback — de propósito: isso
+// prova requisito + cooldown + dano funcionando fim a fim, não é uma
+// habilidade de verdade balanceada. Morte (drop/score/som/missão de
+// caça) usa resolveEnemyKill — o MESMO caminho do ataque normal, então
+// matar com habilidade dropa igual (bugfix da parte 8, que deixava isso
+// incompleto). Habilidade de LONGO alcance não passa por aqui — vira um
+// projétil de verdade (ver activateSkill.ts + updateProjectiles.ts).
 export function castSkill(
   skill: SkillDefinition,
   pos: Position,
   enemies: Enemy[],
   damageNumbers: DamageNumber[],
+  hud: HudState,
+  pickups: ItemPickup[],
 ): SkillCastResult {
+  const killedRaces: Partial<Record<EnemyRace, number>> = {};
+  const killedTiers: Partial<Record<string, number>> = {};
+
+  const rangePx = skill.rangeDistance * TILE_SIZE;
   let nearest: Enemy | null = null;
-  let nearestDistSq = SHORT_RANGE_RADIUS * SHORT_RANGE_RADIUS;
+  let nearestDistSq = rangePx * rangePx;
 
   for (const enemy of enemies) {
     if (enemy.hp <= 0) continue;
@@ -48,7 +54,7 @@ export function castSkill(
     }
   }
 
-  if (!nearest) return { used: false, xpGained: 0 };
+  if (!nearest) return { used: false, xpGained: 0, killedRaces, killedTiers };
 
   nearest.hp = Math.max(0, nearest.hp - skill.damage);
   nearest.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;
@@ -66,11 +72,9 @@ export function castSkill(
 
   let xpGained = 0;
   if (nearest.hp <= 0) {
-    nearest.animState = "death";
-    nearest.frameIndex = 0;
-    nearest.frameTimer = 0;
     xpGained = nearest.xpReward;
+    resolveEnemyKill(nearest, hud, pickups, killedRaces, killedTiers);
   }
 
-  return { used: true, xpGained };
+  return { used: true, xpGained, killedRaces, killedTiers };
 }

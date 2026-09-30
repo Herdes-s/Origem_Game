@@ -30,6 +30,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// Habilidade de longo alcance armada, esperando o toque de mira no
+// cenário (v0.6, parte 8).
+.slot_aiming {
+  border: 2px solid #facc15;
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
 }
 
 // Passivo tem borda sólida — só pra diferenciar visualmente da fileira

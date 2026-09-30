@@ -50,6 +50,8 @@ import {
   getRespawnButtonRect,
 } from "./render/renderDeathScreen";
 import { renderDebugHitbox } from "./render/renderDebugHitbox";
+import { renderProjectiles } from "./render/renderProjectiles";
+import type { Projectile } from "../../entities/skills/projectile";
 import { renderLighting, type LightPoint } from "./render/renderLighting";
 import { DEBUG_HITBOX } from "./utils/hitbox";
 import { computeDeltaScale } from "../../entities/combat/deltaTime";
@@ -72,6 +74,16 @@ type Props = {
   equippedToolIdRef: React.RefObject<string | null>;
   craftQueueRef: React.RefObject<CraftOrder[]>;
   equipmentRef: React.RefObject<EquipmentState>;
+  // Projéteis de habilidade de longo alcance ativos (v0.6, parte 8) —
+  // mutados a 60fps pelo game loop (useGameLoop.ts → updateProjectiles),
+  // só desenhados aqui.
+  projectilesRef: React.RefObject<Projectile[]>;
+  // Converte um toque na TELA (clientX/clientY) pra coordenada de MUNDO
+  // e entrega pro GamePage decidir o que fazer (mira de longo alcance —
+  // ver activateSkill.ts). Undefined = sem nada esperando toque no
+  // cenário; ainda assim SEMPRE chamado, quem decide se faz algo é quem
+  // recebe.
+  onCanvasTap: (worldX: number, worldY: number) => void;
   isVerifiedAdventurerRef: React.RefObject<boolean>;
   completedRoomsRef: React.RefObject<string[]>;
   onRespawn: () => void;
@@ -97,6 +109,8 @@ function ScreenGame({
   equippedToolIdRef,
   craftQueueRef,
   equipmentRef,
+  projectilesRef,
+  onCanvasTap,
   isVerifiedAdventurerRef,
   completedRoomsRef,
   onRespawn,
@@ -110,6 +124,18 @@ function ScreenGame({
   const spritesRef = useGameSprites();
   const { flashCanvasRef, flashCtxRef } = useFlashCanvas();
   const { lightCanvasRef, lightCtxRef } = useLightCanvas();
+
+  // Última câmera calculada (v0.6, parte 8) — só pra converter toque de
+  // TELA em coordenada de MUNDO no handler de clique abaixo, sem
+  // precisar recalcular a fórmula de câmera fora do loop de desenho.
+  const camRef = useRef({ x: 0, y: 0, zoom: 1 });
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const { x, y, zoom } = camRef.current;
+    onCanvasTap(x + (e.clientX - rect.left) / zoom, y + (e.clientY - rect.top) / zoom);
+  };
   const tileTexturesRef = useTileTextures();
   const buildingSpritesRef = useBuildingSprites();
   const resourceNodeSpritesRef = useResourceNodeSprites();
@@ -339,6 +365,8 @@ function ScreenGame({
 
       // NÚMEROS DE DANO FLUTUANTES
       renderDamageNumbers(ctx, damageNumbersRef.current, camX, camY, viewW, viewH);
+      renderProjectiles(ctx, projectilesRef.current, camX, camY, viewW, viewH);
+      camRef.current = { x: camX, y: camY, zoom: ZOOM };
 
       if (DEBUG_HITBOX && attack.active) {
         renderDebugHitbox(ctx, pos, attack, camX, camY);
@@ -485,6 +513,8 @@ function ScreenGame({
     equippedToolIdRef,
     craftQueueRef,
     equipmentRef,
+    projectilesRef,
+    onCanvasTap,
     lightCanvasRef,
     lightCtxRef,
     isVerifiedAdventurerRef,
@@ -508,6 +538,7 @@ function ScreenGame({
           width={screenW}
           height={screenH}
           className={styles.canvas}
+          onPointerDown={handlePointerDown}
         />
       </div>
     </section>

@@ -7,6 +7,9 @@
 // o lê existir.
 export type SkillCategory = "cortante" | "impacto" | "penetrante" | "magia";
 
+// Ver campo `range` mais abaixo.
+export type SkillRange = "curto" | "longo";
+
 export type SkillDefinition = {
   id: string;
   name: string;
@@ -26,4 +29,13 @@ export type SkillDefinition = {
   // existir.
   color: string;
   iconSrc?: string;
+  // Alcance (v0.6, parte 8) — "curto" dispara na hora, na direção que o
+  // player está olhando (sem precisar mirar); "longo" espera o próximo
+  // toque no cenário e vira um projétil que viaja até `rangeDistance`
+  // (em TILES) ou até colidir com qualquer coisa (parede ou monstro).
+  range: SkillRange;
+  rangeDistance: number;
+  // Só faz sentido em "longo" — pixels por frame de referência (mesma
+  // escala de dt do resto do jogo).
+  projectileSpeed?: number;
 };

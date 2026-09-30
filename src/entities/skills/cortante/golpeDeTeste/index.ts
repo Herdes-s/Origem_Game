@@ -15,4 +15,6 @@ export const GOLPE_DE_TESTE: SkillDefinition = {
   cooldownMs: 3000,
   requiredLevel: 1,
   color: "#dc2626",
+  range: "curto",
+  rangeDistance: 2, // ~ mesmo alcance que já tinha (2 tiles)
 };
