@@ -145,6 +145,7 @@ export function updatePlayerMovement(
   stats: DerivedPlayerStats, // dano, velocidade, cooldown etc. já com bônus de atributos
   combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number, // fator de escala de tempo (1.0 = ritmo normal a 60fps)
+  effectSpeedMultiplier: number = 1, // produto de todo efeito de lentidão ativo (v0.6, parte 9 — ver entities/effects/activeEffects.ts → getSpeedMultiplier)
 ): CombatFrameResult {
   let xpGained = 0;
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
@@ -169,7 +170,7 @@ export function updatePlayerMovement(
   // velocidade normal — checa a posição ATUAL (antes de mover), então o
   // frame em que ele entra/sai da água já reflete a velocidade certa.
   const inWater = isWaterAt(pos.x, pos.y);
-  const effectiveSpeed = inWater ? stats.speed * WATER_SPEED_MULTIPLIER : stats.speed;
+  const effectiveSpeed = (inWater ? stats.speed * WATER_SPEED_MULTIPLIER : stats.speed) * effectSpeedMultiplier;
 
   const nextX = pos.x + dx * effectiveSpeed * dt;
   const nextY = pos.y + dy * effectiveSpeed * dt;

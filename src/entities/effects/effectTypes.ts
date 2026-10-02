@@ -10,9 +10,15 @@ export type EffectPolarity = "positive" | "negative";
 export type EffectLevelConfig = {
   durationMs: number;
   // Dano por segundo no player (ignora defesa) — só efeito de dano
-  // contínuo usa. Outros modificadores (lentidão, fraqueza...) entram
-  // aqui como campos novos quando o primeiro efeito que precisar existir.
+  // contínuo usa.
   damagePerSecond?: number;
+  // Multiplica a velocidade de movimento (ex: 0.7 = 30% mais lento) —
+  // só efeito de lentidão usa (cansaço, fraqueza).
+  speedMultiplier?: number;
+  // Tingimento de tela PURAMENTE visual (cegueira, trevas) — sem efeito
+  // mecânico nenhum, só desenha um overlay colorido translúcido por
+  // cima de tudo.
+  screenOverlay?: { color: string; alpha: number };
 };
 
 export type EffectDefinition = {

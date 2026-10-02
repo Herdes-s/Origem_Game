@@ -33,7 +33,7 @@ import { getWeaponDamageBonus } from "../../../entities/combat/weaponDamageBonus
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
-import { applyEffect, tickEffects } from "../../../entities/effects/activeEffects";
+import { applyEffect, tickEffects, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
 import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
 import type { Projectile } from "../../../entities/skills/projectile";
@@ -278,6 +278,7 @@ export function useGameLoop({
           combatStats,
           combatRef.current,
           dt,
+          getSpeedMultiplier(effectsRef.current),
         );
 
         if (xpGained > 0) onXpGained(xpGained);

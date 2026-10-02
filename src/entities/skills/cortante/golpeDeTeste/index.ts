@@ -17,4 +17,5 @@ export const GOLPE_DE_TESTE: SkillDefinition = {
   color: "#dc2626",
   range: "curto",
   rangeDistance: 2, // ~ mesmo alcance que já tinha (2 tiles)
+  element: "fogo",
 };

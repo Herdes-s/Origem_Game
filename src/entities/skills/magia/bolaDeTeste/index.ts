@@ -17,4 +17,5 @@ export const BOLA_DE_TESTE: SkillDefinition = {
   range: "longo",
   rangeDistance: 6,
   projectileSpeed: 6,
+  element: "agua",
 };

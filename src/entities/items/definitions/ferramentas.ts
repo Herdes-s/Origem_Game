@@ -13,6 +13,8 @@ export const FERRAMENTAS: Record<string, ItemDefinition> = {
     color: "#a16207",
     iconSrc: "/assets/items/machado.png",
     description: "Necessário para cortar árvores e conseguir madeira.",
+    // v0.6 parte 9 — habilidade "cortante" exige isso equipado.
+    weaponCategory: "cortante",
   },
   picareta: {
     id: "picareta",
@@ -23,5 +25,7 @@ export const FERRAMENTAS: Record<string, ItemDefinition> = {
     color: "#71717a",
     iconSrc: "/assets/items/picareta.png",
     description: "Necessária para minerar pedras sólidas.",
+    // v0.6 parte 9 — habilidade "penetrante" exige isso equipado.
+    weaponCategory: "penetrante",
   },
 };

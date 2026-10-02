@@ -2,8 +2,12 @@ import type { DamageNumber, Direction, HudState, Position } from "../../types/ga
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
+import type { WeaponCategory } from "../items/itemTypes";
 import type { PlayerSkills } from "../player/playerSkills";
 import { isSkillLearned } from "../player/playerSkills";
+import type { ActiveEffect } from "../effects/effectTypes";
+import { applyEffect } from "../effects/activeEffects";
+import { ELEMENT_TO_EFFECT } from "../effects/elementEffects";
 import { TILE_SIZE } from "../../data/map";
 import { getSkillDefinition } from "./skillRegistry";
 import { castSkill } from "./castSkill";
@@ -11,8 +15,8 @@ import { nextProjectileId, type Projectile } from "./projectile";
 
 export type ActivateSkillResult = {
   // false = bloqueada (não aprendida, nível insuficiente, em cooldown,
-  // ou curto alcance sem alvo por perto) — nada aconteceu, cooldown NÃO
-  // é gasto.
+  // categoria de arma errada, ou curto alcance sem alvo por perto) —
+  // nada aconteceu, cooldown NÃO é gasto.
   fired: boolean;
   xpGained: number; // XP de PERSONAGEM (matou um inimigo na hora — só curto alcance)
   skillXpGained: boolean; // se true, quem chamou dá SKILL_XP_PER_USE nela
@@ -23,6 +27,11 @@ export type ActivateSkillResult = {
   // pro game loop processar.
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
+  // Backfire (v0.6, parte 9) — preenchido quando a habilidade tem
+  // elemento, ainda está em nível baixo, E o sorteio deu ruim: é o novo
+  // array de efeitos (já com o efeito aplicado) pra substituir
+  // effectsRef.current; null = sem backfire nenhum dessa vez.
+  newEffects: ActiveEffect[] | null;
 };
 
 const NOT_FIRED: ActivateSkillResult = {
@@ -31,6 +40,7 @@ const NOT_FIRED: ActivateSkillResult = {
   skillXpGained: false,
   killedRaces: {},
   killedTiers: {},
+  newEffects: null,
 };
 
 const DIRECTION_VECTORS: Record<Direction, { x: number; y: number }> = {
@@ -40,20 +50,29 @@ const DIRECTION_VECTORS: Record<Direction, { x: number; y: number }> = {
   right: { x: 1, y: 0 },
 };
 
-// Ativa uma habilidade equipada (v0.6, parte 8) — chamada DIRETO pelo
+// Backfire (v0.6, parte 9) — só rola enquanto a habilidade ainda está no
+// nível 1 (não evoluiu nenhuma vez ainda); evoluir ela PARA de vez o
+// risco. Números placeholder pra balancear testando.
+const BACKFIRE_MAX_LEVEL = 1;
+const BACKFIRE_CHANCE = 0.3;
+
+// Ativa uma habilidade equipada (v0.6, partes 8-9) — chamada DIRETO pelo
 // clique/toque (SkillBarHud ou o toque de mira no cenário), não pelo
-// game loop: cooldown, aprendizado e nível são checados aqui mesmo, na
-// hora do evento, então não precisa ficar "escutando" tecla nenhuma a
-// 60fps como as partes 4-6 faziam (ver useGameLoop.ts, esse polling
-// sumiu). Muta `cooldowns` e `projectiles` diretamente (são os próprios
-// objetos `.current` de uma ref) — mesmo espírito do resto do jogo.
+// game loop: cooldown, aprendizado, nível e categoria de arma são
+// checados aqui mesmo, na hora do evento. Muta `cooldowns` e
+// `projectiles` diretamente (são os próprios objetos `.current` de uma
+// ref) — mesmo espírito do resto do jogo.
 //
 // `aimAt`: null = curto alcance, dispara na direção ATUAL do player;
 // preenchido (ponto do mundo) = longo alcance, mira pra lá. Cooldown só
-// é gasto quando a habilidade REALMENTE sai — curto alcance sem
-// nenhum inimigo por perto não gasta nada (mesma regra desde a parte 4);
-// longo alcance sempre gasta ao confirmar o alvo, mesmo que erre (o
-// projétil resolve sozinho o que acontece, no próximo frame).
+// é gasto quando a habilidade REALMENTE sai — curto alcance sem nenhum
+// inimigo por perto não gasta nada (mesma regra desde a parte 4); longo
+// alcance sempre gasta ao confirmar o alvo, mesmo que erre.
+//
+// `equippedWeaponCategory`: categoria da arma/ferramenta na mão direita
+// AGORA (punho vazio conta como "impacto" — resolvido por quem chama,
+// ver GamePage/index.tsx). Habilidade "magia" ignora isso, nunca
+// bloqueia por arma.
 export function activateSkill(
   skillId: string,
   aimAt: Position | null,
@@ -61,6 +80,8 @@ export function activateSkill(
   direction: Direction,
   skills: PlayerSkills,
   playerLevel: number,
+  equippedWeaponCategory: WeaponCategory,
+  effects: ActiveEffect[],
   cooldowns: Record<string, number>,
   now: number,
   enemies: Enemy[],
@@ -73,13 +94,23 @@ export function activateSkill(
   if (!def) return NOT_FIRED;
   if (!isSkillLearned(skills, skillId)) return NOT_FIRED;
   if (playerLevel < def.requiredLevel) return NOT_FIRED;
+  if (def.category !== "magia" && def.category !== equippedWeaponCategory) return NOT_FIRED;
 
   const lastUsed = cooldowns[skillId] ?? 0;
   if (now - lastUsed < def.cooldownMs) return NOT_FIRED;
 
+  // Backfire — calculado ANTES de disparar (não depende de acertar
+  // ninguém), mesmo pro longo alcance que pode errar o alvo.
+  let newEffects: ActiveEffect[] | null = null;
+  const skillLevel = skills.learned[skillId]?.level ?? 1;
+  if (def.element && skillLevel <= BACKFIRE_MAX_LEVEL && Math.random() < BACKFIRE_CHANCE) {
+    const effectId = ELEMENT_TO_EFFECT[def.element];
+    newEffects = applyEffect(effects, effectId).effects;
+  }
+
   if (def.range === "curto") {
     const result = castSkill(def, pos, enemies, damageNumbers, hud, pickups);
-    if (!result.used) return NOT_FIRED;
+    if (!result.used) return NOT_FIRED; // nem o backfire acontece — a habilidade não saiu de verdade
     cooldowns[skillId] = now;
     return {
       fired: true,
@@ -87,6 +118,7 @@ export function activateSkill(
       skillXpGained: true,
       killedRaces: result.killedRaces,
       killedTiers: result.killedTiers,
+      newEffects,
     };
   }
 
@@ -114,5 +146,5 @@ export function activateSkill(
   projectiles.push(projectile);
 
   cooldowns[skillId] = now;
-  return { fired: true, xpGained: 0, skillXpGained: true, killedRaces: {}, killedTiers: {} };
+  return { fired: true, xpGained: 0, skillXpGained: true, killedRaces: {}, killedTiers: {}, newEffects };
 }

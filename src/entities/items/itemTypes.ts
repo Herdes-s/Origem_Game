@@ -13,6 +13,13 @@ export type ItemCategory =
   | "pocao"
   | "ferramenta";
 
+// Categoria de ARMA (v0.6, parte 9) — o que uma habilidade "cortante",
+// "impacto" ou "penetrante" exige equipado na mão direita pra poder ser
+// usada (ver entities/skills/skillTypes.ts → SkillCategory e
+// activateSkill.ts). Punho vazio (nada equipado) conta como "impacto"
+// na hora de checar — ver activateSkill.ts.
+export type WeaponCategory = "cortante" | "impacto" | "penetrante";
+
 // O que acontece ao CONSUMIR o item (botão "Usar" no inventário). Só
 // itens com esse campo preenchido mostram o botão — union type porque
 // puramente "heal" não vai bastar pra sempre (veneno, buff temporário
@@ -59,6 +66,9 @@ export type ItemDefinition = {
   iconSrc?: string; // caminho pra imagem do item (public/assets/items/...) — opcional, sem isso cai no placeholder de cor+letra
   description?: string;
   effect?: ItemEffect;
+  // Categoria de arma (v0.6, parte 9) — só ferramenta/arma que ficam na
+  // mão direita precisam disso (ver WeaponCategory acima).
+  weaponCategory?: WeaponCategory;
   nucleo?: NucleoConfig;
   lightSource?: ItemLightSource;
 };

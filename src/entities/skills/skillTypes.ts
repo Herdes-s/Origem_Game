@@ -10,6 +10,12 @@ export type SkillCategory = "cortante" | "impacto" | "penetrante" | "magia";
 // Ver campo `range` mais abaixo.
 export type SkillRange = "curto" | "longo";
 
+// Elemento (v0.6, parte 9) — nem toda habilidade tem um (fica
+// `undefined`). Hoje só alimenta o backfire de habilidade em nível
+// baixo (ver activateSkill.ts + entities/effects/elementEffects.ts);
+// gelo entra depois como variante de água, como decidido.
+export type SkillElement = "agua" | "fogo" | "terra" | "vento" | "luz" | "trevas";
+
 export type SkillDefinition = {
   id: string;
   name: string;
@@ -38,4 +44,6 @@ export type SkillDefinition = {
   // Só faz sentido em "longo" — pixels por frame de referência (mesma
   // escala de dt do resto do jogo).
   projectileSpeed?: number;
+  // Elemento (v0.6, parte 9) — opcional, ver SkillElement acima.
+  element?: SkillElement;
 };

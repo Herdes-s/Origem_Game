@@ -6,6 +6,7 @@ import SkillBookPanel from "../../components/SkillBookPanel";
 import SkillBarHud from "../../components/SkillBarHud";
 import EffectRingHud from "../../components/EffectRingHud";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
+import EffectScreenOverlay from "../../components/EffectScreenOverlay";
 import type {
   AttackState,
   DamageNumber,
@@ -42,6 +43,8 @@ import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { activateSkill } from "../../entities/skills/activateSkill";
 import type { Projectile } from "../../entities/skills/projectile";
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
+import { getEffectDefinition } from "../../entities/effects/effectRegistry";
+import { nextDamageNumberId } from "../../entities/combat/damageNumberId";
 import {
   applyDeathPenalty,
   DEFAULT_PROGRESS,
@@ -1034,6 +1037,13 @@ function GamePage() {
   // caça de uma morte de curto alcance (bugfix da parte 8 — antes só
   // dava XP, sem chamar resolveEnemyKill nem essas duas callbacks).
   const fireSkill = useCallback((skillId: string, aimAt: Position | null) => {
+    // Punho vazio conta como "impacto" (soco) — ver WeaponCategory em
+    // itemTypes.ts e a decisão original (armas de impacto = luva/soco).
+    const handRightDef = equipmentRef.current.handRight
+      ? getItemDefinition(equipmentRef.current.handRight.itemId)
+      : undefined;
+    const equippedWeaponCategory = handRightDef?.weaponCategory ?? "impacto";
+
     const result = activateSkill(
       skillId,
       aimAt,
@@ -1041,6 +1051,8 @@ function GamePage() {
       directionRef.current,
       skillsRef.current,
       progressRef.current.level,
+      equippedWeaponCategory,
+      effectsRef.current,
       skillCooldownsRef.current,
       performance.now(),
       enemiesRef.current,
@@ -1052,6 +1064,28 @@ function GamePage() {
     if (!result.fired) return;
     if (result.xpGained > 0) handleXpGained(result.xpGained);
     if (result.skillXpGained) setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
+    if (result.newEffects) {
+      const added = result.newEffects.find((e) => !effectsRef.current.includes(e));
+      effectsRef.current = result.newEffects;
+      setEffects(result.newEffects);
+      if (added) {
+        const def = getEffectDefinition(added.effectId);
+        if (def) {
+          damageNumbersRef.current.push({
+            id: nextDamageNumberId(),
+            x: posRef.current.x,
+            y: posRef.current.y - 30,
+            value: 0,
+            timer: 60,
+            maxTimer: 60,
+            isCrit: false,
+            taken: true,
+            text: `${def.name} ${added.level}!`,
+            color: "#fb923c",
+          });
+        }
+      }
+    }
     for (const race in result.killedRaces) {
       const count = result.killedRaces[race as EnemyRace];
       if (count) handleEnemyKilled(race as EnemyRace, count);
@@ -1769,6 +1803,7 @@ function GamePage() {
         onActivate={handleActivateSkill}
       />
       <EffectRingHud effects={effects} onOpen={() => setActivePanel("effects")} />
+      <EffectScreenOverlay effects={effects} />
       {hasAchievementBook && (
         <button
           className={styles.achievement_book_button}

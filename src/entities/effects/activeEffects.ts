@@ -57,3 +57,27 @@ export function tickEffects(effects: ActiveEffect[], dtMs: number): TickEffectsR
 
   return { effects: next, damage, expired };
 }
+
+// Produto de TODOS os `speedMultiplier` ativos (vários efeitos de
+// lentidão ao mesmo tempo acumulam) — 1 = sem penalidade nenhuma.
+export function getSpeedMultiplier(effects: ActiveEffect[]): number {
+  let multiplier = 1;
+  for (const effect of effects) {
+    const def = getEffectDefinition(effect.effectId);
+    const m = def?.levels[effect.level - 1]?.speedMultiplier;
+    if (m !== undefined) multiplier *= m;
+  }
+  return multiplier;
+}
+
+// O overlay de tela mais FORTE entre todos os efeitos ativos (cegueira,
+// escuridão...) — null se nenhum efeito ativo tiver overlay visual.
+export function getScreenOverlay(effects: ActiveEffect[]): { color: string; alpha: number } | null {
+  let strongest: { color: string; alpha: number } | null = null;
+  for (const effect of effects) {
+    const def = getEffectDefinition(effect.effectId);
+    const overlay = def?.levels[effect.level - 1]?.screenOverlay;
+    if (overlay && (!strongest || overlay.alpha > strongest.alpha)) strongest = overlay;
+  }
+  return strongest;
+}
