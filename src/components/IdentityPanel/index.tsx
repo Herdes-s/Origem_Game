@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PlayerIdentity } from "../../entities/player/playerIdentity";
 import type { PlayerProgress } from "../../entities/player/playerProgress";
+import type { ClassProgress } from "../../entities/player/classProgress";
 import { getClassDefinition } from "../../entities/classes/classRegistry";
 import styles from "./IdentityPanel.module.scss";
 
@@ -9,6 +10,7 @@ type Props = {
   onClose: () => void;
   identity: PlayerIdentity;
   progress: PlayerProgress;
+  classProgress: ClassProgress;
   onSave: (identity: PlayerIdentity) => void;
 };
 
@@ -19,7 +21,7 @@ const MAX_IDADE_LENGTH = 3;
 // nome, canto sup. esquerdo). Nome e Idade têm campo de texto editável;
 // Raça/Nível/Classe são só leitura (ver playerIdentity.ts pro porquê).
 // Mesmo padrão de open/onClose controlado de fora que StatusPanel.
-function IdentityPanel({ open, onClose, identity, progress, onSave }: Props) {
+function IdentityPanel({ open, onClose, identity, progress, classProgress, onSave }: Props) {
   // Rascunho local — só grava de verdade (onSave) ao clicar "Salvar",
   // pra não escrever no save a cada tecla digitada.
   const [draftNome, setDraftNome] = useState(identity.nome);
@@ -91,7 +93,9 @@ function IdentityPanel({ open, onClose, identity, progress, onSave }: Props) {
 
         <div className={styles.readonly_row}>
           <span className={styles.label}>Classe</span>
-          <strong>{getClassDefinition(identity.classe)?.name ?? identity.classe}</strong>
+          <strong>
+            {getClassDefinition(identity.classe)?.name ?? identity.classe} (nível {classProgress.level})
+          </strong>
         </div>
 
         <div className={styles.readonly_row}>

@@ -52,6 +52,12 @@ import {
   type PlayerProgress,
 } from "../../entities/player/playerProgress";
 import {
+  DEFAULT_CLASS_PROGRESS,
+  gainClassXp,
+  type ClassProgress,
+} from "../../entities/player/classProgress";
+import ClassChoicePanel from "../../components/ClassChoicePanel";
+import {
   spawnEnemies,
   spawnDensFromMap,
   getMapStartPixel,
@@ -270,6 +276,30 @@ function GamePage() {
     skillsRef.current = skills;
   }, [skills]);
 
+  // Progresso da CLASSE atual (v0.6, parte 10 — ver
+  // entities/player/classProgress.ts) — level/XP/pontos de habilidade
+  // PRÓPRIOS da classe, zeram ao trocar (ver handleChooseClass). Mesmo
+  // padrão ref-espelho dos outros: fireSkill (evento, não o loop) lê
+  // classProgressRef.current pra não precisar recriar a cada XP ganho.
+  const [classProgress, setClassProgress] = useState<ClassProgress>({
+    ...DEFAULT_CLASS_PROGRESS,
+    ...savedGame?.classProgress,
+  });
+  const classProgressRef = useRef<ClassProgress>(classProgress);
+  useEffect(() => {
+    classProgressRef.current = classProgress;
+  }, [classProgress]);
+
+  // Troca de classe (v0.6, parte 10) — perde a classe atual, zera
+  // level/XP/pontos de habilidade DA CLASSE (não do personagem).
+  // Habilidades já aprendidas continuam, só o quanto rendem muda (ver
+  // getSkillPowerMultiplier.ts).
+  const handleChooseClass = (classId: string) => {
+    setIdentity((prev) => ({ ...prev, classe: classId }));
+    setClassProgress(DEFAULT_CLASS_PROGRESS);
+    classProgressRef.current = DEFAULT_CLASS_PROGRESS;
+  };
+
   // Efeitos de status ativos no player (v0.6, parte 7 — ver
   // entities/effects/). Mesmo padrão ref-espelho do núcleo: o loop muta
   // effectsRef DIRETO a 60fps (dano contínuo, expiração), e só chama
@@ -281,11 +311,11 @@ function GamePage() {
   }, [effects]);
   const handleEffectsSync = useCallback((next: ActiveEffect[]) => {
     setEffects(next);
-  }, []);
+  }, [setEffects]);
 
   const handleEquipSkill = (skillId: string, slotType: SkillSlotType, slotIndex: number) => {
     if (!isSkillLearned(skills, skillId)) return; // não aprendida ainda — ignora
-    if (slotType === "active" && slotIndex >= countUnlockedActiveSlots(progress.level)) return; // slot travado — ignora
+    if (slotType === "active" && slotIndex >= countUnlockedActiveSlots(classProgress.level)) return; // slot travado — ignora
     setSkills((prev) => equipSkill(prev, skillId, slotType, slotIndex));
   };
 
@@ -299,23 +329,23 @@ function GamePage() {
   const handleLearnSkill = (skillId: string) => {
     const def = getSkillDefinition(skillId);
     if (!def) return;
-    if (progress.skillPoints <= 0) return;
-    if (progress.level < def.requiredLevel) return;
+    if (classProgress.skillPoints <= 0) return;
+    if (classProgress.level < def.requiredLevel) return;
     if (isSkillLearned(skills, skillId)) return;
 
     setSkills((prev) => learnSkill(prev, skillId));
-    setProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
+    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
   };
 
   // Evolui 1 nível de uma habilidade já aprendida — só funciona quando a
   // XP dela já está cheia (ver canLevelUpSkill), e também gasta 1 ponto
   // de habilidade (evolução é deliberada, não automática).
   const handleLevelUpSkill = (skillId: string) => {
-    if (progress.skillPoints <= 0) return;
+    if (classProgress.skillPoints <= 0) return;
     if (!canLevelUpSkill(skills, skillId)) return; // XP ainda não encheu
 
     setSkills((prev) => levelUpSkill(prev, skillId));
-    setProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
+    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
   };
 
   useEffect(() => {
@@ -706,7 +736,7 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | "skills" | "effects" | null>(null);
+  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | "skills" | "effects" | "classChoice" | null>(null);
   // Qual missão (do QuestTracker) está aberta no QuestDetailPanel agora
   // — precisa disso porque o tracker pode mostrar mais de uma etiqueta
   // ao mesmo tempo (missão do mural + missão principal da Recepcionista).
@@ -883,6 +913,9 @@ function GamePage() {
       if (next.level > prev.level) playLevelUp();
       return next;
     });
+    // XP de classe (v0.6, parte 10) — mesma fonte do XP de personagem,
+    // contador PRÓPRIO (ver entities/player/classProgress.ts).
+    setClassProgress((prev) => gainClassXp(prev, amount));
   }, []);
 
   // Monta o snapshot pra salvar, sempre lendo os refs mais recentes (não
@@ -901,6 +934,7 @@ function GamePage() {
     inventory: inventoryRef.current,
     equipment: equipmentRef.current,
     skills: skillsRef.current,
+    classProgress: classProgressRef.current,
     effects: effectsRef.current,
     nucleoBonusGranted: nucleoBonusGrantedRef.current,
     discoveries: discoveriesRef.current,
@@ -1050,7 +1084,8 @@ function GamePage() {
       posRef.current,
       directionRef.current,
       skillsRef.current,
-      progressRef.current.level,
+      identity.classe,
+      classProgressRef.current.level,
       equippedWeaponCategory,
       effectsRef.current,
       skillCooldownsRef.current,
@@ -1094,7 +1129,7 @@ function GamePage() {
       const count = result.killedTiers[tier];
       if (count) handleTierKilled(tier);
     }
-  }, [handleXpGained, handleEnemyKilled]);
+  }, [handleXpGained, handleEnemyKilled, identity.classe]);
 
   // Toque num slot ATIVO do SkillBarHud. Curto alcance dispara na hora,
   // na direção que o player está olhando; longo alcance só arma a mira
@@ -1798,7 +1833,7 @@ function GamePage() {
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
       <SkillBarHud
         skills={skills}
-        unlockedActiveSlots={countUnlockedActiveSlots(progress.level)}
+        unlockedActiveSlots={countUnlockedActiveSlots(classProgress.level)}
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
       />
@@ -1828,6 +1863,15 @@ function GamePage() {
               {canChatCasually && (
                 <button className={styles.craft_reopen_button} onClick={handleTalkCasually} type="button">
                   Falar
+                </button>
+              )}
+              {nearbyNpc.role === "guilda" && isVerifiedAdventurer(identity) && (
+                <button
+                  className={styles.craft_reopen_button}
+                  onClick={() => setActivePanel("classChoice")}
+                  type="button"
+                >
+                  Mudar de Classe
                 </button>
               )}
               <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
@@ -1934,12 +1978,18 @@ function GamePage() {
         open={activePanel === "skills"}
         onClose={() => setActivePanel(null)}
         skills={skills}
-        progress={progress}
-        unlockedActiveSlots={countUnlockedActiveSlots(progress.level)}
+        classProgress={classProgress}
+        unlockedActiveSlots={countUnlockedActiveSlots(classProgress.level)}
         onEquipSkill={handleEquipSkill}
         onUnequipSkill={handleUnequipSkill}
         onLearnSkill={handleLearnSkill}
         onLevelUpSkill={handleLevelUpSkill}
+      />
+      <ClassChoicePanel
+        open={activePanel === "classChoice"}
+        onClose={() => setActivePanel(null)}
+        currentClassId={identity.classe}
+        onChoose={handleChooseClass}
       />
       <EffectDetailPanel
         open={activePanel === "effects"}
@@ -1963,6 +2013,7 @@ function GamePage() {
         onClose={() => setActivePanel(null)}
         identity={identity}
         progress={progress}
+        classProgress={classProgress}
         onSave={setIdentity}
       />
 

@@ -17,4 +17,6 @@ export const SOCO_DE_TESTE: SkillDefinition = {
   range: "curto",
   rangeDistance: 2,
   element: "terra",
+  rarity: "comum",
+  compatibleClasses: ["guerreiro"],
 };

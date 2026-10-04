@@ -16,6 +16,12 @@ export type SkillRange = "curto" | "longo";
 // gelo entra depois como variante de água, como decidido.
 export type SkillElement = "agua" | "fogo" | "terra" | "vento" | "luz" | "trevas";
 
+// Raridade (v0.6, parte 10 — esqueleto, custo escalando por rank é a
+// parte 12) — hoje só decide se o Aventureiro pode usar a habilidade
+// (só "comum", ver entities/classes/classRegistry.ts e
+// getSkillPowerMultiplier.ts).
+export type SkillRarity = "comum" | "rara" | "epica" | "lendaria";
+
 export type SkillDefinition = {
   id: string;
   name: string;
@@ -46,4 +52,11 @@ export type SkillDefinition = {
   projectileSpeed?: number;
   // Elemento (v0.6, parte 9) — opcional, ver SkillElement acima.
   element?: SkillElement;
+  // Raridade (v0.6, parte 10) — ver SkillRarity acima.
+  rarity: SkillRarity;
+  // Classes em que essa habilidade funciona a 100% do poder (v0.6,
+  // parte 10) — fora dessas, 50% (ver getSkillPowerMultiplier.ts).
+  // Aventureiro não entra nessa lista: ele tem a própria regra (só
+  // habilidade "comum", sempre a 70%, não importa a lista).
+  compatibleClasses: string[];
 };

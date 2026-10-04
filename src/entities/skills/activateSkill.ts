@@ -10,6 +10,7 @@ import { applyEffect } from "../effects/activeEffects";
 import { ELEMENT_TO_EFFECT } from "../effects/elementEffects";
 import { TILE_SIZE } from "../../data/map";
 import { getSkillDefinition } from "./skillRegistry";
+import { getSkillPowerMultiplier, isWrongClassForSkill } from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
 import { nextProjectileId, type Projectile } from "./projectile";
 
@@ -79,7 +80,8 @@ export function activateSkill(
   pos: Position,
   direction: Direction,
   skills: PlayerSkills,
-  playerLevel: number,
+  classId: string,
+  classLevel: number,
   equippedWeaponCategory: WeaponCategory,
   effects: ActiveEffect[],
   cooldowns: Record<string, number>,
@@ -93,23 +95,32 @@ export function activateSkill(
   const def = getSkillDefinition(skillId);
   if (!def) return NOT_FIRED;
   if (!isSkillLearned(skills, skillId)) return NOT_FIRED;
-  if (playerLevel < def.requiredLevel) return NOT_FIRED;
+  if (classLevel < def.requiredLevel) return NOT_FIRED;
   if (def.category !== "magia" && def.category !== equippedWeaponCategory) return NOT_FIRED;
+
+  // Poder da classe atual sobre essa habilidade (v0.6, parte 10) — null
+  // = bloqueada de vez (hoje só Aventureiro + raridade não-comum).
+  const powerMultiplier = getSkillPowerMultiplier(classId, def);
+  if (powerMultiplier === null) return NOT_FIRED;
 
   const lastUsed = cooldowns[skillId] ?? 0;
   if (now - lastUsed < def.cooldownMs) return NOT_FIRED;
 
   // Backfire — calculado ANTES de disparar (não depende de acertar
-  // ninguém), mesmo pro longo alcance que pode errar o alvo.
+  // ninguém), mesmo pro longo alcance que pode errar o alvo. Classe
+  // errada DOBRA a chance, como decidido ("as duas penalidades somam").
   let newEffects: ActiveEffect[] | null = null;
   const skillLevel = skills.learned[skillId]?.level ?? 1;
-  if (def.element && skillLevel <= BACKFIRE_MAX_LEVEL && Math.random() < BACKFIRE_CHANCE) {
+  const backfireChance = BACKFIRE_CHANCE * (isWrongClassForSkill(classId, def) ? 2 : 1);
+  if (def.element && skillLevel <= BACKFIRE_MAX_LEVEL && Math.random() < backfireChance) {
     const effectId = ELEMENT_TO_EFFECT[def.element];
     newEffects = applyEffect(effects, effectId).effects;
   }
 
+  const poweredDamage = Math.round(def.damage * powerMultiplier);
+
   if (def.range === "curto") {
-    const result = castSkill(def, pos, enemies, damageNumbers, hud, pickups);
+    const result = castSkill({ ...def, damage: poweredDamage }, pos, enemies, damageNumbers, hud, pickups);
     if (!result.used) return NOT_FIRED; // nem o backfire acontece — a habilidade não saiu de verdade
     cooldowns[skillId] = now;
     return {
@@ -140,7 +151,7 @@ export function activateSkill(
     speed: def.projectileSpeed ?? 6,
     maxDistance: def.rangeDistance * TILE_SIZE,
     traveledDistance: 0,
-    damage: def.damage,
+    damage: poweredDamage,
     color: def.color,
   };
   projectiles.push(projectile);

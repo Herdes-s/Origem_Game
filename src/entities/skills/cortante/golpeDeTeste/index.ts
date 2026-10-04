@@ -18,4 +18,6 @@ export const GOLPE_DE_TESTE: SkillDefinition = {
   range: "curto",
   rangeDistance: 2, // ~ mesmo alcance que já tinha (2 tiles)
   element: "fogo",
+  rarity: "comum",
+  compatibleClasses: ["guerreiro"],
 };

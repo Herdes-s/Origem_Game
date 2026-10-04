@@ -1,0 +1,92 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.panel {
+  position: relative;
+  width: min(420px, 90vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 44px 18px 18px;
+  color: #e2e8f0;
+  font-family: 'Cinzel', serif;
+}
+
+.close_button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #475569;
+  background: rgba(30, 41, 59, 0.8);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close_icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  text-align: center;
+}
+
+.warning {
+  margin: 0 0 14px;
+  font-size: 10px;
+  color: #fca5a5;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.6);
+}
+
+.name {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #facc15;
+}
+
+.description {
+  margin: 0 0 8px;
+  font-size: 10px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.choose_button {
+  width: 100%;
+  padding: 6px 0;
+  border-radius: 999px;
+  border: 1px solid #4ade80;
+  background: rgba(74, 222, 128, 0.15);
+  color: #bbf7d0;
+  font: bold 10px 'Cinzel', serif;
+  cursor: pointer;
+}

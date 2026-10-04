@@ -16,4 +16,6 @@ export const PERFURACAO_DE_TESTE: SkillDefinition = {
   range: "curto",
   rangeDistance: 2,
   element: "vento",
+  rarity: "comum",
+  compatibleClasses: ["guerreiro"],
 };

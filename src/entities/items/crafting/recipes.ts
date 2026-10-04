@@ -35,7 +35,7 @@ export const RECIPES: Recipe[] = [
       { itemId: "galho", quantity: 3 },
       { itemId: "pedra", quantity: 2 },
     ],
-    craftMs: 20 * 60 * 1000,
+    craftMs: 10 * 60 * 1000,
   },
   {
     id: "picareta",
@@ -46,7 +46,7 @@ export const RECIPES: Recipe[] = [
       { itemId: "pedra", quantity: 2 },
       { itemId: "galho", quantity: 1 },
     ],
-    craftMs: 20 * 60 * 1000,
+    craftMs: 10 * 60 * 1000,
   },
   {
     id: "lanterna",
@@ -57,7 +57,7 @@ export const RECIPES: Recipe[] = [
       { itemId: "minerio_ferro", quantity: 2 },
       { itemId: "madeira", quantity: 1 },
     ],
-    craftMs: 10 * 60 * 1000,
+    craftMs: 5 * 60 * 1000,
   },
   {
     id: "espada_de_ferro",
@@ -68,6 +68,6 @@ export const RECIPES: Recipe[] = [
       { itemId: "minerio_ferro", quantity: 3 },
       { itemId: "madeira", quantity: 2 },
     ],
-    craftMs: 20 * 60 * 1000,
+    craftMs: 10 * 60 * 1000,
   },
 ];

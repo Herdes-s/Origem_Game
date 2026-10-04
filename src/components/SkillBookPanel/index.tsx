@@ -7,7 +7,7 @@ import {
   isSkillLearned,
   xpRequiredForSkillLevel,
 } from "../../entities/player/playerSkills";
-import type { PlayerProgress } from "../../entities/player/playerProgress";
+import type { ClassProgress } from "../../entities/player/classProgress";
 import { SKILLS, getSkillDefinition } from "../../entities/skills/skillRegistry";
 import styles from "./SkillBookPanel.module.scss";
 
@@ -15,7 +15,7 @@ type Props = {
   open: boolean;
   onClose: () => void;
   skills: PlayerSkills;
-  progress: PlayerProgress;
+  classProgress: ClassProgress;
   unlockedActiveSlots: number;
   onEquipSkill: (skillId: string, slotType: SkillSlotType, slotIndex: number) => void;
   onUnequipSkill: (slotType: SkillSlotType, slotIndex: number) => void;
@@ -68,7 +68,7 @@ function SkillBookPanel({
   open,
   onClose,
   skills,
-  progress,
+  classProgress,
   unlockedActiveSlots,
   onEquipSkill,
   onUnequipSkill,
@@ -191,7 +191,7 @@ function SkillBookPanel({
 
         <h2 className={styles.title}>Livro de Habilidades</h2>
         <p className={styles.points_row}>
-          Pontos de habilidade: <strong>{progress.skillPoints}</strong>
+          Pontos de habilidade: <strong>{classProgress.skillPoints}</strong>
         </p>
 
         <p className={styles.section_label}>
@@ -244,7 +244,7 @@ function SkillBookPanel({
                   <button
                     type="button"
                     className={styles.level_up_button}
-                    disabled={progress.skillPoints <= 0}
+                    disabled={classProgress.skillPoints <= 0}
                     onClick={() => onLevelUpSkill(skillId)}
                   >
                     Evoluir (1 ponto)
@@ -262,8 +262,8 @@ function SkillBookPanel({
             const def = getSkillDefinition(skillId);
             if (!def) return null;
 
-            const meetsLevel = progress.level >= def.requiredLevel;
-            const canLearn = meetsLevel && progress.skillPoints > 0;
+            const meetsLevel = classProgress.level >= def.requiredLevel;
+            const canLearn = meetsLevel && classProgress.skillPoints > 0;
 
             return (
               <div key={skillId} className={`${styles.known_card} ${styles.learnable_card}`}>
