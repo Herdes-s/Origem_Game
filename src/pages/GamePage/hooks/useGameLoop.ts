@@ -292,6 +292,7 @@ export function useGameLoop({
             projectilesRef.current,
             dt,
             enemiesRef.current,
+            posRef.current,
             damageNumbersRef.current,
             hudRef.current,
             pickupsRef.current,
@@ -332,6 +333,7 @@ export function useGameLoop({
           damageNumbersRef.current,
           combatRef.current,
           dt,
+          projectilesRef.current,
         );
 
         // Covis de spawn — nasce um inimigo novo onde o anterior morreu

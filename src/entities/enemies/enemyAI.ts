@@ -14,6 +14,10 @@ import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
 import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
 import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
 import { markCombatAction, type CombatState } from "../combat/combatState";
+import { getTierConfig } from "./raceConfigs";
+import { updateEnemySkillAI } from "./enemySkillAI";
+import type { Projectile } from "../skills/projectile";
+import { REFERENCE_FRAME_MS } from "../combat/deltaTime";
 
 // Frames que o número de dano fica visível — mesmo valor de playerMovement.ts
 const DAMAGE_NUMBER_LIFETIME = 50;
@@ -237,7 +241,11 @@ export function updateEnemies(
   damageNumbers: DamageNumber[],
   combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number,
+  projectiles: Projectile[], // v0.6 parte 11 — só usado por tier com loadout de habilidade (ver enemySkillAI.ts)
 ) {
+  const dtMs = dt * REFERENCE_FRAME_MS;
+  const now = performance.now();
+
   for (const enemy of enemies) {
     if (enemy.hitFlashTimer > 0) enemy.hitFlashTimer -= dt;
 
@@ -274,6 +282,10 @@ export function updateEnemies(
         combatState,
         dt,
       );
+      const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
+      if (skillIds && skillIds.length > 0) {
+        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now);
+      }
       continue;
     }
 
@@ -311,6 +323,10 @@ export function updateEnemies(
       combatState,
       dt,
     );
+    const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
+    if (skillIds && skillIds.length > 0) {
+      updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now);
+    }
     updateAnimation(enemy, dt);
   }
 }

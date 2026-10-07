@@ -153,6 +153,7 @@ export function activateSkill(
     traveledDistance: 0,
     damage: poweredDamage,
     color: def.color,
+    owner: "player",
   };
   projectiles.push(projectile);
 

@@ -51,6 +51,7 @@ import {
 } from "./render/renderDeathScreen";
 import { renderDebugHitbox } from "./render/renderDebugHitbox";
 import { renderProjectiles } from "./render/renderProjectiles";
+import { renderEnemySkillTelegraph } from "./render/renderEnemySkillTelegraph";
 import type { Projectile } from "../../entities/skills/projectile";
 import { renderLighting, type LightPoint } from "./render/renderLighting";
 import { DEBUG_HITBOX } from "./utils/hitbox";
@@ -366,6 +367,7 @@ function ScreenGame({
       // NÚMEROS DE DANO FLUTUANTES
       renderDamageNumbers(ctx, damageNumbersRef.current, camX, camY, viewW, viewH);
       renderProjectiles(ctx, projectilesRef.current, camX, camY, viewW, viewH);
+      renderEnemySkillTelegraph(ctx, enemiesRef.current, camX, camY, viewW, viewH);
       camRef.current = { x: camX, y: camY, zoom: ZOOM };
 
       if (DEBUG_HITBOX && attack.active) {

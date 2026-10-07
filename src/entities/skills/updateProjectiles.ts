@@ -1,9 +1,10 @@
-import type { DamageNumber, HudState } from "../../types/game";
+import type { DamageNumber, HudState, Position } from "../../types/game";
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 import { resolveEnemyKill } from "../combat/resolveEnemyKill";
+import { playHurt } from "../audio/soundEngine";
 import { isSolid, pixelToTile } from "../../utils/collision";
 import { PLAYER_CONFIG } from "../player/player";
 import type { Projectile } from "./projectile";
@@ -23,15 +24,16 @@ export type ProjectileUpdateResult = {
 // Avança cada projétil ativo `dtScale` frames-equivalentes (mesma escala
 // de delta-time usada no resto do jogo) e resolve colisão: pára e some
 // ao esgotar `maxDistance`, ao bater numa parede (qualquer tile sólido)
-// OU ao encostar num inimigo vivo — o que vier primeiro, igual decidido
-// ("se colidir em algo, acaba"). Contra inimigo, aplica o dano fixo da
-// habilidade (sem crítico/defesa, mesma simplificação do castSkill.ts) e
-// resolve a morte pelo MESMO caminho do ataque normal (resolveEnemyKill
-// — drop/score/som/missão de caça, bugfix da parte 8).
+// OU ao encostar em quem ele pode acertar — o que vier primeiro, igual
+// decidido ("se colidir em algo, acaba"). `owner` decide contra quem
+// colide (v0.6, parte 11): "player" contra `enemies` (resolve a morte
+// pelo MESMO caminho do ataque normal — resolveEnemyKill), "enemy"
+// contra a posição do PLAYER (`playerPos`).
 export function updateProjectiles(
   projectiles: Projectile[],
   dtScale: number,
   enemies: Enemy[],
+  playerPos: Position,
   damageNumbers: DamageNumber[],
   hud: HudState,
   pickups: ItemPickup[],
@@ -53,6 +55,30 @@ export function updateProjectiles(
     if (traveled >= p.maxDistance) continue; // alcance máximo — some
     if (isSolid(pixelToTile(nx), pixelToTile(ny))) continue; // bateu na parede — some
 
+    if (p.owner === "enemy") {
+      const dx = playerPos.x - nx;
+      const dy = playerPos.y - ny;
+      if (dx * dx + dy * dy <= PROJECTILE_HIT_RADIUS * PROJECTILE_HIT_RADIUS) {
+        hud.hp = Math.max(0, hud.hp - p.damage);
+        playHurt();
+        damageNumbers.push({
+          id: nextDamageNumberId(),
+          x: playerPos.x + (Math.random() * 10 - 5),
+          y: playerPos.y - 20,
+          value: p.damage,
+          timer: DAMAGE_NUMBER_LIFETIME,
+          maxTimer: DAMAGE_NUMBER_LIFETIME,
+          isCrit: false,
+          taken: true,
+        });
+        continue; // acertou o player — acaba aqui
+      }
+
+      next.push({ ...p, x: nx, y: ny, traveledDistance: traveled });
+      continue;
+    }
+
+    // owner === "player"
     let hit: Enemy | null = null;
     for (const enemy of enemies) {
       if (enemy.hp <= 0) continue;

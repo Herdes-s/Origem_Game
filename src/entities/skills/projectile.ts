@@ -14,6 +14,10 @@ export type Projectile = {
   traveledDistance: number; // pixels já percorridos
   damage: number;
   color: string;
+  // Quem disparou (v0.6, parte 11) — decide contra quem colide:
+  // "player" acerta inimigo (updateProjectiles.ts checa `enemies`),
+  // "enemy" acerta o PLAYER (checa a posição dele).
+  owner: "player" | "enemy";
 };
 
 let nextId = 0;

@@ -63,6 +63,12 @@ export type EnemyTierConfig = {
   // aparece quando o player já MATOU esse tier pelo menos uma vez.
   // Opcional só por segurança de tipo; todo tier definido deveria ter.
   description?: string;
+  // Loadout de habilidade FIXO do tier (v0.6, parte 11) — ids do mesmo
+  // registro que o player usa (skillRegistry.ts). Opcional: tier sem
+  // isso só ataca por contato, como sempre foi. Separado do núcleo de
+  // chefão (isso continua à parte, como decidido). Ver
+  // entities/enemies/enemySkillAI.ts.
+  skills?: string[];
   // XP não é mais um número fixo aqui — é calculado na hora de criar o
   // inimigo (ver enemyFactory.ts → computeEnemyXpReward, em
   // entities/player/playerProgress.ts), a partir do LEVEL do inimigo e
@@ -143,6 +149,13 @@ export type Enemy = {
 
   // Flash vermelho ao receber dano
   hitFlashTimer: number;
+  // Habilidade de monstro (v0.6, parte 11) — cooldown PRÓPRIO por
+  // habilidade do loadout (ver EnemyTierConfig.skills), e a preparação
+  // (telegraph) em andamento agora, se tiver uma — ver
+  // entities/enemies/enemySkillAI.ts. Ambos opcionais: inimigo sem
+  // loadout nunca usa nenhum dos dois.
+  skillCooldowns?: Record<string, number>;
+  skillTelegraph?: { skillId: string; remainingMs: number };
 
   //Knockback - velocidade residual após ser empurrado
   knockbackX: number;
