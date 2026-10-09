@@ -1,6 +1,7 @@
 import type { PlayerSkills } from "../../entities/player/playerSkills";
 import { ACTIVE_SKILL_SLOT_COUNT, PASSIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
+import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
 import styles from "./SkillBarHud.module.scss";
 
 type Props = {
@@ -36,6 +37,7 @@ function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate }:
               className={`${styles.slot} ${locked ? styles.slot_locked : ""} ${isAiming ? styles.slot_aiming : ""}`}
               disabled={locked || !def}
               onClick={() => def && onActivate(def.id)}
+              style={def && !isAiming ? { borderStyle: "solid", borderColor: SKILL_RARITY_COLOR[def.rarity] } : undefined}
               title={locked ? "Travado" : def?.name}
             >
               {locked ? (
@@ -59,7 +61,12 @@ function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate }:
           const def = skillId ? getSkillDefinition(skillId) : undefined;
 
           return (
-            <div key={i} className={`${styles.slot} ${styles.slot_passive}`} title={def?.name}>
+            <div
+              key={i}
+              className={`${styles.slot} ${styles.slot_passive}`}
+              style={def ? { borderColor: SKILL_RARITY_COLOR[def.rarity] } : undefined}
+              title={def?.name}
+            >
               {def ? (
                 def.iconSrc ? (
                   <img src={def.iconSrc} alt={def.name} className={styles.icon_img} />

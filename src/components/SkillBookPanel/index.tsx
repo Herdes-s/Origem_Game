@@ -9,6 +9,8 @@ import {
 } from "../../entities/player/playerSkills";
 import type { ClassProgress } from "../../entities/player/classProgress";
 import { SKILLS, getSkillDefinition } from "../../entities/skills/skillRegistry";
+import { SKILL_RARITY_COLOR, SKILL_RARITY_COST, SKILL_RARITY_LABEL } from "../../entities/skills/skillRarity";
+import { canLearnSkillWithClass } from "../../entities/skills/getSkillPowerMultiplier";
 import styles from "./SkillBookPanel.module.scss";
 
 type Props = {
@@ -16,6 +18,7 @@ type Props = {
   onClose: () => void;
   skills: PlayerSkills;
   classProgress: ClassProgress;
+  classId: string; // classe ATUAL — decide se dá pra aprender (ver canLearnSkillWithClass)
   unlockedActiveSlots: number;
   onEquipSkill: (skillId: string, slotType: SkillSlotType, slotIndex: number) => void;
   onUnequipSkill: (slotType: SkillSlotType, slotIndex: number) => void;
@@ -69,6 +72,7 @@ function SkillBookPanel({
   onClose,
   skills,
   classProgress,
+  classId,
   unlockedActiveSlots,
   onEquipSkill,
   onUnequipSkill,
@@ -235,6 +239,9 @@ function SkillBookPanel({
                       </span>
                     ))}
                   <span className={styles.known_name}>{def.name}</span>
+                  <span className={styles.rarity_label} style={{ color: SKILL_RARITY_COLOR[def.rarity] }}>
+                    {SKILL_RARITY_LABEL[def.rarity]}
+                  </span>
                   <span className={styles.skill_level}>Nv. {skillProgress.level}</span>
                 </div>
                 <div className={styles.xp_bar}>
@@ -244,10 +251,10 @@ function SkillBookPanel({
                   <button
                     type="button"
                     className={styles.level_up_button}
-                    disabled={classProgress.skillPoints <= 0}
+                    disabled={classProgress.skillPoints < SKILL_RARITY_COST[def.rarity]}
                     onClick={() => onLevelUpSkill(skillId)}
                   >
-                    Evoluir (1 ponto)
+                    Evoluir ({SKILL_RARITY_COST[def.rarity]} {SKILL_RARITY_COST[def.rarity] === 1 ? "ponto" : "pontos"})
                   </button>
                 )}
               </div>
@@ -262,8 +269,10 @@ function SkillBookPanel({
             const def = getSkillDefinition(skillId);
             if (!def) return null;
 
+            const cost = SKILL_RARITY_COST[def.rarity];
             const meetsLevel = classProgress.level >= def.requiredLevel;
-            const canLearn = meetsLevel && classProgress.skillPoints > 0;
+            const classAllows = canLearnSkillWithClass(classId, def);
+            const canLearn = classAllows && meetsLevel && classProgress.skillPoints >= cost;
 
             return (
               <div key={skillId} className={`${styles.known_card} ${styles.learnable_card}`}>
@@ -275,14 +284,19 @@ function SkillBookPanel({
                   </span>
                 )}
                 <span className={styles.known_name}>{def.name}</span>
-                <span className={styles.requirement_label}>Requer nível {def.requiredLevel}</span>
+                <span className={styles.rarity_label} style={{ color: SKILL_RARITY_COLOR[def.rarity] }}>
+                  {SKILL_RARITY_LABEL[def.rarity]}
+                </span>
+                <span className={styles.requirement_label}>
+                  {classAllows ? `Requer nível ${def.requiredLevel}` : "Indisponível pra sua classe"}
+                </span>
                 <button
                   type="button"
                   className={styles.learn_button}
                   disabled={!canLearn}
                   onClick={() => onLearnSkill(skillId)}
                 >
-                  Aprender (1 ponto)
+                  Aprender ({cost} {cost === 1 ? "ponto" : "pontos"})
                 </button>
               </div>
             );

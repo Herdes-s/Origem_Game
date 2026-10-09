@@ -41,6 +41,8 @@ import {
 } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { activateSkill } from "../../entities/skills/activateSkill";
+import { SKILL_RARITY_COST } from "../../entities/skills/skillRarity";
+import { canLearnSkillWithClass } from "../../entities/skills/getSkillPowerMultiplier";
 import type { Projectile } from "../../entities/skills/projectile";
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import { getEffectDefinition } from "../../entities/effects/effectRegistry";
@@ -329,23 +331,28 @@ function GamePage() {
   const handleLearnSkill = (skillId: string) => {
     const def = getSkillDefinition(skillId);
     if (!def) return;
-    if (classProgress.skillPoints <= 0) return;
+    const cost = SKILL_RARITY_COST[def.rarity];
+    if (classProgress.skillPoints < cost) return;
     if (classProgress.level < def.requiredLevel) return;
     if (isSkillLearned(skills, skillId)) return;
+    if (!canLearnSkillWithClass(identity.classe, def)) return; // classe errada (ou Aventureiro + não-comum)
 
     setSkills((prev) => learnSkill(prev, skillId));
-    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
+    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - cost }));
   };
 
   // Evolui 1 nível de uma habilidade já aprendida — só funciona quando a
   // XP dela já está cheia (ver canLevelUpSkill), e também gasta 1 ponto
   // de habilidade (evolução é deliberada, não automática).
   const handleLevelUpSkill = (skillId: string) => {
-    if (classProgress.skillPoints <= 0) return;
+    const def = getSkillDefinition(skillId);
+    if (!def) return;
+    const cost = SKILL_RARITY_COST[def.rarity];
+    if (classProgress.skillPoints < cost) return;
     if (!canLevelUpSkill(skills, skillId)) return; // XP ainda não encheu
 
     setSkills((prev) => levelUpSkill(prev, skillId));
-    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - 1 }));
+    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - cost }));
   };
 
   useEffect(() => {
@@ -1979,6 +1986,7 @@ function GamePage() {
         onClose={() => setActivePanel(null)}
         skills={skills}
         classProgress={classProgress}
+        classId={identity.classe}
         unlockedActiveSlots={countUnlockedActiveSlots(classProgress.level)}
         onEquipSkill={handleEquipSkill}
         onUnequipSkill={handleUnequipSkill}

@@ -27,3 +27,18 @@ export function isWrongClassForSkill(classId: string, skill: SkillDefinition): b
   if (classId === "aventureiro") return false;
   return !skill.compatibleClasses.includes(classId);
 }
+
+// Se a classe ATUAL pode APRENDER essa habilidade (v0.6, parte 12 —
+// regra decidida lá atrás: "só aprende com a classe certa", só não tinha
+// sido aplicada ainda; a parte 10 só aplicou o poder, não o aprender).
+// Aventureiro aprende qualquer habilidade "comum" (ver
+// allowedRarities); classe de verdade só aprende habilidade em que ela
+// está na lista de compatíveis. Habilidade JÁ aprendida continua
+// aprendida se trocar de classe — só passa a render 50% (ver
+// getSkillPowerMultiplier).
+export function canLearnSkillWithClass(classId: string, skill: SkillDefinition): boolean {
+  const classDef = getClassDefinition(classId);
+  if (classDef?.allowedRarities && !classDef.allowedRarities.includes(skill.rarity)) return false;
+  if (classId === "aventureiro") return true;
+  return skill.compatibleClasses.includes(classId);
+}

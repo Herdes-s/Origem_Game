@@ -282,3 +282,11 @@
   font-size: 14px;
   text-transform: uppercase;
 }
+
+// Raridade da habilidade (v0.6, parte 12) — a cor vem inline de
+// SKILL_RARITY_COLOR (entities/skills/skillRarity.ts).
+.rarity_label {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
