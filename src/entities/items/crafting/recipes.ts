@@ -26,6 +26,18 @@ export const RECIPES: Recipe[] = [
     ingredients: [{ itemId: "erva", quantity: 5 }],
     craftMs: 5 * 60 * 1000,
   },
+  // v0.6 — ingredientes placeholder (erva + pedaço de slime), ele ajusta
+  {
+    id: "pocao_de_mana",
+    shop: "pocoes",
+    resultItemId: "pocao_de_mana",
+    resultQuantity: 1,
+    ingredients: [
+      { itemId: "erva", quantity: 3 },
+      { itemId: "pedaco_slime", quantity: 2 },
+    ],
+    craftMs: 8 * 60 * 1000,
+  },
   {
     id: "machado",
     shop: "forja",
@@ -35,7 +47,7 @@ export const RECIPES: Recipe[] = [
       { itemId: "galho", quantity: 3 },
       { itemId: "pedra", quantity: 2 },
     ],
-    craftMs: 10 * 60 * 1000,
+    craftMs: 8 * 60 * 1000,
   },
   {
     id: "picareta",
@@ -46,7 +58,7 @@ export const RECIPES: Recipe[] = [
       { itemId: "pedra", quantity: 2 },
       { itemId: "galho", quantity: 1 },
     ],
-    craftMs: 10 * 60 * 1000,
+    craftMs: 8 * 60 * 1000,
   },
   {
     id: "lanterna",

@@ -52,6 +52,10 @@ export type SkillDefinition = {
   projectileSpeed?: number;
   // Elemento (v0.6, parte 9) — opcional, ver SkillElement acima.
   element?: SkillElement;
+  // Mana gasta ao usar (v0.6) — omitido = 0 (habilidade física não gasta).
+  // Classe errada DOBRA o custo (ver activateSkill.ts). Só vale pro
+  // player: monstro usando a habilidade só respeita cooldown.
+  manaCost?: number;
   // Raridade (v0.6, parte 10) — ver SkillRarity acima.
   rarity: SkillRarity;
   // Classes em que essa habilidade funciona a 100% do poder (v0.6,

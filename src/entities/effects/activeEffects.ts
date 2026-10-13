@@ -33,7 +33,13 @@ export type TickEffectsResult = {
   expired: boolean;
 };
 
-export function tickEffects(effects: ActiveEffect[], dtMs: number): TickEffectsResult {
+// `damageMultiplier` (v0.6) escala só o dano dos efeitos NEGATIVOS — é
+// por onde o ESP reduz queimadura/desidratação (1 = sem redução).
+export function tickEffects(
+  effects: ActiveEffect[],
+  dtMs: number,
+  damageMultiplier: number = 1,
+): TickEffectsResult {
   if (effects.length === 0) return { effects, damage: 0, expired: false };
 
   let damage = 0;
@@ -45,7 +51,7 @@ export function tickEffects(effects: ActiveEffect[], dtMs: number): TickEffectsR
     if (!def) continue;
 
     const dps = def.levels[effect.level - 1]?.damagePerSecond ?? 0;
-    damage += (dps * dtMs) / 1000;
+    damage += ((dps * dtMs) / 1000) * (def.polarity === "negative" ? damageMultiplier : 1);
 
     const remainingMs = effect.remainingMs - dtMs;
     if (remainingMs <= 0) {

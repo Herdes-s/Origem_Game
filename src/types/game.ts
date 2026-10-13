@@ -16,6 +16,10 @@ export type TileMap = TileType[][];
 export type HudState = {
   hp: number;
   hpMax: number;
+  // Mana (v0.6) — gasta ao usar habilidade (ver activateSkill.ts), regenera
+  // no game loop (ver useGameLoop.ts). Máximo vem do atributo MANA.
+  mana: number;
+  manaMax: number;
   score: number;
   // Moeda do jogo — mostrada no HUD no lugar do score (score fica
   // invisível por enquanto, vai reaparecer em outro lugar futuramente).

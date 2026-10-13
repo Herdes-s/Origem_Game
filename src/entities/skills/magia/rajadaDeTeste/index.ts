@@ -18,6 +18,7 @@ export const RAJADA_DE_TESTE: SkillDefinition = {
   rangeDistance: 7,
   projectileSpeed: 7,
   element: "luz",
+  manaCost: 20,
   rarity: "rara",
   compatibleClasses: ["mago"],
 };

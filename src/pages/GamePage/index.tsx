@@ -441,7 +441,9 @@ function GamePage() {
   const computeTotalWeight = (inv: Inventory): number =>
     computeInventoryWeight(inv) + computeEquipmentWeight(equipmentRef.current);
 
-  const startingHpMax = computeDerivedStats(attributes).hpMax;
+  const startingStats = computeDerivedStats(attributes);
+  const startingHpMax = startingStats.hpMax;
+  const startingManaMax = startingStats.manaMax;
 
   // resolveSavedPosition confere se a posição salva ainda cabe no mapa
   // (ver data/maps/index.ts) — se não couber, cai pro ponto de partida
@@ -455,6 +457,8 @@ function GamePage() {
   const hudRef = useRef<HudState>({
     hp: savedGame?.hp ?? startingHpMax,
     hpMax: startingHpMax,
+    mana: savedGame?.mana ?? startingManaMax,
+    manaMax: startingManaMax,
     score: savedGame?.score ?? 0,
     moedas: savedGame?.moedas ?? 0,
   });
@@ -474,14 +478,21 @@ function GamePage() {
   // state pra re-renderizar, mas não em 60fps — um polling leve (mesmo
   // espírito do useGameClock) já deixa a barra visualmente responsiva
   // sem re-renderizar a árvore inteira a cada frame do jogo.
-  const [hpDisplay, setHpDisplay] = useState({ hp: savedGame?.hp ?? startingHpMax, hpMax: startingHpMax });
+  const [hpDisplay, setHpDisplay] = useState({
+    hp: savedGame?.hp ?? startingHpMax,
+    hpMax: startingHpMax,
+    mana: savedGame?.mana ?? startingManaMax,
+    manaMax: startingManaMax,
+  });
 
   useEffect(() => {
     const interval = setInterval(() => {
       setHpDisplay((prev) => {
-        const { hp, hpMax } = hudRef.current;
-        if (prev.hp === hp && prev.hpMax === hpMax) return prev;
-        return { hp, hpMax };
+        const { hp, hpMax, mana, manaMax } = hudRef.current;
+        // mana arredondada: regenera em fração a cada frame, a barra não precisa re-renderizar por isso
+        const manaShown = Math.floor(mana);
+        if (prev.hp === hp && prev.hpMax === hpMax && prev.mana === manaShown && prev.manaMax === manaMax) return prev;
+        return { hp, hpMax, mana: manaShown, manaMax };
       });
     }, 150);
     return () => clearInterval(interval);
@@ -935,6 +946,7 @@ function GamePage() {
     progress: progressRef.current,
     position: posRef.current,
     hp: hudRef.current.hp,
+    mana: hudRef.current.mana,
     score: hudRef.current.score,
     moedas: hudRef.current.moedas,
     mapId: getCurrentMapId(),
@@ -1095,6 +1107,7 @@ function GamePage() {
       classProgressRef.current.level,
       equippedWeaponCategory,
       effectsRef.current,
+      computeDerivedStats(attributesRef.current).magicDamageMultiplier,
       skillCooldownsRef.current,
       performance.now(),
       enemiesRef.current,
@@ -1530,12 +1543,15 @@ function GamePage() {
   // Aplica o efeito de um item consumido — separado do handler que mexe
   // no inventário/equipamento em si, porque agora tem DUAS origens
   // possíveis (botão "Usar" no grid, e tocar num slot de bolso/mão
-  // esquerda), e as duas precisam do mesmo efeito. Só "heal" existe por
-  // enquanto (ver ItemEffect em itemTypes.ts).
+  // esquerda), e as duas precisam do mesmo efeito. "heal" (HP) e "mana"
+  // existem (ver ItemEffect em itemTypes.ts).
   const applyItemEffect = (effect: NonNullable<ReturnType<typeof getItemDefinition>>["effect"]) => {
     if (effect?.type === "heal") {
       const hpMax = computeDerivedStats(attributesRef.current).hpMax;
       hudRef.current.hp = Math.min(hpMax, hudRef.current.hp + effect.amount);
+    } else if (effect?.type === "mana") {
+      const manaMax = computeDerivedStats(attributesRef.current).manaMax;
+      hudRef.current.mana = Math.min(manaMax, hudRef.current.mana + effect.amount);
     }
   };
 
@@ -1630,7 +1646,9 @@ function GamePage() {
     // pro início do mapa ATUAL, não necessariamente a caverna), vida,
     // inimigos e ataque
     posRef.current = getMapStartPixel();
-    hudRef.current.hp = computeDerivedStats(attributesRef.current).hpMax;
+    const respawnStats = computeDerivedStats(attributesRef.current);
+    hudRef.current.hp = respawnStats.hpMax;
+    hudRef.current.mana = respawnStats.manaMax;
     enemiesRef.current = spawnEnemies(worldEventsRef.current, totalPlayedMsRef.current);
     pickupsRef.current = [];
     attackRef.current = {
@@ -1835,6 +1853,8 @@ function GamePage() {
         level={progress.level}
         hp={Math.round(hpDisplay.hp)}
         hpMax={Math.round(hpDisplay.hpMax)}
+        mana={hpDisplay.mana}
+        manaMax={Math.round(hpDisplay.manaMax)}
         onClick={() => setActivePanel("identity")}
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />

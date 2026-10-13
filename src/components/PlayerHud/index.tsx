@@ -5,6 +5,8 @@ type Props = {
   level: number;
   hp: number;
   hpMax: number;
+  mana: number;
+  manaMax: number;
   onClick: () => void;
 };
 
@@ -20,12 +22,12 @@ function hpFillClass(percent: number): string {
 }
 
 // Card fixo no canto superior esquerdo: retrato do player, nome + nível
-// ao lado, barra de HP embaixo dos dois (barra de mana entra no mesmo
-// lugar quando existir mana no jogo — por enquanto fica de fora, como
-// pedido). Substitui a barra de HP que antes era desenhada no canvas
-// (ver renderHud.ts) — não desenhar as duas ao mesmo tempo.
-function PlayerHud({ name, level, hp, hpMax, onClick }: Props) {
+// ao lado, barra de HP embaixo dos dois e a barra de MANA (v0.6) logo
+// abaixo do HP. Substitui a barra de HP que antes era desenhada no
+// canvas (ver renderHud.ts) — não desenhar as duas ao mesmo tempo.
+function PlayerHud({ name, level, hp, hpMax, mana, manaMax, onClick }: Props) {
   const percent = hpMax > 0 ? Math.max(0, Math.min(1, hp / hpMax)) : 0;
+  const manaPercent = manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : 0;
 
   return (
     <button className={styles.card} onClick={onClick} type="button" aria-label="Abrir ficha de aventureiro">
@@ -45,6 +47,13 @@ function PlayerHud({ name, level, hp, hpMax, onClick }: Props) {
           />
         )}
         <span className={styles.bar_label}>{hp} / {hpMax}</span>
+      </div>
+
+      <div className={styles.bar_track}>
+        {manaPercent > 0 && (
+          <div className={`${styles.bar_fill} ${styles.mana_fill}`} style={{ width: `${manaPercent * 100}%` }} />
+        )}
+        <span className={styles.bar_label}>{mana} / {manaMax}</span>
       </div>
     </button>
   );

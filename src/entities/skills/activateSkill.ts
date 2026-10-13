@@ -13,6 +13,7 @@ import { getSkillDefinition } from "./skillRegistry";
 import { getSkillPowerMultiplier, isWrongClassForSkill } from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
 import { nextProjectileId, type Projectile } from "./projectile";
+import { nextDamageNumberId } from "../combat/damageNumberId";
 
 export type ActivateSkillResult = {
   // false = bloqueada (não aprendida, nível insuficiente, em cooldown,
@@ -84,6 +85,7 @@ export function activateSkill(
   classLevel: number,
   equippedWeaponCategory: WeaponCategory,
   effects: ActiveEffect[],
+  magicDamageMultiplier: number, // INT — só escala habilidade de categoria "magia" (ver combat/magicFormulas.ts)
   cooldowns: Record<string, number>,
   now: number,
   enemies: Enemy[],
@@ -106,23 +108,50 @@ export function activateSkill(
   const lastUsed = cooldowns[skillId] ?? 0;
   if (now - lastUsed < def.cooldownMs) return NOT_FIRED;
 
+  // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Só gasta
+  // quando a habilidade REALMENTE sai (ver spendMana abaixo); sem mana
+  // suficiente não faz nada e avisa na tela.
+  const wrongClass = isWrongClassForSkill(classId, def);
+  const manaCost = (def.manaCost ?? 0) * (wrongClass ? 2 : 1);
+  if (hud.mana < manaCost) {
+    damageNumbers.push({
+      id: nextDamageNumberId(),
+      x: pos.x,
+      y: pos.y - 30,
+      value: 0,
+      timer: 45,
+      maxTimer: 45,
+      isCrit: false,
+      taken: true,
+      text: "Sem mana!",
+      color: "#60a5fa",
+    });
+    return NOT_FIRED;
+  }
+  const spendMana = () => {
+    hud.mana = Math.max(0, hud.mana - manaCost);
+  };
+
   // Backfire — calculado ANTES de disparar (não depende de acertar
   // ninguém), mesmo pro longo alcance que pode errar o alvo. Classe
   // errada DOBRA a chance, como decidido ("as duas penalidades somam").
   let newEffects: ActiveEffect[] | null = null;
   const skillLevel = skills.learned[skillId]?.level ?? 1;
-  const backfireChance = BACKFIRE_CHANCE * (isWrongClassForSkill(classId, def) ? 2 : 1);
+  const backfireChance = BACKFIRE_CHANCE * (wrongClass ? 2 : 1);
   if (def.element && skillLevel <= BACKFIRE_MAX_LEVEL && Math.random() < backfireChance) {
     const effectId = ELEMENT_TO_EFFECT[def.element];
     newEffects = applyEffect(effects, effectId).effects;
   }
 
-  const poweredDamage = Math.round(def.damage * powerMultiplier);
+  // INT (v0.6): dano de MAGIA escala com o atributo; física não.
+  const intMultiplier = def.category === "magia" ? magicDamageMultiplier : 1;
+  const poweredDamage = Math.round(def.damage * powerMultiplier * intMultiplier);
 
   if (def.range === "curto") {
     const result = castSkill({ ...def, damage: poweredDamage }, pos, enemies, damageNumbers, hud, pickups);
     if (!result.used) return NOT_FIRED; // nem o backfire acontece — a habilidade não saiu de verdade
     cooldowns[skillId] = now;
+    spendMana();
     return {
       fired: true,
       xpGained: result.xpGained,
@@ -158,5 +187,6 @@ export function activateSkill(
   projectiles.push(projectile);
 
   cooldowns[skillId] = now;
+  spendMana();
   return { fired: true, xpGained: 0, skillXpGained: true, killedRaces: {}, killedTiers: {}, newEffects };
 }

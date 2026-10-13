@@ -18,6 +18,7 @@ export const BOLA_DE_TESTE: SkillDefinition = {
   rangeDistance: 6,
   projectileSpeed: 6,
   element: "agua",
+  manaCost: 8,
   rarity: "comum",
   compatibleClasses: ["mago"],
 };

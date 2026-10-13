@@ -242,6 +242,7 @@ function SkillBookPanel({
                   <span className={styles.rarity_label} style={{ color: SKILL_RARITY_COLOR[def.rarity] }}>
                     {SKILL_RARITY_LABEL[def.rarity]}
                   </span>
+                  {(def.manaCost ?? 0) > 0 && <span className={styles.mana_label}>{def.manaCost} mana</span>}
                   <span className={styles.skill_level}>Nv. {skillProgress.level}</span>
                 </div>
                 <div className={styles.xp_bar}>
@@ -287,6 +288,7 @@ function SkillBookPanel({
                 <span className={styles.rarity_label} style={{ color: SKILL_RARITY_COLOR[def.rarity] }}>
                   {SKILL_RARITY_LABEL[def.rarity]}
                 </span>
+                {(def.manaCost ?? 0) > 0 && <span className={styles.mana_label}>{def.manaCost} mana</span>}
                 <span className={styles.requirement_label}>
                   {classAllows ? `Requer nível ${def.requiredLevel}` : "Indisponível pra sua classe"}
                 </span>

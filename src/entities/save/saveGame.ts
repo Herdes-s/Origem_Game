@@ -22,6 +22,7 @@ export type SaveData = {
   progress: PlayerProgress;
   position: Position;
   hp: number;
+  mana?: number; // v0.6 — opcional: save antigo sem mana começa com a barra cheia
   score: number;
   // Moeda do jogo — opcional: saves antigos sem isso viram 0.
   moedas?: number;

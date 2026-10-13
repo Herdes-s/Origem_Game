@@ -4,6 +4,7 @@ import type {
   PlayerAttributes,
 } from "../../entities/player/playerAttributes";
 import { computeDerivedStats } from "../../entities/player/playerAttributes";
+import { MAGIC_SCALING } from "../../entities/combat/magicFormulas";
 import type { PlayerProgress } from "../../entities/player/playerProgress";
 import {
   computeCarryCapacity,
@@ -78,26 +79,25 @@ function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props)
       value: attributes.primary.res,
       detail: `${stats.defense.toFixed(1)} de redução de dano recebido`,
     },
-    // Mágicos (v0.6) — ainda sem fórmula própria (nenhuma habilidade usa
-    // isso ainda), só existem, acumulam ponto de level up e aparecem
-    // aqui junto com os outros, na mesma lista.
+    // Mágicos (v0.6) — fórmulas em combat/magicFormulas.ts, aparecem aqui
+    // junto com os outros, na mesma lista.
     {
       key: "mana",
       label: "Mana",
       value: attributes.magic.mana,
-      detail: "Vai ser gasta pra usar habilidades de magia.",
+      detail: `${Math.round(stats.manaMax)} de mana máxima · regenera ${MAGIC_SCALING.manaRegenPerSecond}/s`,
     },
     {
       key: "espirito",
       label: "Espírito (ESP)",
       value: attributes.magic.espirito,
-      detail: "Força da mente — resistência a efeito mental/backfire de magia.",
+      detail: `-${Math.round(stats.effectDamageReduction * 100)}% de dano dos efeitos negativos (queimadura, desidratação...)`,
     },
     {
       key: "int",
       label: "Inteligência (INT)",
       value: attributes.magic.int,
-      detail: "Vai virar dano das habilidades de magia.",
+      detail: `+${Math.round((stats.magicDamageMultiplier - 1) * 100)}% de dano das habilidades de magia`,
     },
   ];
 

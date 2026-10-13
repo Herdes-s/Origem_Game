@@ -7,6 +7,11 @@ import {
   type SecondaryAttributes as SharedSecondaryAttributes,
 } from "../combat/attributeFormulas";
 import { computeCarryCapacity, computeKnockbackMultiplier, computeSpeedMultiplier } from "../items/weight";
+import {
+  computeEffectDamageReduction,
+  computeMagicDamageMultiplier,
+  computeManaMax,
+} from "../combat/magicFormulas";
 
 // ── ATRIBUTOS PRIMÁRIOS ──────────────────────────────────────────────────
 // Recebem pontos de distribuição (level up). A fórmula que converte
@@ -21,11 +26,10 @@ export type PrimaryAttributes = SharedPrimaryAttributes;
 export type SecondaryAttributes = SharedSecondaryAttributes;
 
 // ── ATRIBUTOS MÁGICOS (v0.6) ─────────────────────────────────────────────
-// Também recebem ponto de level up, igual os primários acima — mas ainda
-// não entram na fórmula de combate (attributeFormulas.ts), porque ainda
-// não existe nenhuma habilidade que os use. Ficam guardados e visíveis
-// desde já pra quando o sistema de habilidade chegar (Mana = custo de
-// magia, Espírito/ESP = resistência mental, Inteligência = dano mágico).
+// Também recebem ponto de level up, igual os primários acima. Entram em
+// jogo via combat/magicFormulas.ts: MANA = barra de mana (custo das
+// habilidades), INT = dano das habilidades de magia, Espírito/ESP =
+// redução do dano dos efeitos negativos.
 export type MagicAttributes = {
   mana: number;
   espirito: number;
@@ -44,7 +48,14 @@ export const DEFAULT_ATTRIBUTES: PlayerAttributes = {
   secondary: { precisao: 5, peso: 0 },
 };
 
-export type DerivedPlayerStats = DerivedCombatStats;
+// Stats de combate compartilhados + os derivados dos atributos mágicos
+// (v0.6): mana máxima (MANA), multiplicador de dano de magia (INT) e
+// redução de dano de efeito negativo (ESP) — ver combat/magicFormulas.ts.
+export type DerivedPlayerStats = DerivedCombatStats & {
+  manaMax: number;
+  magicDamageMultiplier: number;
+  effectDamageReduction: number;
+};
 
 const PLAYER_BASE: CombatBase = {
   hpMax: PLAYER_CONFIG.hpMax,
@@ -58,11 +69,12 @@ const PLAYER_BASE: CombatBase = {
 export function computeDerivedStats(
   attributes: PlayerAttributes,
 ): DerivedPlayerStats {
-  const stats = computeDerivedCombatStats(
-    PLAYER_BASE,
-    attributes.primary,
-    attributes.secondary,
-  );
+  const stats: DerivedPlayerStats = {
+    ...computeDerivedCombatStats(PLAYER_BASE, attributes.primary, attributes.secondary),
+    manaMax: computeManaMax(attributes.magic.mana),
+    magicDamageMultiplier: computeMagicDamageMultiplier(attributes.magic.int),
+    effectDamageReduction: computeEffectDamageReduction(attributes.magic.espirito),
+  };
 
   const capacity = computeCarryCapacity(attributes.primary.for);
   stats.speed *= computeSpeedMultiplier(attributes.secondary.peso, capacity);

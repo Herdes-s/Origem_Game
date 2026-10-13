@@ -290,3 +290,9 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+// Custo de mana da habilidade (v0.6) — classe errada paga o dobro.
+.mana_label {
+  font-size: 8px;
+  color: #60a5fa;
+}

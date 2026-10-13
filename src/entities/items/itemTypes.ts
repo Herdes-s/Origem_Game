@@ -24,10 +24,9 @@ export type WeaponCategory = "cortante" | "impacto" | "penetrante";
 // itens com esse campo preenchido mostram o botão — union type porque
 // puramente "heal" não vai bastar pra sempre (veneno, buff temporário
 // etc.), mas só "heal" existe de verdade por enquanto.
-export type ItemEffect = {
-  type: "heal";
-  amount: number;
-};
+export type ItemEffect =
+  | { type: "heal"; amount: number }
+  | { type: "mana"; amount: number };
 
 // Efeito TEMPORÁRIO de um núcleo de chefão enquanto ele está ativo (ver
 // nucleo.ts) — diferente de ItemEffect (que é instantâneo, ao consumir).

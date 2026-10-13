@@ -35,6 +35,7 @@ import type { PlayerProgress } from "../../../entities/player/playerProgress";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { applyEffect, tickEffects, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
 import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
+import { MAGIC_SCALING } from "../../../entities/combat/magicFormulas";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
 import type { Projectile } from "../../../entities/skills/projectile";
 
@@ -175,6 +176,7 @@ export function useGameLoop({
         // o que estiver em attributesRef.
         const stats = computeDerivedStats(attributesRef.current);
         hudRef.current.hpMax = stats.hpMax;
+        hudRef.current.manaMax = stats.manaMax;
 
         // Núcleo de chefão equipado (v0.5) — avança um frame: só gasta
         // carga/aplica efeito se estiver EM COMBATE (ver
@@ -185,6 +187,14 @@ export function useGameLoop({
         // simples (hpDelta, multiplicadores), sem a HUD precisar saber
         // que um núcleo existe.
         const dtMs = dt * REFERENCE_FRAME_MS;
+
+        // Mana (v0.6) — regenera sozinha; o Math.min também encolhe a
+        // barra na hora se manaMax cair (ex: penalidade de morte no MANA).
+        hudRef.current.mana = Math.min(
+          stats.manaMax,
+          hudRef.current.mana + (MAGIC_SCALING.manaRegenPerSecond * dtMs) / 1000,
+        );
+
         const inCombat = isInCombat(combatRef.current, timestamp);
         const nucleoTick = tickNucleo(equipmentRef.current.nucleo, inCombat, dtMs);
         equipmentRef.current = { ...equipmentRef.current, nucleo: nucleoTick.nextSlot };
@@ -224,7 +234,8 @@ export function useGameLoop({
           onEffectsSync(effectsRef.current);
         }
 
-        const effectTick = tickEffects(effectsRef.current, dtMs);
+        // ESP (v0.6) reduz o dano contínuo dos efeitos NEGATIVOS.
+        const effectTick = tickEffects(effectsRef.current, dtMs, 1 - stats.effectDamageReduction);
         if (effectsRef.current.length > 0) {
           effectsRef.current = effectTick.effects;
           if (effectTick.damage > 0) {
