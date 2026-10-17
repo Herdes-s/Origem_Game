@@ -13,6 +13,7 @@ import { getSkillDefinition } from "./skillRegistry";
 import { getSkillPowerMultiplier, isWrongClassForSkill } from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
 import { nextProjectileId, type Projectile } from "./projectile";
+import type { SkillEffectInstance } from "./skillEffects";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 
 export type ActivateSkillResult = {
@@ -93,6 +94,7 @@ export function activateSkill(
   projectiles: Projectile[],
   hud: HudState,
   pickups: ItemPickup[],
+  skillEffects: SkillEffectInstance[],
 ): ActivateSkillResult {
   const def = getSkillDefinition(skillId);
   if (!def) return NOT_FIRED;
@@ -148,7 +150,7 @@ export function activateSkill(
   const poweredDamage = Math.round(def.damage * powerMultiplier * intMultiplier);
 
   if (def.range === "curto") {
-    const result = castSkill({ ...def, damage: poweredDamage }, pos, enemies, damageNumbers, hud, pickups);
+    const result = castSkill({ ...def, damage: poweredDamage }, pos, enemies, damageNumbers, hud, pickups, skillEffects);
     if (!result.used) return NOT_FIRED; // nem o backfire acontece — a habilidade não saiu de verdade
     cooldowns[skillId] = now;
     spendMana();
@@ -182,6 +184,7 @@ export function activateSkill(
     traveledDistance: 0,
     damage: poweredDamage,
     color: def.color,
+    spriteKey: def.spriteKey,
     owner: "player",
   };
   projectiles.push(projectile);

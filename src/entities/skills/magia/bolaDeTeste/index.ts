@@ -14,6 +14,8 @@ export const BOLA_DE_TESTE: SkillDefinition = {
   cooldownMs: 2000,
   requiredLevel: 1,
   color: "#0ea5e9",
+  spriteKey: "fx_magia_agua",
+  iconSrc: "/assets/skills/icons/bola_de_teste.png",
   range: "longo",
   rangeDistance: 6,
   projectileSpeed: 6,

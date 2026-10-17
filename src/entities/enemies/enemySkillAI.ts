@@ -3,6 +3,7 @@ import type { Enemy } from "./enemyTypes";
 import type { SkillDefinition } from "../skills/skillTypes";
 import { getSkillDefinition } from "../skills/skillRegistry";
 import { nextProjectileId, type Projectile } from "../skills/projectile";
+import { spawnSkillEffect, type SkillEffectInstance } from "../skills/skillEffects";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playHurt } from "../audio/soundEngine";
 import { PLAYER_CONFIG } from "../player/player";
@@ -41,6 +42,7 @@ export function updateEnemySkillAI(
   projectiles: Projectile[],
   dtMs: number,
   now: number,
+  skillEffects: SkillEffectInstance[],
 ): void {
   if (enemy.skillTelegraph) {
     enemy.skillTelegraph.remainingMs -= dtMs;
@@ -52,7 +54,7 @@ export function updateEnemySkillAI(
     enemy.skillCooldowns[skillId] = now;
 
     const def = getSkillDefinition(skillId);
-    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles);
+    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles, skillEffects);
     return;
   }
 
@@ -79,11 +81,13 @@ function fireMonsterSkill(
   attackRef: React.RefObject<AttackState>,
   damageNumbers: DamageNumber[],
   projectiles: Projectile[],
+  skillEffects: SkillEffectInstance[],
 ): void {
   if (def.range === "curto") {
     const rangePx = def.rangeDistance * TILE_SIZE;
     if (distSq(enemy.x, enemy.y, player.x, player.y) > rangePx * rangePx) return; // player fugiu enquanto preparava
 
+    spawnSkillEffect(skillEffects, def.spriteKey, player.x, player.y - 8, Math.atan2(player.y - enemy.y, player.x - enemy.x));
     hud.hp = Math.max(0, hud.hp - def.damage);
     playHurt();
     if (attackRef.current) attackRef.current.hitFlash = PLAYER_CONFIG.hitFlashDuration;
@@ -117,6 +121,7 @@ function fireMonsterSkill(
     traveledDistance: 0,
     damage: def.damage,
     color: def.color,
+    spriteKey: def.spriteKey,
     owner: "enemy",
   });
 }

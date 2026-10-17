@@ -37,6 +37,7 @@ import { applyEffect, tickEffects, getSpeedMultiplier } from "../../../entities/
 import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
 import { MAGIC_SCALING } from "../../../entities/combat/magicFormulas";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
+import { tickSkillEffects, type SkillEffectInstance } from "../../../entities/skills/skillEffects";
 import type { Projectile } from "../../../entities/skills/projectile";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
@@ -75,6 +76,10 @@ type Args = {
   // updateProjectiles.ts). O DISPARO em si (criar um projétil novo)
   // acontece fora do loop, direto no toque (ver activateSkill.ts).
   projectilesRef: React.RefObject<Projectile[]>;
+  // Efeitos visuais de habilidade corpo a corpo (v0.6, ver skillEffects.ts):
+  // spawnados no disparo (player: activateSkill.ts / monstro:
+  // enemySkillAI.ts), aqui só avançam o relógio e somem ao terminar.
+  skillEffectsRef: React.RefObject<SkillEffectInstance[]>;
   // Efeitos de status ativos no player (v0.6, parte 7). Mutado direto
   // pelo loop (mesmo padrão do núcleo); a UI (anel) só é avisada via
   // onEffectsSync quando muda (aplicou/expirou) e de vez em quando pra
@@ -124,6 +129,7 @@ export function useGameLoop({
   combatRef,
   progressRef,
   projectilesRef,
+  skillEffectsRef,
   effectsRef,
   onEffectsSync,
   onNucleoChargeSync,
@@ -320,6 +326,12 @@ export function useGameLoop({
           }
         }
 
+        // Efeitos visuais de habilidade corpo a corpo (v0.6) — só avança o
+        // relógio e descarta os que já acabaram.
+        if (skillEffectsRef.current.length > 0) {
+          skillEffectsRef.current = tickSkillEffects(skillEffectsRef.current, dtMs);
+        }
+
         // Progresso de missão de caça — só chama quando algo realmente
         // morreu nesse frame (raro), nunca a 60fps à toa
         for (const race in killedRaces) {
@@ -345,6 +357,7 @@ export function useGameLoop({
           combatRef.current,
           dt,
           projectilesRef.current,
+          skillEffectsRef.current,
         );
 
         // Covis de spawn — nasce um inimigo novo onde o anterior morreu
@@ -507,6 +520,7 @@ export function useGameLoop({
     combatRef,
     progressRef,
     projectilesRef,
+    skillEffectsRef,
     effectsRef,
     onEffectsSync,
     onNucleoChargeSync,

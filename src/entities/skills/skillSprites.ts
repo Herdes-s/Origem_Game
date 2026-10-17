@@ -1,0 +1,28 @@
+// Sprites das habilidades (v0.6) — tabela ÚNICA: quem carrega a imagem
+// (useGameSprites.ts), quem desenha (renderSkillEffects.ts /
+// renderProjectiles.ts) e quem decide quando o efeito acaba
+// (skillEffects.ts) leem daqui. Todos os sheets são uma TIRA HORIZONTAL
+// de frames quadrados (`frameSize` px cada). Pra trocar por arte sua:
+// salve um PNG com o mesmo nome e o mesmo layout (ou ajuste esta tabela).
+// Os PNGs atuais saem de tools/gerar_sprites_habilidades.py.
+//
+// kind "effect": toca UMA vez no alvo (habilidade corpo a corpo — corte,
+// impacto, estocada). kind "projectile": fica em LOOP enquanto o projétil
+// voa (magia). A arte aponta pra DIREITA; `rotate` gira pra direção real.
+export type SkillSpriteConfig = {
+  src: string;
+  frames: number;
+  frameSize: number; // px de cada frame no PNG
+  frameMs: number; // duração de cada frame
+  drawSize: number; // tamanho desenhado no mundo, em px
+  rotate: boolean;
+  kind: "effect" | "projectile";
+};
+
+export const SKILL_SPRITES: Record<string, SkillSpriteConfig> = {
+  fx_corte: { src: "/assets/skills/fx_corte.png", frames: 6, frameSize: 96, frameMs: 55, drawSize: 96, rotate: true, kind: "effect" },
+  fx_impacto: { src: "/assets/skills/fx_impacto.png", frames: 6, frameSize: 96, frameMs: 55, drawSize: 96, rotate: false, kind: "effect" },
+  fx_penetrante: { src: "/assets/skills/fx_penetrante.png", frames: 6, frameSize: 96, frameMs: 50, drawSize: 96, rotate: true, kind: "effect" },
+  fx_magia_agua: { src: "/assets/skills/fx_magia_agua.png", frames: 4, frameSize: 64, frameMs: 90, drawSize: 64, rotate: true, kind: "projectile" },
+  fx_magia_luz: { src: "/assets/skills/fx_magia_luz.png", frames: 4, frameSize: 64, frameMs: 70, drawSize: 64, rotate: true, kind: "projectile" },
+};

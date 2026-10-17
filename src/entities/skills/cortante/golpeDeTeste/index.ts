@@ -15,6 +15,8 @@ export const GOLPE_DE_TESTE: SkillDefinition = {
   cooldownMs: 3000,
   requiredLevel: 1,
   color: "#dc2626",
+  spriteKey: "fx_corte",
+  iconSrc: "/assets/skills/icons/golpe_de_teste.png",
   range: "curto",
   rangeDistance: 2, // ~ mesmo alcance que já tinha (2 tiles)
   element: "fogo",

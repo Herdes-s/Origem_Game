@@ -56,6 +56,10 @@ export type SkillDefinition = {
   // Classe errada DOBRA o custo (ver activateSkill.ts). Só vale pro
   // player: monstro usando a habilidade só respeita cooldown.
   manaCost?: number;
+  // Sprite (v0.6) — chave em skillSprites.ts. Corpo a corpo: efeito de
+  // corte/impacto/estocada tocado no alvo. Magia: o sprite do projétil.
+  // Sem isso cai no círculo colorido de sempre.
+  spriteKey?: string;
   // Raridade (v0.6, parte 10) — ver SkillRarity acima.
   rarity: SkillRarity;
   // Classes em que essa habilidade funciona a 100% do poder (v0.6,

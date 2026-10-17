@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { SKILL_SPRITES } from "../../../entities/skills/skillSprites";
 import {
   PLAYER_ATTACK_SPRITE,
   PLAYER_ATTACK_SPRITE_BY_TOOL,
@@ -41,6 +42,11 @@ const PORTAL_SPRITE_SOURCES: Record<string, string> = Object.fromEntries(
   ]),
 );
 
+// Sprites de habilidade (v0.6) — vêm da tabela única em skillSprites.ts.
+const SKILL_SPRITE_SOURCES: Record<string, string> = Object.fromEntries(
+  Object.entries(SKILL_SPRITES as Record<string, { src: string }>).map(([key, cfg]) => [key, cfg.src]),
+);
+
 const SPRITE_SOURCES: Record<string, string> = {
   player_walk: PLAYER_WALK_SPRITE.src,
   player_idle: PLAYER_IDLE_SPRITE.src,
@@ -49,6 +55,7 @@ const SPRITE_SOURCES: Record<string, string> = {
   ...PLAYER_ATTACK_BY_TOOL_SOURCES,
   ...PLAYER_HARVEST_BY_TOOL_SOURCES,
   ...PORTAL_SPRITE_SOURCES,
+  ...SKILL_SPRITE_SOURCES,
 
   slime_weak_walk: SLIME_WEAK_WALK_SPRITE.src,
   slime_weak_idle: SLIME_WEAK_IDLE_SPRITE.src,

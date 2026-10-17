@@ -51,6 +51,8 @@ import {
 } from "./render/renderDeathScreen";
 import { renderDebugHitbox } from "./render/renderDebugHitbox";
 import { renderProjectiles } from "./render/renderProjectiles";
+import { renderSkillEffects } from "./render/renderSkillEffects";
+import type { SkillEffectInstance } from "../../entities/skills/skillEffects";
 import { renderEnemySkillTelegraph } from "./render/renderEnemySkillTelegraph";
 import type { Projectile } from "../../entities/skills/projectile";
 import { renderLighting, type LightPoint } from "./render/renderLighting";
@@ -79,6 +81,9 @@ type Props = {
   // mutados a 60fps pelo game loop (useGameLoop.ts → updateProjectiles),
   // só desenhados aqui.
   projectilesRef: React.RefObject<Projectile[]>;
+  // Efeitos visuais de habilidade corpo a corpo tocando agora (v0.6, ver
+  // skillEffects.ts) — mutados pelo game loop, só desenhados aqui.
+  skillEffectsRef: React.RefObject<SkillEffectInstance[]>;
   // Converte um toque na TELA (clientX/clientY) pra coordenada de MUNDO
   // e entrega pro GamePage decidir o que fazer (mira de longo alcance —
   // ver activateSkill.ts). Undefined = sem nada esperando toque no
@@ -111,6 +116,7 @@ function ScreenGame({
   craftQueueRef,
   equipmentRef,
   projectilesRef,
+  skillEffectsRef,
   onCanvasTap,
   isVerifiedAdventurerRef,
   completedRoomsRef,
@@ -365,8 +371,9 @@ function ScreenGame({
       renderHarvestBar(ctx, harvestChannelRef.current, pos, camX, camY);
 
       // NÚMEROS DE DANO FLUTUANTES
+      renderSkillEffects(ctx, skillEffectsRef.current, spritesRef.current, camX, camY, viewW, viewH);
       renderDamageNumbers(ctx, damageNumbersRef.current, camX, camY, viewW, viewH);
-      renderProjectiles(ctx, projectilesRef.current, camX, camY, viewW, viewH);
+      renderProjectiles(ctx, projectilesRef.current, spritesRef.current, camX, camY, viewW, viewH);
       renderEnemySkillTelegraph(ctx, enemiesRef.current, camX, camY, viewW, viewH);
       camRef.current = { x: camX, y: camY, zoom: ZOOM };
 
@@ -516,6 +523,7 @@ function ScreenGame({
     craftQueueRef,
     equipmentRef,
     projectilesRef,
+    skillEffectsRef,
     onCanvasTap,
     lightCanvasRef,
     lightCtxRef,

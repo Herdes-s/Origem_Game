@@ -7,6 +7,7 @@ import { resolveEnemyKill } from "../combat/resolveEnemyKill";
 import { TILE_SIZE } from "../../data/map";
 import { PLAYER_CONFIG } from "../player/player";
 import type { SkillDefinition } from "./skillTypes";
+import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
 const DAMAGE_NUMBER_LIFETIME = 50; // mesmo valor usado pro ataque normal (playerMovement.ts)
 
@@ -35,6 +36,7 @@ export function castSkill(
   damageNumbers: DamageNumber[],
   hud: HudState,
   pickups: ItemPickup[],
+  skillEffects: SkillEffectInstance[],
 ): SkillCastResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -69,6 +71,9 @@ export function castSkill(
     isCrit: false,
     taken: false,
   });
+
+  // Efeito visual do golpe (corte/impacto/estocada) no alvo — só visual.
+  spawnSkillEffect(skillEffects, skill.spriteKey, nearest.x, nearest.y - 8, Math.atan2(nearest.y - pos.y, nearest.x - pos.x));
 
   let xpGained = 0;
   if (nearest.hp <= 0) {

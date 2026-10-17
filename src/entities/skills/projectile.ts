@@ -14,6 +14,7 @@ export type Projectile = {
   traveledDistance: number; // pixels já percorridos
   damage: number;
   color: string;
+  spriteKey?: string; // v0.6 — ver skillSprites.ts (sem isso desenha círculo colorido)
   // Quem disparou (v0.6, parte 11) — decide contra quem colide:
   // "player" acerta inimigo (updateProjectiles.ts checa `enemies`),
   // "enemy" acerta o PLAYER (checa a posição dele).

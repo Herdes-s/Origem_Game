@@ -17,6 +17,7 @@ import { markCombatAction, type CombatState } from "../combat/combatState";
 import { getTierConfig } from "./raceConfigs";
 import { updateEnemySkillAI } from "./enemySkillAI";
 import type { Projectile } from "../skills/projectile";
+import type { SkillEffectInstance } from "../skills/skillEffects";
 import { REFERENCE_FRAME_MS } from "../combat/deltaTime";
 
 // Frames que o número de dano fica visível — mesmo valor de playerMovement.ts
@@ -242,6 +243,7 @@ export function updateEnemies(
   combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number,
   projectiles: Projectile[], // v0.6 parte 11 — só usado por tier com loadout de habilidade (ver enemySkillAI.ts)
+  skillEffects: SkillEffectInstance[], // efeito visual de habilidade corpo a corpo do monstro (v0.6)
 ) {
   const dtMs = dt * REFERENCE_FRAME_MS;
   const now = performance.now();
@@ -284,7 +286,7 @@ export function updateEnemies(
       );
       const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
       if (skillIds && skillIds.length > 0) {
-        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now);
+        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects);
       }
       continue;
     }
@@ -325,7 +327,7 @@ export function updateEnemies(
     );
     const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
     if (skillIds && skillIds.length > 0) {
-      updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now);
+      updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects);
     }
     updateAnimation(enemy, dt);
   }

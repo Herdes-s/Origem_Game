@@ -14,6 +14,8 @@ export const SOCO_DE_TESTE: SkillDefinition = {
   cooldownMs: 1500,
   requiredLevel: 1,
   color: "#92400e",
+  spriteKey: "fx_impacto",
+  iconSrc: "/assets/skills/icons/soco_de_teste.png",
   range: "curto",
   rangeDistance: 2,
   element: "terra",

@@ -14,6 +14,8 @@ export const RAJADA_DE_TESTE: SkillDefinition = {
   cooldownMs: 3500,
   requiredLevel: 1,
   color: "#facc15",
+  spriteKey: "fx_magia_luz",
+  iconSrc: "/assets/skills/icons/rajada_de_teste.png",
   range: "longo",
   rangeDistance: 7,
   projectileSpeed: 7,

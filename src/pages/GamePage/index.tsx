@@ -44,6 +44,7 @@ import { activateSkill } from "../../entities/skills/activateSkill";
 import { SKILL_RARITY_COST } from "../../entities/skills/skillRarity";
 import { canLearnSkillWithClass } from "../../entities/skills/getSkillPowerMultiplier";
 import type { Projectile } from "../../entities/skills/projectile";
+import type { SkillEffectInstance } from "../../entities/skills/skillEffects";
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import { getEffectDefinition } from "../../entities/effects/effectRegistry";
 import { nextDamageNumberId } from "../../entities/combat/damageNumberId";
@@ -1068,6 +1069,10 @@ function GamePage() {
   // só lê, não precisa de state/re-render nenhum pra isso.
   const projectilesRef = useRef<Projectile[]>([]);
 
+  // Efeitos visuais de habilidade corpo a corpo (v0.6, ver
+  // entities/skills/skillEffects.ts) — mesma ideia dos projéteis: só ref.
+  const skillEffectsRef = useRef<SkillEffectInstance[]>([]);
+
   // Cooldown por habilidade — id → timestamp do último uso (mesma escala
   // de tempo do `performance.now()`/timestamp do loop). Vive numa ref
   // pura (não state) porque é escrito e lido em resposta a EVENTO
@@ -1115,6 +1120,7 @@ function GamePage() {
       projectilesRef.current,
       hudRef.current,
       pickupsRef.current,
+      skillEffectsRef.current,
     );
     if (!result.fired) return;
     if (result.xpGained > 0) handleXpGained(result.xpGained);
@@ -1244,6 +1250,7 @@ function GamePage() {
     combatRef,
     progressRef,
     projectilesRef,
+    skillEffectsRef,
     effectsRef,
     onEffectsSync: handleEffectsSync,
     onNucleoChargeSync: handleNucleoChargeSync,
@@ -1831,6 +1838,7 @@ function GamePage() {
         craftQueueRef={craftQueueRef}
         equipmentRef={equipmentRef}
         projectilesRef={projectilesRef}
+        skillEffectsRef={skillEffectsRef}
         onCanvasTap={handleCanvasTap}
         isVerifiedAdventurerRef={isVerifiedAdventurerRef}
         completedRoomsRef={completedRoomsRef}

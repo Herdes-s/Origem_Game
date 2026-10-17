@@ -13,6 +13,8 @@ export const PERFURACAO_DE_TESTE: SkillDefinition = {
   cooldownMs: 2200,
   requiredLevel: 1,
   color: "#334155",
+  spriteKey: "fx_penetrante",
+  iconSrc: "/assets/skills/icons/perfuracao_de_teste.png",
   range: "curto",
   rangeDistance: 2,
   element: "vento",
