@@ -1180,6 +1180,36 @@ function GamePage() {
     fireSkill(skillId, null);
   };
 
+  // Atalho de teclado 1..6 (v0.6) — mesmo caminho do toque no slot ativo
+  // do SkillBarHud (handleActivateSkill: curto alcance sai na hora, longo
+  // arma a mira). Ref pro handler mais recente + ref de bloqueio, assim o
+  // listener é registrado uma vez só e nunca lê closure velha. Não dispara
+  // com painel/diálogo/loja aberto nem enquanto o foco está num campo de
+  // texto (ficha de identidade tem Nome/Idade editáveis). Slot vazio ou
+  // travado não faz nada.
+  const handleActivateSkillRef = useRef(handleActivateSkill);
+  const skillHotkeyBlockedRef = useRef(false);
+  useEffect(() => {
+    handleActivateSkillRef.current = handleActivateSkill;
+    skillHotkeyBlockedRef.current = activePanel !== null || activeDialogue !== null || craftShop !== null;
+  });
+  useEffect(() => {
+    const handleSkillHotkey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!/^[1-6]$/.test(e.key)) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (skillHotkeyBlockedRef.current) return;
+      const slotIndex = Number(e.key) - 1;
+      if (slotIndex >= countUnlockedActiveSlots(classProgressRef.current.level)) return;
+      const skillId = skillsRef.current.active[slotIndex];
+      if (!skillId) return;
+      handleActivateSkillRef.current(skillId);
+    };
+    window.addEventListener("keydown", handleSkillHotkey);
+    return () => window.removeEventListener("keydown", handleSkillHotkey);
+  }, []);
+
   // Toque no CENÁRIO (canvas do jogo) — só faz algo se tinha uma
   // habilidade de longo alcance armada esperando mira; do contrário é
   // um toque qualquer no mundo e não devia acontecer nada (ScreenGame
@@ -1844,7 +1874,13 @@ function GamePage() {
         completedRoomsRef={completedRoomsRef}
         onRespawn={handleRespawn}
       />
-      <ControlGame keysRef={keysRef} />
+      <ControlGame
+        keysRef={keysRef}
+        skills={skills}
+        unlockedActiveSlots={countUnlockedActiveSlots(classProgress.level)}
+        aimingSkillId={aimingSkillId}
+        onActivate={handleActivateSkill}
+      />
       <RoomCompleteToast roomName={roomCompleteToast} />
       {tutorialCurrentStep && (
         <TutorialOverlay

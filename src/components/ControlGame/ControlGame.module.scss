@@ -22,6 +22,16 @@
     // Fundo levemente translúcido para separar visualmente do mapa
     background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%);
     padding-top: 80px;
+
+    // O wrapper cobre o rodapé inteiro; sem isso ele engolia o toque de
+    // mira de habilidade de longo alcance (toque no cenário) em toda a
+    // faixa de baixo. Só os botões de verdade recebem toque.
+    pointer-events: none;
+
+    .dpad,
+    .action_buttons {
+      pointer-events: auto;
+    }
   }
 }
 
@@ -69,8 +79,11 @@
   }
 }
 
-// Área do botão de ataque — centralizado verticalmente
+// Área do botão de ataque — centralizado verticalmente. position:
+// relative porque os botões de habilidade são absolutos em volta do
+// círculo de ataque (posições em ControlGame/index.tsx).
 .action_buttons {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,4 +116,62 @@
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
+}
+
+// Botão de habilidade ativa em volta do ataque. Centraliza no meio da
+// área do ataque e desloca pelas variáveis --dx/--up (paisagem) ou
+// --pdx/--pup (retrato) que o componente passa por slot.
+.skill_btn {
+  @extend %no_native_touch_ui;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid #475569;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(calc(-50% + var(--dx)), calc(-50% - var(--up)));
+
+  @media (orientation: portrait) {
+    transform: translate(calc(-50% + var(--pdx)), calc(-50% - var(--pup)));
+  }
+
+  &:active {
+    filter: brightness(1.4);
+  }
+}
+
+// Habilidade de longo alcance armada, esperando o toque de mira no
+// cenário (mesmo amarelo do slot do SkillBarHud).
+.skill_btn_aiming {
+  border-color: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+}
+
+.skill_icon_img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.skill_icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  font-weight: bold;
+  font-size: 14px;
+  text-transform: uppercase;
+  pointer-events: none;
 }

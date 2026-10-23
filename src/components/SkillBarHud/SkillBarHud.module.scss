@@ -19,6 +19,15 @@
   gap: 4px;
 }
 
+// Mesma definição de "mobile" do ControlGame (tela de toque + a MENOR
+// dimensão < 768px).
+.row_active {
+  @media (pointer: coarse) and (max-width: 767px),
+         (pointer: coarse) and (max-height: 767px) {
+    display: none;
+  }
+}
+
 .slot {
   position: relative;
   width: 26px;
@@ -81,4 +90,23 @@
   font-weight: bold;
   font-size: 10px;
   text-transform: uppercase;
+}
+
+// Número da tecla de atalho (1 a 6) no canto do slot ativo. Some em tela
+// de toque (mobile não tem teclado — lá as habilidades vão em volta do
+// botão de ataque, parte seguinte).
+.hotkey {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 8px;
+  line-height: 1;
+  font-weight: bold;
+  color: #e2e8f0;
+  text-shadow: 0 0 2px #0f172a, 0 0 2px #0f172a;
+  pointer-events: none;
+
+  @media (pointer: coarse) {
+    display: none;
+  }
 }

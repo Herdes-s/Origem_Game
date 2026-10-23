@@ -23,7 +23,9 @@ type Props = {
 function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate }: Props) {
   return (
     <div className={styles.wrapper}>
-      <div className={styles.row}>
+      {/* Fileira ativa: no mobile as habilidades ficam em volta do botão de
+          ataque (ControlGame), então aqui ela some. A de passivas continua. */}
+      <div className={`${styles.row} ${styles.row_active}`}>
         {Array.from({ length: ACTIVE_SKILL_SLOT_COUNT }).map((_, i) => {
           const locked = i >= unlockedActiveSlots;
           const skillId = skills.active[i];
@@ -51,6 +53,7 @@ function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate }:
                   </span>
                 )
               ) : null}
+              {!locked && <span className={styles.hotkey}>{i + 1}</span>}
             </button>
           );
         })}

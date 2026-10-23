@@ -1,8 +1,18 @@
 import type { GameKeys } from "../../types/game";
+import type { PlayerSkills } from "../../entities/player/playerSkills";
+import { ACTIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
+import { getSkillDefinition } from "../../entities/skills/skillRegistry";
+import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
 import styles from "./ControlGame.module.scss";
 
 type Props = {
   keysRef: React.RefObject<GameKeys>;
+  skills: PlayerSkills;
+  unlockedActiveSlots: number;
+  // Habilidade de longo alcance armada esperando o toque de mira no
+  // cenário — só pra destacar o botão dela (igual ao SkillBarHud).
+  aimingSkillId: string | null;
+  onActivate: (skillId: string) => void;
 };
 
 const DIRECTIONS: { label: string; key: string }[] = [
@@ -18,7 +28,32 @@ const DIRECTIONS: { label: string; key: string }[] = [
 // cooldown derivado de DES) em vez de duplicar valores fixos aqui.
 const ATTACK_KEY = " ";
 
-function ControlGame({ keysRef }: Props) {
+// Posição de cada botão de habilidade (slot 1..6) em PX relativos ao
+// CENTRO do botão de ataque: [dx, up] — dx negativo = pra esquerda, up
+// positivo = pra cima. A posição é FIXA por slot (o slot 3 fica sempre no
+// mesmo lugar, tenha o 1 e o 2 equipados ou não), assim dá pra decorar.
+//  - Paisagem: leque em dois anéis (slots 1-3 perto, 4-6 mais longe).
+//  - Retrato: o leque pra esquerda bateria na cruz direcional (a tela é
+//    estreita), então vira um bloco de duas colunas subindo acima do
+//    botão de ataque.
+const SKILL_POS_LANDSCAPE: [number, number][] = [
+  [-80, 0],
+  [-57, 57],
+  [0, 80],
+  [-127, 46],
+  [-77, 111],
+  [0, 135],
+];
+const SKILL_POS_PORTRAIT: [number, number][] = [
+  [0, 74],
+  [0, 128],
+  [0, 182],
+  [-54, 128],
+  [-54, 182],
+  [-54, 236],
+];
+
+function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onActivate }: Props) {
   const handlePress = (key: string) => {
     keysRef.current[key] = true;
   };
@@ -51,6 +86,46 @@ function ControlGame({ keysRef }: Props) {
 
       {/* Botão de ataque — direita */}
       <div className={styles.action_buttons}>
+        {/* Habilidades ativas em volta do botão de ataque — só as
+            destravadas e com habilidade equipada. Dispara no toque (pointer
+            down), igual aos outros botões, pra responder na hora. */}
+        {Array.from({ length: ACTIVE_SKILL_SLOT_COUNT }).map((_, i) => {
+          if (i >= unlockedActiveSlots) return null;
+          const skillId = skills.active[i];
+          const def = skillId ? getSkillDefinition(skillId) : undefined;
+          if (!def) return null;
+          const isAiming = aimingSkillId === def.id;
+          const [dx, up] = SKILL_POS_LANDSCAPE[i];
+          const [pdx, pup] = SKILL_POS_PORTRAIT[i];
+
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`${styles.skill_btn} ${isAiming ? styles.skill_btn_aiming : ""}`}
+              style={
+                {
+                  "--dx": `${dx}px`,
+                  "--up": `${up}px`,
+                  "--pdx": `${pdx}px`,
+                  "--pup": `${pup}px`,
+                  ...(isAiming ? {} : { borderColor: SKILL_RARITY_COLOR[def.rarity] }),
+                } as React.CSSProperties
+              }
+              onPointerDown={() => onActivate(def.id)}
+              onContextMenu={preventContextMenu}
+              title={def.name}
+            >
+              {def.iconSrc ? (
+                <img src={def.iconSrc} alt={def.name} className={styles.skill_icon_img} />
+              ) : (
+                <span className={styles.skill_icon} style={{ background: def.color }}>
+                  {def.name.charAt(0)}
+                </span>
+              )}
+            </button>
+          );
+        })}
         <button
           className={styles.attack_btn}
           onPointerDown={() => handlePress(ATTACK_KEY)}
