@@ -6,6 +6,10 @@ type Props = {
   inventoryLabel: string;
   statusLabel: string;
   skillsLabel: string;
+  // Tela cheia: o item só aparece se o navegador suporta (no iPhone não).
+  fullscreenSupported: boolean;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   onOpenInventory: () => void;
   onOpenStatus: () => void;
   onOpenSkillBook: () => void;
@@ -21,7 +25,7 @@ type Props = {
 // "Resetar jogo" tem um passo extra de confirmação (clicar de novo em
 // até 4s) — apaga o save inteiro (entities/save/saveGame.ts →
 // clearSave), então não pode ser 1 clique só por engano.
-function GameMenu({ inventoryLabel, statusLabel, skillsLabel, onOpenInventory, onOpenStatus, onOpenSkillBook, onResetSave }: Props) {
+function GameMenu({ inventoryLabel, statusLabel, skillsLabel, fullscreenSupported, isFullscreen, onToggleFullscreen, onOpenInventory, onOpenStatus, onOpenSkillBook, onResetSave }: Props) {
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(() => isMuted());
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -106,6 +110,22 @@ function GameMenu({ inventoryLabel, statusLabel, skillsLabel, onOpenInventory, o
             />
             {muted ? "Ativar som" : "Desativar som"}
           </button>
+          {fullscreenSupported && (
+            <button
+              className={styles.item}
+              onClick={(e) => clickAndBlur(e, () => { onToggleFullscreen(); setOpen(false); })}
+              type="button"
+            >
+              <svg viewBox="0 0 16 16" className={styles.item_icon} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                {isFullscreen ? (
+                  <path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" />
+                ) : (
+                  <path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" />
+                )}
+              </svg>
+              {isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
+            </button>
+          )}
           <button
             className={`${styles.item} ${styles.item_danger}`}
             onClick={handleResetClick}

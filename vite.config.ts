@@ -23,7 +23,10 @@ export default defineConfig({
         lang: 'pt-BR',
         start_url: '/',
         scope: '/',
-        display: 'standalone',
+        // Instalado como app: abre em tela cheia de verdade (sem barra de
+        // status) quando o sistema suporta; senão cai pra standalone.
+        display: 'fullscreen',
+        display_override: ['fullscreen', 'standalone'],
         orientation: 'any',
         background_color: '#0f172a',
         theme_color: '#0f172a',

@@ -8,6 +8,20 @@ type LockableOrientation = {
   unlock?: () => void;
 };
 
+function getOrientation() {
+  return screen.orientation as unknown as LockableOrientation | undefined;
+}
+
+// Tenta travar em paisagem agora. "Melhor esforço": erro é ignorado. Também
+// é chamada logo depois de entrar em tela cheia (useFullscreen) — o Chrome
+// do Android só aceita o lock no navegador comum quando já está em tela
+// cheia.
+export function tryLockLandscape() {
+  getOrientation()?.lock?.("landscape")?.catch(() => {
+    // Sem permissão / não suportado: o overlay cobre esse caso.
+  });
+}
+
 // Tenta travar o aparelho em PAISAGEM enquanto a tela do jogo está aberta
 // (só em tela de toque; no desktop não faz nada). É "melhor esforço": o
 // Chrome do Android só aceita o lock com o jogo instalado como app (PWA) ou
@@ -18,14 +32,11 @@ export function useLandscapeLock() {
   useEffect(() => {
     if (!window.matchMedia("(pointer: coarse)").matches) return;
 
-    const orientation = screen.orientation as unknown as LockableOrientation | undefined;
-    orientation?.lock?.("landscape")?.catch(() => {
-      // Sem permissão / não suportado: o overlay cobre esse caso.
-    });
+    tryLockLandscape();
 
     return () => {
       try {
-        orientation?.unlock?.();
+        getOrientation()?.unlock?.();
       } catch {
         // idem — destravar nunca pode quebrar a saída da tela.
       }

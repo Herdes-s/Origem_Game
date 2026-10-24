@@ -159,6 +159,7 @@ import {
 
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
 import { useLandscapeLock } from "./hooks/useLandscapeLock";
+import { useFullscreen } from "./hooks/useFullscreen";
 import { useGameLoop } from "./hooks/useGameLoop";
 import { useGameClock } from "./hooks/useGameClock";
 import styles from "./GamePage.module.scss";
@@ -925,6 +926,7 @@ function GamePage() {
 
   useKeyboardControls(keysRef);
   useLandscapeLock();
+  const fullscreen = useFullscreen();
 
   // Identidade estável (useCallback) — evita recriar o RAF loop a cada
   // render só porque a função mudou de referência. gainXp já processa
@@ -2001,6 +2003,9 @@ function GamePage() {
         inventoryLabel={`Inventário (${inventory.filter((s) => s !== null).length}/${inventory.length})`}
         statusLabel={`Status${progress.unallocatedPoints > 0 ? ` (${progress.unallocatedPoints})` : ""}`}
         skillsLabel="Habilidades"
+        fullscreenSupported={fullscreen.supported}
+        isFullscreen={fullscreen.isFullscreen}
+        onToggleFullscreen={fullscreen.toggle}
         onOpenInventory={() => setActivePanel("inventory")}
         onOpenStatus={() => setActivePanel("status")}
         onOpenSkillBook={() => setActivePanel("skills")}
