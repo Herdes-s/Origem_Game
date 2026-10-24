@@ -1,17 +1,10 @@
-// Embaixo da ficha (PlayerHud, top:12px) — QuestTracker já ocupa a MESMA
-// coluna logo abaixo (top:108px, mesma largura), então o anel fica ao
-// lado dela em vez de embaixo pra não sobrepor. Posição provisória —
-// fácil de ajustar depois de testar no celular de verdade.
+// Fileira horizontal de bolinhas dentro do LeftHudStack (entre o PlayerHud
+// e as missões). Quebra de linha se tiver muitos efeitos ao mesmo tempo.
 .wrapper {
-  position: fixed;
-  top: 130px;
-  left: 210px;
-  z-index: 20;
-
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
-  max-width: 140px;
+  max-width: 190px;
 
   padding: 0;
   border: none;
@@ -51,4 +44,10 @@
   width: 70%;
   height: 70%;
   border-radius: 999px;
+}
+
+// Núcleo equipado mas fora de combate: o efeito continua listado, só
+// apagado (voltará a acender sozinho quando entrar em combate).
+.bubble_paused {
+  opacity: 0.45;
 }

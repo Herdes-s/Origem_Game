@@ -29,6 +29,8 @@ import type { NpcConfig } from "../../../data/maps";
 import { computeDeltaScale, REFERENCE_FRAME_MS } from "../../../entities/combat/deltaTime";
 import { isInCombat, type CombatState } from "../../../entities/combat/combatState";
 import { tickNucleo } from "../../../entities/items/nucleo";
+import { getNucleoEffect } from "../../../entities/effects/nucleoEffect";
+import { getEffectDefinition } from "../../../entities/effects/effectRegistry";
 import { getWeaponDamageBonus } from "../../../entities/combat/weaponDamageBonus";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
@@ -87,6 +89,10 @@ type Args = {
   effectsRef: React.RefObject<ActiveEffect[]>;
   onEffectsSync: (effects: ActiveEffect[]) => void;
   onNucleoChargeSync: (equipment: EquipmentState) => void;
+  // O núcleo "ligou/desligou" (em combate = ativo). Só chamada quando MUDA
+  // — o anel de efeitos usa pra mostrar o efeito do núcleo aceso ou
+  // pausado (ver entities/effects/nucleoEffect.ts).
+  onNucleoActiveSync: (active: boolean) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
   onEnemyKilled: (race: EnemyRace, count: number) => void;
@@ -133,6 +139,7 @@ export function useGameLoop({
   effectsRef,
   onEffectsSync,
   onNucleoChargeSync,
+  onNucleoActiveSync,
   onNucleoBreak,
   onXpGained,
   onEnemyKilled,
@@ -163,6 +170,7 @@ export function useGameLoop({
   // (ver onNucleoChargeSync) — o ref já é atualizado todo frame, isso só
   // controla de quanto em quanto tempo a UI (barra de carga) acompanha.
   const lastNucleoSyncAtRef = useRef(0);
+  const nucleoActiveRef = useRef(false);
   // Atalho de debug da parte 7 (tecla "j" aplica queimadura no player) —
   // intervalo mínimo entre aplicações, senão segurar a tecla empilharia
   // o nível a 60 vezes por segundo. Some quando habilidade/backfire de
@@ -207,6 +215,33 @@ export function useGameLoop({
 
         if (nucleoTick.hpDelta > 0) {
           hudRef.current.hp = Math.min(stats.hpMax, hudRef.current.hp + nucleoTick.hpDelta);
+        }
+
+        // Efeito do núcleo no anel: avisa a UI só quando liga/desliga. Ao
+        // LIGAR, o nome sobe na tela (mesmo feedback dos efeitos negativos,
+        // só que verde).
+        const nucleoActive = inCombat && (nucleoTick.furia !== null || nucleoTick.hpDelta > 0);
+        if (nucleoActive !== nucleoActiveRef.current) {
+          nucleoActiveRef.current = nucleoActive;
+          onNucleoActiveSync(nucleoActive);
+          if (nucleoActive) {
+            const nucleoEffect = getNucleoEffect(equipmentRef.current.nucleo, true);
+            const def = nucleoEffect ? getEffectDefinition(nucleoEffect.effectId) : undefined;
+            if (def) {
+              damageNumbersRef.current.push({
+                id: nextDamageNumberId(),
+                x: posRef.current.x,
+                y: posRef.current.y - 30,
+                value: 0,
+                timer: 60,
+                maxTimer: 60,
+                isCrit: false,
+                taken: true,
+                text: `${def.name}!`,
+                color: "#4ade80",
+              });
+            }
+          }
         }
         if (nucleoTick.brokeRaceId) {
           onNucleoBreak(nucleoTick.brokeRaceId);
@@ -524,6 +559,7 @@ export function useGameLoop({
     effectsRef,
     onEffectsSync,
     onNucleoChargeSync,
+    onNucleoActiveSync,
     onNucleoBreak,
     onXpGained,
     onEnemyKilled,

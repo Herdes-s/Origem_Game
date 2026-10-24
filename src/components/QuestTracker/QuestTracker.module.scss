@@ -1,11 +1,6 @@
+// Posição (fixed, top/left) agora vem do LeftHudStack — este wrapper só
+// organiza as etiquetas por dentro.
 .wrapper {
-  position: fixed;
-  // Abaixo do PlayerHud (top: 12px, ~90px de altura com o card de HP) —
-  // ver components/PlayerHud/PlayerHud.module.scss.
-  top: 130px;
-  left: 12px;
-  z-index: 20;
-
   display: flex;
   flex-direction: column;
   align-items: flex-start;

@@ -87,3 +87,15 @@ export function getScreenOverlay(effects: ActiveEffect[]): { color: string; alph
   }
   return strongest;
 }
+
+// Ordem de exibição (anel e painel): POSITIVOS primeiro, depois os
+// negativos — a fileira não "pula" quando um efeito ruim entra no meio.
+// Estável: dentro de cada grupo mantém a ordem original. Não muta.
+export function sortEffectsForDisplay(effects: ActiveEffect[]): ActiveEffect[] {
+  const positive: ActiveEffect[] = [];
+  const rest: ActiveEffect[] = [];
+  for (const effect of effects) {
+    (getEffectDefinition(effect.effectId)?.polarity === "positive" ? positive : rest).push(effect);
+  }
+  return [...positive, ...rest];
+}

@@ -36,4 +36,9 @@ export type ActiveEffect = {
   effectId: string;
   level: number;
   remainingMs: number;
+  // Só preenchido nos efeitos que vêm do NÚCLEO equipado (nucleoEffect.ts —
+  // montados na hora pra UI, nunca ficam em effectsRef nem no save): aí
+  // `remainingMs` é a CARGA restante e `paused` diz se o núcleo está parado
+  // (fora de combate). undefined = efeito normal, com duração corrida.
+  paused?: boolean;
 };

@@ -5,6 +5,8 @@ import { CANSACO } from "./definitions/cansaco";
 import { FRAQUEZA } from "./definitions/fraqueza";
 import { CEGUEIRA } from "./definitions/cegueira";
 import { ESCURIDAO } from "./definitions/escuridao";
+import { CURA_CONTINUA } from "./definitions/curaContinua";
+import { FURIA } from "./definitions/furia";
 
 // Mesmo padrão de itemRegistry/skillRegistry: um Record só, id → definição.
 export const EFFECTS: Record<string, EffectDefinition> = {
@@ -14,6 +16,8 @@ export const EFFECTS: Record<string, EffectDefinition> = {
   [FRAQUEZA.id]: FRAQUEZA,
   [CEGUEIRA.id]: CEGUEIRA,
   [ESCURIDAO.id]: ESCURIDAO,
+  [CURA_CONTINUA.id]: CURA_CONTINUA,
+  [FURIA.id]: FURIA,
 };
 
 export function getEffectDefinition(effectId: string): EffectDefinition | undefined {

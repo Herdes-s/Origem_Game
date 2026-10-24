@@ -1,5 +1,6 @@
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import { getEffectDefinition } from "../../entities/effects/effectRegistry";
+import { sortEffectsForDisplay } from "../../entities/effects/activeEffects";
 import styles from "./EffectDetailPanel.module.scss";
 
 type Props = {
@@ -28,7 +29,7 @@ function EffectDetailPanel({ open, onClose, effects }: Props) {
         {effects.length === 0 && <p className={styles.empty}>Nenhum efeito ativo agora.</p>}
 
         <div className={styles.list}>
-          {effects.map((effect) => {
+          {sortEffectsForDisplay(effects).map((effect) => {
             const def = getEffectDefinition(effect.effectId);
             if (!def) return null;
 
@@ -49,7 +50,13 @@ function EffectDetailPanel({ open, onClose, effects }: Props) {
                     {def.name} {effect.level}
                   </p>
                   <p className={styles.description}>{def.description}</p>
-                  <p className={styles.duration}>{Math.ceil(effect.remainingMs / 1000)}s restantes</p>
+                  <p className={styles.duration}>
+                    {effect.paused === undefined
+                      ? `${Math.ceil(effect.remainingMs / 1000)}s restantes`
+                      : effect.paused
+                        ? `Pausado fora de combate — ${Math.ceil(effect.remainingMs / 1000)}s de carga`
+                        : `${Math.ceil(effect.remainingMs / 1000)}s de carga restantes`}
+                  </p>
                 </div>
               </div>
             );

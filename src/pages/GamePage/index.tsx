@@ -6,6 +6,8 @@ import StatusPanel from "../../components/StatusPanel";
 import SkillBookPanel from "../../components/SkillBookPanel";
 import SkillBarHud from "../../components/SkillBarHud";
 import EffectRingHud from "../../components/EffectRingHud";
+import LeftHudStack from "../../components/LeftHudStack";
+import { getNucleoEffect } from "../../entities/effects/nucleoEffect";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
 import EffectScreenOverlay from "../../components/EffectScreenOverlay";
 import type {
@@ -318,6 +320,15 @@ function GamePage() {
   const handleEffectsSync = useCallback((next: ActiveEffect[]) => {
     setEffects(next);
   }, [setEffects]);
+
+  // Núcleo equipado como fonte de efeito POSITIVO no anel (ver
+  // entities/effects/nucleoEffect.ts): `nucleoActive` = ligado em combate
+  // (o loop só avisa quando muda); fora de combate o efeito aparece pausado.
+  // Montado aqui na hora — nunca entra em effectsRef nem no save.
+  const [nucleoActive, setNucleoActive] = useState(false);
+  const handleNucleoActiveSync = useCallback((active: boolean) => {
+    setNucleoActive(active);
+  }, []);
 
   const handleEquipSkill = (skillId: string, slotType: SkillSlotType, slotIndex: number) => {
     if (!isSkillLearned(skills, skillId)) return; // não aprendida ainda — ignora
@@ -1289,6 +1300,7 @@ function GamePage() {
     effectsRef,
     onEffectsSync: handleEffectsSync,
     onNucleoChargeSync: handleNucleoChargeSync,
+    onNucleoActiveSync: handleNucleoActiveSync,
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
     onEnemyKilled: handleEnemyKilled,
@@ -1854,6 +1866,11 @@ function GamePage() {
   }
   const selectedTrackedQuest = trackedQuests.find((q) => q.id === selectedQuestId) ?? null;
 
+  // Efeitos do anel/painel: o do núcleo equipado (positivo, aceso em combate
+  // / pausado fora) + os efeitos de status normais do player.
+  const nucleoEffect = getNucleoEffect(equipment.nucleo, nucleoActive);
+  const ringEffects = nucleoEffect ? [nucleoEffect, ...effects] : effects;
+
   return (
     <>
       <ScreenGame
@@ -1914,7 +1931,6 @@ function GamePage() {
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
       />
-      <EffectRingHud effects={effects} onOpen={() => setActivePanel("effects")} />
       <EffectScreenOverlay effects={effects} />
       {hasAchievementBook && (
         <button
@@ -2075,15 +2091,18 @@ function GamePage() {
       <EffectDetailPanel
         open={activePanel === "effects"}
         onClose={() => setActivePanel(null)}
-        effects={effects}
+        effects={ringEffects}
       />
-      <QuestTracker
-        quests={trackedQuests}
-        onOpenDetail={(questId) => {
-          setSelectedQuestId(questId);
-          setActivePanel("questDetail");
-        }}
-      />
+      <LeftHudStack>
+        <EffectRingHud effects={ringEffects} onOpen={() => setActivePanel("effects")} />
+        <QuestTracker
+          quests={trackedQuests}
+          onOpenDetail={(questId) => {
+            setSelectedQuestId(questId);
+            setActivePanel("questDetail");
+          }}
+        />
+      </LeftHudStack>
       <QuestDetailPanel
         open={activePanel === "questDetail"}
         onClose={() => setActivePanel(null)}
