@@ -12,6 +12,7 @@ export const FRAQUEZA: EffectDefinition = {
   description: "Você está enfraquecido.",
   polarity: "negative",
   color: "#a16207",
+  iconSrc: "/assets/effects/icons/fraqueza.png",
   levels: [
     { durationMs: 4000, speedMultiplier: 0.92 },
     { durationMs: 5000, speedMultiplier: 0.85 },

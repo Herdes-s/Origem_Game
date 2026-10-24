@@ -10,6 +10,7 @@ export const QUEIMADURA: EffectDefinition = {
   description: "Você está pegando fogo e perde vida continuamente.",
   polarity: "negative",
   color: "#ea580c",
+  iconSrc: "/assets/effects/icons/queimadura.png",
   levels: [
     { durationMs: 4000, damagePerSecond: 1 },
     { durationMs: 5000, damagePerSecond: 2 },

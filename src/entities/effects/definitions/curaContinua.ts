@@ -11,5 +11,6 @@ export const CURA_CONTINUA: EffectDefinition = {
   description: "O núcleo cura você aos poucos enquanto está em combate.",
   polarity: "positive",
   color: "#4ade80",
+  iconSrc: "/assets/effects/icons/cura_continua.png",
   levels: [{ durationMs: 0 }],
 };

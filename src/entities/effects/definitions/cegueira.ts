@@ -9,6 +9,7 @@ export const CEGUEIRA: EffectDefinition = {
   description: "Sua visão fica ofuscada por um clarão.",
   polarity: "negative",
   color: "#fef9c3",
+  iconSrc: "/assets/effects/icons/cegueira.png",
   levels: [
     { durationMs: 3000, screenOverlay: { color: "255, 255, 255", alpha: 0.3 } },
     { durationMs: 4000, screenOverlay: { color: "255, 255, 255", alpha: 0.5 } },

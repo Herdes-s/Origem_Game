@@ -9,6 +9,7 @@ export const CANSACO: EffectDefinition = {
   description: "Seus movimentos ficam mais lentos.",
   polarity: "negative",
   color: "#84cc16",
+  iconSrc: "/assets/effects/icons/cansaco.png",
   levels: [
     { durationMs: 4000, speedMultiplier: 0.85 },
     { durationMs: 5000, speedMultiplier: 0.7 },

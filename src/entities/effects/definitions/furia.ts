@@ -11,5 +11,6 @@ export const FURIA: EffectDefinition = {
   description: "O núcleo aumenta seu dano e sua velocidade de ataque enquanto está em combate.",
   polarity: "positive",
   color: "#f97316",
+  iconSrc: "/assets/effects/icons/furia.png",
   levels: [{ durationMs: 0 }],
 };

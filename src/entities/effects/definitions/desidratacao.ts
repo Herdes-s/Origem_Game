@@ -9,6 +9,7 @@ export const DESIDRATACAO: EffectDefinition = {
   description: "Você está desidratado e perde vida aos poucos.",
   polarity: "negative",
   color: "#0891b2",
+  iconSrc: "/assets/effects/icons/desidratacao.png",
   levels: [
     { durationMs: 4000, damagePerSecond: 0.5 },
     { durationMs: 5000, damagePerSecond: 1 },
