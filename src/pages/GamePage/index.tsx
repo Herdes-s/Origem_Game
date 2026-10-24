@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ControlGame from "../../components/ControlGame";
+import RotateDeviceOverlay from "../../components/RotateDeviceOverlay";
 import ScreenGame from "../../components/ScreenGame";
 import StatusPanel from "../../components/StatusPanel";
 import SkillBookPanel from "../../components/SkillBookPanel";
@@ -157,6 +158,7 @@ import {
 } from "../../entities/dialogue/dialogueState";
 
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
+import { useLandscapeLock } from "./hooks/useLandscapeLock";
 import { useGameLoop } from "./hooks/useGameLoop";
 import { useGameClock } from "./hooks/useGameClock";
 import styles from "./GamePage.module.scss";
@@ -922,6 +924,7 @@ function GamePage() {
   }, [currentDay]);
 
   useKeyboardControls(keysRef);
+  useLandscapeLock();
 
   // Identidade estável (useCallback) — evita recriar o RAF loop a cada
   // render só porque a função mudou de referência. gainXp já processa
@@ -1881,6 +1884,7 @@ function GamePage() {
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
       />
+      <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />
       {tutorialCurrentStep && (
         <TutorialOverlay

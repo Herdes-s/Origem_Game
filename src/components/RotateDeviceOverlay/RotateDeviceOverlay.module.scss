@@ -1,0 +1,49 @@
+// Escondido por padrão (desktop / paisagem). Só aparece em tela de toque
+// em retrato.
+.overlay {
+  display: none;
+
+  @media (pointer: coarse) and (orientation: portrait) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+
+    position: fixed;
+    inset: 0;
+    z-index: 9999; // acima de painéis, tutorial e controles
+    background: #0f172a;
+    color: #e2e8f0;
+    touch-action: none;
+  }
+}
+
+// Celular desenhado em CSS que gira de pé pra deitado e volta.
+.phone {
+  width: 44px;
+  height: 76px;
+  border: 3px solid #e2e8f0;
+  border-radius: 8px;
+  animation: rotate_hint 2.4s ease-in-out infinite;
+}
+
+@keyframes rotate_hint {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+.text {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 0 24px;
+}

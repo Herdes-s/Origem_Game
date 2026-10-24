@@ -119,8 +119,8 @@
 }
 
 // Botão de habilidade ativa em volta do ataque. Centraliza no meio da
-// área do ataque e desloca pelas variáveis --dx/--up (paisagem) ou
-// --pdx/--pup (retrato) que o componente passa por slot.
+// área do ataque e desloca pelas variáveis --dx/--up que o componente
+// passa por slot.
 .skill_btn {
   @extend %no_native_touch_ui;
   position: absolute;
@@ -137,10 +137,6 @@
   align-items: center;
   justify-content: center;
   transform: translate(calc(-50% + var(--dx)), calc(-50% - var(--up)));
-
-  @media (orientation: portrait) {
-    transform: translate(calc(-50% + var(--pdx)), calc(-50% - var(--pup)));
-  }
 
   &:active {
     filter: brightness(1.4);

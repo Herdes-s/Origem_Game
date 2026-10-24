@@ -32,25 +32,16 @@ const ATTACK_KEY = " ";
 // CENTRO do botão de ataque: [dx, up] — dx negativo = pra esquerda, up
 // positivo = pra cima. A posição é FIXA por slot (o slot 3 fica sempre no
 // mesmo lugar, tenha o 1 e o 2 equipados ou não), assim dá pra decorar.
-//  - Paisagem: leque em dois anéis (slots 1-3 perto, 4-6 mais longe).
-//  - Retrato: o leque pra esquerda bateria na cruz direcional (a tela é
-//    estreita), então vira um bloco de duas colunas subindo acima do
-//    botão de ataque.
-const SKILL_POS_LANDSCAPE: [number, number][] = [
+// Leque em dois anéis (slots 1-3 perto, 4-6 mais longe). O mobile é só em
+// paisagem (RotateDeviceOverlay cobre o retrato), então só existe esse
+// layout.
+const SKILL_POS: [number, number][] = [
   [-80, 0],
   [-57, 57],
   [0, 80],
   [-127, 46],
   [-77, 111],
   [0, 135],
-];
-const SKILL_POS_PORTRAIT: [number, number][] = [
-  [0, 74],
-  [0, 128],
-  [0, 182],
-  [-54, 128],
-  [-54, 182],
-  [-54, 236],
 ];
 
 function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onActivate }: Props) {
@@ -95,8 +86,7 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
           const def = skillId ? getSkillDefinition(skillId) : undefined;
           if (!def) return null;
           const isAiming = aimingSkillId === def.id;
-          const [dx, up] = SKILL_POS_LANDSCAPE[i];
-          const [pdx, pup] = SKILL_POS_PORTRAIT[i];
+          const [dx, up] = SKILL_POS[i];
 
           return (
             <button
@@ -107,8 +97,6 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
                 {
                   "--dx": `${dx}px`,
                   "--up": `${up}px`,
-                  "--pdx": `${pdx}px`,
-                  "--pup": `${pup}px`,
                   ...(isAiming ? {} : { borderColor: SKILL_RARITY_COLOR[def.rarity] }),
                 } as React.CSSProperties
               }
