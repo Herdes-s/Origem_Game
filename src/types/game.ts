@@ -33,6 +33,12 @@ export type AttackState = {
   direction: Direction; // direção do ataque
   hitFlash: number; // flash vermelho ao receber dano
   hitEnemyIds?: Set<number>;
+  // Animação de ataque SÓ VISUAL (v0.6) — frames que ainda faltam de uma
+  // animação de golpe disparada por uma HABILIDADE (a hitbox/dano do
+  // ataque normal fica por conta de `active`, que a habilidade NÃO liga).
+  // Mesmo sprite do ataque (ferramenta equipada ou soco), ver
+  // usePlayerAnimation.ts + renderPlayer.ts. undefined/0 = sem animação.
+  skillAnimFrames?: number;
   // Velocidade residual de knockback RECEBIDO (empurrão do inimigo) —
   // mesmo papel que enemy.knockbackX/Y cumpre pro lado do inimigo.
   knockbackX: number;

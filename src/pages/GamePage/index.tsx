@@ -71,6 +71,7 @@ import {
   getMapStartPixel,
 } from "../../entities/enemies/enemySpawner";
 import { TILE_SIZE } from "../../data/map";
+import { PLAYER_CONFIG } from "../../entities/player/player";
 import {
   DEFAULT_MAP_ID,
   setCurrentMapId,
@@ -1143,6 +1144,33 @@ function GamePage() {
       skillEffectsRef.current,
     );
     if (!result.fired) return;
+
+    // Animação de ataque da ferramenta equipada (ou o soco) ao usar a
+    // habilidade — só visual (não liga a hitbox do ataque normal). O player
+    // olha pra onde a habilidade foi: pro ponto mirado (longo alcance) ou
+    // pro inimigo mais perto no alcance (curto), senão fica como estava.
+    attackRef.current.skillAnimFrames = PLAYER_CONFIG.attackDuration;
+    const skillDef = getSkillDefinition(skillId);
+    const from = posRef.current;
+    let faceTarget: Position | null = aimAt;
+    if (!faceTarget && skillDef) {
+      const rangePx = skillDef.rangeDistance * TILE_SIZE;
+      let nearestDistSq = rangePx * rangePx;
+      for (const enemy of enemiesRef.current) {
+        if (enemy.hp <= 0) continue;
+        const d = (enemy.x - from.x) ** 2 + (enemy.y - from.y) ** 2;
+        if (d <= nearestDistSq) {
+          nearestDistSq = d;
+          faceTarget = { x: enemy.x, y: enemy.y };
+        }
+      }
+    }
+    if (faceTarget) {
+      const dx = faceTarget.x - from.x;
+      const dy = faceTarget.y - from.y;
+      directionRef.current = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
+    }
+
     if (result.xpGained > 0) handleXpGained(result.xpGained);
     if (result.skillXpGained) setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
     if (result.newEffects) {

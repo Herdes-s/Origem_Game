@@ -49,13 +49,18 @@ export function renderPlayer(
   const attackSpriteMeta = equippedToolId ? PLAYER_ATTACK_SPRITE_BY_TOOL[equippedToolId] : undefined;
 
   const isHarvesting = !!harvestSpriteMeta;
-  const isAttackingWithTool = attack.active && !!attackSpriteMeta;
-  const isAttackingBarehanded = attack.active && !isAttackingWithTool;
+  // Ataque normal (attack.active) OU animação de HABILIDADE recém-usada
+  // (attack.skillAnimFrames, só visual) — as duas mostram o mesmo golpe da
+  // ferramenta equipada (ou o soco). Na água a habilidade não troca o sprite
+  // de nado (mesma regra do ataque normal, que nem liga lá).
+  const isAttacking = attack.active || ((attack.skillAnimFrames ?? 0) > 0 && !isWaterAt(pos.x, pos.y));
+  const isAttackingWithTool = isAttacking && !!attackSpriteMeta;
+  const isAttackingBarehanded = isAttacking && !isAttackingWithTool;
   // Ataque já vem bloqueado na água pelo playerMovement.ts (attack.active
   // nunca liga lá dentro estando na água), então isSwimming só concorre
   // de verdade com moving/idle — a ordem de prioridade aqui é só pra
   // deixar explícito, caso isso mude no futuro.
-  const isSwimming = !isHarvesting && !attack.active && isWaterAt(pos.x, pos.y);
+  const isSwimming = !isHarvesting && !isAttacking && isWaterAt(pos.x, pos.y);
 
   const spriteKey = isHarvesting
     ? `player_harvest_${harvestToolId}`
@@ -91,7 +96,7 @@ export function renderPlayer(
   // contador próprio) — só troca qual sheet é lida.
   const activeFrameIndex = isHarvesting
     ? harvestFrameIndex % spriteMeta.frameCount
-    : attack.active
+    : isAttacking
       ? attackFrameIndex
       : moving
         ? frameIndex

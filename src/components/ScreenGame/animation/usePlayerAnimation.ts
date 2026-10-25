@@ -62,8 +62,15 @@ export function usePlayerAnimation() {
       moving = true;
     }
 
-    // Animação de ataque (punch)
-    if (attack.active && gameState === "playing") {
+    // Animação de ataque (punch) — ligada pelo ataque normal (attack.active)
+    // OU por uma habilidade que acabou de sair (attack.skillAnimFrames, só
+    // visual: não liga a hitbox do ataque normal). O contador da animação
+    // da habilidade é consumido aqui, 1x por frame.
+    const skillAnimating = (attack.skillAnimFrames ?? 0) > 0;
+    if (skillAnimating && gameState === "playing") {
+      attack.skillAnimFrames = (attack.skillAnimFrames ?? 0) - dt;
+    }
+    if ((attack.active || skillAnimating) && gameState === "playing") {
       isAttackingRef.current = true;
       attackFrameTimerRef.current += dt;
       if (attackFrameTimerRef.current >= PLAYER_ATTACK_FRAME_SPEED) {
