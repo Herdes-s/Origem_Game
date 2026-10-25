@@ -13,6 +13,8 @@ import { updatePlayerMovement } from "../../../entities/player/playerMovement";
 import { updateEnemies } from "../../../entities/enemies/enemyAI";
 import type { PlayerAttributes } from "../../../entities/player/playerAttributes";
 import { computeDerivedStats } from "../../../entities/player/playerAttributes";
+import type { PlayerSkills } from "../../../entities/player/playerSkills";
+import { applyPassiveBonuses } from "../../../entities/skills/passiveBonuses";
 import { updateSpawnDens, type SpawnDen } from "../../../entities/enemies/spawnDen";
 import { playPlayerDeath } from "../../../entities/audio/soundEngine";
 import { getCurrentMap, type Portal } from "../../../data/maps";
@@ -54,6 +56,9 @@ type Args = {
   damageNumbersRef: React.RefObject<DamageNumber[]>;
   gameStateRef: React.RefObject<GameState>;
   attributesRef: React.RefObject<PlayerAttributes>;
+  // Habilidades equipadas — o loop lê só pra somar o bônus das PASSIVAS
+  // nos stats (ver entities/skills/passiveBonuses.ts).
+  skillsRef: React.RefObject<PlayerSkills>;
   densRef: React.RefObject<SpawnDen[]>;
   pickupsRef: React.RefObject<ItemPickup[]>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
@@ -124,6 +129,7 @@ export function useGameLoop({
   damageNumbersRef,
   gameStateRef,
   attributesRef,
+  skillsRef,
   densRef,
   pickupsRef,
   resourceNodesRef,
@@ -188,7 +194,7 @@ export function useGameLoop({
         // de computeDerivedStats — ver playerAttributes.ts). Recalcular
         // por frame é barato e mantém a HUD e o combate sempre em dia com
         // o que estiver em attributesRef.
-        const stats = computeDerivedStats(attributesRef.current);
+        const stats = applyPassiveBonuses(computeDerivedStats(attributesRef.current), skillsRef.current);
         hudRef.current.hpMax = stats.hpMax;
         hudRef.current.manaMax = stats.manaMax;
 
@@ -544,6 +550,7 @@ export function useGameLoop({
     damageNumbersRef,
     gameStateRef,
     attributesRef,
+    skillsRef,
     densRef,
     pickupsRef,
     resourceNodesRef,

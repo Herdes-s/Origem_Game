@@ -1,3 +1,5 @@
+import { getSkillDefinition } from "../skills/skillRegistry";
+
 // Slots de habilidade (v0.6, parte 5) — "aprendida" (pool sem limite,
 // ver skillRegistry.ts) é diferente de "equipada" (limitada aos slots
 // abaixo), mesma separação que equipamento já tem entre inventário e
@@ -123,6 +125,11 @@ export function equipSkill(
   slotType: SkillSlotType,
   slotIndex: number,
 ): PlayerSkills {
+  // Slot do tipo certo: passiva só em slot passivo, ativa só em slot ativo
+  // (passiva num slot ativo viraria um botão que não faz nada).
+  const isPassiveSkill = getSkillDefinition(skillId)?.passive !== undefined;
+  if (isPassiveSkill !== (slotType === "passive")) return skills;
+
   const active = skills.active.map((id) => (id === skillId ? null : id));
   const passive = skills.passive.map((id) => (id === skillId ? null : id));
 

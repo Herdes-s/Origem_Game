@@ -5,7 +5,9 @@
 // classe...) entra nas próximas partes, quando cada peça tiver algo de
 // verdade pra usar — não faz sentido criar o campo antes da mecânica que
 // o lê existir.
-export type SkillCategory = "cortante" | "impacto" | "penetrante" | "magia";
+// "passiva" = habilidade que não se usa: só vale equipada num slot passivo
+// (ver SkillDefinition.passive e passiveBonuses.ts).
+export type SkillCategory = "cortante" | "impacto" | "penetrante" | "magia" | "passiva";
 
 // Ver campo `range` mais abaixo.
 export type SkillRange = "curto" | "longo";
@@ -75,4 +77,19 @@ export type SkillDefinition = {
   // habilidade continua instantâneo (parte 8) — telegraph pro uso do
   // player é decisão futura, não entrou aqui de propósito.
   telegraphMs?: number;
+  // Bônus de PASSIVA (v0.6) — presente só nas habilidades passivas
+  // (category "passiva"): vale enquanto equipada num slot passivo, escala
+  // linear com o nível dela. Ativa não tem isso. Passiva ignora os campos
+  // de uso (damage, cooldownMs, range...) — ficam zerados.
+  passive?: SkillPassiveBonus;
+};
+
+// Bônus POR NÍVEL de uma passiva (soma, não multiplica). Cada campo novo
+// aqui precisa de uma linha em passiveBonuses.ts (getPassiveBonuses /
+// applyPassiveBonuses / describePassiveBonus).
+export type SkillPassiveBonus = {
+  // Pontos de chance de crítico por nível (0.05 = +5%).
+  critChancePerLevel?: number;
+  // Soma no multiplicador de dano crítico por nível (0.02 = 1.50 → 1.52).
+  critDamagePerLevel?: number;
 };

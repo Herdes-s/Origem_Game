@@ -4,6 +4,8 @@ import type {
   PlayerAttributes,
 } from "../../entities/player/playerAttributes";
 import { computeDerivedStats } from "../../entities/player/playerAttributes";
+import type { PlayerSkills } from "../../entities/player/playerSkills";
+import { applyPassiveBonuses } from "../../entities/skills/passiveBonuses";
 import { MAGIC_SCALING } from "../../entities/combat/magicFormulas";
 import type { PlayerProgress } from "../../entities/player/playerProgress";
 import {
@@ -18,6 +20,9 @@ type Props = {
   onClose: () => void;
   attributes: PlayerAttributes;
   progress: PlayerProgress;
+  // Habilidades equipadas — só pra mostrar o crítico JÁ com o bônus das
+  // passivas (mesma conta do combate, ver passiveBonuses.ts).
+  skills: PlayerSkills;
   onAllocate: (key: AllocatableAttributeKey) => void;
 };
 
@@ -35,7 +40,7 @@ type AttributeRow = {
 // alocar ponto quando houver pontos sobrando) e aba "Secundários"
 // (Precisão e Peso). Controlado de fora (open/onClose) — quem abre é o
 // GameMenu, não um botão próprio.
-function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props) {
+function StatusPanel({ open, onClose, attributes, progress, skills, onAllocate }: Props) {
   const [tab, setTab] = useState<Tab>("primary");
 
   // Tira o foco do botão logo depois do clique — sem isso, o navegador
@@ -51,7 +56,7 @@ function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props)
 
   if (!open) return null;
 
-  const stats = computeDerivedStats(attributes);
+  const stats = applyPassiveBonuses(computeDerivedStats(attributes), skills);
   const xpPercent = Math.min(100, (progress.xp / progress.xpToNextLevel) * 100);
 
   const attributeRows: AttributeRow[] = [
@@ -177,7 +182,7 @@ function StatusPanel({ open, onClose, attributes, progress, onAllocate }: Props)
               <strong>{attributes.secondary.precisao}</strong>
               <small>
                 {Math.round(stats.critChance * 100)}% chance de crítico · x
-                {stats.critDamageMultiplier} de dano
+                {Number(stats.critDamageMultiplier.toFixed(2))} de dano
               </small>
             </li>
             <li>

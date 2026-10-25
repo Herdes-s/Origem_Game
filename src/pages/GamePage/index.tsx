@@ -8,6 +8,7 @@ import SkillBarHud from "../../components/SkillBarHud";
 import EffectRingHud from "../../components/EffectRingHud";
 import LeftHudStack from "../../components/LeftHudStack";
 import { getNucleoEffect } from "../../entities/effects/nucleoEffect";
+import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
 import EffectScreenOverlay from "../../components/EffectScreenOverlay";
 import type {
@@ -1285,6 +1286,7 @@ function GamePage() {
     damageNumbersRef,
     gameStateRef,
     attributesRef,
+    skillsRef,
     densRef,
     pickupsRef,
     resourceNodesRef,
@@ -1870,6 +1872,8 @@ function GamePage() {
   // / pausado fora) + os efeitos de status normais do player.
   const nucleoEffect = getNucleoEffect(equipment.nucleo, nucleoActive);
   const ringEffects = nucleoEffect ? [nucleoEffect, ...effects] : effects;
+  // Passivas equipadas — bolinhas fixas do anel (ver passiveBonuses.ts).
+  const equippedPassives = getEquippedPassives(skills);
 
   return (
     <>
@@ -2068,6 +2072,7 @@ function GamePage() {
         onClose={() => setActivePanel(null)}
         attributes={attributes}
         progress={progress}
+        skills={skills}
         onAllocate={handleAllocate}
       />
       <SkillBookPanel
@@ -2092,9 +2097,10 @@ function GamePage() {
         open={activePanel === "effects"}
         onClose={() => setActivePanel(null)}
         effects={ringEffects}
+        passives={equippedPassives}
       />
       <LeftHudStack>
-        <EffectRingHud effects={ringEffects} onOpen={() => setActivePanel("effects")} />
+        <EffectRingHud effects={ringEffects} passives={equippedPassives} onOpen={() => setActivePanel("effects")} />
         <QuestTracker
           quests={trackedQuests}
           onOpenDetail={(questId) => {
