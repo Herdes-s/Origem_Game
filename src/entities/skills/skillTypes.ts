@@ -69,13 +69,12 @@ export type SkillDefinition = {
   // Aventureiro não entra nessa lista: ele tem a própria regra (só
   // habilidade "comum", sempre a 70%, não importa a lista).
   compatibleClasses: string[];
-  // Preparação (telegraph) antes de SAIR de verdade — hoje só usado
-  // quando um MONSTRO usa a habilidade (ver enemySkillAI.ts), pra dar
-  // tempo do player reagir ("habilidade grande... um tempinho pra poder
-  // usá-la", como decidido). Opcional: sem isso usa um padrão (ver
-  // DEFAULT_TELEGRAPH_MS em enemySkillAI.ts). O player usando a PRÓPRIA
-  // habilidade continua instantâneo (parte 8) — telegraph pro uso do
-  // player é decisão futura, não entrou aqui de propósito.
+  // Preparação (telegraph) antes de SAIR de verdade — vale pros DOIS
+  // lados. MONSTRO (enemySkillAI.ts): sem isso usa um padrão (ver
+  // DEFAULT_TELEGRAPH_MS), dando tempo do player reagir. PLAYER
+  // (skillCast.ts): sem isso a habilidade sai na hora; com isso ele
+  // "carrega" por esse tempo parado (sair do lugar cancela), com aviso no
+  // canvas, e só então sai.
   telegraphMs?: number;
   // Bônus de PASSIVA (v0.6) — presente só nas habilidades passivas
   // (category "passiva"): vale enquanto equipada num slot passivo, escala

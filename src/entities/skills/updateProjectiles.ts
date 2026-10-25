@@ -11,8 +11,20 @@ import type { Projectile } from "./projectile";
 
 const DAMAGE_NUMBER_LIFETIME = 50;
 // Projétil é um PONTO, não tem hitbox retangular de verdade ainda — esse
-// raio é só uma margem de tolerância pra "encostou, contou".
+// raio é só uma margem de tolerância pra "encostou, contou". Vale pro
+// projétil de MONSTRO acertando o PLAYER.
 const PROJECTILE_HIT_RADIUS = 14;
+
+// Projétil do PLAYER acertando MONSTRO: o alvo tem corpo, então o raio de
+// acerto é o corpo do monstro (escala com o sizeScale do tier — o chefão
+// é maior) + a "espessura" do projétil. Com o raio fixo de 14px acima o
+// tiro só pegava num miolo de ~28px de um sprite de 64px, bem menos que o
+// alcance de contato dos próprios monstros (46-72px) e que o ataque
+// corpo a corpo do player (70px) — erro por pouco era comum. Números
+// placeholder pra ajustar testando: slime/goblin/esqueleto normais ~32px,
+// chefão (x1.6) ~46px.
+const ENEMY_BODY_RADIUS = 24;
+const PROJECTILE_BODY_RADIUS = 8;
 
 export type ProjectileUpdateResult = {
   projectiles: Projectile[];
@@ -84,7 +96,8 @@ export function updateProjectiles(
       if (enemy.hp <= 0) continue;
       const dx = enemy.x - nx;
       const dy = enemy.y - ny;
-      if (dx * dx + dy * dy <= PROJECTILE_HIT_RADIUS * PROJECTILE_HIT_RADIUS) {
+      const reach = ENEMY_BODY_RADIUS * enemy.sizeScale + PROJECTILE_BODY_RADIUS;
+      if (dx * dx + dy * dy <= reach * reach) {
         hit = enemy;
         break;
       }

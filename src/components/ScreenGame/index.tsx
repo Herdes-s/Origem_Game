@@ -54,6 +54,8 @@ import { renderProjectiles } from "./render/renderProjectiles";
 import { renderSkillEffects } from "./render/renderSkillEffects";
 import type { SkillEffectInstance } from "../../entities/skills/skillEffects";
 import { renderEnemySkillTelegraph } from "./render/renderEnemySkillTelegraph";
+import { renderSkillCast } from "./render/renderSkillCast";
+import type { SkillCast } from "../../entities/skills/skillCast";
 import type { Projectile } from "../../entities/skills/projectile";
 import { renderLighting, type LightPoint } from "./render/renderLighting";
 import { DEBUG_HITBOX } from "./utils/hitbox";
@@ -74,6 +76,9 @@ type Props = {
   totalPlayedMsRef: React.RefObject<number>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
   harvestChannelRef: React.RefObject<HarvestChannel | null>;
+  // Preparação de habilidade do player (ver entities/skills/skillCast.ts)
+  // — só pra desenhar o aviso.
+  skillCastRef: React.RefObject<SkillCast | null>;
   equippedToolIdRef: React.RefObject<string | null>;
   craftQueueRef: React.RefObject<CraftOrder[]>;
   equipmentRef: React.RefObject<EquipmentState>;
@@ -112,6 +117,7 @@ function ScreenGame({
   totalPlayedMsRef,
   resourceNodesRef,
   harvestChannelRef,
+  skillCastRef,
   equippedToolIdRef,
   craftQueueRef,
   equipmentRef,
@@ -375,6 +381,7 @@ function ScreenGame({
       renderDamageNumbers(ctx, damageNumbersRef.current, camX, camY, viewW, viewH);
       renderProjectiles(ctx, projectilesRef.current, spritesRef.current, camX, camY, viewW, viewH);
       renderEnemySkillTelegraph(ctx, enemiesRef.current, camX, camY, viewW, viewH);
+      renderSkillCast(ctx, skillCastRef.current, pos, camX, camY);
       camRef.current = { x: camX, y: camY, zoom: ZOOM };
 
       if (DEBUG_HITBOX && attack.active) {
@@ -519,6 +526,7 @@ function ScreenGame({
     resourceNodeSpritesRef,
     resourceNodesRef,
     harvestChannelRef,
+    skillCastRef,
     equippedToolIdRef,
     craftQueueRef,
     equipmentRef,

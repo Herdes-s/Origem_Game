@@ -21,6 +21,8 @@ export const RAJADA_DE_TESTE: SkillDefinition = {
   projectileSpeed: 7,
   element: "luz",
   manaCost: 20,
+  // Habilidade "grande": preparação mais longa (0,9s) pro player.
+  telegraphMs: 900,
   rarity: "rara",
   compatibleClasses: ["mago"],
 };

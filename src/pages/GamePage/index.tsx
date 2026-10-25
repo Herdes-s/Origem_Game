@@ -44,7 +44,8 @@ import {
   type SkillSlotType,
 } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
-import { activateSkill } from "../../entities/skills/activateSkill";
+import { activateSkill, checkSkillUsable, resolveEquippedWeaponCategory } from "../../entities/skills/activateSkill";
+import { getPlayerTelegraphMs, startSkillCast, type SkillCast } from "../../entities/skills/skillCast";
 import { SKILL_RARITY_COST } from "../../entities/skills/skillRarity";
 import { canLearnSkillWithClass } from "../../entities/skills/getSkillPowerMultiplier";
 import type { Projectile } from "../../entities/skills/projectile";
@@ -1096,6 +1097,12 @@ function GamePage() {
   // discreto (toque), não precisa de re-render.
   const skillCooldownsRef = useRef<Record<string, number>>({});
 
+  // Preparação (telegraph) de habilidade do player em andamento, se
+  // houver (ver entities/skills/skillCast.ts) — lida pelo game loop
+  // (avança/cancela/completa) e pelo canvas (desenha o aviso). Ref pura,
+  // sem state: a UI não precisa re-renderizar por causa dela.
+  const skillCastRef = useRef<SkillCast | null>(null);
+
   // Habilidade "armada" esperando o toque de mira no cenário (só
   // habilidade de longo alcance passa por isso — curto alcance dispara
   // na hora, ver handleActivateSkill). Estado (pro destaque visual no
@@ -1112,12 +1119,8 @@ function GamePage() {
   // caça de uma morte de curto alcance (bugfix da parte 8 — antes só
   // dava XP, sem chamar resolveEnemyKill nem essas duas callbacks).
   const fireSkill = useCallback((skillId: string, aimAt: Position | null) => {
-    // Punho vazio conta como "impacto" (soco) — ver WeaponCategory em
-    // itemTypes.ts e a decisão original (armas de impacto = luva/soco).
-    const handRightDef = equipmentRef.current.handRight
-      ? getItemDefinition(equipmentRef.current.handRight.itemId)
-      : undefined;
-    const equippedWeaponCategory = handRightDef?.weaponCategory ?? "impacto";
+    // Punho vazio conta como "impacto" (soco) — ver resolveEquippedWeaponCategory.
+    const equippedWeaponCategory = resolveEquippedWeaponCategory(equipmentRef.current.handRight);
 
     const result = activateSkill(
       skillId,
@@ -1174,11 +1177,67 @@ function GamePage() {
     }
   }, [handleXpGained, handleEnemyKilled, identity.classe]);
 
+  // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
+  // slot; longo alcance: toque de mira no cenário). Sem `telegraphMs` na
+  // definição sai na hora (fireSkill). Com `telegraphMs`, abre uma
+  // PREPARAÇÃO (ver skillCast.ts): o aviso aparece no canvas e a
+  // habilidade só sai quando completar — mas antes confere se ela poderia
+  // sair (aprendida, cooldown, mana, arma...) e, no curto alcance, se tem
+  // alvo no alcance, pra ninguém ficar carregando à toa. Nada é gasto
+  // até a habilidade realmente sair.
+  const beginSkill = useCallback((skillId: string, aimAt: Position | null) => {
+    const def = getSkillDefinition(skillId);
+    if (!def) return;
+
+    const totalMs = getPlayerTelegraphMs(def);
+    if (totalMs <= 0) {
+      fireSkill(skillId, aimAt);
+      return;
+    }
+
+    const usable = checkSkillUsable(
+      skillId,
+      posRef.current,
+      skillsRef.current,
+      identity.classe,
+      classProgressRef.current.level,
+      resolveEquippedWeaponCategory(equipmentRef.current.handRight),
+      skillCooldownsRef.current,
+      performance.now(),
+      hudRef.current,
+      damageNumbersRef.current,
+    );
+    if (!usable) return;
+
+    if (def.range === "curto") {
+      const rangePx = def.rangeDistance * TILE_SIZE;
+      const hasTarget = enemiesRef.current.some(
+        (e) => e.hp > 0 && Math.hypot(e.x - posRef.current.x, e.y - posRef.current.y) <= rangePx,
+      );
+      if (!hasTarget) return;
+    }
+
+    skillCastRef.current = startSkillCast(skillId, aimAt, posRef.current, totalMs);
+  }, [fireSkill, identity.classe]);
+
+  // Fim da preparação (chamado pelo game loop) — só agora a habilidade sai
+  // de verdade; fireSkill revalida tudo (cooldown, mana, alvo...) e gasta.
+  const handleSkillCastComplete = useCallback((cast: SkillCast) => {
+    fireSkill(cast.skillId, cast.aimAt);
+  }, [fireSkill]);
+
   // Toque num slot ATIVO do SkillBarHud. Curto alcance dispara na hora,
   // na direção que o player está olhando; longo alcance só arma a mira
   // (espera o próximo toque no cenário, ver handleCanvasTap). Tocar de
   // novo na mesma habilidade já armada cancela, sem gastar nada.
   const handleActivateSkill = (skillId: string) => {
+    // Preparando uma habilidade: tocar de novo na MESMA cancela (sem gastar
+    // nada); qualquer outra fica bloqueada até terminar ou cancelar.
+    if (skillCastRef.current) {
+      if (skillCastRef.current.skillId === skillId) skillCastRef.current = null;
+      return;
+    }
+
     if (aimingSkillIdRef.current === skillId) {
       aimingSkillIdRef.current = null;
       setAimingSkillId(null);
@@ -1194,7 +1253,7 @@ function GamePage() {
       return;
     }
 
-    fireSkill(skillId, null);
+    beginSkill(skillId, null);
   };
 
   // Atalho de teclado 1..6 (v0.6) — mesmo caminho do toque no slot ativo
@@ -1236,8 +1295,8 @@ function GamePage() {
     if (!skillId) return;
     aimingSkillIdRef.current = null;
     setAimingSkillId(null);
-    fireSkill(skillId, { x: worldX, y: worldY });
-  }, [fireSkill]);
+    beginSkill(skillId, { x: worldX, y: worldY });
+  }, [beginSkill]);
 
   // Chamado pelo game loop quando um canal de coleta termina SEM ser
   // cancelado (ver useGameLoop.ts) — é aqui que o item realmente entra no
@@ -1291,6 +1350,7 @@ function GamePage() {
     pickupsRef,
     resourceNodesRef,
     harvestChannelRef,
+    skillCastRef,
     equippedToolIdRef,
     totalPlayedMsRef,
     worldEventsRef,
@@ -1315,6 +1375,7 @@ function GamePage() {
     onNearChestChange: handleNearChestChange,
     onHarvestChannelChange: setIsHarvesting,
     onHarvestComplete: handleHarvestComplete,
+    onSkillCastComplete: handleSkillCastComplete,
   });
 
   // Salva na hora quando atributos ou progresso mudam (level up, ponto
@@ -1890,6 +1951,7 @@ function GamePage() {
         totalPlayedMsRef={totalPlayedMsRef}
         resourceNodesRef={resourceNodesRef}
         harvestChannelRef={harvestChannelRef}
+        skillCastRef={skillCastRef}
         equippedToolIdRef={equippedToolIdRef}
         craftQueueRef={craftQueueRef}
         equipmentRef={equipmentRef}

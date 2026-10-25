@@ -21,6 +21,10 @@ export const BOLA_DE_TESTE: SkillDefinition = {
   projectileSpeed: 6,
   element: "agua",
   manaCost: 8,
+  // Preparação de 0,6s (mesmo valor do padrão do monstro, então o goblin
+  // chefão que também usa esta habilidade não muda) — o player precisa
+  // ficar parado carregando antes do projétil sair.
+  telegraphMs: 600,
   rarity: "comum",
   compatibleClasses: ["mago"],
 };

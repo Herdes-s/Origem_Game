@@ -26,6 +26,7 @@ import { findNearestChest } from "../../../entities/items/world/chest";
 import type { ChestConfig } from "../../../data/maps/types";
 import { findNearestAvailableNode, getActiveYield, type ResourceNodeState } from "../../../entities/items/world/resourceNode";
 import { updateHarvestChannel, type HarvestChannel } from "../../../entities/items/world/harvestChannel";
+import { updateSkillCast, type SkillCast } from "../../../entities/skills/skillCast";
 import { recordEvent, type WorldEvents } from "../../../entities/world/worldEvents";
 import type { NpcConfig } from "../../../data/maps";
 import { computeDeltaScale, REFERENCE_FRAME_MS } from "../../../entities/combat/deltaTime";
@@ -63,6 +64,10 @@ type Args = {
   pickupsRef: React.RefObject<ItemPickup[]>;
   resourceNodesRef: React.RefObject<ResourceNodeState[]>;
   harvestChannelRef: React.RefObject<HarvestChannel | null>;
+  // Preparação (telegraph) de habilidade do player em andamento — ver
+  // entities/skills/skillCast.ts. O loop só avança o relógio e avisa quando
+  // chega ao fim (onSkillCastComplete); a barra/anel é desenhada do ref.
+  skillCastRef: React.RefObject<SkillCast | null>;
   // Só o itemId da ferramenta EQUIPADA na mão direita (ou null) — desde
   // a v0.5, cortar/minerar depende de estar equipada, não só de possuir
   // no inventário (ver entities/items/equipmentTypes.ts).
@@ -113,6 +118,7 @@ type Args = {
   onNearChestChange: (chest: ChestConfig | null) => void;
   onHarvestChannelChange: (active: boolean) => void;
   onHarvestComplete: (channel: HarvestChannel) => void;
+  onSkillCastComplete: (cast: SkillCast) => void;
 };
 
 // Loop principal de atualização (não é o de desenho, esse fica no
@@ -134,6 +140,7 @@ export function useGameLoop({
   pickupsRef,
   resourceNodesRef,
   harvestChannelRef,
+  skillCastRef,
   equippedToolIdRef,
   totalPlayedMsRef,
   worldEventsRef,
@@ -158,6 +165,7 @@ export function useGameLoop({
   onNearChestChange,
   onHarvestChannelChange,
   onHarvestComplete,
+  onSkillCastComplete,
 }: Args) {
   const rafRef = useRef<number>(0);
   const portalCooldownRef = useRef(0);
@@ -506,6 +514,20 @@ export function useGameLoop({
           }
         }
 
+        // Preparação de habilidade do player em andamento — parado, sem
+        // sair do lugar (ver skillCast.ts). Ao completar, GamePage dispara
+        // a habilidade (revalidando tudo na hora de sair).
+        if (skillCastRef.current) {
+          const castResult = updateSkillCast(skillCastRef.current, posRef.current, dt);
+          if (castResult === "complete") {
+            const finishedCast = skillCastRef.current;
+            skillCastRef.current = null;
+            onSkillCastComplete(finishedCast);
+          } else if (castResult === "cancelled") {
+            skillCastRef.current = null;
+          }
+        }
+
         if (portalCooldownRef.current > 0) {
           portalCooldownRef.current -= dt;
         } else {
@@ -555,6 +577,7 @@ export function useGameLoop({
     pickupsRef,
     resourceNodesRef,
     harvestChannelRef,
+    skillCastRef,
     equippedToolIdRef,
     totalPlayedMsRef,
     worldEventsRef,
@@ -579,5 +602,6 @@ export function useGameLoop({
     onNearChestChange,
     onHarvestChannelChange,
     onHarvestComplete,
+    onSkillCastComplete,
   ]);
 }

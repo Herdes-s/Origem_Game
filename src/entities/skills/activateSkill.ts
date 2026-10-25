@@ -3,6 +3,8 @@ import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import type { WeaponCategory } from "../items/itemTypes";
+import type { InventorySlot } from "../items/itemTypes";
+import { getItemDefinition } from "../items/itemRegistry";
 import type { PlayerSkills } from "../player/playerSkills";
 import { isSkillLearned } from "../player/playerSkills";
 import type { ActiveEffect } from "../effects/effectTypes";
@@ -14,6 +16,7 @@ import { getSkillPowerMultiplier, isWrongClassForSkill } from "./getSkillPowerMu
 import { castSkill } from "./castSkill";
 import { nextProjectileId, type Projectile } from "./projectile";
 import type { SkillEffectInstance } from "./skillEffects";
+import type { SkillDefinition } from "./skillTypes";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 
 export type ActivateSkillResult = {
@@ -59,6 +62,76 @@ const DIRECTION_VECTORS: Record<Direction, { x: number; y: number }> = {
 const BACKFIRE_MAX_LEVEL = 1;
 const BACKFIRE_CHANCE = 0.3;
 
+// Categoria da arma/ferramenta na mão direita AGORA — punho vazio conta
+// como "impacto" (soco), ver WeaponCategory em itemTypes.ts. Usada pelo
+// disparo (fireSkill) e pela checagem antes de começar a preparar.
+export function resolveEquippedWeaponCategory(handRight: InventorySlot): WeaponCategory {
+  const def = handRight ? getItemDefinition(handRight.itemId) : undefined;
+  return def?.weaponCategory ?? "impacto";
+}
+
+export type UsableSkill = {
+  def: SkillDefinition;
+  powerMultiplier: number;
+  wrongClass: boolean;
+  manaCost: number;
+};
+
+// Requisitos pra a habilidade poder SAIR agora (aprendida, nível,
+// categoria de arma, classe, cooldown, mana) — null = não pode, nada
+// acontece (a única "voz" é o aviso "Sem mana!" na tela). Compartilhada
+// entre o disparo (activateSkill, abaixo) e o início da PREPARAÇÃO
+// (GamePage → beginSkill), pra o player nem começar a carregar uma
+// habilidade que não poderia sair. Não gasta nada.
+export function checkSkillUsable(
+  skillId: string,
+  pos: Position,
+  skills: PlayerSkills,
+  classId: string,
+  classLevel: number,
+  equippedWeaponCategory: WeaponCategory,
+  cooldowns: Record<string, number>,
+  now: number,
+  hud: HudState,
+  damageNumbers: DamageNumber[],
+): UsableSkill | null {
+  const def = getSkillDefinition(skillId);
+  if (!def) return null;
+  if (!isSkillLearned(skills, skillId)) return null;
+  if (classLevel < def.requiredLevel) return null;
+  if (def.category !== "magia" && def.category !== equippedWeaponCategory) return null;
+
+  // Poder da classe atual sobre essa habilidade (v0.6, parte 10) — null
+  // = bloqueada de vez (hoje só Aventureiro + raridade não-comum).
+  const powerMultiplier = getSkillPowerMultiplier(classId, def);
+  if (powerMultiplier === null) return null;
+
+  const lastUsed = cooldowns[skillId] ?? 0;
+  if (now - lastUsed < def.cooldownMs) return null;
+
+  // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Sem mana
+  // suficiente não faz nada e avisa na tela.
+  const wrongClass = isWrongClassForSkill(classId, def);
+  const manaCost = (def.manaCost ?? 0) * (wrongClass ? 2 : 1);
+  if (hud.mana < manaCost) {
+    damageNumbers.push({
+      id: nextDamageNumberId(),
+      x: pos.x,
+      y: pos.y - 30,
+      value: 0,
+      timer: 45,
+      maxTimer: 45,
+      isCrit: false,
+      taken: true,
+      text: "Sem mana!",
+      color: "#60a5fa",
+    });
+    return null;
+  }
+
+  return { def, powerMultiplier, wrongClass, manaCost };
+}
+
 // Ativa uma habilidade equipada (v0.6, partes 8-9) — chamada DIRETO pelo
 // clique/toque (SkillBarHud ou o toque de mira no cenário), não pelo
 // game loop: cooldown, aprendizado, nível e categoria de arma são
@@ -96,40 +169,20 @@ export function activateSkill(
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
 ): ActivateSkillResult {
-  const def = getSkillDefinition(skillId);
-  if (!def) return NOT_FIRED;
-  if (!isSkillLearned(skills, skillId)) return NOT_FIRED;
-  if (classLevel < def.requiredLevel) return NOT_FIRED;
-  if (def.category !== "magia" && def.category !== equippedWeaponCategory) return NOT_FIRED;
-
-  // Poder da classe atual sobre essa habilidade (v0.6, parte 10) — null
-  // = bloqueada de vez (hoje só Aventureiro + raridade não-comum).
-  const powerMultiplier = getSkillPowerMultiplier(classId, def);
-  if (powerMultiplier === null) return NOT_FIRED;
-
-  const lastUsed = cooldowns[skillId] ?? 0;
-  if (now - lastUsed < def.cooldownMs) return NOT_FIRED;
-
-  // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Só gasta
-  // quando a habilidade REALMENTE sai (ver spendMana abaixo); sem mana
-  // suficiente não faz nada e avisa na tela.
-  const wrongClass = isWrongClassForSkill(classId, def);
-  const manaCost = (def.manaCost ?? 0) * (wrongClass ? 2 : 1);
-  if (hud.mana < manaCost) {
-    damageNumbers.push({
-      id: nextDamageNumberId(),
-      x: pos.x,
-      y: pos.y - 30,
-      value: 0,
-      timer: 45,
-      maxTimer: 45,
-      isCrit: false,
-      taken: true,
-      text: "Sem mana!",
-      color: "#60a5fa",
-    });
-    return NOT_FIRED;
-  }
+  const usable = checkSkillUsable(
+    skillId,
+    pos,
+    skills,
+    classId,
+    classLevel,
+    equippedWeaponCategory,
+    cooldowns,
+    now,
+    hud,
+    damageNumbers,
+  );
+  if (!usable) return NOT_FIRED;
+  const { def, powerMultiplier, wrongClass, manaCost } = usable;
   const spendMana = () => {
     hud.mana = Math.max(0, hud.mana - manaCost);
   };
