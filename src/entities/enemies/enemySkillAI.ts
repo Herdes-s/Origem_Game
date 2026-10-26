@@ -122,6 +122,7 @@ function fireMonsterSkill(
     damage: def.damage,
     color: def.color,
     spriteKey: def.spriteKey,
+    impactSpriteKey: def.impactSpriteKey,
     owner: "enemy",
   });
 }

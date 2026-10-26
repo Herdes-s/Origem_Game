@@ -8,6 +8,7 @@ import { playHurt } from "../audio/soundEngine";
 import { isSolid, pixelToTile } from "../../utils/collision";
 import { PLAYER_CONFIG } from "../player/player";
 import type { Projectile } from "./projectile";
+import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
 const DAMAGE_NUMBER_LIFETIME = 50;
 // Projétil é um PONTO, não tem hitbox retangular de verdade ainda — esse
@@ -49,6 +50,9 @@ export function updateProjectiles(
   damageNumbers: DamageNumber[],
   hud: HudState,
   pickups: ItemPickup[],
+  // Efeitos visuais de habilidade (skillEffectsRef.current) — recebe a
+  // EXPLOSÃO no ponto de impacto (acerto ou parede). Só visual.
+  skillEffects: SkillEffectInstance[],
 ): ProjectileUpdateResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -64,8 +68,12 @@ export function updateProjectiles(
     const ny = p.y + p.dirY * step;
     const traveled = p.traveledDistance + step;
 
-    if (traveled >= p.maxDistance) continue; // alcance máximo — some
-    if (isSolid(pixelToTile(nx), pixelToTile(ny))) continue; // bateu na parede — some
+    if (traveled >= p.maxDistance) continue; // alcance máximo — some quieto
+    if (isSolid(pixelToTile(nx), pixelToTile(ny))) {
+      // bateu na parede — explode onde estava (ainda no lado livre)
+      spawnSkillEffect(skillEffects, p.impactSpriteKey, p.x, p.y, 0);
+      continue;
+    }
 
     if (p.owner === "enemy") {
       const dx = playerPos.x - nx;
@@ -83,6 +91,7 @@ export function updateProjectiles(
           isCrit: false,
           taken: true,
         });
+        spawnSkillEffect(skillEffects, p.impactSpriteKey, nx, ny, 0);
         continue; // acertou o player — acaba aqui
       }
 
@@ -122,6 +131,7 @@ export function updateProjectiles(
         xpGained += hit.xpReward;
         resolveEnemyKill(hit, hud, pickups, killedRaces, killedTiers);
       }
+      spawnSkillEffect(skillEffects, p.impactSpriteKey, nx, ny, 0);
       continue; // acertou — o projétil acaba aqui
     }
 

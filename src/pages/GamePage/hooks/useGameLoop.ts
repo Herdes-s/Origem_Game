@@ -362,6 +362,7 @@ export function useGameLoop({
             damageNumbersRef.current,
             hudRef.current,
             pickupsRef.current,
+            skillEffectsRef.current,
           );
           projectilesRef.current = projResult.projectiles;
           if (projResult.xpGained > 0) onXpGained(projResult.xpGained);

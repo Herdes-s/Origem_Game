@@ -76,6 +76,10 @@ export type SkillDefinition = {
   // "carrega" por esse tempo parado (sair do lugar cancela), com aviso no
   // canvas, e só então sai.
   telegraphMs?: number;
+  // Explosão no ponto de impacto (v0.6) — chave de SKILL_SPRITES (kind
+  // "effect"), tocada uma vez quando o PROJÉTIL desta habilidade acerta
+  // alguém ou bate na parede. Só visual; sem isso o projétil some quieto.
+  impactSpriteKey?: string;
   // Bônus de PASSIVA (v0.6) — presente só nas habilidades passivas
   // (category "passiva"): vale enquanto equipada num slot passivo, escala
   // linear com o nível dela. Ativa não tem isso. Passiva ignora os campos

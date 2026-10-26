@@ -15,6 +15,7 @@ export const RAJADA_DE_TESTE: SkillDefinition = {
   requiredLevel: 1,
   color: "#facc15",
   spriteKey: "fx_magia_luz",
+  impactSpriteKey: "fx_explosao_luz",
   iconSrc: "/assets/skills/icons/rajada_de_teste.png",
   range: "longo",
   rangeDistance: 7,

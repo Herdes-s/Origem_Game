@@ -25,4 +25,9 @@ export const SKILL_SPRITES: Record<string, SkillSpriteConfig> = {
   fx_penetrante: { src: "/assets/skills/fx_penetrante.png", frames: 6, frameSize: 96, frameMs: 50, drawSize: 96, rotate: true, kind: "effect" },
   fx_magia_agua: { src: "/assets/skills/fx_magia_agua.png", frames: 4, frameSize: 64, frameMs: 90, drawSize: 64, rotate: true, kind: "projectile" },
   fx_magia_luz: { src: "/assets/skills/fx_magia_luz.png", frames: 4, frameSize: 64, frameMs: 70, drawSize: 64, rotate: true, kind: "projectile" },
+  // Explosão no ponto de impacto de projétil (v0.6) — toca UMA vez quando o
+  // projétil acerta alguém ou bate na parede (ver updateProjectiles.ts e
+  // SkillDefinition.impactSpriteKey). Só visual.
+  fx_explosao_agua: { src: "/assets/skills/fx_explosao_agua.png", frames: 6, frameSize: 96, frameMs: 50, drawSize: 88, rotate: false, kind: "effect" },
+  fx_explosao_luz: { src: "/assets/skills/fx_explosao_luz.png", frames: 6, frameSize: 96, frameMs: 50, drawSize: 88, rotate: false, kind: "effect" },
 };

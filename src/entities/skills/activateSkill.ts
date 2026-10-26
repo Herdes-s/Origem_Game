@@ -238,6 +238,7 @@ export function activateSkill(
     damage: poweredDamage,
     color: def.color,
     spriteKey: def.spriteKey,
+    impactSpriteKey: def.impactSpriteKey,
     owner: "player",
   };
   projectiles.push(projectile);
