@@ -12,9 +12,8 @@ import type { EnemyRace } from "../../../data/maps/types";
 import { updatePlayerMovement } from "../../../entities/player/playerMovement";
 import { updateEnemies } from "../../../entities/enemies/enemyAI";
 import type { PlayerAttributes } from "../../../entities/player/playerAttributes";
-import { computeDerivedStats } from "../../../entities/player/playerAttributes";
 import type { PlayerSkills } from "../../../entities/player/playerSkills";
-import { applyPassiveBonuses } from "../../../entities/skills/passiveBonuses";
+import { computeBaseStats, applyCombatModifiers } from "../../../entities/player/totalStats";
 import { updateSpawnDens, type SpawnDen } from "../../../entities/enemies/spawnDen";
 import { playPlayerDeath } from "../../../entities/audio/soundEngine";
 import { getCurrentMap, type Portal } from "../../../data/maps";
@@ -34,7 +33,6 @@ import { isInCombat, type CombatState } from "../../../entities/combat/combatSta
 import { tickNucleo } from "../../../entities/items/nucleo";
 import { getNucleoEffect } from "../../../entities/effects/nucleoEffect";
 import { getEffectDefinition } from "../../../entities/effects/effectRegistry";
-import { getWeaponDamageBonus } from "../../../entities/combat/weaponDamageBonus";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
@@ -202,7 +200,7 @@ export function useGameLoop({
         // de computeDerivedStats — ver playerAttributes.ts). Recalcular
         // por frame é barato e mantém a HUD e o combate sempre em dia com
         // o que estiver em attributesRef.
-        const stats = applyPassiveBonuses(computeDerivedStats(attributesRef.current), skillsRef.current);
+        const stats = computeBaseStats(attributesRef.current, skillsRef.current);
         hudRef.current.hpMax = stats.hpMax;
         hudRef.current.manaMax = stats.manaMax;
 
@@ -311,16 +309,10 @@ export function useGameLoop({
         // entities/combat/weaponDamageBonus.ts) entra ANTES da fúria —
         // é dano FIXO somado ao dano base, então a fúria (multiplicador)
         // também potencializa esse bônus, não só o dano vindo de FOR.
-        const weaponBonus = getWeaponDamageBonus(equipmentRef.current.handRight?.itemId);
-        const statsWithWeapon = weaponBonus > 0 ? { ...stats, damage: stats.damage + weaponBonus } : stats;
-
-        const combatStats = nucleoTick.furia
-          ? {
-              ...statsWithWeapon,
-              damage: statsWithWeapon.damage * nucleoTick.furia.damageMultiplier,
-              attackCooldown: statsWithWeapon.attackCooldown / nucleoTick.furia.attackSpeedMultiplier,
-            }
-          : statsWithWeapon;
+        // Bônus fixo da arma/ferramenta + fúria: contas em
+        // entities/player/totalStats.ts (applyCombatModifiers), as MESMAS que
+        // a ficha total do painel de status usa.
+        const combatStats = applyCombatModifiers(stats, equipmentRef.current.handRight?.itemId, nucleoTick.furia);
 
         // Multiplicador de peso pro knockback RECEBIDO (o DADO já vem
         // embutido em stats.knockbackForce) — mesma fórmula, reaproveitada

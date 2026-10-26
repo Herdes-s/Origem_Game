@@ -1,4 +1,4 @@
-import type { InventorySlot } from "./itemTypes";
+import type { InventorySlot, NucleoTemporaryEffect } from "./itemTypes";
 import { getItemDefinition } from "./itemRegistry";
 import { RACE_ATTRIBUTE_WEIGHTS } from "../enemies/raceConfigs";
 import type { EnemyRace } from "../../data/maps/types";
@@ -31,10 +31,23 @@ export type NucleoTickResult = {
   // Multiplicadores de fúria ativos NESSE frame (null se não tiver
   // núcleo de fúria ativo) — aplicar em cima dos stats derivados antes
   // de resolver o ataque do frame.
-  furia: { damageMultiplier: number; attackSpeedMultiplier: number } | null;
+  furia: FuriaMultipliers | null;
 };
 
 const NOOP_RESULT: NucleoTickResult = { nextSlot: null, brokeRaceId: null, hpDelta: 0, furia: null };
+
+// Multiplicadores da fúria (núcleo de goblin) a partir da config do núcleo
+// — null se o efeito do núcleo não for fúria. Fórmula ÚNICA: o tick do
+// núcleo (combate) e a ficha total (painel de status) usam esta.
+export type FuriaMultipliers = { damageMultiplier: number; attackSpeedMultiplier: number };
+
+export function getFuriaMultipliers(effect: NucleoTemporaryEffect): FuriaMultipliers | null {
+  if (effect.type !== "furia") return null;
+  return {
+    damageMultiplier: 1 + effect.damageBonusPct / 100,
+    attackSpeedMultiplier: 1 + effect.attackSpeedBonusPct / 100,
+  };
+}
 
 // Avança o estado do núcleo equipado em UM frame. Só gasta carga e só
 // aplica o efeito temporário se `inCombat` for true (ver
@@ -56,13 +69,7 @@ export function tickNucleo(slot: InventorySlot, inCombat: boolean, dtMs: number)
       ? (config.temporaryEffect.hpPerSecond * dtMs) / 1000
       : 0;
 
-  const furia =
-    config.temporaryEffect.type === "furia"
-      ? {
-          damageMultiplier: 1 + config.temporaryEffect.damageBonusPct / 100,
-          attackSpeedMultiplier: 1 + config.temporaryEffect.attackSpeedBonusPct / 100,
-        }
-      : null;
+  const furia = getFuriaMultipliers(config.temporaryEffect);
 
   const currentCharge = slot.charge ?? config.totalChargeMs;
   const nextCharge = currentCharge - dtMs;

@@ -1,0 +1,80 @@
+import type { PlayerAttributes, DerivedPlayerStats } from "./playerAttributes";
+import { computeDerivedStats } from "./playerAttributes";
+import type { PlayerSkills } from "./playerSkills";
+import type { ActiveEffect } from "../effects/effectTypes";
+import { getSpeedMultiplier } from "../effects/activeEffects";
+import { applyPassiveBonuses, getPassiveBonuses } from "../skills/passiveBonuses";
+import { getWeaponDamageBonus } from "../combat/weaponDamageBonus";
+import type { FuriaMultipliers } from "../items/nucleo";
+
+// FICHA TOTAL do player (v0.6) — UM lugar só que sabe somar todas as
+// fontes de stat: atributos (FOR/DES/CON/RES/Precisão/Peso...), passivas
+// equipadas, arma/ferramenta na mão, fúria do núcleo (só em combate) e
+// efeitos de status (lentidão). Antes cada lugar refazia parte da conta
+// (loop de combate de um jeito, painel de status de outro) e os números
+// podiam divergir; agora o game loop e o painel chamam as MESMAS funções
+// daqui. Mudou uma fonte de stat? Muda aqui e os dois acompanham.
+export type { FuriaMultipliers };
+
+// 1) Stats de BASE: atributos (já com a penalidade de peso) + passivas.
+// É o que vale pra vida/mana máxima, defesa, redução de efeitos — coisas
+// que a arma e a fúria NÃO mexem de propósito (vida máxima não pode mudar
+// com um buff temporário).
+export function computeBaseStats(attributes: PlayerAttributes, skills: PlayerSkills): DerivedPlayerStats {
+  return applyPassiveBonuses(computeDerivedStats(attributes), skills);
+}
+
+// 2) Stats de COMBATE: base + bônus fixo da arma/ferramenta na mão direita
+// (somado ANTES da fúria, então a fúria também potencializa esse bônus) +
+// fúria do núcleo, se estiver ativa (só em combate). Devolve objeto novo.
+export function applyCombatModifiers(
+  stats: DerivedPlayerStats,
+  handRightItemId: string | null | undefined,
+  furia: FuriaMultipliers | null,
+): DerivedPlayerStats {
+  const weaponBonus = getWeaponDamageBonus(handRightItemId);
+  const withWeapon = weaponBonus > 0 ? { ...stats, damage: stats.damage + weaponBonus } : stats;
+  if (!furia) return withWeapon;
+  return {
+    ...withWeapon,
+    damage: withWeapon.damage * furia.damageMultiplier,
+    attackCooldown: withWeapon.attackCooldown / furia.attackSpeedMultiplier,
+  };
+}
+
+export type TotalStatsSources = {
+  attributes: PlayerAttributes;
+  skills: PlayerSkills;
+  handRightItemId: string | null | undefined;
+  // null = fúria desligada (sem núcleo de fúria, ou fora de combate).
+  furia: FuriaMultipliers | null;
+  effects: ActiveEffect[];
+};
+
+export type TotalStats = {
+  base: DerivedPlayerStats; // atributos + passivas
+  combat: DerivedPlayerStats; // base + arma + fúria — o que o combate usa
+  weaponBonus: number; // dano fixo da arma/ferramenta (já somado em combat.damage)
+  furia: FuriaMultipliers | null;
+  passiveCritChance: number; // parte da chance de crítico que vem das passivas
+  passiveCritDamage: number; // parte do multiplicador de crítico que vem das passivas
+  effectsSpeedMultiplier: number; // produto da lentidão dos efeitos ativos (1 = nenhuma)
+  moveSpeed: number; // velocidade REAL andando: base.speed × lentidão dos efeitos
+};
+
+export function computeTotalStats(src: TotalStatsSources): TotalStats {
+  const base = computeBaseStats(src.attributes, src.skills);
+  const combat = applyCombatModifiers(base, src.handRightItemId, src.furia);
+  const passive = getPassiveBonuses(src.skills);
+  const effectsSpeedMultiplier = getSpeedMultiplier(src.effects);
+  return {
+    base,
+    combat,
+    weaponBonus: getWeaponDamageBonus(src.handRightItemId),
+    furia: src.furia,
+    passiveCritChance: passive.critChance,
+    passiveCritDamage: passive.critDamage,
+    effectsSpeedMultiplier,
+    moveSpeed: base.speed * effectsSpeedMultiplier,
+  };
+}

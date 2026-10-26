@@ -7,7 +7,7 @@ import SkillBookPanel from "../../components/SkillBookPanel";
 import SkillBarHud from "../../components/SkillBarHud";
 import EffectRingHud from "../../components/EffectRingHud";
 import LeftHudStack from "../../components/LeftHudStack";
-import { getNucleoEffect } from "../../entities/effects/nucleoEffect";
+import { getNucleoEffect, getNucleoFuria } from "../../entities/effects/nucleoEffect";
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
 import EffectScreenOverlay from "../../components/EffectScreenOverlay";
@@ -2163,6 +2163,9 @@ function GamePage() {
         attributes={attributes}
         progress={progress}
         skills={skills}
+        handRightItemId={equipment.handRight?.itemId ?? null}
+        furia={nucleoActive ? getNucleoFuria(equipment.nucleo) : null}
+        effects={effects}
         onAllocate={handleAllocate}
       />
       <SkillBookPanel

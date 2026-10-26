@@ -1,6 +1,7 @@
 import type { ActiveEffect } from "./effectTypes";
 import type { InventorySlot } from "../items/itemTypes";
 import { getItemDefinition } from "../items/itemRegistry";
+import { getFuriaMultipliers, type FuriaMultipliers } from "../items/nucleo";
 
 // O núcleo equipado como FONTE de efeito pro anel (v0.6). A mecânica de
 // verdade continua em entities/items/nucleo.ts (tickNucleo: cura por
@@ -24,4 +25,13 @@ export function getNucleoEffect(slot: InventorySlot, active: boolean): ActiveEff
     remainingMs: slot.charge ?? config.totalChargeMs,
     paused: !active,
   };
+}
+
+// Fúria que o núcleo equipado DARIA agora (mesma fórmula do tick, ver
+// getFuriaMultipliers) — null se não há núcleo equipado ou ele não é de
+// fúria. Quem chama decide se vale agora (a fúria só liga em combate).
+export function getNucleoFuria(slot: InventorySlot): FuriaMultipliers | null {
+  if (!slot) return null;
+  const config = getItemDefinition(slot.itemId)?.nucleo;
+  return config ? getFuriaMultipliers(config.temporaryEffect) : null;
 }
