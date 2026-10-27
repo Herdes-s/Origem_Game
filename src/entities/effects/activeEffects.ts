@@ -99,3 +99,16 @@ export function sortEffectsForDisplay(effects: ActiveEffect[]): ActiveEffect[] {
   }
   return [...positive, ...rest];
 }
+
+// Efeito NEGATIVO no nível máximo da sua config (queimadura 5/5, cansaço
+// 3/3...) — regra do jogo: enquanto existir um assim, TODAS as habilidades
+// ATIVAS ficam travadas (passivas continuam valendo). Positivo nunca
+// conta: os efeitos de núcleo têm 1 nível só e já nasceriam "no máximo".
+export function isEffectAtMax(effect: ActiveEffect): boolean {
+  const def = getEffectDefinition(effect.effectId);
+  return def?.polarity === "negative" && effect.level >= def.levels.length;
+}
+
+export function areActiveSkillsLocked(effects: ActiveEffect[]): boolean {
+  return effects.some(isEffectAtMax);
+}

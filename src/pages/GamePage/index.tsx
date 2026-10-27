@@ -9,6 +9,7 @@ import EffectRingHud from "../../components/EffectRingHud";
 import LeftHudStack from "../../components/LeftHudStack";
 import { getNucleoEffect, getNucleoFuria } from "../../entities/effects/nucleoEffect";
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
+import { areActiveSkillsLocked } from "../../entities/effects/activeEffects";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
 import EffectScreenOverlay from "../../components/EffectScreenOverlay";
 import type {
@@ -44,7 +45,7 @@ import {
   type SkillSlotType,
 } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
-import { activateSkill, checkSkillUsable, resolveEquippedWeaponCategory } from "../../entities/skills/activateSkill";
+import { activateSkill, checkSkillUsable, pushSkillsLockedMessage, resolveEquippedWeaponCategory } from "../../entities/skills/activateSkill";
 import { getPlayerTelegraphMs, startSkillCast, type SkillCast } from "../../entities/skills/skillCast";
 import { SKILL_RARITY_COST } from "../../entities/skills/skillRarity";
 import { canLearnSkillWithClass } from "../../entities/skills/getSkillPowerMultiplier";
@@ -1240,6 +1241,7 @@ function GamePage() {
       identity.classe,
       classProgressRef.current.level,
       resolveEquippedWeaponCategory(equipmentRef.current.handRight),
+      effectsRef.current,
       skillCooldownsRef.current,
       performance.now(),
       hudRef.current,
@@ -1284,6 +1286,13 @@ function GamePage() {
 
     const def = getSkillDefinition(skillId);
     if (!def) return;
+
+    // Efeito negativo no máximo: nem arma a mira nem começa nada (ver
+    // areActiveSkillsLocked). Só avisa.
+    if (areActiveSkillsLocked(effectsRef.current)) {
+      pushSkillsLockedMessage(posRef.current, damageNumbersRef.current);
+      return;
+    }
 
     if (def.range === "longo") {
       aimingSkillIdRef.current = skillId;
@@ -1974,6 +1983,8 @@ function GamePage() {
   const ringEffects = nucleoEffect ? [nucleoEffect, ...effects] : effects;
   // Passivas equipadas — bolinhas fixas do anel (ver passiveBonuses.ts).
   const equippedPassives = getEquippedPassives(skills);
+  // Algum efeito negativo no nível máximo → habilidades ativas travadas.
+  const skillsLocked = areActiveSkillsLocked(effects);
 
   return (
     <>
@@ -2008,6 +2019,7 @@ function GamePage() {
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
         cooldownsRef={skillCooldownsRef}
+        effectLocked={skillsLocked}
       />
       <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />
@@ -2037,6 +2049,7 @@ function GamePage() {
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
         cooldownsRef={skillCooldownsRef}
+        effectLocked={skillsLocked}
       />
       <EffectScreenOverlay effects={effects} />
       {hasAchievementBook && (

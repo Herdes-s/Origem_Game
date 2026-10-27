@@ -16,6 +16,9 @@ type Props = {
   onActivate: (skillId: string) => void;
   // Cooldowns por habilidade (ver SkillCooldownShade) — pra sombra no botão.
   cooldownsRef: React.RefObject<Record<string, number>>;
+  // Efeito negativo no nível máximo travando as habilidades ativas — botões
+  // apagados com cadeado por cima.
+  effectLocked: boolean;
 };
 
 const DIRECTIONS: { label: string; key: string }[] = [
@@ -47,7 +50,7 @@ const SKILL_POS: [number, number][] = [
   [0, 135],
 ];
 
-function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onActivate, cooldownsRef }: Props) {
+function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onActivate, cooldownsRef, effectLocked }: Props) {
   const handlePress = (key: string) => {
     keysRef.current[key] = true;
   };
@@ -95,7 +98,7 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
             <button
               key={i}
               type="button"
-              className={`${styles.skill_btn} ${isAiming ? styles.skill_btn_aiming : ""}`}
+              className={`${styles.skill_btn} ${isAiming ? styles.skill_btn_aiming : ""} ${effectLocked ? styles.skill_btn_effect_locked : ""}`}
               style={
                 {
                   "--dx": `${dx}px`,
@@ -115,6 +118,7 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
                 </span>
               )}
               <SkillCooldownShade skillId={def.id} cooldownMs={def.cooldownMs} cooldownsRef={cooldownsRef} />
+              {effectLocked && <img src="/assets/icons/cadeado.png" alt="" className={styles.skill_lock_icon} />}
             </button>
           );
         })}
