@@ -54,6 +54,9 @@ type Args = {
   hudRef: React.RefObject<HudState>;
   damageNumbersRef: React.RefObject<DamageNumber[]>;
   gameStateRef: React.RefObject<GameState>;
+  // true = o aviso "gire o aparelho" está na tela (ver useRotatePause.ts):
+  // o loop segue contando o tempo mas NÃO avança nada do jogo.
+  pausedRef: React.RefObject<boolean>;
   attributesRef: React.RefObject<PlayerAttributes>;
   // Habilidades equipadas — o loop lê só pra somar o bônus das PASSIVAS
   // nos stats (ver entities/skills/passiveBonuses.ts).
@@ -132,6 +135,7 @@ export function useGameLoop({
   hudRef,
   damageNumbersRef,
   gameStateRef,
+  pausedRef,
   attributesRef,
   skillsRef,
   densRef,
@@ -194,7 +198,7 @@ export function useGameLoop({
     const loop = (timestamp: number) => {
       const dt = computeDeltaScale(timestamp, lastTimeRef);
 
-      if (gameStateRef.current === "playing") {
+      if (gameStateRef.current === "playing" && !pausedRef.current) {
         // Stats derivados dos atributos atuais (FOR/DES/CON/Precisão +
         // Peso, esse último já aplicando a penalidade de carga por dentro
         // de computeDerivedStats — ver playerAttributes.ts). Recalcular
@@ -564,6 +568,7 @@ export function useGameLoop({
     hudRef,
     damageNumbersRef,
     gameStateRef,
+    pausedRef,
     attributesRef,
     skillsRef,
     densRef,

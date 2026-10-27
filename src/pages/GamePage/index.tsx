@@ -164,6 +164,7 @@ import {
 
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
 import { useLandscapeLock } from "./hooks/useLandscapeLock";
+import { useRotatePause } from "./hooks/useRotatePause";
 import { useFullscreen } from "./hooks/useFullscreen";
 import { useGameLoop } from "./hooks/useGameLoop";
 import { useGameClock } from "./hooks/useGameClock";
@@ -1104,6 +1105,15 @@ function GamePage() {
   // sem state: a UI não precisa re-renderizar por causa dela.
   const skillCastRef = useRef<SkillCast | null>(null);
 
+  // Pausa enquanto o aviso "gire o aparelho" está na tela. Ao voltar,
+  // empurra os cooldowns de habilidade (relógio real) pelo tempo parado,
+  // senão eles "venciam" durante a pausa.
+  const pausedRef = useRotatePause(keysRef, (pausedMs) => {
+    for (const skillId of Object.keys(skillCooldownsRef.current)) {
+      skillCooldownsRef.current[skillId] += pausedMs;
+    }
+  });
+
   // Habilidade "armada" esperando o toque de mira no cenário (só
   // habilidade de longo alcance passa por isso — curto alcance dispara
   // na hora, ver handleActivateSkill). Estado (pro destaque visual no
@@ -1372,6 +1382,7 @@ function GamePage() {
     hudRef,
     damageNumbersRef,
     gameStateRef,
+    pausedRef,
     attributesRef,
     skillsRef,
     densRef,
