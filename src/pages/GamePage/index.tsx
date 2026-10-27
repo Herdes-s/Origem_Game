@@ -1996,6 +1996,7 @@ function GamePage() {
         unlockedActiveSlots={countUnlockedActiveSlots(classProgress.level)}
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
+        cooldownsRef={skillCooldownsRef}
       />
       <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />
@@ -2024,6 +2025,7 @@ function GamePage() {
         unlockedActiveSlots={countUnlockedActiveSlots(classProgress.level)}
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
+        cooldownsRef={skillCooldownsRef}
       />
       <EffectScreenOverlay effects={effects} />
       {hasAchievementBook && (

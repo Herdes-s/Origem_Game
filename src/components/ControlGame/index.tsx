@@ -3,6 +3,7 @@ import type { PlayerSkills } from "../../entities/player/playerSkills";
 import { ACTIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
+import SkillCooldownShade from "../SkillCooldownShade";
 import styles from "./ControlGame.module.scss";
 
 type Props = {
@@ -13,6 +14,8 @@ type Props = {
   // cenário — só pra destacar o botão dela (igual ao SkillBarHud).
   aimingSkillId: string | null;
   onActivate: (skillId: string) => void;
+  // Cooldowns por habilidade (ver SkillCooldownShade) — pra sombra no botão.
+  cooldownsRef: React.RefObject<Record<string, number>>;
 };
 
 const DIRECTIONS: { label: string; key: string }[] = [
@@ -44,7 +47,7 @@ const SKILL_POS: [number, number][] = [
   [0, 135],
 ];
 
-function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onActivate }: Props) {
+function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onActivate, cooldownsRef }: Props) {
   const handlePress = (key: string) => {
     keysRef.current[key] = true;
   };
@@ -111,6 +114,7 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
                   {def.name.charAt(0)}
                 </span>
               )}
+              <SkillCooldownShade skillId={def.id} cooldownMs={def.cooldownMs} cooldownsRef={cooldownsRef} />
             </button>
           );
         })}

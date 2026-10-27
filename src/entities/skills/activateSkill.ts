@@ -106,7 +106,9 @@ export function checkSkillUsable(
   const powerMultiplier = getSkillPowerMultiplier(classId, def);
   if (powerMultiplier === null) return null;
 
-  const lastUsed = cooldowns[skillId] ?? 0;
+  // Nunca usada = sem cooldown (com `?? 0` ela ficava bloqueada nos
+  // primeiros segundos depois de abrir o jogo, enquanto now < cooldownMs).
+  const lastUsed = cooldowns[skillId] ?? -Infinity;
   if (now - lastUsed < def.cooldownMs) return null;
 
   // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Sem mana

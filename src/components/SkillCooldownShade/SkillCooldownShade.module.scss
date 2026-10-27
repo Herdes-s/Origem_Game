@@ -1,0 +1,16 @@
+// --cd: 1 = recém usada (tudo coberto), 0 = pronta (nada coberto). A parte
+// ainda em cooldown é a fatia que falta pra completar a volta, então o
+// escuro some no sentido horário, a partir do topo.
+.shade {
+  --cd: 0;
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent calc((1 - var(--cd)) * 360deg),
+    rgba(2, 6, 23, 0.72) 0
+  );
+}

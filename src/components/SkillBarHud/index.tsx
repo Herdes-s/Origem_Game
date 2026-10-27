@@ -2,6 +2,7 @@ import type { PlayerSkills } from "../../entities/player/playerSkills";
 import { ACTIVE_SKILL_SLOT_COUNT, PASSIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
+import SkillCooldownShade from "../SkillCooldownShade";
 import styles from "./SkillBarHud.module.scss";
 
 type Props = {
@@ -14,13 +15,15 @@ type Props = {
   // passivo não chama nada (passiva não se "ativa" — fica sempre ligada
   // enquanto equipada).
   onActivate: (skillId: string) => void;
+  // Cooldowns por habilidade (ver SkillCooldownShade) — pra sombra no slot.
+  cooldownsRef: React.RefObject<Record<string, number>>;
 };
 
 // Barra de habilidades — sempre visível. Ativos agora são BOTÕES de
 // verdade (v0.6, parte 8): tocar dispara curto alcance na hora, ou arma
 // a mira de longo alcance (ver GamePage → handleActivateSkill). Passivos
 // continuam só mostrando (nenhuma lógica de passiva existe ainda).
-function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate }: Props) {
+function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate, cooldownsRef }: Props) {
   return (
     <div className={styles.wrapper}>
       {/* Fileira ativa: no mobile as habilidades ficam em volta do botão de
@@ -53,6 +56,7 @@ function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate }:
                   </span>
                 )
               ) : null}
+              {def && <SkillCooldownShade skillId={def.id} cooldownMs={def.cooldownMs} cooldownsRef={cooldownsRef} />}
               {!locked && <span className={styles.hotkey}>{i + 1}</span>}
             </button>
           );
