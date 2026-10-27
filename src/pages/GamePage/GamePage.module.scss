@@ -18,17 +18,12 @@
   align-items: center;
   gap: 8px;
 
-  // Mesmo raciocínio de antes: no mobile (D-pad + ataque embaixo), o(s)
-  // botão(ões) encosta(m) em cima do botão de ataque em vez de ficar
-  // centralizado — ver ControlGame.module.scss pro layout dos controles.
-  @media (pointer: coarse) and (max-width: 767px),
-         (pointer: coarse) and (max-height: 767px) {
-    left: auto;
-    right: 2rem;
-    margin: 0;
-    bottom: 150px;
-    align-items: flex-end;
-  }
+  // Antes (mobile em RETRATO) o wrapper encostava em cima do botão de
+  // ataque, à direita. Agora o mobile é em PAISAGEM (ver
+  // RotateDeviceOverlay) e as habilidades ficam em leque em volta do
+  // botão de ataque (ControlGame), então este wrapper fica CENTRALIZADO
+  // como no PC, no meio da tela — entre a cruz direcional (esquerda) e o
+  // ataque (direita), sem override de mobile.
 }
 
 // Botão "Coletar/Cortar/Minerar" — aparece/some conforme a proximidade

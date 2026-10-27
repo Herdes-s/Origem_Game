@@ -21,9 +21,14 @@
   padding: 0 0 24px;
   cursor: pointer;
 
+  // Mobile em PAISAGEM (tela baixa, ~360px): a margem de 340px do tempo do
+  // retrato empurrava a caixa pra fora da tela. Agora a cruz direcional e
+  // o ataque ficam nas laterais e o diálogo ocupa o centro-baixo; como o
+  // fundo cobre tudo e o toque avança a fala, passar por cima dos controles
+  // visualmente não atrapalha.
   @media (pointer: coarse) and (max-width: 767px),
          (pointer: coarse) and (max-height: 767px) {
-    padding-bottom: 340px;
+    padding-bottom: 12px;
   }
 }
 
