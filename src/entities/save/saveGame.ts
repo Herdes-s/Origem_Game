@@ -78,6 +78,11 @@ export type SaveData = {
   // Opcional: saves antigos sem isso viram {} (nenhum baú tem conteúdo
   // ainda — todos nascem vazios na primeira vez que forem abertos).
   chests?: Record<string, Inventory>;
+  // Qual versão do LOOT de cada baú (ChestConfig.loot/lootVersion) já foi
+  // entregue, por chestKey. Opcional: save antigo vira {} (nenhum loot
+  // entregue ainda — os baús recebem o que o mapa define na próxima vez
+  // que forem abertos, sem apagar o que já tinham guardado).
+  chestLootVersions?: Record<string, number>;
   // Slots de habilidade equipada (v0.6, parte 5 — ver
   // entities/player/playerSkills.ts). Opcional: saves antigos sem isso
   // viram DEFAULT_PLAYER_SKILLS (todos os slots vazios).

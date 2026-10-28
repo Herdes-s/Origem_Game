@@ -2,6 +2,8 @@ import type { Position } from "../../../types/game";
 import type { ChestConfig } from "../../../data/maps/types";
 import { TILE_SIZE } from "../../../data/map";
 import type { Inventory } from "../itemTypes";
+import { addItem } from "../inventory";
+import { getItemDefinition } from "../itemRegistry";
 
 // Tamanho PADRÃO de um baú — maior que o inventário do player
 // (INVENTORY_SIZE=10), pra valer a pena como espaço de guardar coisa.
@@ -53,4 +55,40 @@ export function findNearestChest(chests: ChestConfig[], playerPos: Position): Ch
   }
 
   return nearest;
+}
+
+export type ChestLootDelivery = {
+  inventory: Inventory;
+  // Versão de loot JÁ entregue nesse baú depois desta chamada (guardada no
+  // save, ver SaveData.chestLootVersions).
+  version: number;
+  changed: boolean;
+};
+
+// Coloca no baú o LOOT escrito no mapa (ChestConfig.loot), mas só se ainda
+// não foi entregue nessa versão. NÃO atrapalha o baú como espaço de
+// guardar: só ADICIONA, nos slots livres/pilhas existentes, e nunca
+// remove, troca nem reposiciona o que o player já guardou. Item que não
+// existe no registro ou não cabe é pulado (baú não tem limite de peso,
+// então só o nº de slots limita). Não muta o inventário recebido.
+export function applyChestLoot(
+  inventory: Inventory,
+  config: ChestConfig,
+  deliveredVersion: number,
+): ChestLootDelivery {
+  const version = config.lootVersion ?? 1;
+  if (!config.loot || config.loot.length === 0 || deliveredVersion >= version) {
+    return { inventory, version: deliveredVersion, changed: false };
+  }
+
+  let next = inventory;
+  for (const entry of config.loot) {
+    if (!getItemDefinition(entry.itemId) || entry.quantity <= 0) {
+      console.warn(`[baú ${config.tx},${config.ty}] item de loot inválido: "${entry.itemId}" x${entry.quantity}`);
+      continue;
+    }
+    // Sem peso: baú guarda, não carrega — capacidade infinita só aqui.
+    next = addItem(next, entry.itemId, entry.quantity, 0, Infinity).inventory;
+  }
+  return { inventory: next, version, changed: true };
 }

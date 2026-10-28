@@ -125,7 +125,7 @@ import {
   type ResourceNodeState,
 } from "../../entities/items/world/resourceNode";
 import { startHarvestChannel, type HarvestChannel } from "../../entities/items/world/harvestChannel";
-import { createEmptyChestInventory, chestKey, CHEST_SIZE } from "../../entities/items/world/chest";
+import { createEmptyChestInventory, chestKey, applyChestLoot, CHEST_SIZE } from "../../entities/items/world/chest";
 import ChestPanel from "../../components/ChestPanel";
 import type { NpcConfig, NpcRole } from "../../data/maps";
 import type { ChestConfig } from "../../data/maps/types";
@@ -832,6 +832,15 @@ function GamePage() {
     chestsRef.current = chests;
   }, [chests]);
 
+  // Qual versão do LOOT de cada baú já foi entregue (ver applyChestLoot e
+  // ChestConfig.loot) — por chestKey. Ref-espelho pro save ler sem closure
+  // velha, mesmo padrão de `chests` acima.
+  const [chestLootVersions, setChestLootVersions] = useState<Record<string, number>>(savedGame?.chestLootVersions ?? {});
+  const chestLootVersionsRef = useRef<Record<string, number>>(chestLootVersions);
+  useEffect(() => {
+    chestLootVersionsRef.current = chestLootVersions;
+  }, [chestLootVersions]);
+
   // Qual baú está com o ChestPanel aberto agora (ou null) — guarda a
   // chave/nome/tamanho JÁ resolvidos no momento de abrir (não fica
   // reagindo a nearbyChest depois de aberto, então não fecha sozinho se
@@ -994,6 +1003,7 @@ function GamePage() {
     tutorialDone,
     labirintoProgress,
     chests: chestsRef.current,
+    chestLootVersions: chestLootVersionsRef.current,
   }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone, labirintoProgress, hasAchievementBook]);
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
@@ -1576,10 +1586,23 @@ function GamePage() {
   // tamanho NA HORA de abrir (ver comentário de `openChest` acima).
   const handleOpenChest = () => {
     if (!nearbyChest) return;
+    const key = chestKey(getCurrentMapId(), nearbyChest.tx, nearbyChest.ty);
+    const size = nearbyChest.size ?? CHEST_SIZE;
+
+    // Loot escrito no mapa (ChestConfig.loot): só ADICIONA o que ainda não
+    // foi entregue, nos slots livres — nunca mexe no que o player guardou.
+    const delivery = applyChestLoot(chestsRef.current[key] ?? createEmptyChestInventory(size), nearbyChest, chestLootVersionsRef.current[key] ?? 0);
+    if (delivery.changed) {
+      chestsRef.current = { ...chestsRef.current, [key]: delivery.inventory };
+      chestLootVersionsRef.current = { ...chestLootVersionsRef.current, [key]: delivery.version };
+      setChests(chestsRef.current);
+      setChestLootVersions(chestLootVersionsRef.current);
+    }
+
     setOpenChest({
-      key: chestKey(getCurrentMapId(), nearbyChest.tx, nearbyChest.ty),
+      key,
       name: nearbyChest.name ?? "Baú",
-      size: nearbyChest.size ?? CHEST_SIZE,
+      size,
     });
     setActivePanel("chest");
   };

@@ -138,6 +138,27 @@ export type ChestConfig = {
   ty: number;
   name?: string; // nome exibido no painel — padrão "Baú" se omitido
   size?: number; // nº de slots — padrão CHEST_SIZE (16) se omitido
+  // LOOT escrito no mapa (v0.6) — o que aparece DENTRO do baú. É só uma
+  // "semente": entra no baú na primeira vez que ele é aberto (nos slots
+  // livres, sem mexer em nada que já esteja guardado lá) e a partir daí o
+  // baú é um espaço de guardar normal — o que o player tirar não volta, o
+  // que ele guardar fica. Exemplo:
+  //   { tx: 6, ty: 1, name: "Baú da guilda", loot: [
+  //     { itemId: "pocao_cura_fraca", quantity: 2 },
+  //     { itemId: "livro_critico", quantity: 1 },
+  //   ] }
+  // O que não couber (baú cheio) é pulado.
+  loot?: ChestLootEntry[];
+  // Versão do loot (padrão 1). Já entregue = não entrega de novo, mesmo se
+  // você editar a lista. Pra um baú JÁ ABERTO receber o loot novo/alterado,
+  // suba este número: na próxima abertura a lista inteira é adicionada de
+  // novo aos slots livres (sem apagar nada).
+  lootVersion?: number;
+};
+
+export type ChestLootEntry = {
+  itemId: string; // id de um item do registro (entities/items/itemRegistry.ts)
+  quantity: number; // empilha até o maxStack e usa mais slots se precisar
 };
 
 // Fonte de luz ESTÁTICA do mapa (v0.6) — pedra luminosa de parede,
