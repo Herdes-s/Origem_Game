@@ -36,6 +36,8 @@ import {
   equipSkill,
   unequipSkill,
   isSkillLearned,
+  isSkillDiscovered,
+  discoverSkill,
   canLevelUpSkill,
   learnSkill,
   levelUpSkill,
@@ -44,7 +46,8 @@ import {
   type PlayerSkills,
   type SkillSlotType,
 } from "../../entities/player/playerSkills";
-import { getSkillDefinition } from "../../entities/skills/skillRegistry";
+import { getSkillDefinition, SKILLS } from "../../entities/skills/skillRegistry";
+import { bookIdForSkill } from "../../entities/items/definitions/livros";
 import { activateSkill, checkSkillUsable, pushSkillsLockedMessage, resolveEquippedWeaponCategory } from "../../entities/skills/activateSkill";
 import { getPlayerTelegraphMs, startSkillCast, type SkillCast } from "../../entities/skills/skillCast";
 import { SKILL_RARITY_COST } from "../../entities/skills/skillRarity";
@@ -95,6 +98,7 @@ import { getItemDefinition } from "../../entities/items/itemRegistry";
 import {
   addItem,
   computeInventoryWeight,
+  countItem,
   createEmptyInventory,
   moveItem,
   removeItem,
@@ -1303,6 +1307,41 @@ function GamePage() {
     beginSkill(skillId, null);
   };
 
+  // Atalho de DEBUG (v0.6, livros de habilidade) — tecla "k" coloca no
+  // inventário 1 livro de cada habilidade que ainda não foi descoberta
+  // nem está na mochila, até onde couber (peso e slots). Enquanto não
+  // existe uma fonte "de verdade" dos livros (loja, drop, baú...), é o
+  // jeito de testar a leitura. Mesmo padrão do "j" (queimadura).
+  useEffect(() => {
+    const handleBookDebug = (e: KeyboardEvent) => {
+      if (e.repeat || e.key.toLowerCase() !== "k") return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+
+      let nextInventory = inventoryRef.current;
+      let weight = attributesRef.current.secondary.peso;
+      const capacity = computeCarryCapacity(attributesRef.current.primary.for);
+      let gaveAny = false;
+      for (const skillId of Object.keys(SKILLS)) {
+        const bookId = bookIdForSkill(skillId);
+        if (isSkillDiscovered(skillsRef.current, skillId) || countItem(nextInventory, bookId) > 0) continue;
+        const result = addItem(nextInventory, bookId, 1, weight, capacity);
+        if (result.added <= 0) continue;
+        nextInventory = result.inventory;
+        weight += getItemDefinition(bookId)?.weight ?? 0;
+        gaveAny = true;
+      }
+      if (!gaveAny) return;
+      setInventory(nextInventory);
+      setAttributes((prev) => ({
+        ...prev,
+        secondary: { ...prev.secondary, peso: computeInventoryWeight(nextInventory) + computeEquipmentWeight(equipmentRef.current) },
+      }));
+    };
+    window.addEventListener("keydown", handleBookDebug);
+    return () => window.removeEventListener("keydown", handleBookDebug);
+  }, []);
+
   // Atalho de teclado 1..6 (v0.6) — mesmo caminho do toque no slot ativo
   // do SkillBarHud (handleActivateSkill: curto alcance sai na hora, longo
   // arma a mira). Ref pro handler mais recente + ref de bloqueio, assim o
@@ -1727,9 +1766,34 @@ function GamePage() {
     if (!slot) return;
 
     const def = getItemDefinition(slot.itemId);
-    if (!def?.effect) return;
+    if (!def) return;
 
-    applyItemEffect(def.effect);
+    if (def.teachesSkillId) {
+      // Livro de habilidade (v0.6): ler DESCOBRE a habilidade (passa a
+      // aparecer no Livro de Habilidades pra aprender) e consome o livro.
+      // Quem já conhece a habilidade não gasta o livro à toa — só avisa.
+      const skillDef = getSkillDefinition(def.teachesSkillId);
+      if (!skillDef) return;
+      const alreadyKnown = isSkillDiscovered(skillsRef.current, skillDef.id);
+      damageNumbersRef.current.push({
+        id: nextDamageNumberId(),
+        x: posRef.current.x,
+        y: posRef.current.y - 30,
+        value: 0,
+        timer: 90,
+        maxTimer: 90,
+        isCrit: false,
+        taken: true,
+        text: alreadyKnown ? "Você já conhece essa habilidade" : `Habilidade descoberta: ${skillDef.name}`,
+        color: alreadyKnown ? "#60a5fa" : "#4ade80",
+      });
+      if (alreadyKnown) return;
+      setSkills((prev) => discoverSkill(prev, skillDef.id));
+    } else if (def.effect) {
+      applyItemEffect(def.effect);
+    } else {
+      return;
+    }
 
     const nextInventory = removeItem(inventoryRef.current, slotIndex, 1);
     setInventory(nextInventory);

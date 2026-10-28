@@ -61,6 +61,7 @@ const CATEGORY_LABELS: Record<ItemCategory, string> = {
   planta: "Plantas",
   pocao: "Poções",
   ferramenta: "Ferramentas",
+  livro: "Livros",
 };
 
 // Monta as seções do livro a partir do que já foi descoberto — só

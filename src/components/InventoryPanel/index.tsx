@@ -358,7 +358,7 @@ function InventoryPanel({
                 <div className={styles.action_bar}>
                   <span>{selectedDef.name}</span>
                   <div className={styles.action_buttons}>
-                    {selectedDef.effect && (
+                    {(selectedDef.effect || selectedDef.teachesSkillId) && (
                       <button
                         type="button"
                         className={styles.use_button}
@@ -367,7 +367,7 @@ function InventoryPanel({
                           setSelectedSlot(null);
                         }}
                       >
-                        Usar
+                        {selectedDef.teachesSkillId ? "Ler" : "Usar"}
                       </button>
                     )}
                     {equipTargets.map((key) => (

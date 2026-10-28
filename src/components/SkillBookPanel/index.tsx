@@ -5,6 +5,7 @@ import {
   PASSIVE_SKILL_SLOT_COUNT,
   canLevelUpSkill,
   isSkillLearned,
+  isSkillDiscovered,
   xpRequiredForSkillLevel,
 } from "../../entities/player/playerSkills";
 import type { ClassProgress } from "../../entities/player/classProgress";
@@ -87,7 +88,9 @@ function SkillBookPanel({
 
   const allSkillIds = Object.keys(SKILLS);
   const learnedIds = allSkillIds.filter((id) => isSkillLearned(skills, id));
-  const learnableIds = allSkillIds.filter((id) => !isSkillLearned(skills, id));
+  // "Disponíveis pra aprender" = só as que o jogador DESCOBRIU lendo o livro
+  // (PlayerSkills.discovered) e ainda não aprendeu.
+  const learnableIds = allSkillIds.filter((id) => !isSkillLearned(skills, id) && isSkillDiscovered(skills, id));
 
   const isSlotUnlocked = (slotType: SkillSlotType, index: number) =>
     slotType === "passive" || index < unlockedActiveSlots;
@@ -265,7 +268,9 @@ function SkillBookPanel({
 
         <p className={styles.section_label}>Disponíveis pra aprender</p>
         <div className={styles.known_list}>
-          {learnableIds.length === 0 && <p className={styles.empty}>Nada novo pra aprender por agora.</p>}
+          {learnableIds.length === 0 && (
+            <p className={styles.empty}>Nada novo por aqui. Leia livros de habilidade pra descobrir novas.</p>
+          )}
           {learnableIds.map((skillId) => {
             const def = getSkillDefinition(skillId);
             if (!def) return null;

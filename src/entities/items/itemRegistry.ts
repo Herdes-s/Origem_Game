@@ -8,6 +8,7 @@ import { ARMADURAS } from "./definitions/armaduras";
 import { ACESSORIOS } from "./definitions/acessorios";
 import { POCOES } from "./definitions/pocoes";
 import { FERRAMENTAS } from "./definitions/ferramentas";
+import { LIVROS } from "./definitions/livros";
 
 // Registro central — junta todas as categorias (definitions/*.ts) num
 // Record<id, ItemDefinition> só. O resto do código NUNCA importa um
@@ -25,6 +26,7 @@ export const ITEM_DEFINITIONS: Record<string, ItemDefinition> = {
   ...ACESSORIOS,
   ...POCOES,
   ...FERRAMENTAS,
+  ...LIVROS,
 };
 
 export function getItemDefinition(itemId: string): ItemDefinition | undefined {

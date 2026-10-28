@@ -15,6 +15,13 @@ export type PlayerSkills = {
   // SkillBookPanel.tsx); estar no registro (skillRegistry.ts) não é mais
   // suficiente sozinho, precisa ter sido aprendida gastando ponto.
   learned: Record<string, SkillProgress>;
+  // Habilidades DESCOBERTAS lendo o livro delas (v0.6) — só estas (mais as
+  // já aprendidas) aparecem no Livro de Habilidades; o resto fica
+  // invisível até alguém ler o livro certo (ver definitions/livros.ts).
+  // Estar aqui só mostra a habilidade: aprender continua custando ponto,
+  // nível e classe, como antes. Saves antigos não têm o campo e caem no
+  // default [] (as já aprendidas aparecem do mesmo jeito, via `learned`).
+  discovered: string[];
 };
 
 export type SkillProgress = {
@@ -28,6 +35,7 @@ export const DEFAULT_PLAYER_SKILLS: PlayerSkills = {
   active: Array(ACTIVE_SKILL_SLOT_COUNT).fill(null),
   passive: Array(PASSIVE_SKILL_SLOT_COUNT).fill(null),
   learned: {},
+  discovered: [],
 };
 
 // Quantos slots ATIVOS já estão destravados — PLACEHOLDER (v0.6, parte 5)
@@ -52,6 +60,20 @@ export const SKILL_XP_PER_USE = 5;
 // quando o balanceamento de verdade começar.
 export function xpRequiredForSkillLevel(level: number): number {
   return level * 10;
+}
+
+// A habilidade aparece no Livro de Habilidades? Já aprendida sempre
+// aparece (inclui saves antigos); senão precisa ter sido descoberta lendo
+// o livro.
+export function isSkillDiscovered(skills: PlayerSkills, skillId: string): boolean {
+  return skills.learned[skillId] !== undefined || skills.discovered.includes(skillId);
+}
+
+// Registra a habilidade como descoberta (ler o livro). Não faz nada se já
+// era conhecida — quem chama decide se consome o livro.
+export function discoverSkill(skills: PlayerSkills, skillId: string): PlayerSkills {
+  if (isSkillDiscovered(skills, skillId)) return skills;
+  return { ...skills, discovered: [...skills.discovered, skillId] };
 }
 
 export function isSkillLearned(skills: PlayerSkills, skillId: string): boolean {

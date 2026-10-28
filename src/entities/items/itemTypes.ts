@@ -11,7 +11,8 @@ export type ItemCategory =
   | "minerio"
   | "planta"
   | "pocao"
-  | "ferramenta";
+  | "ferramenta"
+  | "livro";
 
 // Categoria de ARMA (v0.6, parte 9) — o que uma habilidade "cortante",
 // "impacto" ou "penetrante" exige equipado na mão direita pra poder ser
@@ -70,6 +71,10 @@ export type ItemDefinition = {
   weaponCategory?: WeaponCategory;
   nucleo?: NucleoConfig;
   lightSource?: ItemLightSource;
+  // Livro de habilidade (v0.6) — id da habilidade que LER este item
+  // descobre (botão "Ler" no inventário; o livro é consumido). Ver
+  // definitions/livros.ts e PlayerSkills.discovered.
+  teachesSkillId?: string;
 };
 
 export const INVENTORY_SIZE = 10;
