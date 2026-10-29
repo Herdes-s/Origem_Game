@@ -15,6 +15,10 @@ export type EffectLevelConfig = {
   // Multiplica a velocidade de movimento (ex: 0.7 = 30% mais lento) —
   // só efeito de lentidão usa (cansaço, fraqueza).
   speedMultiplier?: number;
+  // Multiplica o DANO que o player CAUSA (ex: 0.7 = causa 30% menos) —
+  // vale pro ataque normal e pras habilidades (fraqueza). Só afeta o dano
+  // dele; o dano que ele recebe não muda. Vários efeitos acumulam.
+  damageMultiplier?: number;
   // Tingimento de tela PURAMENTE visual (cegueira, trevas) — sem efeito
   // mecânico nenhum, só desenha um overlay colorido translúcido por
   // cima de tudo.

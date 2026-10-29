@@ -533,7 +533,7 @@ function GamePage() {
   // ficariam `undefined`, e `identity.rank !== null` (isVerifiedAdventurer)
   // acertaria errado (undefined !== null é true).
   const [identity, setIdentity] = useState<PlayerIdentity>(() => {
-    const merged = { ...DEFAULT_IDENTITY, ...savedGame?.identity };
+    const merged: PlayerIdentity = { ...DEFAULT_IDENTITY, ...savedGame?.identity };
     // Migração (v0.6): save salvo antes do sistema de classe existir
     // tinha `classe` como texto solto ("Sem classe"), não um ID de
     // verdade — normaliza pro Aventureiro, que é a classe universal de

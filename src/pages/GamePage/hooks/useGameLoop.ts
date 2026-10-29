@@ -14,6 +14,7 @@ import { updateEnemies } from "../../../entities/enemies/enemyAI";
 import type { PlayerAttributes } from "../../../entities/player/playerAttributes";
 import type { PlayerSkills } from "../../../entities/player/playerSkills";
 import { computeBaseStats, applyCombatModifiers } from "../../../entities/player/totalStats";
+import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { updateSpawnDens, type SpawnDen } from "../../../entities/enemies/spawnDen";
 import { playPlayerDeath } from "../../../entities/audio/soundEngine";
 import { getCurrentMap, type Portal } from "../../../data/maps";
@@ -316,7 +317,12 @@ export function useGameLoop({
         // Bônus fixo da arma/ferramenta + fúria: contas em
         // entities/player/totalStats.ts (applyCombatModifiers), as MESMAS que
         // a ficha total do painel de status usa.
-        const combatStats = applyCombatModifiers(stats, equipmentRef.current.handRight?.itemId, nucleoTick.furia);
+        const combatStats = applyCombatModifiers(
+          stats,
+          equipmentRef.current.handRight?.itemId,
+          nucleoTick.furia,
+          getDamageMultiplier(effectsRef.current),
+        );
 
         // Multiplicador de peso pro knockback RECEBIDO (o DADO já vem
         // embutido em stats.knockbackForce) — mesma fórmula, reaproveitada

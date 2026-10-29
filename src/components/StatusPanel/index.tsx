@@ -122,6 +122,7 @@ function StatusPanel({ open, onClose, attributes, progress, skills, handRightIte
   const damageParts = [`${Math.round(total.base.damage)} base (soco + FOR)`];
   if (total.weaponBonus > 0) damageParts.push(`+${total.weaponBonus} da arma`);
   if (total.furia) damageParts.push(`× ${fmt(total.furia.damageMultiplier)} de fúria`);
+  if (total.effectsDamageMultiplier !== 1) damageParts.push(`× ${fmt(total.effectsDamageMultiplier)} de fraqueza`);
   const cooldownParts = [`${Math.round(total.base.attackCooldown)} frames base`];
   if (total.furia) cooldownParts.push(`÷ ${fmt(total.furia.attackSpeedMultiplier)} de fúria`);
   const speedParts = [`${total.base.speed.toFixed(2)} base (DES e carga)`];

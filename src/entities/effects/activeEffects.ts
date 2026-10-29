@@ -76,6 +76,32 @@ export function getSpeedMultiplier(effects: ActiveEffect[]): number {
   return multiplier;
 }
 
+// Produto de TODOS os `damageMultiplier` ativos (fraqueza) — o quanto do
+// dano normal o player ainda causa; 1 = sem penalidade. Aplicado no
+// ataque normal (totalStats.applyCombatModifiers) e nas habilidades
+// (activateSkill).
+export function getDamageMultiplier(effects: ActiveEffect[]): number {
+  let multiplier = 1;
+  for (const effect of effects) {
+    const def = getEffectDefinition(effect.effectId);
+    const m = def?.levels[effect.level - 1]?.damageMultiplier;
+    if (m !== undefined) multiplier *= m;
+  }
+  return multiplier;
+}
+
+// Texto curto do que o efeito faz NO NÍVEL em que está (painel de efeitos)
+// — vazio se o nível não tem número pra mostrar (overlays só visuais).
+export function describeEffectLevel(effectId: string, level: number): string {
+  const config = getEffectDefinition(effectId)?.levels[level - 1];
+  if (!config) return "";
+  const parts: string[] = [];
+  if (config.damagePerSecond !== undefined) parts.push(`${config.damagePerSecond} de dano por segundo`);
+  if (config.speedMultiplier !== undefined) parts.push(`velocidade −${Math.round((1 - config.speedMultiplier) * 100)}%`);
+  if (config.damageMultiplier !== undefined) parts.push(`dano causado −${Math.round((1 - config.damageMultiplier) * 100)}%`);
+  return parts.join(" · ");
+}
+
 // O overlay de tela mais FORTE entre todos os efeitos ativos (cegueira,
 // escuridão...) — null se nenhum efeito ativo tiver overlay visual.
 export function getScreenOverlay(effects: ActiveEffect[]): { color: string; alpha: number } | null {

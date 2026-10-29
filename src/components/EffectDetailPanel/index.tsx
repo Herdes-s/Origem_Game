@@ -1,6 +1,6 @@
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import { getEffectDefinition } from "../../entities/effects/effectRegistry";
-import { isEffectAtMax, sortEffectsForDisplay } from "../../entities/effects/activeEffects";
+import { describeEffectLevel, isEffectAtMax, sortEffectsForDisplay } from "../../entities/effects/activeEffects";
 import type { EquippedPassive } from "../../entities/skills/passiveBonuses";
 import { describePassiveBonus } from "../../entities/skills/passiveBonuses";
 import styles from "./EffectDetailPanel.module.scss";
@@ -71,6 +71,9 @@ function EffectDetailPanel({ open, onClose, effects, passives }: Props) {
                     {def.name} {effect.level}
                   </p>
                   <p className={styles.description}>{def.description}</p>
+                  {effect.paused === undefined && describeEffectLevel(effect.effectId, effect.level) && (
+                    <p className={styles.description}>{describeEffectLevel(effect.effectId, effect.level)}</p>
+                  )}
                   {isEffectAtMax(effect) && (
                     <p className={styles.max_note}>Nível máximo — habilidades ativas travadas</p>
                   )}
