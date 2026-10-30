@@ -13,35 +13,74 @@ import { updatePlayerMovement } from "../../../entities/player/playerMovement";
 import { updateEnemies } from "../../../entities/enemies/enemyAI";
 import type { PlayerAttributes } from "../../../entities/player/playerAttributes";
 import type { PlayerSkills } from "../../../entities/player/playerSkills";
-import { computeBaseStats, applyCombatModifiers } from "../../../entities/player/totalStats";
+import {
+  computeBaseStats,
+  applyCombatModifiers,
+} from "../../../entities/player/totalStats";
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
-import { updateSpawnDens, type SpawnDen } from "../../../entities/enemies/spawnDen";
+import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
+import {
+  updateSpawnDens,
+  type SpawnDen,
+} from "../../../entities/enemies/spawnDen";
 import { playPlayerDeath } from "../../../entities/audio/soundEngine";
 import { getCurrentMap, type Portal } from "../../../data/maps";
 import { TILE_SIZE } from "../../../data/map";
-import { computeCarryCapacity, computeKnockbackMultiplier } from "../../../entities/items/weight";
-import { findNearestPickup, type ItemPickup } from "../../../entities/items/world/itemPickup";
+import {
+  computeCarryCapacity,
+  computeKnockbackMultiplier,
+} from "../../../entities/items/weight";
+import {
+  findNearestPickup,
+  type ItemPickup,
+} from "../../../entities/items/world/itemPickup";
 import { findNearestNpc } from "../../../entities/npc/npcInteraction";
 import { findNearestChest } from "../../../entities/items/world/chest";
 import type { ChestConfig } from "../../../data/maps/types";
-import { findNearestAvailableNode, getActiveYield, type ResourceNodeState } from "../../../entities/items/world/resourceNode";
-import { updateHarvestChannel, type HarvestChannel } from "../../../entities/items/world/harvestChannel";
-import { updateSkillCast, type SkillCast } from "../../../entities/skills/skillCast";
-import { recordEvent, type WorldEvents } from "../../../entities/world/worldEvents";
+import {
+  findNearestAvailableNode,
+  getActiveYield,
+  type ResourceNodeState,
+} from "../../../entities/items/world/resourceNode";
+import {
+  updateHarvestChannel,
+  type HarvestChannel,
+} from "../../../entities/items/world/harvestChannel";
+import {
+  updateSkillCast,
+  type SkillCast,
+} from "../../../entities/skills/skillCast";
+import {
+  recordEvent,
+  type WorldEvents,
+} from "../../../entities/world/worldEvents";
 import type { NpcConfig } from "../../../data/maps";
-import { computeDeltaScale, REFERENCE_FRAME_MS } from "../../../entities/combat/deltaTime";
-import { isInCombat, type CombatState } from "../../../entities/combat/combatState";
+import {
+  computeDeltaScale,
+  REFERENCE_FRAME_MS,
+} from "../../../entities/combat/deltaTime";
+import {
+  isInCombat,
+  type CombatState,
+} from "../../../entities/combat/combatState";
 import { tickNucleo } from "../../../entities/items/nucleo";
 import { getNucleoEffect } from "../../../entities/effects/nucleoEffect";
 import { getEffectDefinition } from "../../../entities/effects/effectRegistry";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
-import { applyEffect, tickEffects, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
+import {
+  applyEffect,
+  tickEffects,
+  getSpeedMultiplier,
+} from "../../../entities/effects/activeEffects";
 import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
 import { MAGIC_SCALING } from "../../../entities/combat/magicFormulas";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
-import { tickSkillEffects, type SkillEffectInstance } from "../../../entities/skills/skillEffects";
+import {
+  tickSkillEffects,
+  type SkillEffectInstance,
+} from "../../../entities/skills/skillEffects";
 import type { Projectile } from "../../../entities/skills/projectile";
 
 const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
@@ -105,6 +144,9 @@ type Args = {
   // — o anel de efeitos usa pra mostrar o efeito do núcleo aceso ou
   // pausado (ver entities/effects/nucleoEffect.ts).
   onNucleoActiveSync: (active: boolean) => void;
+  // Evento que dá XP às passivas (crítico acertado / dano recebido) — ver
+  // entities/skills/passiveXp.ts. O de abate vem por onEnemyKilled.
+  onPassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
   onEnemyKilled: (race: EnemyRace, count: number) => void;
@@ -116,7 +158,10 @@ type Args = {
   onPlayerDeath: () => void;
   onNearbyPickupChange: (pickupId: number | null) => void;
   onNearNpcChange: (npc: NpcConfig | null) => void;
-  onNearNodeChange: (node: ResourceNodeState | null, actionLabel: string | null) => void;
+  onNearNodeChange: (
+    node: ResourceNodeState | null,
+    actionLabel: string | null,
+  ) => void;
   onNearChestChange: (chest: ChestConfig | null) => void;
   onHarvestChannelChange: (active: boolean) => void;
   onHarvestComplete: (channel: HarvestChannel) => void;
@@ -156,6 +201,7 @@ export function useGameLoop({
   onEffectsSync,
   onNucleoChargeSync,
   onNucleoActiveSync,
+  onPassiveTrigger,
   onNucleoBreak,
   onXpGained,
   onEnemyKilled,
@@ -205,7 +251,10 @@ export function useGameLoop({
         // de computeDerivedStats — ver playerAttributes.ts). Recalcular
         // por frame é barato e mantém a HUD e o combate sempre em dia com
         // o que estiver em attributesRef.
-        const stats = computeBaseStats(attributesRef.current, skillsRef.current);
+        const stats = computeBaseStats(
+          attributesRef.current,
+          skillsRef.current,
+        );
         hudRef.current.hpMax = stats.hpMax;
         hudRef.current.manaMax = stats.manaMax;
 
@@ -223,27 +272,44 @@ export function useGameLoop({
         // barra na hora se manaMax cair (ex: penalidade de morte no MANA).
         hudRef.current.mana = Math.min(
           stats.manaMax,
-          hudRef.current.mana + (MAGIC_SCALING.manaRegenPerSecond * dtMs) / 1000,
+          hudRef.current.mana +
+            (MAGIC_SCALING.manaRegenPerSecond * dtMs) / 1000,
         );
 
         const inCombat = isInCombat(combatRef.current, timestamp);
-        const nucleoTick = tickNucleo(equipmentRef.current.nucleo, inCombat, dtMs);
-        equipmentRef.current = { ...equipmentRef.current, nucleo: nucleoTick.nextSlot };
+        const nucleoTick = tickNucleo(
+          equipmentRef.current.nucleo,
+          inCombat,
+          dtMs,
+        );
+        equipmentRef.current = {
+          ...equipmentRef.current,
+          nucleo: nucleoTick.nextSlot,
+        };
 
         if (nucleoTick.hpDelta > 0) {
-          hudRef.current.hp = Math.min(stats.hpMax, hudRef.current.hp + nucleoTick.hpDelta);
+          hudRef.current.hp = Math.min(
+            stats.hpMax,
+            hudRef.current.hp + nucleoTick.hpDelta,
+          );
         }
 
         // Efeito do núcleo no anel: avisa a UI só quando liga/desliga. Ao
         // LIGAR, o nome sobe na tela (mesmo feedback dos efeitos negativos,
         // só que verde).
-        const nucleoActive = inCombat && (nucleoTick.furia !== null || nucleoTick.hpDelta > 0);
+        const nucleoActive =
+          inCombat && (nucleoTick.furia !== null || nucleoTick.hpDelta > 0);
         if (nucleoActive !== nucleoActiveRef.current) {
           nucleoActiveRef.current = nucleoActive;
           onNucleoActiveSync(nucleoActive);
           if (nucleoActive) {
-            const nucleoEffect = getNucleoEffect(equipmentRef.current.nucleo, true);
-            const def = nucleoEffect ? getEffectDefinition(nucleoEffect.effectId) : undefined;
+            const nucleoEffect = getNucleoEffect(
+              equipmentRef.current.nucleo,
+              true,
+            );
+            const def = nucleoEffect
+              ? getEffectDefinition(nucleoEffect.effectId)
+              : undefined;
             if (def) {
               damageNumbersRef.current.push({
                 id: nextDamageNumberId(),
@@ -271,7 +337,10 @@ export function useGameLoop({
         // Efeitos de status (v0.6, parte 7): dano contínuo (queimadura...)
         // e expiração. Debug: tecla "j" aplica queimadura (reaplicar sobe
         // o nível), com o nome do efeito subindo na tela.
-        if (keysRef.current["j"] && timestamp - debugEffectLastAtRef.current > 800) {
+        if (
+          keysRef.current["j"] &&
+          timestamp - debugEffectLastAtRef.current > 800
+        ) {
           debugEffectLastAtRef.current = timestamp;
           const result = applyEffect(effectsRef.current, "queimadura");
           effectsRef.current = result.effects;
@@ -293,13 +362,23 @@ export function useGameLoop({
         }
 
         // ESP (v0.6) reduz o dano contínuo dos efeitos NEGATIVOS.
-        const effectTick = tickEffects(effectsRef.current, dtMs, 1 - stats.effectDamageReduction);
+        const effectTick = tickEffects(
+          effectsRef.current,
+          dtMs,
+          1 - stats.effectDamageReduction,
+        );
         if (effectsRef.current.length > 0) {
           effectsRef.current = effectTick.effects;
           if (effectTick.damage > 0) {
-            hudRef.current.hp = Math.max(0, hudRef.current.hp - effectTick.damage);
+            hudRef.current.hp = Math.max(
+              0,
+              hudRef.current.hp - effectTick.damage,
+            );
           }
-          if (effectTick.expired || timestamp - lastEffectsSyncAtRef.current > 500) {
+          if (
+            effectTick.expired ||
+            timestamp - lastEffectsSyncAtRef.current > 500
+          ) {
             lastEffectsSyncAtRef.current = timestamp;
             onEffectsSync(effectsRef.current);
           }
@@ -327,29 +406,38 @@ export function useGameLoop({
         // Multiplicador de peso pro knockback RECEBIDO (o DADO já vem
         // embutido em stats.knockbackForce) — mesma fórmula, reaproveitada
         // na direção contrária: carregado, é mais fácil de ser empurrado.
-        const carryCapacity = computeCarryCapacity(attributesRef.current.primary.for);
+        const carryCapacity = computeCarryCapacity(
+          attributesRef.current.primary.for,
+        );
         const weightMultiplier = computeKnockbackMultiplier(
           attributesRef.current.secondary.peso,
           carryCapacity,
         );
 
         // Movimento do player — lógica isolada em playerMovement.ts
-        const { xpGained, killedRaces, killedTiers } = updatePlayerMovement(
-          posRef.current,
-          keysRef.current,
-          attackRef.current,
-          enemiesRef.current,
-          directionRef,
-          hudRef.current,
-          damageNumbersRef.current,
-          pickupsRef.current,
-          combatStats,
-          combatRef.current,
-          dt,
-          getSpeedMultiplier(effectsRef.current),
-        );
+        // HP antes do combate do frame — comparado depois de updateEnemies pra
+        // saber se levou dano DE INIMIGO (efeitos como queimadura já foram
+        // aplicados mais acima e não entram nessa conta).
+        const hpBeforeCombat = hudRef.current.hp;
+
+        const { xpGained, killedRaces, killedTiers, critHits } =
+          updatePlayerMovement(
+            posRef.current,
+            keysRef.current,
+            attackRef.current,
+            enemiesRef.current,
+            directionRef,
+            hudRef.current,
+            damageNumbersRef.current,
+            pickupsRef.current,
+            combatStats,
+            combatRef.current,
+            dt,
+            getSpeedMultiplier(effectsRef.current),
+          );
 
         if (xpGained > 0) onXpGained(xpGained);
+        if (critHits > 0) onPassiveTrigger("crit", critHits);
 
         // Projéteis de habilidade de longo alcance (v0.6, parte 8) — o
         // DISPARO em si acontece fora do loop, direto no clique/toque
@@ -381,7 +469,10 @@ export function useGameLoop({
         // Efeitos visuais de habilidade corpo a corpo (v0.6) — só avança o
         // relógio e descarta os que já acabaram.
         if (skillEffectsRef.current.length > 0) {
-          skillEffectsRef.current = tickSkillEffects(skillEffectsRef.current, dtMs);
+          skillEffectsRef.current = tickSkillEffects(
+            skillEffectsRef.current,
+            dtMs,
+          );
         }
 
         // Progresso de missão de caça — só chama quando algo realmente
@@ -412,6 +503,9 @@ export function useGameLoop({
           skillEffectsRef.current,
         );
 
+        if (hudRef.current.hp < hpBeforeCombat)
+          onPassiveTrigger("damage_taken", 1);
+
         // Covis de spawn — nasce um inimigo novo onde o anterior morreu
         updateSpawnDens(densRef.current, enemiesRef.current, dt);
 
@@ -423,14 +517,16 @@ export function useGameLoop({
         // existente em spawnDen.ts) — não entra aqui.
         for (const enemy of enemiesRef.current) {
           if (enemy.deathAnimDone && enemy.spawnId) {
-            recordEvent(worldEventsRef.current, enemy.spawnId, totalPlayedMsRef.current);
+            recordEvent(
+              worldEventsRef.current,
+              enemy.spawnId,
+              totalPlayedMsRef.current,
+            );
           }
         }
 
         // Remove inimigos cuja animação de morte já terminou
-        enemiesRef.current = enemiesRef.current.filter(
-          (e) => !e.deathAnimDone,
-        );
+        enemiesRef.current = enemiesRef.current.filter((e) => !e.deathAnimDone);
 
         // Remove damage numbers expirados
         damageNumbersRef.current = damageNumbersRef.current.filter(
@@ -440,7 +536,10 @@ export function useGameLoop({
         // Item largado mais próximo do player, dentro do alcance de coleta
         // — só avisa o React (pra mostrar/esconder o botão "Coletar")
         // quando o id muda, não a cada frame.
-        const nearestPickup = findNearestPickup(pickupsRef.current, posRef.current);
+        const nearestPickup = findNearestPickup(
+          pickupsRef.current,
+          posRef.current,
+        );
         const nearestId = nearestPickup?.id ?? null;
         if (nearestId !== lastNearbyPickupIdRef.current) {
           lastNearbyPickupIdRef.current = nearestId;
@@ -462,8 +561,13 @@ export function useGameLoop({
         // Baú mais próximo do player, dentro do alcance de interação —
         // mesmo padrão do NPC acima (só avisa o React na borda de
         // mudança). Ver entities/items/world/chest.ts.
-        const nearestChest = findNearestChest(getCurrentMap().chests, posRef.current);
-        const nearestChestPos = nearestChest ? `${nearestChest.tx}:${nearestChest.ty}` : null;
+        const nearestChest = findNearestChest(
+          getCurrentMap().chests,
+          posRef.current,
+        );
+        const nearestChestPos = nearestChest
+          ? `${nearestChest.tx}:${nearestChest.ty}`
+          : null;
         if (nearestChestPos !== lastNearChestPosRef.current) {
           lastNearChestPosRef.current = nearestChestPos;
           onNearChestChange(nearestChest);
@@ -488,9 +592,16 @@ export function useGameLoop({
           // é seguro) — não em GamePage/render, que é proibido ler ref
           // durante o render. GamePage só guarda o texto já pronto.
           const activeYield = nearestNode
-            ? getActiveYield(nearestNode, totalPlayedMsRef.current, equippedToolIdRef.current)
+            ? getActiveYield(
+                nearestNode,
+                totalPlayedMsRef.current,
+                equippedToolIdRef.current,
+              )
             : null;
-          onNearNodeChange(nearestNode, activeYield?.yieldConfig.actionLabel ?? null);
+          onNearNodeChange(
+            nearestNode,
+            activeYield?.yieldConfig.actionLabel ?? null,
+          );
         }
 
         // Canal de coleta em andamento — exige foco total: sair do lugar
@@ -521,7 +632,11 @@ export function useGameLoop({
         // sair do lugar (ver skillCast.ts). Ao completar, GamePage dispara
         // a habilidade (revalidando tudo na hora de sair).
         if (skillCastRef.current) {
-          const castResult = updateSkillCast(skillCastRef.current, posRef.current, dt);
+          const castResult = updateSkillCast(
+            skillCastRef.current,
+            posRef.current,
+            dt,
+          );
           if (castResult === "complete") {
             const finishedCast = skillCastRef.current;
             skillCastRef.current = null;
@@ -594,6 +709,7 @@ export function useGameLoop({
     onEffectsSync,
     onNucleoChargeSync,
     onNucleoActiveSync,
+    onPassiveTrigger,
     onNucleoBreak,
     onXpGained,
     onEnemyKilled,

@@ -4,7 +4,10 @@ import type {
   PlayerAttributes,
 } from "../../entities/player/playerAttributes";
 import type { PlayerSkills } from "../../entities/player/playerSkills";
-import { computeTotalStats, type FuriaMultipliers } from "../../entities/player/totalStats";
+import {
+  computeTotalStats,
+  type FuriaMultipliers,
+} from "../../entities/player/totalStats";
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import { MAGIC_SCALING } from "../../entities/combat/magicFormulas";
 import type { PlayerProgress } from "../../entities/player/playerProgress";
@@ -47,7 +50,17 @@ type AttributeRow = {
 // (Precisão e Peso) e aba "Total" (a ficha final que o combate de fato usa:
 // atributos + passivas + arma + fúria + efeitos). Controlado de fora (open/onClose) — quem abre é o
 // GameMenu, não um botão próprio.
-function StatusPanel({ open, onClose, attributes, progress, skills, handRightItemId, furia, effects, onAllocate }: Props) {
+function StatusPanel({
+  open,
+  onClose,
+  attributes,
+  progress,
+  skills,
+  handRightItemId,
+  furia,
+  effects,
+  onAllocate,
+}: Props) {
   const [tab, setTab] = useState<Tab>("primary");
 
   // Tira o foco do botão logo depois do clique — sem isso, o navegador
@@ -66,7 +79,13 @@ function StatusPanel({ open, onClose, attributes, progress, skills, handRightIte
   // Ficha total: mesma conta do combate (ver entities/player/totalStats.ts).
   // `stats` = base (atributos + passivas), que as outras abas usam; `total`
   // tem o resto (arma, fúria, lentidão) pra aba "Total".
-  const total = computeTotalStats({ attributes, skills, handRightItemId, furia, effects });
+  const total = computeTotalStats({
+    attributes,
+    skills,
+    handRightItemId,
+    furia,
+    effects,
+  });
   const stats = total.base;
   const xpPercent = Math.min(100, (progress.xp / progress.xpToNextLevel) * 100);
 
@@ -121,37 +140,88 @@ function StatusPanel({ open, onClose, attributes, progress, skills, handRightIte
   const combat = total.combat;
   const damageParts = [`${Math.round(total.base.damage)} base (soco + FOR)`];
   if (total.weaponBonus > 0) damageParts.push(`+${total.weaponBonus} da arma`);
-  if (total.furia) damageParts.push(`× ${fmt(total.furia.damageMultiplier)} de fúria`);
-  if (total.effectsDamageMultiplier !== 1) damageParts.push(`× ${fmt(total.effectsDamageMultiplier)} de fraqueza`);
-  const cooldownParts = [`${Math.round(total.base.attackCooldown)} frames base`];
-  if (total.furia) cooldownParts.push(`÷ ${fmt(total.furia.attackSpeedMultiplier)} de fúria`);
+  if (total.furia)
+    damageParts.push(`× ${fmt(total.furia.damageMultiplier)} de fúria`);
+  if (total.effectsDamageMultiplier !== 1)
+    damageParts.push(`× ${fmt(total.effectsDamageMultiplier)} de fraqueza`);
+  const cooldownParts = [
+    `${Math.round(total.base.attackCooldown)} frames base`,
+  ];
+  if (total.furia)
+    cooldownParts.push(`÷ ${fmt(total.furia.attackSpeedMultiplier)} de fúria`);
   const speedParts = [`${total.base.speed.toFixed(2)} base (DES e carga)`];
-  if (total.effectsSpeedMultiplier !== 1) speedParts.push(`× ${fmt(total.effectsSpeedMultiplier)} de efeitos`);
+  if (total.effectsSpeedMultiplier !== 1)
+    speedParts.push(`× ${fmt(total.effectsSpeedMultiplier)} de efeitos`);
   const baseCritChance = combat.critChance - total.passiveCritChance;
   const critChanceDetail =
     total.passiveCritChance > 0
-      ? `${Math.round(baseCritChance * 100)}% de Precisão + ${Math.round(total.passiveCritChance * 100)}% de passivas`
-      : `${Math.round(baseCritChance * 100)}% de Precisão`;
+      ? `${fmt(baseCritChance * 100)}% de Precisão + ${fmt(total.passiveCritChance * 100)}% de passivas`
+      : `${fmt(baseCritChance * 100)}% de Precisão`;
   const critDamageDetail =
     total.passiveCritDamage > 0
       ? `x${fmt(combat.critDamageMultiplier - total.passiveCritDamage)} base + x${fmt(total.passiveCritDamage)} de passivas`
       : "sem bônus de passivas";
 
-  const totalRows: { key: string; label: string; value: string; detail: string }[] = [
-    { key: "hp", label: "Vida máxima", value: String(Math.round(total.base.hpMax)), detail: "CON" },
-    { key: "mana", label: "Mana máxima", value: String(Math.round(total.base.manaMax)), detail: "atributo Mana" },
-    { key: "damage", label: "Dano", value: String(Math.round(combat.damage)), detail: damageParts.join(" ") },
+  const totalRows: {
+    key: string;
+    label: string;
+    value: string;
+    detail: string;
+  }[] = [
+    {
+      key: "hp",
+      label: "Vida máxima",
+      value: String(Math.round(total.base.hpMax)),
+      detail: "CON",
+    },
+    {
+      key: "mana",
+      label: "Mana máxima",
+      value: String(Math.round(total.base.manaMax)),
+      detail: "atributo Mana",
+    },
+    {
+      key: "damage",
+      label: "Dano",
+      value: String(Math.round(combat.damage)),
+      detail: damageParts.join(" "),
+    },
     {
       key: "cooldown",
       label: "Velocidade de ataque",
       value: `${(60 / combat.attackCooldown).toFixed(2)}/s`,
       detail: cooldownParts.join(" "),
     },
-    { key: "speed", label: "Velocidade", value: `${total.moveSpeed.toFixed(2)} px/frame`, detail: speedParts.join(" ") },
-    { key: "defense", label: "Defesa", value: total.base.defense.toFixed(1), detail: "RES" },
-    { key: "critChance", label: "Chance de crítico", value: `${Math.round(combat.critChance * 100)}%`, detail: critChanceDetail },
-    { key: "critDamage", label: "Dano crítico", value: `x${fmt(combat.critDamageMultiplier)}`, detail: critDamageDetail },
-    { key: "knockback", label: "Knockback", value: combat.knockbackForce.toFixed(1), detail: "FOR e carga" },
+    {
+      key: "speed",
+      label: "Velocidade",
+      value: `${total.moveSpeed.toFixed(2)} px/frame`,
+      detail: speedParts.join(" "),
+    },
+    {
+      key: "defense",
+      label: "Defesa",
+      value: total.base.defense.toFixed(1),
+      detail: "RES",
+    },
+    {
+      key: "critChance",
+      label: "Chance de crítico",
+      value: `${fmt(combat.critChance * 100)}%`,
+      detail: critChanceDetail,
+    },
+    {
+      key: "critDamage",
+      label: "Dano crítico",
+      value: `x${fmt(combat.critDamageMultiplier)}`,
+      detail: critDamageDetail,
+    },
+    {
+      key: "knockback",
+      label: "Knockback",
+      value: combat.knockbackForce.toFixed(1),
+      detail: "FOR e carga",
+    },
     {
       key: "magic",
       label: "Dano de magia",
@@ -168,9 +238,21 @@ function StatusPanel({ open, onClose, attributes, progress, skills, handRightIte
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <div className={`${styles.panel} panel-frame`} onClick={(e) => e.stopPropagation()}>
-        <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-          <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
+      <div
+        className={`${styles.panel} panel-frame`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          className={styles.close_button}
+          onClick={onClose}
+          type="button"
+          aria-label="Fechar"
+        >
+          <img
+            src="/assets/icons/fechar.png"
+            alt=""
+            className={styles.close_icon}
+          />
         </button>
 
         <div className={styles.level_row}>
@@ -255,7 +337,8 @@ function StatusPanel({ open, onClose, attributes, progress, skills, handRightIte
             <li>
               <span>Peso</span>
               <strong>
-                {attributes.secondary.peso.toFixed(1)} / {computeCarryCapacity(attributes.primary.for).toFixed(1)}
+                {attributes.secondary.peso.toFixed(1)} /{" "}
+                {computeCarryCapacity(attributes.primary.for).toFixed(1)}
               </strong>
               <small>
                 {Math.round(

@@ -9,6 +9,8 @@ import EffectRingHud from "../../components/EffectRingHud";
 import LeftHudStack from "../../components/LeftHudStack";
 import { getNucleoEffect, getNucleoFuria } from "../../entities/effects/nucleoEffect";
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
+import { grantPassiveXp } from "../../entities/skills/passiveXp";
+import type { PassiveXpTrigger } from "../../entities/skills/skillTypes";
 import { areActiveSkillsLocked } from "../../entities/effects/activeEffects";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
 import EffectScreenOverlay from "../../components/EffectScreenOverlay";
@@ -334,6 +336,12 @@ function GamePage() {
   // entities/effects/nucleoEffect.ts): `nucleoActive` = ligado em combate
   // (o loop só avisa quando muda); fora de combate o efeito aparece pausado.
   // Montado aqui na hora — nunca entra em effectsRef nem no save.
+  // Passivas ganham XP por EVENTO (crítico acertado, abate, dano recebido) —
+  // cada uma declara o gatilho dela; ver entities/skills/passiveXp.ts.
+  const handlePassiveTrigger = useCallback((trigger: PassiveXpTrigger, count: number) => {
+    setSkills((prev) => grantPassiveXp(prev, trigger, count));
+  }, []);
+
   const [nucleoActive, setNucleoActive] = useState(false);
   const handleNucleoActiveSync = useCallback((active: boolean) => {
     setNucleoActive(active);
@@ -533,7 +541,7 @@ function GamePage() {
   // ficariam `undefined`, e `identity.rank !== null` (isVerifiedAdventurer)
   // acertaria errado (undefined !== null é true).
   const [identity, setIdentity] = useState<PlayerIdentity>(() => {
-    const merged: PlayerIdentity = { ...DEFAULT_IDENTITY, ...savedGame?.identity };
+    const merged = { ...DEFAULT_IDENTITY, ...savedGame?.identity };
     // Migração (v0.6): save salvo antes do sistema de classe existir
     // tinha `classe` como texto solto ("Sem classe"), não um ID de
     // verdade — normaliza pro Aventureiro, que é a classe universal de
@@ -1097,7 +1105,9 @@ function GamePage() {
       if (!prev || prev.targetRace !== race) return prev;
       return { ...prev, progress: Math.min(prev.targetCount, prev.progress + count) };
     });
-  }, []);
+    // Abate também dá XP às passivas equipadas com xpTrigger "kill".
+    handlePassiveTrigger("kill", count);
+  }, [handlePassiveTrigger]);
 
   // Projéteis de habilidade de longo alcance (v0.6, parte 8) — só ref: o
   // game loop muta a 60fps (movimento/colisão), a UI (renderProjectiles)
@@ -1460,6 +1470,7 @@ function GamePage() {
     onEffectsSync: handleEffectsSync,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoActiveSync: handleNucleoActiveSync,
+    onPassiveTrigger: handlePassiveTrigger,
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
     onEnemyKilled: handleEnemyKilled,

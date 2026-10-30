@@ -1,5 +1,6 @@
 import type { PlayerSkills } from "../player/playerSkills";
 import type { DerivedCombatStats } from "../combat/attributeFormulas";
+import { applyRelativeCritBonus } from "../combat/critBonus";
 import { getSkillDefinition } from "./skillRegistry";
 import type { SkillDefinition } from "./skillTypes";
 
@@ -25,41 +26,49 @@ export function getEquippedPassives(skills: PlayerSkills): EquippedPassive[] {
   return result;
 }
 
+// Bônus de passivas SOMADOS, ainda como porcentagem da base (ver
+// entities/combat/critBonus.ts): 0.05 = +5% da chance de crítico base.
 export type PassiveBonuses = {
-  critChance: number; // soma em pontos de chance (0.05 = +5%)
-  critDamage: number; // soma no multiplicador de crítico (0.02 = 1.50 → 1.52)
+  critChancePct: number;
+  critDamagePct: number;
 };
 
 export function getPassiveBonuses(skills: PlayerSkills): PassiveBonuses {
-  const total: PassiveBonuses = { critChance: 0, critDamage: 0 };
+  const total: PassiveBonuses = { critChancePct: 0, critDamagePct: 0 };
   for (const { level, def } of getEquippedPassives(skills)) {
-    total.critChance += (def.passive?.critChancePerLevel ?? 0) * level;
-    total.critDamage += (def.passive?.critDamagePerLevel ?? 0) * level;
+    total.critChancePct += (def.passive?.critChancePerLevel ?? 0) * level;
+    total.critDamagePct += (def.passive?.critDamagePerLevel ?? 0) * level;
   }
   return total;
 }
 
-// Aplica as passivas equipadas nos stats derivados (chance de crítico
-// continua limitada a 100%). Devolve um objeto novo, não muta. Chamado no
-// loop (combate) e no StatusPanel (ficha) — um lugar só pra regra.
-export function applyPassiveBonuses<T extends DerivedCombatStats>(stats: T, skills: PlayerSkills): T {
+// Aplica as passivas equipadas nos stats derivados: o bônus é RELATIVO ao
+// crítico base (applyRelativeCritBonus) e sem teto. Devolve um objeto novo,
+// não muta. Chamado no loop (combate) e no StatusPanel (ficha) via
+// totalStats.ts — um lugar só pra regra.
+export function applyPassiveBonuses<T extends DerivedCombatStats>(
+  stats: T,
+  skills: PlayerSkills,
+): T {
   const bonus = getPassiveBonuses(skills);
-  if (bonus.critChance === 0 && bonus.critDamage === 0) return stats;
-  return {
-    ...stats,
-    critChance: Math.min(1, stats.critChance + bonus.critChance),
-    critDamageMultiplier: stats.critDamageMultiplier + bonus.critDamage,
-  };
+  return applyRelativeCritBonus(
+    stats,
+    bonus.critChancePct,
+    bonus.critDamagePct,
+  );
 }
 
 const pct = (value: number) => Math.round(value * 1000) / 10; // 0.05 → 5, 0.052 → 5.2
 
 // Texto do que a passiva dá no nível atual (painel de efeitos/passivas).
-export function describePassiveBonus(def: SkillDefinition, level: number): string {
+export function describePassiveBonus(
+  def: SkillDefinition,
+  level: number,
+): string {
   const parts: string[] = [];
   const chance = (def.passive?.critChancePerLevel ?? 0) * level;
   const damage = (def.passive?.critDamagePerLevel ?? 0) * level;
-  if (chance > 0) parts.push(`+${pct(chance)}% de chance de crítico`);
-  if (damage > 0) parts.push(`+${pct(damage)}% de dano crítico`);
+  if (chance > 0) parts.push(`+${pct(chance)}% da chance de crítico base`);
+  if (damage > 0) parts.push(`+${pct(damage)}% do dano crítico base`);
   return parts.join(" · ");
 }

@@ -7,7 +7,12 @@
 // o lê existir.
 // "passiva" = habilidade que não se usa: só vale equipada num slot passivo
 // (ver SkillDefinition.passive e passiveBonuses.ts).
-export type SkillCategory = "cortante" | "impacto" | "penetrante" | "magia" | "passiva";
+export type SkillCategory =
+  | "cortante"
+  | "impacto"
+  | "penetrante"
+  | "magia"
+  | "passiva";
 
 // Ver campo `range` mais abaixo.
 export type SkillRange = "curto" | "longo";
@@ -16,7 +21,13 @@ export type SkillRange = "curto" | "longo";
 // `undefined`). Hoje só alimenta o backfire de habilidade em nível
 // baixo (ver activateSkill.ts + entities/effects/elementEffects.ts);
 // gelo entra depois como variante de água, como decidido.
-export type SkillElement = "agua" | "fogo" | "terra" | "vento" | "luz" | "trevas";
+export type SkillElement =
+  | "agua"
+  | "fogo"
+  | "terra"
+  | "vento"
+  | "luz"
+  | "trevas";
 
 // Raridade (v0.6, parte 10 — esqueleto, custo escalando por rank é a
 // parte 12) — hoje só decide se o Aventureiro pode usar a habilidade
@@ -87,12 +98,27 @@ export type SkillDefinition = {
   passive?: SkillPassiveBonus;
 };
 
-// Bônus POR NÍVEL de uma passiva (soma, não multiplica). Cada campo novo
-// aqui precisa de uma linha em passiveBonuses.ts (getPassiveBonuses /
-// applyPassiveBonuses / describePassiveBonus).
+// Evento que faz uma passiva ganhar XP (v0.6) — passiva não é "usada",
+// então cada uma declara o que conta como uso. Quem dispara cada evento:
+//  - "crit": ataque normal do player que deu crítico num inimigo
+//  - "kill": inimigo derrotado (pelo ataque ou por habilidade)
+//  - "damage_taken": o player levou dano de inimigo (contato, projétil ou
+//    habilidade) — no máximo 1 vez por frame; dano de efeito (queimadura)
+//    não conta
+// Evento novo = um valor aqui + quem dispara (ver passiveXp.ts).
+export type PassiveXpTrigger = "crit" | "kill" | "damage_taken";
+
+// Config de uma PASSIVA: bônus POR NÍVEL + o que a faz ganhar XP. Cada
+// campo de bônus novo precisa de uma linha em passiveBonuses.ts
+// (getPassiveBonuses / applyPassiveBonuses / describePassiveBonus).
 export type SkillPassiveBonus = {
-  // Pontos de chance de crítico por nível (0.05 = +5%).
+  // O que dá XP pra esta passiva. Sem isso, o padrão é "kill".
+  xpTrigger?: PassiveXpTrigger;
+  // Bônus de chance de crítico por nível, RELATIVO ao crítico base (ver
+  // entities/combat/critBonus.ts): 0.05 = +5% DA chance base por nível
+  // (base 10% → 10,5% no nível 1), não +5 pontos.
   critChancePerLevel?: number;
-  // Soma no multiplicador de dano crítico por nível (0.02 = 1.50 → 1.52).
+  // Idem pro multiplicador de dano crítico: 0.02 = +2% do multiplicador
+  // base por nível (1.5 → 1.53 no nível 1).
   critDamagePerLevel?: number;
 };

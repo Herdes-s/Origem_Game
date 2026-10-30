@@ -1,5 +1,16 @@
-import type { GameKeys, Position, AttackState, DamageNumber, HudState, Direction } from "../../types/game";
-import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
+import type {
+  GameKeys,
+  Position,
+  AttackState,
+  DamageNumber,
+  HudState,
+  Direction,
+} from "../../types/game";
+import {
+  wouldCollide,
+  isWaterAt,
+  WATER_SPEED_MULTIPLIER,
+} from "../../utils/collision";
 import { PLAYER_CONFIG } from "./player";
 import type { DerivedPlayerStats } from "./playerAttributes";
 import type { Enemy } from "../enemies/enemyTypes";
@@ -24,6 +35,9 @@ export type CombatFrameResult = {
   // usado só pelo livro de conquistas (v0.5, ver entities/discoveries/),
   // que registra cada variante do monstro separadamente.
   killedTiers: Partial<Record<string, number>>;
+  // Quantos acertos do ataque normal NESTE frame deram crítico — gatilho
+  // de XP das passivas com xpTrigger "crit" (ver skills/passiveXp.ts).
+  critHits: number;
 };
 
 // ── HITBOX ────────────────────────────────────────────────────────────────────
@@ -148,6 +162,7 @@ export function updatePlayerMovement(
   effectSpeedMultiplier: number = 1, // produto de todo efeito de lentidão ativo (v0.6, parte 9 — ver entities/effects/activeEffects.ts → getSpeedMultiplier)
 ): CombatFrameResult {
   let xpGained = 0;
+  let critHits = 0;
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
 
@@ -170,7 +185,9 @@ export function updatePlayerMovement(
   // velocidade normal — checa a posição ATUAL (antes de mover), então o
   // frame em que ele entra/sai da água já reflete a velocidade certa.
   const inWater = isWaterAt(pos.x, pos.y);
-  const effectiveSpeed = (inWater ? stats.speed * WATER_SPEED_MULTIPLIER : stats.speed) * effectSpeedMultiplier;
+  const effectiveSpeed =
+    (inWater ? stats.speed * WATER_SPEED_MULTIPLIER : stats.speed) *
+    effectSpeedMultiplier;
 
   const nextX = pos.x + dx * effectiveSpeed * dt;
   const nextY = pos.y + dy * effectiveSpeed * dt;
@@ -192,7 +209,12 @@ export function updatePlayerMovement(
   // pra nadar por enquanto, sem lutar (mobs não têm essa restrição, ver
   // enemyAI.ts, então entrar na água pra escapar de um combate não é de
   // graça).
-  if (!inWater && (keys[" "] || keys["x"]) && attack.cooldown <= 0 && !attack.active) {
+  if (
+    !inWater &&
+    (keys[" "] || keys["x"]) &&
+    attack.cooldown <= 0 &&
+    !attack.active
+  ) {
     attack.active = true;
     attack.duration = PLAYER_CONFIG.attackDuration;
     attack.cooldown = stats.attackCooldown;
@@ -204,9 +226,14 @@ export function updatePlayerMovement(
     // Também atualiza dirRef.current (não só attack.direction), porque é
     // ele que decide o sprite exibido — o player precisa VISUALMENTE
     // virar, não só a hitbox virar por baixo dos panos.
-    const targetDirection = findAutoTargetDirection(pos, enemies, PLAYER_CONFIG.attackRadius);
+    const targetDirection = findAutoTargetDirection(
+      pos,
+      enemies,
+      PLAYER_CONFIG.attackRadius,
+    );
     if (targetDirection) dirRef.current = targetDirection;
-    attack.direction = (targetDirection ?? dirRef.current) as AttackState["direction"];
+    attack.direction = (targetDirection ??
+      dirRef.current) as AttackState["direction"];
 
     attack.hitEnemyIds = new Set();
   }
@@ -230,11 +257,14 @@ export function updatePlayerMovement(
       if (hit) {
         // Rolagem de crítico — chance vem da Precisão (atributo secundário)
         const isCrit = Math.random() < stats.critChance;
-        const rawDamage = isCrit ? stats.damage * stats.critDamageMultiplier : stats.damage;
+        const rawDamage = isCrit
+          ? stats.damage * stats.critDamageMultiplier
+          : stats.damage;
         // Defesa do inimigo (RES dele) reduz o dano recebido, com piso de 1
         const dmg = Math.max(1, Math.round(rawDamage - enemy.defense));
 
         if (isCrit) {
+          critHits++;
           playCrit(enemy.race);
         } else {
           playHit(enemy.race);
@@ -299,7 +329,12 @@ export function updatePlayerMovement(
           if (enemy.drop && Math.random() < enemy.drop.chance) {
             const { min, max } = enemy.drop;
             const quantity = Math.round(min + Math.random() * (max - min));
-            pickups.push(createItemPickup(enemy.drop.itemId, quantity, { x: enemy.x, y: enemy.y }));
+            pickups.push(
+              createItemPickup(enemy.drop.itemId, quantity, {
+                x: enemy.x,
+                y: enemy.y,
+              }),
+            );
           }
         }
       }
@@ -320,5 +355,5 @@ export function updatePlayerMovement(
     dn.y -= 0.4 * dt;
   }
 
-  return { xpGained, killedRaces, killedTiers };
+  return { xpGained, killedRaces, killedTiers, critHits };
 }

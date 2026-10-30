@@ -2,8 +2,11 @@ import type { PlayerAttributes, DerivedPlayerStats } from "./playerAttributes";
 import { computeDerivedStats } from "./playerAttributes";
 import type { PlayerSkills } from "./playerSkills";
 import type { ActiveEffect } from "../effects/effectTypes";
-import { getDamageMultiplier, getSpeedMultiplier } from "../effects/activeEffects";
-import { applyPassiveBonuses, getPassiveBonuses } from "../skills/passiveBonuses";
+import {
+  getDamageMultiplier,
+  getSpeedMultiplier,
+} from "../effects/activeEffects";
+import { applyPassiveBonuses } from "../skills/passiveBonuses";
 import { getWeaponDamageBonus } from "../combat/weaponDamageBonus";
 import type { FuriaMultipliers } from "../items/nucleo";
 
@@ -20,7 +23,10 @@ export type { FuriaMultipliers };
 // É o que vale pra vida/mana máxima, defesa, redução de efeitos — coisas
 // que a arma e a fúria NÃO mexem de propósito (vida máxima não pode mudar
 // com um buff temporário).
-export function computeBaseStats(attributes: PlayerAttributes, skills: PlayerSkills): DerivedPlayerStats {
+export function computeBaseStats(
+  attributes: PlayerAttributes,
+  skills: PlayerSkills,
+): DerivedPlayerStats {
   return applyPassiveBonuses(computeDerivedStats(attributes), skills);
 }
 
@@ -36,7 +42,8 @@ export function applyCombatModifiers(
   effectsDamageMultiplier = 1,
 ): DerivedPlayerStats {
   const weaponBonus = getWeaponDamageBonus(handRightItemId);
-  const withWeapon = weaponBonus > 0 ? { ...stats, damage: stats.damage + weaponBonus } : stats;
+  const withWeapon =
+    weaponBonus > 0 ? { ...stats, damage: stats.damage + weaponBonus } : stats;
   const withFuria = furia
     ? {
         ...withWeapon,
@@ -62,26 +69,32 @@ export type TotalStats = {
   combat: DerivedPlayerStats; // base + arma + fúria — o que o combate usa
   weaponBonus: number; // dano fixo da arma/ferramenta (já somado em combat.damage)
   furia: FuriaMultipliers | null;
-  passiveCritChance: number; // parte da chance de crítico que vem das passivas
-  passiveCritDamage: number; // parte do multiplicador de crítico que vem das passivas
+  passiveCritChance: number; // quanto de chance de crítico as passivas ADICIONARAM (pontos, ex 0.005)
+  passiveCritDamage: number; // quanto de multiplicador de crítico as passivas ADICIONARAM
   effectsSpeedMultiplier: number; // produto da lentidão dos efeitos ativos (1 = nenhuma)
   effectsDamageMultiplier: number; // produto da fraqueza dos efeitos ativos (1 = nenhuma)
   moveSpeed: number; // velocidade REAL andando: base.speed × lentidão dos efeitos
 };
 
 export function computeTotalStats(src: TotalStatsSources): TotalStats {
-  const base = computeBaseStats(src.attributes, src.skills);
+  const rawStats = computeDerivedStats(src.attributes);
+  const base = applyPassiveBonuses(rawStats, src.skills);
   const effectsDamageMultiplier = getDamageMultiplier(src.effects);
-  const combat = applyCombatModifiers(base, src.handRightItemId, src.furia, effectsDamageMultiplier);
-  const passive = getPassiveBonuses(src.skills);
+  const combat = applyCombatModifiers(
+    base,
+    src.handRightItemId,
+    src.furia,
+    effectsDamageMultiplier,
+  );
   const effectsSpeedMultiplier = getSpeedMultiplier(src.effects);
   return {
     base,
     combat,
     weaponBonus: getWeaponDamageBonus(src.handRightItemId),
     furia: src.furia,
-    passiveCritChance: passive.critChance,
-    passiveCritDamage: passive.critDamage,
+    passiveCritChance: base.critChance - rawStats.critChance,
+    passiveCritDamage:
+      base.critDamageMultiplier - rawStats.critDamageMultiplier,
     effectsSpeedMultiplier,
     effectsDamageMultiplier,
     moveSpeed: base.speed * effectsSpeedMultiplier,
