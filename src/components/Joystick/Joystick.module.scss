@@ -1,0 +1,62 @@
+// Tamanhos aqui (152 / 64) têm que bater com BASE_SIZE / KNOB_SIZE em index.tsx.
+.base {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.4) 100%);
+  border: 2px solid #334155;
+  backdrop-filter: blur(2px);
+
+  // Bloqueia rolagem/zoom/menu nativo do toque e a seleção — o dedo
+  // arrastando aqui é só do joystick.
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+
+  // Marcas das 4 direções (cruz fina) pra dar referência visual.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: rgba(148, 163, 184, 0.25);
+    pointer-events: none;
+  }
+  &::before {
+    width: 2px;
+    height: 70%;
+    transform: translate(-50%, -50%);
+  }
+  &::after {
+    width: 70%;
+    height: 2px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.base_active {
+  border-color: #64748b;
+}
+
+// --kx / --ky = deslocamento do botão (px), escrito direto pelo componente.
+.knob {
+  --kx: 0px;
+  --ky: 0px;
+
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.8);
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+  transform: translate(calc(-50% + var(--kx)), calc(-50% + var(--ky)));
+  pointer-events: none;
+}

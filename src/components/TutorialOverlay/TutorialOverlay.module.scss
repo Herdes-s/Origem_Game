@@ -34,12 +34,12 @@
 .box {
   width: min(480px, 92vw);
 
-  // Mobile em paisagem: só o miolo livre entre os controles (cruz ~250px à
-  // esquerda, ataque + leque ~230px à direita) — o banner aceita toque e
-  // cobriria os botões se ocupasse a largura toda.
+  // Mobile em paisagem: só o miolo livre entre os controles (joystick
+  // ~190px à esquerda, ataque + leque ~230px à direita) — o banner aceita
+  // toque e cobriria os botões se ocupasse a largura toda.
   @media (pointer: coarse) and (max-width: 767px),
          (pointer: coarse) and (max-height: 767px) {
-    width: clamp(220px, calc(100vw - 520px), 480px);
+    width: clamp(220px, calc(100vw - 460px), 480px);
   }
 
   padding: 12px 14px;

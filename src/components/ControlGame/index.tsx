@@ -4,6 +4,7 @@ import { ACTIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
 import SkillCooldownShade from "../SkillCooldownShade";
+import Joystick from "../Joystick";
 import styles from "./ControlGame.module.scss";
 
 type Props = {
@@ -21,17 +22,6 @@ type Props = {
   effectLocked: boolean;
 };
 
-const DIRECTIONS: { label: string; key: string }[] = [
-  { label: "▲", key: "ArrowUp" },
-  { label: "◀", key: "ArrowLeft" },
-  { label: "▼", key: "ArrowDown" },
-  { label: "▶", key: "ArrowRight" },
-];
-
-// Tecla que o teclado usa pra atacar (ver playerMovement.ts) — o botão
-// mobile aciona a MESMA tecla via keysRef em vez de mexer no attackRef
-// direto, assim os dois caminhos passam pela mesma lógica (respeitando o
-// cooldown derivado de DES) em vez de duplicar valores fixos aqui.
 const ATTACK_KEY = " ";
 
 // Posição de cada botão de habilidade (slot 1..6) em PX relativos ao
@@ -65,20 +55,9 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
 
   return (
     <div className={styles.controls_wrapper}>
-      {/* Cruz direcional — esquerda */}
-      <div className={styles.dpad}>
-        {DIRECTIONS.map(({ label, key }) => (
-          <button
-            key={key}
-            className={styles.btn}
-            onPointerDown={() => handlePress(key)}
-            onPointerUp={() => handleRelease(key)}
-            onPointerLeave={() => handleRelease(key)}
-            onContextMenu={preventContextMenu}
-            >
-            {label}
-          </button>
-        ))}
+      {/* Joystick — esquerda (era a cruz direcional) */}
+      <div className={styles.joystick}>
+        <Joystick keysRef={keysRef} />
       </div>
 
       {/* Botão de ataque — direita */}
