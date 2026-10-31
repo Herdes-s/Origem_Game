@@ -51,6 +51,10 @@ export type ResourceNodeConfig = {
   // não tem ação nenhuma nesse estado, só espera regrowGameMs passar.
   spriteSrcHarvested?: string;
   size?: number; // px de desenho — default é tamanho de ícone comum
+  // O ponto EMITE LUZ enquanto o primário está disponível (v0.6, ex: pedra
+  // luminosa na caverna) — raio em TILES, só aparece em mapa escuro. Some
+  // junto com o nó quando ele é colhido e volta quando recarrega.
+  lightRadius?: number;
   // Yield extra, só existe enquanto o PRIMÁRIO está esgotado (ex: madeira
   // da macieira "sem fruto") — some de novo assim que o primário
   // recarregar, e só dá uma vez por ciclo de esgotamento.
@@ -81,7 +85,10 @@ export function secondaryEventId(nodeId: string): string {
   return `resource:${nodeId}:secondary`;
 }
 
-export function isPrimaryAvailable(node: ResourceNodeState, currentGameMs: number): boolean {
+export function isPrimaryAvailable(
+  node: ResourceNodeState,
+  currentGameMs: number,
+): boolean {
   if (node.depletedAtGameMs === null) return true;
   if (node.regrowGameMs === null) return false;
   return currentGameMs - node.depletedAtGameMs >= node.regrowGameMs;
@@ -93,14 +100,20 @@ export function isPrimaryAvailable(node: ResourceNodeState, currentGameMs: numbe
 // isso resetar sozinho: cada novo esgotamento do primário muda esse
 // valor, então qualquer colheita de secundário de um ciclo ANTERIOR
 // automaticamente conta como "already expired" pro ciclo atual.
-export function isSecondaryAvailable(node: ResourceNodeState, currentGameMs: number): boolean {
+export function isSecondaryAvailable(
+  node: ResourceNodeState,
+  currentGameMs: number,
+): boolean {
   if (!node.secondary) return false;
   if (isPrimaryAvailable(node, currentGameMs)) return false;
   if (node.secondaryHarvestedAtGameMs === null) return true;
   return node.secondaryHarvestedAtGameMs < (node.depletedAtGameMs ?? 0);
 }
 
-export function hasTool(equippedToolId: string | null, requiredTool?: string): boolean {
+export function hasTool(
+  equippedToolId: string | null,
+  requiredTool?: string,
+): boolean {
   if (!requiredTool) return true;
   return equippedToolId === requiredTool;
 }
@@ -115,10 +128,17 @@ export function getActiveYield(
   currentGameMs: number,
   equippedToolId: string | null,
 ): { yieldConfig: ResourceYield; isSecondary: boolean } | null {
-  if (isPrimaryAvailable(node, currentGameMs) && hasTool(equippedToolId, node.primary.requiredTool)) {
+  if (
+    isPrimaryAvailable(node, currentGameMs) &&
+    hasTool(equippedToolId, node.primary.requiredTool)
+  ) {
     return { yieldConfig: node.primary, isSecondary: false };
   }
-  if (node.secondary && isSecondaryAvailable(node, currentGameMs) && hasTool(equippedToolId, node.secondary.requiredTool)) {
+  if (
+    node.secondary &&
+    isSecondaryAvailable(node, currentGameMs) &&
+    hasTool(equippedToolId, node.secondary.requiredTool)
+  ) {
     return { yieldConfig: node.secondary, isSecondary: true };
   }
   return null;
@@ -156,19 +176,26 @@ export function findNearestAvailableNode(
 }
 
 export function rollHarvestQuantity(y: ResourceYield): number {
-  return Math.round(y.quantityMin + Math.random() * (y.quantityMax - y.quantityMin));
+  return Math.round(
+    y.quantityMin + Math.random() * (y.quantityMax - y.quantityMin),
+  );
 }
 
 // Sorteia QUAL item sai numa colheita — testa cada altDrop NA ORDEM, e o
 // primeiro que acertar o dado (Math.random() < chance) ganha; se nenhum
 // acertar, cai no item normal (`itemId`). Sem `altDrops`, sempre cai no
 // item normal — mesmo comportamento de antes dessa função existir.
-export function rollHarvestDrop(y: ResourceYield): { itemId: string; quantity: number } {
+export function rollHarvestDrop(y: ResourceYield): {
+  itemId: string;
+  quantity: number;
+} {
   for (const alt of y.altDrops ?? []) {
     if (Math.random() < alt.chance) {
       return {
         itemId: alt.itemId,
-        quantity: Math.round(alt.quantityMin + Math.random() * (alt.quantityMax - alt.quantityMin)),
+        quantity: Math.round(
+          alt.quantityMin + Math.random() * (alt.quantityMax - alt.quantityMin),
+        ),
       };
     }
   }

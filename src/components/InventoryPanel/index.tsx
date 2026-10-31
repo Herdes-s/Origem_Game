@@ -1,8 +1,16 @@
 import { useRef, useState } from "react";
 import type { Inventory } from "../../entities/items/itemTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
-import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
+import type {
+  EquipmentSlotKey,
+  EquipmentState,
+} from "../../entities/items/equipmentTypes";
 import { canEquipInSlot } from "../../entities/items/equipment";
+import {
+  formatLightTime,
+  lightBarFraction,
+  remainingLightMs,
+} from "../../entities/items/stackMerge";
 import styles from "./InventoryPanel.module.scss";
 
 // Rótulo curto de cada slot de equipamento — usado nos botões de
@@ -22,7 +30,13 @@ const EQUIP_SLOT_LABEL: Record<EquipmentSlotKey, string> = {
 // Só esses 5 aceitam alguma coisa hoje (armadura fica travada — ver
 // canEquipInSlot) — é a lista usada pra montar os botões "Equipar" e os
 // alvos de arrastar.
-const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = ["handRight", "handLeft", "pocket1", "pocket2", "nucleo"];
+const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = [
+  "handRight",
+  "handLeft",
+  "pocket1",
+  "pocket2",
+  "nucleo",
+];
 
 type Props = {
   open: boolean;
@@ -39,7 +53,9 @@ type Props = {
   onConsumeEquipped: (slotKey: EquipmentSlotKey) => void;
 };
 
-type DragSource = { type: "grid"; index: number } | { type: "equip"; slotKey: EquipmentSlotKey };
+type DragSource =
+  | { type: "grid"; index: number }
+  | { type: "equip"; slotKey: EquipmentSlotKey };
 
 type DragState = {
   source: DragSource;
@@ -68,7 +84,8 @@ function resolveDropTarget(clientX: number, clientY: number): DropTarget {
   if (el.closest('[data-trash="true"]')) return "trash";
 
   const equipEl = el.closest("[data-equip-slot]");
-  if (equipEl) return equipEl.getAttribute("data-equip-slot") as EquipmentSlotKey;
+  if (equipEl)
+    return equipEl.getAttribute("data-equip-slot") as EquipmentSlotKey;
 
   const slotEl = el.closest("[data-slot-index]");
   if (slotEl) return Number(slotEl.getAttribute("data-slot-index"));
@@ -105,7 +122,8 @@ function InventoryPanel({
   // Mesma ideia, mas pra um slot de EQUIPAMENTO selecionado (toque, sem
   // arrastar) — mostra "Usar"/"Desequipar" na action bar. Nunca os dois
   // selecionados ao mesmo tempo (selecionar um limpa o outro).
-  const [selectedEquipSlot, setSelectedEquipSlot] = useState<EquipmentSlotKey | null>(null);
+  const [selectedEquipSlot, setSelectedEquipSlot] =
+    useState<EquipmentSlotKey | null>(null);
 
   // Fecha e já limpa a seleção — sem isso, ela ficaria presa pra próxima
   // vez que abrir (o componente não desmonta ao "fechar", só retorna
@@ -125,7 +143,11 @@ function InventoryPanel({
   const weightPercent = Math.min(100, (currentWeight / carryCapacity) * 100);
   const isFull = currentWeight >= carryCapacity;
 
-  const handlePointerDownOnSource = (e: React.PointerEvent, source: DragSource, itemId: string) => {
+  const handlePointerDownOnSource = (
+    e: React.PointerEvent,
+    source: DragSource,
+    itemId: string,
+  ) => {
     e.preventDefault();
 
     const next: DragState = {
@@ -158,7 +180,10 @@ function InventoryPanel({
       setHoverTarget(null);
       if (!current) return;
 
-      const moved = Math.hypot(ev.clientX - current.startX, ev.clientY - current.startY);
+      const moved = Math.hypot(
+        ev.clientX - current.startX,
+        ev.clientY - current.startY,
+      );
 
       if (moved < TAP_THRESHOLD) {
         // toque simples, sem arrastar de verdade — seleciona/deseleciona
@@ -211,31 +236,55 @@ function InventoryPanel({
     handlePointerDownOnSource(e, { type: "grid", index }, slot.itemId);
   };
 
-  const handleEquipSlotPointerDown = (e: React.PointerEvent, slotKey: EquipmentSlotKey) => {
+  const handleEquipSlotPointerDown = (
+    e: React.PointerEvent,
+    slotKey: EquipmentSlotKey,
+  ) => {
     const slot = equipment[slotKey];
     if (!slot) return;
     handlePointerDownOnSource(e, { type: "equip", slotKey }, slot.itemId);
   };
 
-  const pendingSlot = pendingDiscard !== null ? inventory[pendingDiscard] : null;
-  const pendingDef = pendingSlot ? getItemDefinition(pendingSlot.itemId) : undefined;
+  const pendingSlot =
+    pendingDiscard !== null ? inventory[pendingDiscard] : null;
+  const pendingDef = pendingSlot
+    ? getItemDefinition(pendingSlot.itemId)
+    : undefined;
 
   if (!open) return null;
 
   return (
     <>
       <div className={styles.backdrop} onClick={handleClose}>
-        <div className={`${styles.panel} panel-frame`} onClick={(e) => e.stopPropagation()}>
-          <button className={styles.close_button} onClick={handleClose} type="button" aria-label="Fechar">
-            <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
+        <div
+          className={`${styles.panel} panel-frame`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            className={styles.close_button}
+            onClick={handleClose}
+            type="button"
+            aria-label="Fechar"
+          >
+            <img
+              src="/assets/icons/fechar.png"
+              alt=""
+              className={styles.close_icon}
+            />
           </button>
 
           <div className={styles.equip_section}>
             <div className={styles.armor_column}>
               <div className={styles.player_skin} />
               <div className={styles.armor_grid}>
-                {(["armor1", "armor2", "armor3", "armor4"] as EquipmentSlotKey[]).map((key) => (
-                  <div key={key} className={`${styles.slot} ${styles.slot_locked}`} title="Em breve">
+                {(
+                  ["armor1", "armor2", "armor3", "armor4"] as EquipmentSlotKey[]
+                ).map((key) => (
+                  <div
+                    key={key}
+                    className={`${styles.slot} ${styles.slot_locked}`}
+                    title="Em breve"
+                  >
                     <span className={styles.locked_label}>—</span>
                   </div>
                 ))}
@@ -246,7 +295,8 @@ function InventoryPanel({
               {EQUIPPABLE_SLOT_KEYS.map((key) => {
                 const slot = equipment[key];
                 const def = slot ? getItemDefinition(slot.itemId) : undefined;
-                const isDragSource = drag?.source.type === "equip" && drag.source.slotKey === key;
+                const isDragSource =
+                  drag?.source.type === "equip" && drag.source.slotKey === key;
                 const isHovered = hoverTarget === key && !isDragSource;
                 const isSelected = selectedEquipSlot === key;
 
@@ -266,24 +316,48 @@ function InventoryPanel({
                     {def && slot ? (
                       <>
                         {def.iconSrc ? (
-                          <img src={def.iconSrc} alt={def.name} draggable={false} className={styles.icon_img} />
+                          <img
+                            src={def.iconSrc}
+                            alt={def.name}
+                            draggable={false}
+                            className={styles.icon_img}
+                          />
                         ) : (
-                          <span className={styles.icon} style={{ background: def.color }}>
+                          <span
+                            className={styles.icon}
+                            style={{ background: def.color }}
+                          >
                             {def.name.charAt(0)}
                           </span>
                         )}
-                        {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+                        {slot.quantity > 1 && (
+                          <span className={styles.qty}>{slot.quantity}</span>
+                        )}
                         {def.nucleo && (
                           <span className={styles.charge_bar}>
                             <span
                               className={styles.charge_bar_fill}
-                              style={{ width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%` }}
+                              style={{
+                                width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%`,
+                              }}
+                            />
+                          </span>
+                        )}
+                        {def.lightSource?.unitDurationMs && (
+                          <span className={styles.charge_bar}>
+                            <span
+                              className={styles.charge_bar_fill}
+                              style={{
+                                width: `${lightBarFraction(slot, def.lightSource.unitDurationMs, def.maxStack) * 100}%`,
+                              }}
                             />
                           </span>
                         )}
                       </>
                     ) : (
-                      <span className={styles.slot_placeholder}>{EQUIP_SLOT_LABEL[key]}</span>
+                      <span className={styles.slot_placeholder}>
+                        {EQUIP_SLOT_LABEL[key]}
+                      </span>
                     )}
                   </div>
                 );
@@ -299,7 +373,9 @@ function InventoryPanel({
           </div>
           <div className={styles.weight_bar}>
             <div
-              className={isFull ? styles.weight_bar_fill_full : styles.weight_bar_fill}
+              className={
+                isFull ? styles.weight_bar_fill_full : styles.weight_bar_fill
+              }
               style={{ width: `${weightPercent}%` }}
             />
           </div>
@@ -307,7 +383,8 @@ function InventoryPanel({
           <div className={styles.grid}>
             {inventory.map((slot, i) => {
               const def = slot ? getItemDefinition(slot.itemId) : undefined;
-              const isDragSource = drag?.source.type === "grid" && drag.source.index === i;
+              const isDragSource =
+                drag?.source.type === "grid" && drag.source.index === i;
               const isHovered = hoverTarget === i && !isDragSource;
               const isSelected = selectedSlot === i;
 
@@ -334,11 +411,16 @@ function InventoryPanel({
                           className={styles.icon_img}
                         />
                       ) : (
-                        <span className={styles.icon} style={{ background: def.color }}>
+                        <span
+                          className={styles.icon}
+                          style={{ background: def.color }}
+                        >
                           {def.name.charAt(0)}
                         </span>
                       )}
-                      {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+                      {slot.quantity > 1 && (
+                        <span className={styles.qty}>{slot.quantity}</span>
+                      )}
                     </>
                   )}
                 </div>
@@ -349,14 +431,23 @@ function InventoryPanel({
           {(() => {
             if (selectedSlot !== null) {
               const selected = inventory[selectedSlot];
-              const selectedDef = selected ? getItemDefinition(selected.itemId) : undefined;
+              const selectedDef = selected
+                ? getItemDefinition(selected.itemId)
+                : undefined;
               if (!selected || !selectedDef) return null;
 
-              const equipTargets = EQUIPPABLE_SLOT_KEYS.filter((key) => canEquipInSlot(selected.itemId, key));
+              const equipTargets = EQUIPPABLE_SLOT_KEYS.filter((key) =>
+                canEquipInSlot(selected.itemId, key),
+              );
 
               return (
                 <div className={styles.action_bar}>
-                  <span>{selectedDef.name}</span>
+                  <span>
+                    {selectedDef.name}
+                    {selectedDef.lightSource?.unitDurationMs
+                      ? ` — luz: ${formatLightTime(remainingLightMs(selected, selectedDef.lightSource.unitDurationMs))}`
+                      : ""}
+                  </span>
                   <div className={styles.action_buttons}>
                     {(selectedDef.effect || selectedDef.teachesSkillId) && (
                       <button
@@ -390,7 +481,9 @@ function InventoryPanel({
 
             if (selectedEquipSlot !== null) {
               const selected = equipment[selectedEquipSlot];
-              const selectedDef = selected ? getItemDefinition(selected.itemId) : undefined;
+              const selectedDef = selected
+                ? getItemDefinition(selected.itemId)
+                : undefined;
               if (!selected || !selectedDef) return null;
 
               return (
@@ -429,29 +522,48 @@ function InventoryPanel({
 
           <div
             data-trash="true"
-            className={[styles.trash, hoverTarget === "trash" ? styles.trash_hover : ""].join(" ")}
+            className={[
+              styles.trash,
+              hoverTarget === "trash" ? styles.trash_hover : "",
+            ].join(" ")}
           >
-            <img src="/assets/icons/descartar.png" alt="" className={styles.trash_icon} />
+            <img
+              src="/assets/icons/descartar.png"
+              alt=""
+              className={styles.trash_icon}
+            />
             Arraste um item aqui pra descartar
           </div>
         </div>
       </div>
 
       {/* Ícone fantasma seguindo o dedo/cursor durante o arrasto */}
-      {drag && (() => {
-        const dragDef = getItemDefinition(drag.itemId);
-        return (
-          <div className={styles.drag_ghost} style={{ left: drag.x, top: drag.y }}>
-            {dragDef?.iconSrc ? (
-              <img src={dragDef.iconSrc} alt={dragDef.name} draggable={false} className={styles.drag_ghost_img} />
-            ) : (
-              <span className={styles.drag_ghost_fallback} style={{ background: dragDef?.color }}>
-                {dragDef?.name.charAt(0)}
-              </span>
-            )}
-          </div>
-        );
-      })()}
+      {drag &&
+        (() => {
+          const dragDef = getItemDefinition(drag.itemId);
+          return (
+            <div
+              className={styles.drag_ghost}
+              style={{ left: drag.x, top: drag.y }}
+            >
+              {dragDef?.iconSrc ? (
+                <img
+                  src={dragDef.iconSrc}
+                  alt={dragDef.name}
+                  draggable={false}
+                  className={styles.drag_ghost_img}
+                />
+              ) : (
+                <span
+                  className={styles.drag_ghost_fallback}
+                  style={{ background: dragDef?.color }}
+                >
+                  {dragDef?.name.charAt(0)}
+                </span>
+              )}
+            </div>
+          );
+        })()}
 
       {/* Confirmação de descarte — evita perder item por soltar sem querer na lixeira */}
       {pendingDiscard !== null && pendingSlot && (

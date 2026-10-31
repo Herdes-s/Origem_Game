@@ -7,7 +7,10 @@ import SkillBookPanel from "../../components/SkillBookPanel";
 import SkillBarHud from "../../components/SkillBarHud";
 import EffectRingHud from "../../components/EffectRingHud";
 import LeftHudStack from "../../components/LeftHudStack";
-import { getNucleoEffect, getNucleoFuria } from "../../entities/effects/nucleoEffect";
+import {
+  getNucleoEffect,
+  getNucleoFuria,
+} from "../../entities/effects/nucleoEffect";
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import { grantPassiveXp } from "../../entities/skills/passiveXp";
 import type { PassiveXpTrigger } from "../../entities/skills/skillTypes";
@@ -48,10 +51,22 @@ import {
   type PlayerSkills,
   type SkillSlotType,
 } from "../../entities/player/playerSkills";
-import { getSkillDefinition, SKILLS } from "../../entities/skills/skillRegistry";
+import {
+  getSkillDefinition,
+  SKILLS,
+} from "../../entities/skills/skillRegistry";
 import { bookIdForSkill } from "../../entities/items/definitions/livros";
-import { activateSkill, checkSkillUsable, pushSkillsLockedMessage, resolveEquippedWeaponCategory } from "../../entities/skills/activateSkill";
-import { getPlayerTelegraphMs, startSkillCast, type SkillCast } from "../../entities/skills/skillCast";
+import {
+  activateSkill,
+  checkSkillUsable,
+  pushSkillsLockedMessage,
+  resolveEquippedWeaponCategory,
+} from "../../entities/skills/activateSkill";
+import {
+  getPlayerTelegraphMs,
+  startSkillCast,
+  type SkillCast,
+} from "../../entities/skills/skillCast";
 import { SKILL_RARITY_COST } from "../../entities/skills/skillRarity";
 import { canLearnSkillWithClass } from "../../entities/skills/getSkillPowerMultiplier";
 import type { Projectile } from "../../entities/skills/projectile";
@@ -106,10 +121,21 @@ import {
   removeItem,
   transferItem,
 } from "../../entities/items/inventory";
-import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
+import type {
+  EquipmentSlotKey,
+  EquipmentState,
+} from "../../entities/items/equipmentTypes";
 import { createEmptyEquipment } from "../../entities/items/equipmentTypes";
-import { computeEquipmentWeight, consumeEquipped, equipToSlot, unequipSlot } from "../../entities/items/equipment";
-import { createCombatState, type CombatState } from "../../entities/combat/combatState";
+import {
+  computeEquipmentWeight,
+  consumeEquipped,
+  equipToSlot,
+  unequipSlot,
+} from "../../entities/items/equipment";
+import {
+  createCombatState,
+  type CombatState,
+} from "../../entities/combat/combatState";
 import { getDominantAttributes } from "../../entities/items/nucleo";
 import {
   createEmptyDiscoveryState,
@@ -118,7 +144,10 @@ import {
   type DiscoveryState,
 } from "../../entities/discoveries/discoveries";
 import { computeCarryCapacity } from "../../entities/items/weight";
-import { createItemPickup, type ItemPickup } from "../../entities/items/world/itemPickup";
+import {
+  createItemPickup,
+  type ItemPickup,
+} from "../../entities/items/world/itemPickup";
 import {
   getActiveYield,
   rollHarvestDrop,
@@ -126,23 +155,51 @@ import {
   secondaryEventId,
   type ResourceNodeState,
 } from "../../entities/items/world/resourceNode";
-import { startHarvestChannel, type HarvestChannel } from "../../entities/items/world/harvestChannel";
-import { createEmptyChestInventory, chestKey, applyChestLoot, CHEST_SIZE } from "../../entities/items/world/chest";
+import {
+  startHarvestChannel,
+  type HarvestChannel,
+} from "../../entities/items/world/harvestChannel";
+import {
+  createEmptyChestInventory,
+  chestKey,
+  applyChestLoot,
+  CHEST_SIZE,
+} from "../../entities/items/world/chest";
 import ChestPanel from "../../components/ChestPanel";
 import type { NpcConfig, NpcRole } from "../../data/maps";
 import type { ChestConfig } from "../../data/maps/types";
 import { ROLES_REQUIRING_RANK } from "../../data/maps";
 import type { EnemyRace } from "../../data/maps/types";
 import { listAllResourceNodes } from "../../data/maps";
-import { createEmptyWorldEvents, getEventTime, recordEvent, type WorldEvents } from "../../entities/world/worldEvents";
+import {
+  createEmptyWorldEvents,
+  getEventTime,
+  recordEvent,
+  type WorldEvents,
+} from "../../entities/world/worldEvents";
 import { RECIPES } from "../../entities/items/crafting/recipes";
 import { spendIngredients } from "../../entities/items/crafting/craftItem";
-import { GUILD_SELL_LIST, sellAllOfItem } from "../../entities/items/trading/sell";
-import { generateQuestBoard, needsNewBoard, type QuestBoard } from "../../entities/quests/questBoard";
-import type { ActiveQuest, TrackedQuestView } from "../../entities/quests/questTypes";
+import {
+  GUILD_SELL_LIST,
+  sellAllOfItem,
+} from "../../entities/items/trading/sell";
+import {
+  generateQuestBoard,
+  needsNewBoard,
+  type QuestBoard,
+} from "../../entities/quests/questBoard";
+import type {
+  ActiveQuest,
+  TrackedQuestView,
+} from "../../entities/quests/questTypes";
 import { QUEST_POOL } from "../../entities/quests/questPool";
 import { computeGameTime } from "../../entities/time/gameTime";
-import { enqueueCraftOrder, isOrderReady, removeOrderFromQueue, type CraftOrder } from "../../entities/items/crafting/craftQueue";
+import {
+  enqueueCraftOrder,
+  isOrderReady,
+  removeOrderFromQueue,
+  type CraftOrder,
+} from "../../entities/items/crafting/craftQueue";
 import PlayerHud from "../../components/PlayerHud";
 import QuestTracker from "../../components/QuestTracker";
 import QuestDetailPanel from "../../components/QuestDetailPanel";
@@ -150,11 +207,25 @@ import TutorialOverlay from "../../components/TutorialOverlay";
 import RoomCompleteToast from "../../components/RoomCompleteToast";
 import { TUTORIAL_STEPS } from "../../entities/tutorial/tutorialSteps";
 import IdentityPanel from "../../components/IdentityPanel";
-import { DEFAULT_IDENTITY, isVerifiedAdventurer, MAIN_QUEST_2_TARGET_ANDAR, QUESTS_REQUIRED_FOR_RANK_F, type PlayerIdentity } from "../../entities/player/playerIdentity";
+import {
+  DEFAULT_IDENTITY,
+  isVerifiedAdventurer,
+  MAIN_QUEST_2_TARGET_ANDAR,
+  QUESTS_REQUIRED_FOR_RANK_F,
+  type PlayerIdentity,
+} from "../../entities/player/playerIdentity";
 import { getClassDefinition } from "../../entities/classes/classRegistry";
 import DialoguePanel from "../../components/DialoguePanel";
 import { getDialogueScript, getIdleDialogue } from "../../data/dialogues";
-import { getFloorByCorridorMapId, getFloorByRoomMapId, getNextFloorCorridorMapId, getRoomByMapId, isFloorComplete, isRoomLocked, LABIRINTO_FLOORS } from "../../data/maps/labirinto";
+import {
+  getFloorByCorridorMapId,
+  getFloorByRoomMapId,
+  getNextFloorCorridorMapId,
+  getRoomByMapId,
+  isFloorComplete,
+  isRoomLocked,
+  LABIRINTO_FLOORS,
+} from "../../data/maps/labirinto";
 import {
   DEFAULT_LABIRINTO_PROGRESS,
   markRoomCompleted,
@@ -242,13 +313,16 @@ function GamePage() {
       secondary: {
         ...DEFAULT_ATTRIBUTES.secondary,
         ...base.secondary,
-        peso: computeInventoryWeight(startingInventory) + computeEquipmentWeight(startingEquipment),
+        peso:
+          computeInventoryWeight(startingInventory) +
+          computeEquipmentWeight(startingEquipment),
       },
     };
   });
-  const [progress, setProgress] = useState<PlayerProgress>(
-    { ...DEFAULT_PROGRESS, ...savedGame?.progress },
-  );
+  const [progress, setProgress] = useState<PlayerProgress>({
+    ...DEFAULT_PROGRESS,
+    ...savedGame?.progress,
+  });
   const attributesRef = useRef<PlayerAttributes>(attributes);
   const progressRef = useRef<PlayerProgress>(progress);
 
@@ -281,7 +355,9 @@ function GamePage() {
     savedGame?.equipment ?? createEmptyEquipment(),
   );
   const equipmentRef = useRef<EquipmentState>(equipment);
-  const equippedToolIdRef = useRef<string | null>(equipment.handRight?.itemId ?? null);
+  const equippedToolIdRef = useRef<string | null>(
+    equipment.handRight?.itemId ?? null,
+  );
 
   // Slots de habilidade equipada (v0.6, parte 5) + aprendizado/evolução
   // (parte 6 — ver entities/player/playerSkills.ts). Só React state por
@@ -289,7 +365,10 @@ function GamePage() {
   // chega junto da mira/uso em tempo real (parte 8). Merge com
   // DEFAULT_PLAYER_SKILLS (não só `?? DEFAULT`) porque save da parte 5
   // não tinha `learned` — sem o merge ficaria `undefined`.
-  const [skills, setSkills] = useState<PlayerSkills>({ ...DEFAULT_PLAYER_SKILLS, ...savedGame?.skills });
+  const [skills, setSkills] = useState<PlayerSkills>({
+    ...DEFAULT_PLAYER_SKILLS,
+    ...savedGame?.skills,
+  });
   const skillsRef = useRef<PlayerSkills>(skills);
   useEffect(() => {
     skillsRef.current = skills;
@@ -323,14 +402,19 @@ function GamePage() {
   // entities/effects/). Mesmo padrão ref-espelho do núcleo: o loop muta
   // effectsRef DIRETO a 60fps (dano contínuo, expiração), e só chama
   // onEffectsSync quando algo muda de verdade pra atualizar o anel.
-  const [effects, setEffects] = useState<ActiveEffect[]>(savedGame?.effects ?? []);
+  const [effects, setEffects] = useState<ActiveEffect[]>(
+    savedGame?.effects ?? [],
+  );
   const effectsRef = useRef<ActiveEffect[]>(effects);
   useEffect(() => {
     effectsRef.current = effects;
   }, [effects]);
-  const handleEffectsSync = useCallback((next: ActiveEffect[]) => {
-    setEffects(next);
-  }, [setEffects]);
+  const handleEffectsSync = useCallback(
+    (next: ActiveEffect[]) => {
+      setEffects(next);
+    },
+    [setEffects],
+  );
 
   // Núcleo equipado como fonte de efeito POSITIVO no anel (ver
   // entities/effects/nucleoEffect.ts): `nucleoActive` = ligado em combate
@@ -338,18 +422,29 @@ function GamePage() {
   // Montado aqui na hora — nunca entra em effectsRef nem no save.
   // Passivas ganham XP por EVENTO (crítico acertado, abate, dano recebido) —
   // cada uma declara o gatilho dela; ver entities/skills/passiveXp.ts.
-  const handlePassiveTrigger = useCallback((trigger: PassiveXpTrigger, count: number) => {
-    setSkills((prev) => grantPassiveXp(prev, trigger, count));
-  }, []);
+  const handlePassiveTrigger = useCallback(
+    (trigger: PassiveXpTrigger, count: number) => {
+      setSkills((prev) => grantPassiveXp(prev, trigger, count));
+    },
+    [],
+  );
 
   const [nucleoActive, setNucleoActive] = useState(false);
   const handleNucleoActiveSync = useCallback((active: boolean) => {
     setNucleoActive(active);
   }, []);
 
-  const handleEquipSkill = (skillId: string, slotType: SkillSlotType, slotIndex: number) => {
+  const handleEquipSkill = (
+    skillId: string,
+    slotType: SkillSlotType,
+    slotIndex: number,
+  ) => {
     if (!isSkillLearned(skills, skillId)) return; // não aprendida ainda — ignora
-    if (slotType === "active" && slotIndex >= countUnlockedActiveSlots(classProgress.level)) return; // slot travado — ignora
+    if (
+      slotType === "active" &&
+      slotIndex >= countUnlockedActiveSlots(classProgress.level)
+    )
+      return; // slot travado — ignora
     setSkills((prev) => equipSkill(prev, skillId, slotType, slotIndex));
   };
 
@@ -370,7 +465,10 @@ function GamePage() {
     if (!canLearnSkillWithClass(identity.classe, def)) return; // classe errada (ou Aventureiro + não-comum)
 
     setSkills((prev) => learnSkill(prev, skillId));
-    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - cost }));
+    setClassProgress((prev) => ({
+      ...prev,
+      skillPoints: prev.skillPoints - cost,
+    }));
   };
 
   // Evolui 1 nível de uma habilidade já aprendida — só funciona quando a
@@ -384,7 +482,10 @@ function GamePage() {
     if (!canLevelUpSkill(skills, skillId)) return; // XP ainda não encheu
 
     setSkills((prev) => levelUpSkill(prev, skillId));
-    setClassProgress((prev) => ({ ...prev, skillPoints: prev.skillPoints - cost }));
+    setClassProgress((prev) => ({
+      ...prev,
+      skillPoints: prev.skillPoints - cost,
+    }));
   };
 
   useEffect(() => {
@@ -404,9 +505,9 @@ function GamePage() {
   // temporário, só não soma pontos de atributo de novo. Precisa
   // persistir (SaveData.nucleoBonusGranted), senão voltaria a valer a
   // cada load.
-  const [nucleoBonusGranted, setNucleoBonusGranted] = useState<Record<string, boolean>>(
-    savedGame?.nucleoBonusGranted ?? {},
-  );
+  const [nucleoBonusGranted, setNucleoBonusGranted] = useState<
+    Record<string, boolean>
+  >(savedGame?.nucleoBonusGranted ?? {});
   const nucleoBonusGrantedRef = useRef(nucleoBonusGranted);
 
   useEffect(() => {
@@ -419,7 +520,9 @@ function GamePage() {
   // F). Precisa de ref porque os pontos de registro (addItem, morte de
   // inimigo) rodam dentro de closures/loops que não quero re-criar a
   // cada render só por causa de discoveries mudar.
-  const [hasAchievementBook, setHasAchievementBook] = useState(savedGame?.hasAchievementBook ?? false);
+  const [hasAchievementBook, setHasAchievementBook] = useState(
+    savedGame?.hasAchievementBook ?? false,
+  );
   const [discoveries, setDiscoveries] = useState<DiscoveryState>(
     savedGame?.discoveries ?? createEmptyDiscoveryState(),
   );
@@ -459,7 +562,9 @@ function GamePage() {
     if (nucleoBonusGrantedRef.current[raceId]) return;
 
     const dominant = getDominantAttributes(raceId);
-    setAttributes((prev) => dominant.reduce((acc, key) => allocatePoint(acc, key), prev));
+    setAttributes((prev) =>
+      dominant.reduce((acc, key) => allocatePoint(acc, key), prev),
+    );
     setNucleoBonusGranted((prev) => ({ ...prev, [raceId]: true }));
   };
 
@@ -523,7 +628,13 @@ function GamePage() {
         const { hp, hpMax, mana, manaMax } = hudRef.current;
         // mana arredondada: regenera em fração a cada frame, a barra não precisa re-renderizar por isso
         const manaShown = Math.floor(mana);
-        if (prev.hp === hp && prev.hpMax === hpMax && prev.mana === manaShown && prev.manaMax === manaMax) return prev;
+        if (
+          prev.hp === hp &&
+          prev.hpMax === hpMax &&
+          prev.mana === manaShown &&
+          prev.manaMax === manaMax
+        )
+          return prev;
         return { hp, hpMax, mana: manaShown, manaMax };
       });
     }, 150);
@@ -560,7 +671,8 @@ function GamePage() {
     isVerifiedAdventurerRef.current = isVerifiedAdventurer(identity);
   }, [identity]);
 
-  const playerDisplayName = identity.nome.trim().length > 0 ? identity.nome : "Aventureiro";
+  const playerDisplayName =
+    identity.nome.trim().length > 0 ? identity.nome : "Aventureiro";
 
   // Progresso do Labirinto da Origem — quais salas já foram concluídas
   // (ver entities/labirinto/labirintoProgress.ts). O `markRoomCompleted`
@@ -583,7 +695,9 @@ function GamePage() {
 
   // Nome da sala pra mostrar no RoomCompleteToast (null = nada pra
   // mostrar). Ver useEffect de auto-dismiss logo abaixo.
-  const [roomCompleteToast, setRoomCompleteToast] = useState<string | null>(null);
+  const [roomCompleteToast, setRoomCompleteToast] = useState<string | null>(
+    null,
+  );
 
   // Detecta quando o objetivo de uma sala do labirinto foi cumprido —
   // "cumprido" = ter o item objectiveItemId daquela sala no inventário
@@ -592,12 +706,15 @@ function GamePage() {
   // quando `inventory` de fato muda de referência (pickup/craft/venda),
   // lê o mapa atual imperativamente (getCurrentMapId() não é React
   // state) no momento da mudança.
-  const [prevInventoryForLabirinto, setPrevInventoryForLabirinto] = useState(inventory);
+  const [prevInventoryForLabirinto, setPrevInventoryForLabirinto] =
+    useState(inventory);
   if (inventory !== prevInventoryForLabirinto) {
     setPrevInventoryForLabirinto(inventory);
     const room = getRoomByMapId(getCurrentMapId());
     if (room && !labirintoProgress.completedRooms.includes(room.mapId)) {
-      const hasObjective = inventory.some((slot) => slot?.itemId === room.objectiveItemId);
+      const hasObjective = inventory.some(
+        (slot) => slot?.itemId === room.objectiveItemId,
+      );
       if (hasObjective) {
         setLabirintoProgress((prev) => markRoomCompleted(prev, room.mapId));
         setRoomCompleteToast(MAPS[room.mapId]?.name ?? "Sala do labirinto");
@@ -612,9 +729,19 @@ function GamePage() {
         // reflete o estado ANTES dela.
         if (identity.mainQuest2Status === "active") {
           const floor = getFloorByRoomMapId(room.mapId);
-          const completedWithThisRoom = [...labirintoProgress.completedRooms, room.mapId];
-          if (floor && floor.andar === MAIN_QUEST_2_TARGET_ANDAR && isFloorComplete(floor, completedWithThisRoom)) {
-            setIdentity((prev) => ({ ...prev, mainQuest2Status: "ready_to_report" }));
+          const completedWithThisRoom = [
+            ...labirintoProgress.completedRooms,
+            room.mapId,
+          ];
+          if (
+            floor &&
+            floor.andar === MAIN_QUEST_2_TARGET_ANDAR &&
+            isFloorComplete(floor, completedWithThisRoom)
+          ) {
+            setIdentity((prev) => ({
+              ...prev,
+              mainQuest2Status: "ready_to_report",
+            }));
           }
         }
       }
@@ -628,7 +755,6 @@ function GamePage() {
     const timeout = setTimeout(() => setRoomCompleteToast(null), 3500);
     return () => clearTimeout(timeout);
   }, [roomCompleteToast]);
-
 
   // Mini tutorial — só toca em jogo NOVO. `savedGame` existindo já basta
   // pra pular (mesmo save de antes do tutorial existir, sem o campo
@@ -646,7 +772,9 @@ function GamePage() {
   // player coletou algo novo.
   const tutorialCollectBaselineRef = useRef<number | null>(null);
 
-  const tutorialCurrentStep = tutorialDone ? null : TUTORIAL_STEPS[tutorialStepIndex] ?? null;
+  const tutorialCurrentStep = tutorialDone
+    ? null
+    : (TUTORIAL_STEPS[tutorialStepIndex] ?? null);
 
   useEffect(() => {
     if (tutorialDone || tutorialActionDetected) return;
@@ -654,26 +782,45 @@ function GamePage() {
     if (check !== "move" && check !== "attack" && check !== "collect") return;
 
     if (check === "collect" && tutorialCollectBaselineRef.current === null) {
-      tutorialCollectBaselineRef.current = inventoryRef.current.filter((s) => s !== null).length;
+      tutorialCollectBaselineRef.current = inventoryRef.current.filter(
+        (s) => s !== null,
+      ).length;
     }
 
     const interval = setInterval(() => {
       if (check === "move") {
         const keys = keysRef.current;
-        const moved = keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || keys.w || keys.a || keys.s || keys.d;
+        const moved =
+          keys.ArrowUp ||
+          keys.ArrowDown ||
+          keys.ArrowLeft ||
+          keys.ArrowRight ||
+          keys.w ||
+          keys.a ||
+          keys.s ||
+          keys.d;
         if (moved) setTutorialActionDetected(true);
       } else if (check === "attack") {
         if (keysRef.current[" "]) setTutorialActionDetected(true);
       } else if (check === "collect") {
         const count = inventoryRef.current.filter((s) => s !== null).length;
-        if (tutorialCollectBaselineRef.current !== null && count > tutorialCollectBaselineRef.current) {
+        if (
+          tutorialCollectBaselineRef.current !== null &&
+          count > tutorialCollectBaselineRef.current
+        ) {
           setTutorialActionDetected(true);
         }
       }
     }, 200);
 
     return () => clearInterval(interval);
-  }, [tutorialDone, tutorialActionDetected, tutorialCurrentStep, keysRef, inventoryRef]);
+  }, [
+    tutorialDone,
+    tutorialActionDetected,
+    tutorialCurrentStep,
+    keysRef,
+    inventoryRef,
+  ]);
 
   const handleTutorialAdvance = () => {
     const isLast = tutorialStepIndex >= TUTORIAL_STEPS.length - 1;
@@ -689,7 +836,6 @@ function GamePage() {
   const handleTutorialSkip = () => {
     setTutorialDone(true);
   };
-
 
   // Valor inicial de worldEvents — variável comum, NÃO ref, usada só pra
   // semear os refs abaixo (enemiesRef, resourceNodesRef, worldEventsRef).
@@ -724,8 +870,14 @@ function GamePage() {
   const resourceNodesRef = useRef<ResourceNodeState[]>(
     listAllResourceNodes().map((node) => ({
       ...node,
-      depletedAtGameMs: getEventTime(initialWorldEvents, depletedEventId(node.id)),
-      secondaryHarvestedAtGameMs: getEventTime(initialWorldEvents, secondaryEventId(node.id)),
+      depletedAtGameMs: getEventTime(
+        initialWorldEvents,
+        depletedEventId(node.id),
+      ),
+      secondaryHarvestedAtGameMs: getEventTime(
+        initialWorldEvents,
+        secondaryEventId(node.id),
+      ),
     })),
   );
 
@@ -744,7 +896,9 @@ function GamePage() {
   // entities/items/crafting/craftQueue.ts). Mesmo padrão de inventory:
   // state pra CraftPanel reagir (mostrar fila/progresso), ref-espelho pra
   // buildSnapshot ler sem closure velha.
-  const [craftQueue, setCraftQueue] = useState<CraftOrder[]>(savedGame?.craftQueue ?? []);
+  const [craftQueue, setCraftQueue] = useState<CraftOrder[]>(
+    savedGame?.craftQueue ?? [],
+  );
   const craftQueueRef = useRef<CraftOrder[]>(craftQueue);
 
   useEffect(() => {
@@ -756,7 +910,8 @@ function GamePage() {
   // (não sempre "dia 1"); se o dia mudar enquanto o jogo está aberto, um
   // efeito mais abaixo (perto de totalPlayedMs) gera um novo sozinho.
   const [questBoard, setQuestBoard] = useState<QuestBoard>(
-    savedGame?.questBoard ?? generateQuestBoard(computeGameTime(savedGame?.totalPlayedMs ?? 0).day),
+    savedGame?.questBoard ??
+      generateQuestBoard(computeGameTime(savedGame?.totalPlayedMs ?? 0).day),
   );
   const questBoardRef = useRef<QuestBoard>(questBoard);
 
@@ -766,7 +921,9 @@ function GamePage() {
 
   // Missão ATIVA do jogador — só 1 por vez (ver SellPanel/index.tsx, que
   // mostra o quadro OU a missão ativa, nunca os dois).
-  const [activeQuest, setActiveQuest] = useState<ActiveQuest | null>(savedGame?.activeQuest ?? null);
+  const [activeQuest, setActiveQuest] = useState<ActiveQuest | null>(
+    savedGame?.activeQuest ?? null,
+  );
   const activeQuestRef = useRef<ActiveQuest | null>(activeQuest);
 
   useEffect(() => {
@@ -786,7 +943,18 @@ function GamePage() {
   // Qual painel grande está aberto agora — só um por vez (StatusPanel e
   // InventoryPanel são modais controlados daqui, não mais donos do
   // próprio "open"; quem decide é o GameMenu, através disso).
-  const [activePanel, setActivePanel] = useState<"inventory" | "status" | "identity" | "questDetail" | "achievements" | "chest" | "skills" | "effects" | "classChoice" | null>(null);
+  const [activePanel, setActivePanel] = useState<
+    | "inventory"
+    | "status"
+    | "identity"
+    | "questDetail"
+    | "achievements"
+    | "chest"
+    | "skills"
+    | "effects"
+    | "classChoice"
+    | null
+  >(null);
   // Qual missão (do QuestTracker) está aberta no QuestDetailPanel agora
   // — precisa disso porque o tracker pode mostrar mais de uma etiqueta
   // ao mesmo tempo (missão do mural + missão principal da Recepcionista).
@@ -802,7 +970,11 @@ function GamePage() {
   const [prevActivePanel, setPrevActivePanel] = useState(activePanel);
   if (activePanel !== prevActivePanel) {
     setPrevActivePanel(activePanel);
-    if (!tutorialDone && tutorialCurrentStep?.check === "inventory" && activePanel === "inventory") {
+    if (
+      !tutorialDone &&
+      tutorialCurrentStep?.check === "inventory" &&
+      activePanel === "inventory"
+    ) {
       setTutorialActionDetected(true);
     }
   }
@@ -834,7 +1006,9 @@ function GamePage() {
   // compartilhado entre baús (ver entities/items/world/chest.ts). Baú
   // que nunca foi aberto simplesmente não tem entrada aqui ainda (nasce
   // vazio na hora, não precisa inicializar todo baú do jogo de antemão).
-  const [chests, setChests] = useState<Record<string, Inventory>>(savedGame?.chests ?? {});
+  const [chests, setChests] = useState<Record<string, Inventory>>(
+    savedGame?.chests ?? {},
+  );
   const chestsRef = useRef<Record<string, Inventory>>(chests);
   useEffect(() => {
     chestsRef.current = chests;
@@ -843,8 +1017,11 @@ function GamePage() {
   // Qual versão do LOOT de cada baú já foi entregue (ver applyChestLoot e
   // ChestConfig.loot) — por chestKey. Ref-espelho pro save ler sem closure
   // velha, mesmo padrão de `chests` acima.
-  const [chestLootVersions, setChestLootVersions] = useState<Record<string, number>>(savedGame?.chestLootVersions ?? {});
-  const chestLootVersionsRef = useRef<Record<string, number>>(chestLootVersions);
+  const [chestLootVersions, setChestLootVersions] = useState<
+    Record<string, number>
+  >(savedGame?.chestLootVersions ?? {});
+  const chestLootVersionsRef =
+    useRef<Record<string, number>>(chestLootVersions);
   useEffect(() => {
     chestLootVersionsRef.current = chestLootVersions;
   }, [chestLootVersions]);
@@ -853,7 +1030,11 @@ function GamePage() {
   // chave/nome/tamanho JÁ resolvidos no momento de abrir (não fica
   // reagindo a nearbyChest depois de aberto, então não fecha sozinho se
   // o player se afastar um pouco enquanto olha o conteúdo).
-  const [openChest, setOpenChest] = useState<{ key: string; name: string; size: number } | null>(null);
+  const [openChest, setOpenChest] = useState<{
+    key: string;
+    name: string;
+    size: number;
+  } | null>(null);
   const currentChestInventory = openChest
     ? (chests[openChest.key] ?? createEmptyChestInventory(openChest.size))
     : createEmptyChestInventory();
@@ -873,7 +1054,9 @@ function GamePage() {
   // Roteiro tocando agora (ou null) — enquanto não for null, nenhum
   // outro painel de NPC pode abrir (ver botão de interação mais abaixo,
   // que só aparece com craftShop === null && activeDialogue === null).
-  const [activeDialogue, setActiveDialogue] = useState<DialogueScript | null>(null);
+  const [activeDialogue, setActiveDialogue] = useState<DialogueScript | null>(
+    null,
+  );
 
   const handleDialogueFinish = useCallback(() => {
     setActiveDialogue((current) => {
@@ -884,16 +1067,25 @@ function GamePage() {
           setHasAchievementBook(true); // livro entregue pela Hya no mesmo momento (ver conversa)
         }
         if (current.onCompleteEffect === "mark_pos_rank_f_seen") {
-          setDialoguesSeen((prev) => markDialogueSeen(prev, `${current.npcId}_pos_rank_f`));
+          setDialoguesSeen((prev) =>
+            markDialogueSeen(prev, `${current.npcId}_pos_rank_f`),
+          );
         }
         if (current.onCompleteEffect === "start_missao_principal_2") {
           // Edge case: o player já pode ter concluído o andar alvo
           // ANTES de ouvir essa missão da Hya (rank F não trava o
           // acesso ao labirinto sozinho) — nesse caso já nasce
           // "ready_to_report" em vez de "active".
-          const floor1 = LABIRINTO_FLOORS.find((f) => f.andar === MAIN_QUEST_2_TARGET_ANDAR);
-          const alreadyDone = floor1 ? isFloorComplete(floor1, labirintoProgress.completedRooms) : false;
-          setIdentity((prev) => ({ ...prev, mainQuest2Status: alreadyDone ? "ready_to_report" : "active" }));
+          const floor1 = LABIRINTO_FLOORS.find(
+            (f) => f.andar === MAIN_QUEST_2_TARGET_ANDAR,
+          );
+          const alreadyDone = floor1
+            ? isFloorComplete(floor1, labirintoProgress.completedRooms)
+            : false;
+          setIdentity((prev) => ({
+            ...prev,
+            mainQuest2Status: alreadyDone ? "ready_to_report" : "active",
+          }));
         }
         if (current.onCompleteEffect === "complete_missao_principal_2") {
           setIdentity((prev) => ({ ...prev, mainQuest2Status: "completed" }));
@@ -908,10 +1100,13 @@ function GamePage() {
   const handleNearNpcChange = useCallback((npc: NpcConfig | null) => {
     setNearbyNpc(npc);
   }, []);
-  const handleNearNodeChange = useCallback((node: ResourceNodeState | null, actionLabel: string | null) => {
-    setNearbyNode(node);
-    setNearbyNodeLabel(actionLabel);
-  }, []);
+  const handleNearNodeChange = useCallback(
+    (node: ResourceNodeState | null, actionLabel: string | null) => {
+      setNearbyNode(node);
+      setNearbyNodeLabel(actionLabel);
+    },
+    [],
+  );
 
   const attackRef = useRef<AttackState>({
     active: false,
@@ -933,7 +1128,9 @@ function GamePage() {
   // totalPlayedMs (state, atualiza a cada 1s) é só pro CraftPanel
   // recalcular progresso/prontidão ao re-renderizar — o resto do jogo usa
   // totalPlayedMsRef (60fps, sem re-render).
-  const { totalPlayedMs, totalPlayedMsRef } = useGameClock(savedGame?.totalPlayedMs ?? 0);
+  const { totalPlayedMs, totalPlayedMsRef } = useGameClock(
+    savedGame?.totalPlayedMs ?? 0,
+  );
 
   // Isolado num useMemo pra virar a dep do efeito abaixo em vez de
   // totalPlayedMs bruto — React compara número por VALOR, então o efeito
@@ -942,7 +1139,10 @@ function GamePage() {
   // chamava setQuestBoard a cada segundo (mesmo devolvendo `prev` sem
   // mudar nada na maioria das vezes) — React 19 passou a avisar sobre
   // esse padrão (setState síncrono incondicional dentro de efeito).
-  const currentDay = useMemo(() => computeGameTime(totalPlayedMs).day, [totalPlayedMs]);
+  const currentDay = useMemo(
+    () => computeGameTime(totalPlayedMs).day,
+    [totalPlayedMs],
+  );
 
   // Sorteia um quadro novo sempre que o DIA de jogo muda. Não mexe na
   // missão ativa — se o jogador estiver com uma em andamento quando o
@@ -956,7 +1156,9 @@ function GamePage() {
   // muda nenhum comportamento, só empurra a mesma chamada 1 tick depois.
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setQuestBoard((prev) => (needsNewBoard(prev, currentDay) ? generateQuestBoard(currentDay) : prev));
+      setQuestBoard((prev) =>
+        needsNewBoard(prev, currentDay) ? generateQuestBoard(currentDay) : prev,
+      );
     }, 0);
     return () => window.clearTimeout(timer);
   }, [currentDay]);
@@ -984,107 +1186,136 @@ function GamePage() {
   // interval configurado uma vez só no mount). useCallback com deps
   // vazias é seguro aqui porque só lê `.current` de refs — nunca captura
   // state direto, então a identidade nunca precisa mudar.
-  const buildSnapshot = useCallback(() => ({
-    attributes: attributesRef.current,
-    progress: progressRef.current,
-    position: posRef.current,
-    hp: hudRef.current.hp,
-    mana: hudRef.current.mana,
-    score: hudRef.current.score,
-    moedas: hudRef.current.moedas,
-    mapId: getCurrentMapId(),
-    inventory: inventoryRef.current,
-    equipment: equipmentRef.current,
-    skills: skillsRef.current,
-    classProgress: classProgressRef.current,
-    effects: effectsRef.current,
-    nucleoBonusGranted: nucleoBonusGrantedRef.current,
-    discoveries: discoveriesRef.current,
-    hasAchievementBook,
-    totalPlayedMs: totalPlayedMsRef.current,
-    worldEvents: worldEventsRef.current,
-    craftQueue: craftQueueRef.current,
-    questBoard: questBoardRef.current,
-    activeQuest: activeQuestRef.current,
-    dialoguesSeen: dialoguesSeenRef.current,
-    identity,
-    tutorialDone,
-    labirintoProgress,
-    chests: chestsRef.current,
-    chestLootVersions: chestLootVersionsRef.current,
-  }), [totalPlayedMsRef, questBoardRef, activeQuestRef, dialoguesSeenRef, identity, tutorialDone, labirintoProgress, hasAchievementBook]);
+  const buildSnapshot = useCallback(
+    () => ({
+      attributes: attributesRef.current,
+      progress: progressRef.current,
+      position: posRef.current,
+      hp: hudRef.current.hp,
+      mana: hudRef.current.mana,
+      score: hudRef.current.score,
+      moedas: hudRef.current.moedas,
+      mapId: getCurrentMapId(),
+      inventory: inventoryRef.current,
+      equipment: equipmentRef.current,
+      skills: skillsRef.current,
+      classProgress: classProgressRef.current,
+      effects: effectsRef.current,
+      nucleoBonusGranted: nucleoBonusGrantedRef.current,
+      discoveries: discoveriesRef.current,
+      hasAchievementBook,
+      totalPlayedMs: totalPlayedMsRef.current,
+      worldEvents: worldEventsRef.current,
+      craftQueue: craftQueueRef.current,
+      questBoard: questBoardRef.current,
+      activeQuest: activeQuestRef.current,
+      dialoguesSeen: dialoguesSeenRef.current,
+      identity,
+      tutorialDone,
+      labirintoProgress,
+      chests: chestsRef.current,
+      chestLootVersions: chestLootVersionsRef.current,
+    }),
+    [
+      totalPlayedMsRef,
+      questBoardRef,
+      activeQuestRef,
+      dialoguesSeenRef,
+      identity,
+      tutorialDone,
+      labirintoProgress,
+      hasAchievementBook,
+    ],
+  );
 
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
   // inimigos/covis do mapa novo. Atributos/progresso não mudam (mesmo
   // princípio do respawn: level e atributos são do PLAYER, não do mapa).
-  const handlePortalEnter = useCallback((portal: Portal) => {
-    // Entrada do labirinto (torre) é guardada por dois guardas — mesmo
-    // andando por cima do portal sem falar com eles, o player não passa
-    // sem ser aventureiro verificado (rank F). O diálogo dos guardas em
-    // si (data/dialogues/guardas.ts, via getDialogueScript) já reflete
-    // esse status; aqui é só a barreira física do portal.
-    if (portal.targetMapId === "torre" && !isVerifiedAdventurer(identity)) {
-      setActiveDialogue({
-        npcId: "guarda_labirinto_1",
-        npcDisplayName: "Guarda do Labirinto",
-        lines: [npcLine("Parado. Sem ficha de aventureiro, ninguém entra no labirinto.")],
-      });
-      return;
-    }
-
-    // Se esse portal É a escada pro próximo andar do labirinto (ver
-    // data/maps/labirinto/index.ts), só deixa passar quando todas as
-    // salas cadastradas do andar atual já foram concluídas.
-    const currentFloor = getFloorByCorridorMapId(getCurrentMapId());
-    if (currentFloor) {
-      const nextCorridorMapId = getNextFloorCorridorMapId(currentFloor.andar);
-      if (
-        nextCorridorMapId &&
-        portal.targetMapId === nextCorridorMapId &&
-        !isFloorComplete(currentFloor, labirintoProgress.completedRooms)
-      ) {
+  const handlePortalEnter = useCallback(
+    (portal: Portal) => {
+      // Entrada do labirinto (torre) é guardada por dois guardas — mesmo
+      // andando por cima do portal sem falar com eles, o player não passa
+      // sem ser aventureiro verificado (rank F). O diálogo dos guardas em
+      // si (data/dialogues/guardas.ts, via getDialogueScript) já reflete
+      // esse status; aqui é só a barreira física do portal.
+      if (portal.targetMapId === "torre" && !isVerifiedAdventurer(identity)) {
         setActiveDialogue({
-          npcId: "labirinto",
-          npcDisplayName: "Labirinto",
-          lines: [npcLine("Ainda falta completar as salas deste andar antes de subir.")],
+          npcId: "guarda_labirinto_1",
+          npcDisplayName: "Guarda do Labirinto",
+          lines: [
+            npcLine(
+              "Parado. Sem ficha de aventureiro, ninguém entra no labirinto.",
+            ),
+          ],
         });
         return;
       }
-    }
 
-    // Sala do labirinto fora de ordem (ver isRoomLocked em data/maps/
-    // labirinto/index.ts) — só pode entrar na sala N+1 depois de já ter
-    // concluído a sala N. A 1ª sala do andar nunca tranca por essa
-    // regra (isRoomLocked já cobre isso).
-    if (isRoomLocked(portal.targetMapId, labirintoProgress.completedRooms)) {
-      setActiveDialogue({
-        npcId: "labirinto",
-        npcDisplayName: "Labirinto",
-        lines: [npcLine("Essa passagem ainda está selada — conclua a sala anterior primeiro.")],
-      });
-      return;
-    }
+      // Se esse portal É a escada pro próximo andar do labirinto (ver
+      // data/maps/labirinto/index.ts), só deixa passar quando todas as
+      // salas cadastradas do andar atual já foram concluídas.
+      const currentFloor = getFloorByCorridorMapId(getCurrentMapId());
+      if (currentFloor) {
+        const nextCorridorMapId = getNextFloorCorridorMapId(currentFloor.andar);
+        if (
+          nextCorridorMapId &&
+          portal.targetMapId === nextCorridorMapId &&
+          !isFloorComplete(currentFloor, labirintoProgress.completedRooms)
+        ) {
+          setActiveDialogue({
+            npcId: "labirinto",
+            npcDisplayName: "Labirinto",
+            lines: [
+              npcLine(
+                "Ainda falta completar as salas deste andar antes de subir.",
+              ),
+            ],
+          });
+          return;
+        }
+      }
 
-    setCurrentMapId(portal.targetMapId);
-    // Craft não abre mais sozinho ao entrar na sala — quem abre agora é
-    // ficar perto da NPC (handleNearNpcChange). Trocar de mapa sempre
-    // fecha (contexto de loja não faz sentido fora dela), e limpa
-    // proximidade de pickup/NPC do mapa anterior (não existem mais aqui).
-    setCraftShop(null);
-    setNearbyNpc(null);
-    setNearbyPickupId(null);
-    setNearbyNode(null); // só limpa o state de proximidade — resourceNodesRef.current continua intacto (é global, ver comentário na declaração)
-    setNearbyNodeLabel(null);
-    posRef.current = {
-      x: portal.targetTx * TILE_SIZE + TILE_SIZE / 2,
-      y: portal.targetTy * TILE_SIZE + TILE_SIZE / 2,
-    };
-    enemiesRef.current = spawnEnemies(worldEventsRef.current, totalPlayedMsRef.current);
-    densRef.current = spawnDensFromMap();
-    pickupsRef.current = [];
-    saveGame(buildSnapshot());
-  }, [buildSnapshot, totalPlayedMsRef, labirintoProgress, identity]);
+      // Sala do labirinto fora de ordem (ver isRoomLocked em data/maps/
+      // labirinto/index.ts) — só pode entrar na sala N+1 depois de já ter
+      // concluído a sala N. A 1ª sala do andar nunca tranca por essa
+      // regra (isRoomLocked já cobre isso).
+      if (isRoomLocked(portal.targetMapId, labirintoProgress.completedRooms)) {
+        setActiveDialogue({
+          npcId: "labirinto",
+          npcDisplayName: "Labirinto",
+          lines: [
+            npcLine(
+              "Essa passagem ainda está selada — conclua a sala anterior primeiro.",
+            ),
+          ],
+        });
+        return;
+      }
 
+      setCurrentMapId(portal.targetMapId);
+      // Craft não abre mais sozinho ao entrar na sala — quem abre agora é
+      // ficar perto da NPC (handleNearNpcChange). Trocar de mapa sempre
+      // fecha (contexto de loja não faz sentido fora dela), e limpa
+      // proximidade de pickup/NPC do mapa anterior (não existem mais aqui).
+      setCraftShop(null);
+      setNearbyNpc(null);
+      setNearbyPickupId(null);
+      setNearbyNode(null); // só limpa o state de proximidade — resourceNodesRef.current continua intacto (é global, ver comentário na declaração)
+      setNearbyNodeLabel(null);
+      posRef.current = {
+        x: portal.targetTx * TILE_SIZE + TILE_SIZE / 2,
+        y: portal.targetTy * TILE_SIZE + TILE_SIZE / 2,
+      };
+      enemiesRef.current = spawnEnemies(
+        worldEventsRef.current,
+        totalPlayedMsRef.current,
+      );
+      densRef.current = spawnDensFromMap();
+      pickupsRef.current = [];
+      saveGame(buildSnapshot());
+    },
+    [buildSnapshot, totalPlayedMsRef, labirintoProgress, identity],
+  );
 
   const handlePlayerDeath = useCallback(() => {
     const result = applyDeathPenalty(
@@ -1100,14 +1331,20 @@ function GamePage() {
   // avança a missão ATIVA se a raça bater; missão de outra raça, ou
   // nenhuma ativa, não faz nada. Precisa estar declarado ANTES do
   // useGameLoop (é passado pra ele).
-  const handleEnemyKilled = useCallback((race: EnemyRace, count: number) => {
-    setActiveQuest((prev) => {
-      if (!prev || prev.targetRace !== race) return prev;
-      return { ...prev, progress: Math.min(prev.targetCount, prev.progress + count) };
-    });
-    // Abate também dá XP às passivas equipadas com xpTrigger "kill".
-    handlePassiveTrigger("kill", count);
-  }, [handlePassiveTrigger]);
+  const handleEnemyKilled = useCallback(
+    (race: EnemyRace, count: number) => {
+      setActiveQuest((prev) => {
+        if (!prev || prev.targetRace !== race) return prev;
+        return {
+          ...prev,
+          progress: Math.min(prev.targetCount, prev.progress + count),
+        };
+      });
+      // Abate também dá XP às passivas equipadas com xpTrigger "kill".
+      handlePassiveTrigger("kill", count);
+    },
+    [handlePassiveTrigger],
+  );
 
   // Projéteis de habilidade de longo alcance (v0.6, parte 8) — só ref: o
   // game loop muta a 60fps (movimento/colisão), a UI (renderProjectiles)
@@ -1154,91 +1391,106 @@ function GamePage() {
   // .current na hora que roda. Também processa drop/score/missão de
   // caça de uma morte de curto alcance (bugfix da parte 8 — antes só
   // dava XP, sem chamar resolveEnemyKill nem essas duas callbacks).
-  const fireSkill = useCallback((skillId: string, aimAt: Position | null) => {
-    // Punho vazio conta como "impacto" (soco) — ver resolveEquippedWeaponCategory.
-    const equippedWeaponCategory = resolveEquippedWeaponCategory(equipmentRef.current.handRight);
+  const fireSkill = useCallback(
+    (skillId: string, aimAt: Position | null) => {
+      // Punho vazio conta como "impacto" (soco) — ver resolveEquippedWeaponCategory.
+      const equippedWeaponCategory = resolveEquippedWeaponCategory(
+        equipmentRef.current.handRight,
+      );
 
-    const result = activateSkill(
-      skillId,
-      aimAt,
-      posRef.current,
-      directionRef.current,
-      skillsRef.current,
-      identity.classe,
-      classProgressRef.current.level,
-      equippedWeaponCategory,
-      effectsRef.current,
-      computeDerivedStats(attributesRef.current).magicDamageMultiplier,
-      skillCooldownsRef.current,
-      performance.now(),
-      enemiesRef.current,
-      damageNumbersRef.current,
-      projectilesRef.current,
-      hudRef.current,
-      pickupsRef.current,
-      skillEffectsRef.current,
-    );
-    if (!result.fired) return;
+      const result = activateSkill(
+        skillId,
+        aimAt,
+        posRef.current,
+        directionRef.current,
+        skillsRef.current,
+        identity.classe,
+        classProgressRef.current.level,
+        equippedWeaponCategory,
+        effectsRef.current,
+        computeDerivedStats(attributesRef.current).magicDamageMultiplier,
+        skillCooldownsRef.current,
+        performance.now(),
+        enemiesRef.current,
+        damageNumbersRef.current,
+        projectilesRef.current,
+        hudRef.current,
+        pickupsRef.current,
+        skillEffectsRef.current,
+      );
+      if (!result.fired) return;
 
-    // Animação de ataque da ferramenta equipada (ou o soco) ao usar a
-    // habilidade — só visual (não liga a hitbox do ataque normal). O player
-    // olha pra onde a habilidade foi: pro ponto mirado (longo alcance) ou
-    // pro inimigo mais perto no alcance (curto), senão fica como estava.
-    attackRef.current.skillAnimFrames = PLAYER_CONFIG.attackDuration;
-    const skillDef = getSkillDefinition(skillId);
-    const from = posRef.current;
-    let faceTarget: Position | null = aimAt;
-    if (!faceTarget && skillDef) {
-      const rangePx = skillDef.rangeDistance * TILE_SIZE;
-      let nearestDistSq = rangePx * rangePx;
-      for (const enemy of enemiesRef.current) {
-        if (enemy.hp <= 0) continue;
-        const d = (enemy.x - from.x) ** 2 + (enemy.y - from.y) ** 2;
-        if (d <= nearestDistSq) {
-          nearestDistSq = d;
-          faceTarget = { x: enemy.x, y: enemy.y };
+      // Animação de ataque da ferramenta equipada (ou o soco) ao usar a
+      // habilidade — só visual (não liga a hitbox do ataque normal). O player
+      // olha pra onde a habilidade foi: pro ponto mirado (longo alcance) ou
+      // pro inimigo mais perto no alcance (curto), senão fica como estava.
+      attackRef.current.skillAnimFrames = PLAYER_CONFIG.attackDuration;
+      const skillDef = getSkillDefinition(skillId);
+      const from = posRef.current;
+      let faceTarget: Position | null = aimAt;
+      if (!faceTarget && skillDef) {
+        const rangePx = skillDef.rangeDistance * TILE_SIZE;
+        let nearestDistSq = rangePx * rangePx;
+        for (const enemy of enemiesRef.current) {
+          if (enemy.hp <= 0) continue;
+          const d = (enemy.x - from.x) ** 2 + (enemy.y - from.y) ** 2;
+          if (d <= nearestDistSq) {
+            nearestDistSq = d;
+            faceTarget = { x: enemy.x, y: enemy.y };
+          }
         }
       }
-    }
-    if (faceTarget) {
-      const dx = faceTarget.x - from.x;
-      const dy = faceTarget.y - from.y;
-      directionRef.current = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
-    }
+      if (faceTarget) {
+        const dx = faceTarget.x - from.x;
+        const dy = faceTarget.y - from.y;
+        directionRef.current =
+          Math.abs(dx) > Math.abs(dy)
+            ? dx > 0
+              ? "right"
+              : "left"
+            : dy > 0
+              ? "down"
+              : "up";
+      }
 
-    if (result.xpGained > 0) handleXpGained(result.xpGained);
-    if (result.skillXpGained) setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
-    if (result.newEffects) {
-      const added = result.newEffects.find((e) => !effectsRef.current.includes(e));
-      effectsRef.current = result.newEffects;
-      setEffects(result.newEffects);
-      if (added) {
-        const def = getEffectDefinition(added.effectId);
-        if (def) {
-          damageNumbersRef.current.push({
-            id: nextDamageNumberId(),
-            x: posRef.current.x,
-            y: posRef.current.y - 30,
-            value: 0,
-            timer: 60,
-            maxTimer: 60,
-            isCrit: false,
-            taken: true,
-            text: `${def.name} ${added.level}!`,
-            color: "#fb923c",
-          });
+      if (result.xpGained > 0) handleXpGained(result.xpGained);
+      if (result.skillXpGained)
+        setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
+      if (result.newEffects) {
+        const added = result.newEffects.find(
+          (e) => !effectsRef.current.includes(e),
+        );
+        effectsRef.current = result.newEffects;
+        setEffects(result.newEffects);
+        if (added) {
+          const def = getEffectDefinition(added.effectId);
+          if (def) {
+            damageNumbersRef.current.push({
+              id: nextDamageNumberId(),
+              x: posRef.current.x,
+              y: posRef.current.y - 30,
+              value: 0,
+              timer: 60,
+              maxTimer: 60,
+              isCrit: false,
+              taken: true,
+              text: `${def.name} ${added.level}!`,
+              color: "#fb923c",
+            });
+          }
         }
       }
-    }
-    for (const race in result.killedRaces) {
-      const count = result.killedRaces[race as EnemyRace];
-      if (count) handleEnemyKilled(race as EnemyRace, count);
-    }
-    for (const tier in result.killedTiers) {
-      const count = result.killedTiers[tier];
-      if (count) handleTierKilled(tier);
-    }
-  }, [handleXpGained, handleEnemyKilled, identity.classe]);
+      for (const race in result.killedRaces) {
+        const count = result.killedRaces[race as EnemyRace];
+        if (count) handleEnemyKilled(race as EnemyRace, count);
+      }
+      for (const tier in result.killedTiers) {
+        const count = result.killedTiers[tier];
+        if (count) handleTierKilled(tier);
+      }
+    },
+    [handleXpGained, handleEnemyKilled, identity.classe],
+  );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
   // slot; longo alcance: toque de mira no cenário). Sem `telegraphMs` na
@@ -1248,47 +1500,112 @@ function GamePage() {
   // sair (aprendida, cooldown, mana, arma...) e, no curto alcance, se tem
   // alvo no alcance, pra ninguém ficar carregando à toa. Nada é gasto
   // até a habilidade realmente sair.
-  const beginSkill = useCallback((skillId: string, aimAt: Position | null) => {
-    const def = getSkillDefinition(skillId);
-    if (!def) return;
+  const beginSkill = useCallback(
+    (skillId: string, aimAt: Position | null) => {
+      const def = getSkillDefinition(skillId);
+      if (!def) return;
 
-    const totalMs = getPlayerTelegraphMs(def);
-    if (totalMs <= 0) {
-      fireSkill(skillId, aimAt);
-      return;
-    }
+      const totalMs = getPlayerTelegraphMs(def);
+      if (totalMs <= 0) {
+        fireSkill(skillId, aimAt);
+        return;
+      }
 
-    const usable = checkSkillUsable(
-      skillId,
-      posRef.current,
-      skillsRef.current,
-      identity.classe,
-      classProgressRef.current.level,
-      resolveEquippedWeaponCategory(equipmentRef.current.handRight),
-      effectsRef.current,
-      skillCooldownsRef.current,
-      performance.now(),
-      hudRef.current,
-      damageNumbersRef.current,
-    );
-    if (!usable) return;
-
-    if (def.range === "curto") {
-      const rangePx = def.rangeDistance * TILE_SIZE;
-      const hasTarget = enemiesRef.current.some(
-        (e) => e.hp > 0 && Math.hypot(e.x - posRef.current.x, e.y - posRef.current.y) <= rangePx,
+      const usable = checkSkillUsable(
+        skillId,
+        posRef.current,
+        skillsRef.current,
+        identity.classe,
+        classProgressRef.current.level,
+        resolveEquippedWeaponCategory(equipmentRef.current.handRight),
+        effectsRef.current,
+        skillCooldownsRef.current,
+        performance.now(),
+        hudRef.current,
+        damageNumbersRef.current,
       );
-      if (!hasTarget) return;
-    }
+      if (!usable) return;
 
-    skillCastRef.current = startSkillCast(skillId, aimAt, posRef.current, totalMs);
-  }, [fireSkill, identity.classe]);
+      if (def.range === "curto") {
+        const rangePx = def.rangeDistance * TILE_SIZE;
+        const hasTarget = enemiesRef.current.some(
+          (e) =>
+            e.hp > 0 &&
+            Math.hypot(e.x - posRef.current.x, e.y - posRef.current.y) <=
+              rangePx,
+        );
+        if (!hasTarget) return;
+      }
+
+      skillCastRef.current = startSkillCast(
+        skillId,
+        aimAt,
+        posRef.current,
+        totalMs,
+      );
+    },
+    [fireSkill, identity.classe],
+  );
+
+  // Item de luz que se gasta (pedra luminosa) apagou — as unidades viram o
+  // item "queimado" (pedra sem brilho): vão pro inventário; o que não couber
+  // (slots cheios ou peso estourado) cai no chão aos pés do player, nunca se
+  // perde. Chamado pelo game loop (entities/items/lightStone.ts); o slot de
+  // equipamento já foi atualizado por ele.
+  const handleLightBurned = useCallback((itemId: string, count: number) => {
+    const weightNow =
+      computeInventoryWeight(inventoryRef.current) +
+      computeEquipmentWeight(equipmentRef.current);
+    const capacity = computeCarryCapacity(attributesRef.current.primary.for);
+    const result = addItem(
+      inventoryRef.current,
+      itemId,
+      count,
+      weightNow,
+      capacity,
+    );
+    if (result.added > 0) {
+      inventoryRef.current = result.inventory;
+      setInventory(result.inventory);
+    }
+    const leftover = count - result.added;
+    if (leftover > 0)
+      pickupsRef.current.push(
+        createItemPickup(itemId, leftover, posRef.current),
+      );
+
+    setAttributes((prev) => ({
+      ...prev,
+      secondary: {
+        ...prev.secondary,
+        peso:
+          computeInventoryWeight(inventoryRef.current) +
+          computeEquipmentWeight(equipmentRef.current),
+      },
+    }));
+
+    damageNumbersRef.current.push({
+      id: nextDamageNumberId(),
+      x: posRef.current.x,
+      y: posRef.current.y - 30,
+      value: 0,
+      timer: 70,
+      maxTimer: 70,
+      isCrit: false,
+      taken: true,
+      text: count > 1 ? `${count} pedras apagaram` : "Uma pedra apagou",
+      color: "#94a3b8",
+    });
+  }, []);
 
   // Fim da preparação (chamado pelo game loop) — só agora a habilidade sai
   // de verdade; fireSkill revalida tudo (cooldown, mana, alvo...) e gasta.
-  const handleSkillCastComplete = useCallback((cast: SkillCast) => {
-    fireSkill(cast.skillId, cast.aimAt);
-  }, [fireSkill]);
+  const handleSkillCastComplete = useCallback(
+    (cast: SkillCast) => {
+      fireSkill(cast.skillId, cast.aimAt);
+    },
+    [fireSkill],
+  );
 
   // Toque num slot ATIVO do SkillBarHud. Curto alcance dispara na hora,
   // na direção que o player está olhando; longo alcance só arma a mira
@@ -1336,7 +1653,13 @@ function GamePage() {
     const handleBookDebug = (e: KeyboardEvent) => {
       if (e.repeat || e.key.toLowerCase() !== "k") return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      )
+        return;
 
       let nextInventory = inventoryRef.current;
       let weight = attributesRef.current.secondary.peso;
@@ -1344,7 +1667,11 @@ function GamePage() {
       let gaveAny = false;
       for (const skillId of Object.keys(SKILLS)) {
         const bookId = bookIdForSkill(skillId);
-        if (isSkillDiscovered(skillsRef.current, skillId) || countItem(nextInventory, bookId) > 0) continue;
+        if (
+          isSkillDiscovered(skillsRef.current, skillId) ||
+          countItem(nextInventory, bookId) > 0
+        )
+          continue;
         const result = addItem(nextInventory, bookId, 1, weight, capacity);
         if (result.added <= 0) continue;
         nextInventory = result.inventory;
@@ -1355,7 +1682,12 @@ function GamePage() {
       setInventory(nextInventory);
       setAttributes((prev) => ({
         ...prev,
-        secondary: { ...prev.secondary, peso: computeInventoryWeight(nextInventory) + computeEquipmentWeight(equipmentRef.current) },
+        secondary: {
+          ...prev.secondary,
+          peso:
+            computeInventoryWeight(nextInventory) +
+            computeEquipmentWeight(equipmentRef.current),
+        },
       }));
     };
     window.addEventListener("keydown", handleBookDebug);
@@ -1373,17 +1705,25 @@ function GamePage() {
   const skillHotkeyBlockedRef = useRef(false);
   useEffect(() => {
     handleActivateSkillRef.current = handleActivateSkill;
-    skillHotkeyBlockedRef.current = activePanel !== null || activeDialogue !== null || craftShop !== null;
+    skillHotkeyBlockedRef.current =
+      activePanel !== null || activeDialogue !== null || craftShop !== null;
   });
   useEffect(() => {
     const handleSkillHotkey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!/^[1-6]$/.test(e.key)) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      )
+        return;
       if (skillHotkeyBlockedRef.current) return;
       const slotIndex = Number(e.key) - 1;
-      if (slotIndex >= countUnlockedActiveSlots(classProgressRef.current.level)) return;
+      if (slotIndex >= countUnlockedActiveSlots(classProgressRef.current.level))
+        return;
       const skillId = skillsRef.current.active[slotIndex];
       if (!skillId) return;
       handleActivateSkillRef.current(skillId);
@@ -1396,13 +1736,16 @@ function GamePage() {
   // habilidade de longo alcance armada esperando mira; do contrário é
   // um toque qualquer no mundo e não devia acontecer nada (ScreenGame
   // sempre chama isso, quem decide é aqui).
-  const handleCanvasTap = useCallback((worldX: number, worldY: number) => {
-    const skillId = aimingSkillIdRef.current;
-    if (!skillId) return;
-    aimingSkillIdRef.current = null;
-    setAimingSkillId(null);
-    beginSkill(skillId, { x: worldX, y: worldY });
-  }, [beginSkill]);
+  const handleCanvasTap = useCallback(
+    (worldX: number, worldY: number) => {
+      const skillId = aimingSkillIdRef.current;
+      if (!skillId) return;
+      aimingSkillIdRef.current = null;
+      setAimingSkillId(null);
+      beginSkill(skillId, { x: worldX, y: worldY });
+    },
+    [beginSkill],
+  );
 
   // Chamado pelo game loop quando um canal de coleta termina SEM ser
   // cancelado (ver useGameLoop.ts) — é aqui que o item realmente entra no
@@ -1412,34 +1755,62 @@ function GamePage() {
   // As deps abaixo são todas refs — identidade estável entre renders,
   // então isso nunca recria a função de verdade; só está aqui pra
   // silenciar o aviso do exhaustive-deps.
-  const handleHarvestComplete = useCallback((channel: HarvestChannel) => {
-    const node = resourceNodesRef.current.find((n) => n.id === channel.nodeId);
-    if (!node) return;
+  const handleHarvestComplete = useCallback(
+    (channel: HarvestChannel) => {
+      const node = resourceNodesRef.current.find(
+        (n) => n.id === channel.nodeId,
+      );
+      if (!node) return;
 
-    const drop = rollHarvestDrop(channel.yieldConfig);
-    const capacity = computeCarryCapacity(attributesRef.current.primary.for);
-    const currentWeight = attributesRef.current.secondary.peso;
-    const result = addItem(inventoryRef.current, drop.itemId, drop.quantity, currentWeight, capacity);
+      const drop = rollHarvestDrop(channel.yieldConfig);
+      const capacity = computeCarryCapacity(attributesRef.current.primary.for);
+      const currentWeight = attributesRef.current.secondary.peso;
+      const result = addItem(
+        inventoryRef.current,
+        drop.itemId,
+        drop.quantity,
+        currentWeight,
+        capacity,
+      );
 
-    if (result.added <= 0) return; // inventário sem espaço — nó continua disponível
-    handleItemObtained(drop.itemId);
+      if (result.added <= 0) return; // inventário sem espaço — nó continua disponível
+      handleItemObtained(drop.itemId);
 
-    setInventory(result.inventory);
-    setAttributes((prev) => ({
-      ...prev,
-      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
-    }));
+      setInventory(result.inventory);
+      setAttributes((prev) => ({
+        ...prev,
+        secondary: {
+          ...prev.secondary,
+          peso: computeTotalWeight(result.inventory),
+        },
+      }));
 
-    if (channel.isSecondary) {
-      node.secondaryHarvestedAtGameMs = totalPlayedMsRef.current;
-      recordEvent(worldEventsRef.current, secondaryEventId(node.id), totalPlayedMsRef.current);
-    } else {
-      node.depletedAtGameMs = totalPlayedMsRef.current;
-      recordEvent(worldEventsRef.current, depletedEventId(node.id), totalPlayedMsRef.current);
-    }
-    setNearbyNode(null);
-    setNearbyNodeLabel(null);
-  }, [resourceNodesRef, attributesRef, inventoryRef, totalPlayedMsRef, worldEventsRef]);
+      if (channel.isSecondary) {
+        node.secondaryHarvestedAtGameMs = totalPlayedMsRef.current;
+        recordEvent(
+          worldEventsRef.current,
+          secondaryEventId(node.id),
+          totalPlayedMsRef.current,
+        );
+      } else {
+        node.depletedAtGameMs = totalPlayedMsRef.current;
+        recordEvent(
+          worldEventsRef.current,
+          depletedEventId(node.id),
+          totalPlayedMsRef.current,
+        );
+      }
+      setNearbyNode(null);
+      setNearbyNodeLabel(null);
+    },
+    [
+      resourceNodesRef,
+      attributesRef,
+      inventoryRef,
+      totalPlayedMsRef,
+      worldEventsRef,
+    ],
+  );
 
   useGameLoop({
     posRef,
@@ -1471,6 +1842,7 @@ function GamePage() {
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoActiveSync: handleNucleoActiveSync,
     onPassiveTrigger: handlePassiveTrigger,
+    onLightBurned: handleLightBurned,
     onNucleoBreak: handleNucleoBreak,
     onXpGained: handleXpGained,
     onEnemyKilled: handleEnemyKilled,
@@ -1493,7 +1865,16 @@ function GamePage() {
   // hora não pesa.
   useEffect(() => {
     saveGame(buildSnapshot());
-  }, [attributes, progress, inventory, craftQueue, moedas, questBoard, activeQuest, buildSnapshot]);
+  }, [
+    attributes,
+    progress,
+    inventory,
+    craftQueue,
+    moedas,
+    questBoard,
+    activeQuest,
+    buildSnapshot,
+  ]);
 
   // Posição/HP/score mudam a cada frame dentro de refs (não disparam
   // re-render), então autosave periódico + um último save ao fechar/trocar
@@ -1543,7 +1924,13 @@ function GamePage() {
 
     const capacity = computeCarryCapacity(attributesRef.current.primary.for);
     const currentWeight = attributesRef.current.secondary.peso;
-    const result = addItem(inventoryRef.current, pickup.itemId, pickup.quantity, currentWeight, capacity);
+    const result = addItem(
+      inventoryRef.current,
+      pickup.itemId,
+      pickup.quantity,
+      currentWeight,
+      capacity,
+    );
 
     if (result.added <= 0) return; // nada coube, não faz nada (nem remove o pickup)
     handleItemObtained(pickup.itemId);
@@ -1551,7 +1938,10 @@ function GamePage() {
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
+      secondary: {
+        ...prev.secondary,
+        peso: computeTotalWeight(result.inventory),
+      },
     }));
 
     if (result.added >= pickup.quantity) {
@@ -1573,7 +1963,11 @@ function GamePage() {
     const node = resourceNodesRef.current.find((n) => n.id === nearbyNode?.id);
     if (!node) return;
 
-    const active = getActiveYield(node, totalPlayedMsRef.current, equippedToolIdRef.current);
+    const active = getActiveYield(
+      node,
+      totalPlayedMsRef.current,
+      equippedToolIdRef.current,
+    );
     if (!active) return; // sem nada colhível agora (recarregando, ou falta ferramenta)
 
     harvestChannelRef.current = startHarvestChannel(
@@ -1602,10 +1996,17 @@ function GamePage() {
 
     // Loot escrito no mapa (ChestConfig.loot): só ADICIONA o que ainda não
     // foi entregue, nos slots livres — nunca mexe no que o player guardou.
-    const delivery = applyChestLoot(chestsRef.current[key] ?? createEmptyChestInventory(size), nearbyChest, chestLootVersionsRef.current[key] ?? 0);
+    const delivery = applyChestLoot(
+      chestsRef.current[key] ?? createEmptyChestInventory(size),
+      nearbyChest,
+      chestLootVersionsRef.current[key] ?? 0,
+    );
     if (delivery.changed) {
       chestsRef.current = { ...chestsRef.current, [key]: delivery.inventory };
-      chestLootVersionsRef.current = { ...chestLootVersionsRef.current, [key]: delivery.version };
+      chestLootVersionsRef.current = {
+        ...chestLootVersionsRef.current,
+        [key]: delivery.version,
+      };
       setChests(chestsRef.current);
       setChestLootVersions(chestLootVersionsRef.current);
     }
@@ -1631,17 +2032,29 @@ function GamePage() {
     const key = openChest.key;
     setChests((prev) => ({
       ...prev,
-      [key]: moveItem(prev[key] ?? createEmptyChestInventory(openChest.size), from, to),
+      [key]: moveItem(
+        prev[key] ?? createEmptyChestInventory(openChest.size),
+        from,
+        to,
+      ),
     }));
   };
 
   // Player → baú: baú não tem peso/capacidade, então não precisa checar
   // nada além de ter item na origem (transferItem já cuida disso).
-  const handleTransferToChest = (fromPlayerIndex: number, toChestIndex: number) => {
+  const handleTransferToChest = (
+    fromPlayerIndex: number,
+    toChestIndex: number,
+  ) => {
     if (!openChest) return;
     const key = openChest.key;
     const chestInv = chests[key] ?? createEmptyChestInventory(openChest.size);
-    const result = transferItem(inventory, chestInv, fromPlayerIndex, toChestIndex);
+    const result = transferItem(
+      inventory,
+      chestInv,
+      fromPlayerIndex,
+      toChestIndex,
+    );
     setInventory(result.from);
     setChests((prev) => ({ ...prev, [key]: result.to }));
   };
@@ -1651,7 +2064,10 @@ function GamePage() {
   // que volta pro inventário (mesma checagem de addItem, só que pra
   // transferência de slot fixo em vez de empilhamento livre). Bloqueia
   // a transferência inteira se não couber (sem transferência parcial).
-  const handleTransferToPlayer = (fromChestIndex: number, toPlayerIndex: number) => {
+  const handleTransferToPlayer = (
+    fromChestIndex: number,
+    toPlayerIndex: number,
+  ) => {
     if (!openChest) return;
     const key = openChest.key;
     const chestInv = chests[key] ?? createEmptyChestInventory(openChest.size);
@@ -1666,7 +2082,12 @@ function GamePage() {
       if (currentWeight + addedWeight > capacity) return; // não cabe no peso do player
     }
 
-    const result = transferItem(chestInv, inventory, fromChestIndex, toPlayerIndex);
+    const result = transferItem(
+      chestInv,
+      inventory,
+      fromChestIndex,
+      toPlayerIndex,
+    );
     setChests((prev) => ({ ...prev, [key]: result.from }));
     setInventory(result.to);
   };
@@ -1705,7 +2126,13 @@ function GamePage() {
 
     const capacity = computeCarryCapacity(attributesRef.current.primary.for);
     const currentWeight = attributesRef.current.secondary.peso;
-    const result = addItem(inventoryRef.current, order.resultItemId, order.resultQuantity, currentWeight, capacity);
+    const result = addItem(
+      inventoryRef.current,
+      order.resultItemId,
+      order.resultQuantity,
+      currentWeight,
+      capacity,
+    );
 
     if (result.added < order.resultQuantity) return; // não coube tudo — nada é gasto, pedido continua na fila
     handleItemObtained(order.resultItemId);
@@ -1713,7 +2140,10 @@ function GamePage() {
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
+      secondary: {
+        ...prev.secondary,
+        peso: computeTotalWeight(result.inventory),
+      },
     }));
     setCraftQueue((prev) => removeOrderFromQueue(prev, orderId));
   };
@@ -1731,7 +2161,10 @@ function GamePage() {
     setInventory(result.inventory);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeTotalWeight(result.inventory) },
+      secondary: {
+        ...prev.secondary,
+        peso: computeTotalWeight(result.inventory),
+      },
     }));
     setMoedas((prev) => prev + result.earned);
   };
@@ -1774,7 +2207,12 @@ function GamePage() {
     setMoedas((prev) => prev + quest.reward);
     setActiveQuest(null);
     setIdentity((prev) =>
-      prev.rank === null ? { ...prev, questsCompletedTowardRank: prev.questsCompletedTowardRank + 1 } : prev,
+      prev.rank === null
+        ? {
+            ...prev,
+            questsCompletedTowardRank: prev.questsCompletedTowardRank + 1,
+          }
+        : prev,
     );
   };
 
@@ -1783,13 +2221,18 @@ function GamePage() {
   // possíveis (botão "Usar" no grid, e tocar num slot de bolso/mão
   // esquerda), e as duas precisam do mesmo efeito. "heal" (HP) e "mana"
   // existem (ver ItemEffect em itemTypes.ts).
-  const applyItemEffect = (effect: NonNullable<ReturnType<typeof getItemDefinition>>["effect"]) => {
+  const applyItemEffect = (
+    effect: NonNullable<ReturnType<typeof getItemDefinition>>["effect"],
+  ) => {
     if (effect?.type === "heal") {
       const hpMax = computeDerivedStats(attributesRef.current).hpMax;
       hudRef.current.hp = Math.min(hpMax, hudRef.current.hp + effect.amount);
     } else if (effect?.type === "mana") {
       const manaMax = computeDerivedStats(attributesRef.current).manaMax;
-      hudRef.current.mana = Math.min(manaMax, hudRef.current.mana + effect.amount);
+      hudRef.current.mana = Math.min(
+        manaMax,
+        hudRef.current.mana + effect.amount,
+      );
     }
   };
 
@@ -1818,7 +2261,9 @@ function GamePage() {
         maxTimer: 90,
         isCrit: false,
         taken: true,
-        text: alreadyKnown ? "Você já conhece essa habilidade" : `Habilidade descoberta: ${skillDef.name}`,
+        text: alreadyKnown
+          ? "Você já conhece essa habilidade"
+          : `Habilidade descoberta: ${skillDef.name}`,
         color: alreadyKnown ? "#60a5fa" : "#4ade80",
       });
       if (alreadyKnown) return;
@@ -1842,7 +2287,12 @@ function GamePage() {
   // (trocando com o que já estava lá, se tinha algo). Não faz nada se o
   // item não servir naquele slot (ver canEquipInSlot).
   const handleEquipItem = (fromIndex: number, slotKey: EquipmentSlotKey) => {
-    const result = equipToSlot(inventoryRef.current, equipmentRef.current, fromIndex, slotKey);
+    const result = equipToSlot(
+      inventoryRef.current,
+      equipmentRef.current,
+      fromIndex,
+      slotKey,
+    );
     setInventory(result.inventory);
     setEquipment(result.equipment);
     setAttributes((prev) => ({
@@ -1853,7 +2303,12 @@ function GamePage() {
       // então nesse exato instante ainda estaria com o equipamento
       // ANTIGO e o peso sairia errado por um cálculo (item contado zero
       // vezes, ou duas, dependendo da direção da troca).
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) + computeEquipmentWeight(result.equipment) },
+      secondary: {
+        ...prev.secondary,
+        peso:
+          computeInventoryWeight(result.inventory) +
+          computeEquipmentWeight(result.equipment),
+      },
     }));
   };
 
@@ -1861,12 +2316,21 @@ function GamePage() {
   // nada se o inventário estiver cheio (mantém equipado em vez de
   // arriscar perder o item).
   const handleUnequipItem = (slotKey: EquipmentSlotKey) => {
-    const result = unequipSlot(inventoryRef.current, equipmentRef.current, slotKey);
+    const result = unequipSlot(
+      inventoryRef.current,
+      equipmentRef.current,
+      slotKey,
+    );
     setInventory(result.inventory);
     setEquipment(result.equipment);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(result.inventory) + computeEquipmentWeight(result.equipment) },
+      secondary: {
+        ...prev.secondary,
+        peso:
+          computeInventoryWeight(result.inventory) +
+          computeEquipmentWeight(result.equipment),
+      },
     }));
   };
 
@@ -1881,7 +2345,12 @@ function GamePage() {
     setEquipment(result.equipment);
     setAttributes((prev) => ({
       ...prev,
-      secondary: { ...prev.secondary, peso: computeInventoryWeight(inventoryRef.current) + computeEquipmentWeight(result.equipment) },
+      secondary: {
+        ...prev.secondary,
+        peso:
+          computeInventoryWeight(inventoryRef.current) +
+          computeEquipmentWeight(result.equipment),
+      },
     }));
   };
 
@@ -1893,7 +2362,11 @@ function GamePage() {
     const slot = inventoryRef.current[slotIndex];
     if (!slot) return;
 
-    const nextInventory = removeItem(inventoryRef.current, slotIndex, slot.quantity);
+    const nextInventory = removeItem(
+      inventoryRef.current,
+      slotIndex,
+      slot.quantity,
+    );
 
     setInventory(nextInventory);
     setAttributes((prev) => ({
@@ -1901,7 +2374,9 @@ function GamePage() {
       secondary: { ...prev.secondary, peso: computeTotalWeight(nextInventory) },
     }));
 
-    pickupsRef.current.push(createItemPickup(slot.itemId, slot.quantity, posRef.current));
+    pickupsRef.current.push(
+      createItemPickup(slot.itemId, slot.quantity, posRef.current),
+    );
   };
 
   const handleRespawn = () => {
@@ -1912,7 +2387,10 @@ function GamePage() {
     const respawnStats = computeDerivedStats(attributesRef.current);
     hudRef.current.hp = respawnStats.hpMax;
     hudRef.current.mana = respawnStats.manaMax;
-    enemiesRef.current = spawnEnemies(worldEventsRef.current, totalPlayedMsRef.current);
+    enemiesRef.current = spawnEnemies(
+      worldEventsRef.current,
+      totalPlayedMsRef.current,
+    );
     pickupsRef.current = [];
     attackRef.current = {
       active: false,
@@ -1938,11 +2416,15 @@ function GamePage() {
   // normal do papel do NPC). Ver data/dialogues/index.ts pra regra
   // completa. `seenNearbyNpc` fica separado porque a entrega de missão
   // (logo abaixo) precisa saber se é ou não o primeiro encontro.
-  const seenNearbyNpc = nearbyNpc ? hasSeenDialogue(dialoguesSeen, nearbyNpc.id) : false;
+  const seenNearbyNpc = nearbyNpc
+    ? hasSeenDialogue(dialoguesSeen, nearbyNpc.id)
+    : false;
   // Só importa pro Arly/Bely (fala de "depois do rank F", ver
   // data/dialogues/index.ts) — chave sintética separada da de
   // seenFirstMeeting, mesmo DialoguesSeen (é só Record<string, boolean>).
-  const seenPosRankF = nearbyNpc ? hasSeenDialogue(dialoguesSeen, `${nearbyNpc.id}_pos_rank_f`) : false;
+  const seenPosRankF = nearbyNpc
+    ? hasSeenDialogue(dialoguesSeen, `${nearbyNpc.id}_pos_rank_f`)
+    : false;
   const pendingDialogueScript = nearbyNpc
     ? getDialogueScript(nearbyNpc.id, seenNearbyNpc, identity, seenPosRankF)
     : null;
@@ -1952,14 +2434,19 @@ function GamePage() {
   // (forja/poções/guilda). É recalculado a cada render (sorteia entre
   // algumas falas fixas), mas só é DE FATO usado quando o player clica
   // no botão "Falar" abaixo — não precisa ser estável entre renders.
-  const nearbyNpcIdleDialogue = nearbyNpc ? getIdleDialogue(nearbyNpc.id) : null;
+  const nearbyNpcIdleDialogue = nearbyNpc
+    ? getIdleDialogue(nearbyNpc.id)
+    : null;
 
   // A missão ativa só pode ser ENTREGUE falando com quem a emitiu
   // (activeQuest.issuerNpcId) — nunca no mural, nunca pelo próprio
   // QuestDetailPanel. Isso decide se o NPC ao lado do player agora é
   // esse alguém, com a missão já pronta pra entregar.
   const readyQuestForNearbyNpc =
-    nearbyNpc && activeQuest && activeQuest.issuerNpcId === nearbyNpc.id && activeQuest.progress >= activeQuest.targetCount
+    nearbyNpc &&
+    activeQuest &&
+    activeQuest.issuerNpcId === nearbyNpc.id &&
+    activeQuest.progress >= activeQuest.targetCount
       ? activeQuest
       : null;
 
@@ -1972,7 +2459,9 @@ function GamePage() {
   // assim que virava aventureiro verificado, sem chance de só
   // conversar.
   const canChatCasually =
-    nearbyNpcIdleDialogue !== null && !pendingDialogueScript && !(readyQuestForNearbyNpc && seenNearbyNpc);
+    nearbyNpcIdleDialogue !== null &&
+    !pendingDialogueScript &&
+    !(readyQuestForNearbyNpc && seenNearbyNpc);
 
   const handleTalkCasually = () => {
     if (nearbyNpcIdleDialogue) setActiveDialogue(nearbyNpcIdleDialogue);
@@ -1993,7 +2482,11 @@ function GamePage() {
       setActiveDialogue({
         npcId: nearbyNpc.id,
         npcDisplayName: nearbyNpc.name,
-        lines: [npcLine(`Missão entregue! Recompensa: ${readyQuestForNearbyNpc.reward} moedas.`)],
+        lines: [
+          npcLine(
+            `Missão entregue! Recompensa: ${readyQuestForNearbyNpc.reward} moedas.`,
+          ),
+        ],
       });
       return;
     }
@@ -2006,11 +2499,18 @@ function GamePage() {
     // Craft/venda ficam bloqueados até virar aventureiro verificado
     // (rank F) — ver playerIdentity.ts. Mostra uma fala curta de
     // recusa em vez de abrir o painel.
-    if (ROLES_REQUIRING_RANK.includes(nearbyNpc.role) && !isVerifiedAdventurer(identity)) {
+    if (
+      ROLES_REQUIRING_RANK.includes(nearbyNpc.role) &&
+      !isVerifiedAdventurer(identity)
+    ) {
       setActiveDialogue({
         npcId: nearbyNpc.id,
         npcDisplayName: nearbyNpc.name,
-        lines: [npcLine("Não posso aceitar seu pedido, vire um aventureiro verificado primeiro.")],
+        lines: [
+          npcLine(
+            "Não posso aceitar seu pedido, vire um aventureiro verificado primeiro.",
+          ),
+        ],
       });
       return;
     }
@@ -2039,11 +2539,15 @@ function GamePage() {
   // Só aparece no tracker DEPOIS que o player fala com a Recepcionista
   // pela primeira vez — antes disso a missão "virar aventureiro
   // verificado" nem existe pra ele, não faz sentido já rastrear.
-  if (hasSeenDialogue(dialoguesSeen, "recepcionista_guilda") && !isVerifiedAdventurer(identity)) {
+  if (
+    hasSeenDialogue(dialoguesSeen, "recepcionista_guilda") &&
+    !isVerifiedAdventurer(identity)
+  ) {
     trackedQuests.push({
       id: "aventureiro_verificado",
       title: "Aventureiro Verificado",
-      description: "Entregue missões do mural com a Recepcionista da Guilda até ganhar a confiança dela.",
+      description:
+        "Entregue missões do mural com a Recepcionista da Guilda até ganhar a confiança dela.",
       progress: identity.questsCompletedTowardRank,
       target: QUESTS_REQUIRED_FOR_RANK_F,
       rewardLabel: "Libera compra e venda em toda a cidade",
@@ -2054,16 +2558,24 @@ function GamePage() {
   // e continua visível mesmo depois do andar limpo (ready_to_report),
   // já que a entrega de verdade ainda depende de falar com ela (roteiro
   // de relatório ainda não escrito, ver data/dialogues/index.ts).
-  if (identity.mainQuest2Status === "active" || identity.mainQuest2Status === "ready_to_report") {
-    const targetFloor = LABIRINTO_FLOORS.find((f) => f.andar === MAIN_QUEST_2_TARGET_ANDAR);
+  if (
+    identity.mainQuest2Status === "active" ||
+    identity.mainQuest2Status === "ready_to_report"
+  ) {
+    const targetFloor = LABIRINTO_FLOORS.find(
+      (f) => f.andar === MAIN_QUEST_2_TARGET_ANDAR,
+    );
     const totalRooms = targetFloor?.rooms.length ?? 0;
     const completedCount = targetFloor
-      ? targetFloor.rooms.filter((r) => labirintoProgress.completedRooms.includes(r.mapId)).length
+      ? targetFloor.rooms.filter((r) =>
+          labirintoProgress.completedRooms.includes(r.mapId),
+        ).length
       : 0;
     trackedQuests.push({
       id: "ecos_do_primeiro_andar",
       title: "Ecos do Primeiro Andar",
-      description: "Conclua todas as salas do primeiro andar da Torre e volte pra dar um relatório à Hya.",
+      description:
+        "Conclua todas as salas do primeiro andar da Torre e volte pra dar um relatório à Hya.",
       progress: completedCount,
       target: totalRooms,
       rewardLabel: "Avança a missão principal",
@@ -2073,7 +2585,8 @@ function GamePage() {
           : "Fale com a Recepcionista da Guilda ao completar todas as salas",
     });
   }
-  const selectedTrackedQuest = trackedQuests.find((q) => q.id === selectedQuestId) ?? null;
+  const selectedTrackedQuest =
+    trackedQuests.find((q) => q.id === selectedQuestId) ?? null;
 
   // Efeitos do anel/painel: o do núcleo equipado (positivo, aceso em combate
   // / pausado fora) + os efeitos de status normais do player.
@@ -2169,23 +2682,34 @@ function GamePage() {
         // dois aparecem — só que EMPILHADOS (NPC embaixo, coleta em
         // cima), então nenhuma das duas ações fica escondida/perdida.
         const npcButton =
-          nearbyNpc !== null && craftShop === null && activeDialogue === null ? (
+          nearbyNpc !== null &&
+          craftShop === null &&
+          activeDialogue === null ? (
             <>
               {canChatCasually && (
-                <button className={styles.craft_reopen_button} onClick={handleTalkCasually} type="button">
+                <button
+                  className={styles.craft_reopen_button}
+                  onClick={handleTalkCasually}
+                  type="button"
+                >
                   Falar
                 </button>
               )}
-              {nearbyNpc.role === "guilda" && isVerifiedAdventurer(identity) && (
-                <button
-                  className={styles.craft_reopen_button}
-                  onClick={() => setActivePanel("classChoice")}
-                  type="button"
-                >
-                  Mudar de Classe
-                </button>
-              )}
-              <button className={styles.craft_reopen_button} onClick={handleInteractionButtonClick} type="button">
+              {nearbyNpc.role === "guilda" &&
+                isVerifiedAdventurer(identity) && (
+                  <button
+                    className={styles.craft_reopen_button}
+                    onClick={() => setActivePanel("classChoice")}
+                    type="button"
+                  >
+                    Mudar de Classe
+                  </button>
+                )}
+              <button
+                className={styles.craft_reopen_button}
+                onClick={handleInteractionButtonClick}
+                type="button"
+              >
                 {readyQuestForNearbyNpc && seenNearbyNpc
                   ? "Entregar missão"
                   : pendingDialogueScript
@@ -2195,29 +2719,38 @@ function GamePage() {
             </>
           ) : null;
 
-        const collectButton = isHarvesting
-          ? null
-          : nearbyPickupId !== null
-            ? (
-                <button className={styles.collect_button} onClick={handleCollectPickup} type="button">
-                  Coletar
-                </button>
-              )
-            : nearbyNode !== null && nearbyNodeLabel !== null
-              ? (
-                  <button className={styles.collect_button} onClick={handleStartHarvest} type="button">
-                    {nearbyNodeLabel}
-                  </button>
-                )
-              : null;
+        const collectButton = isHarvesting ? null : nearbyPickupId !== null ? (
+          <button
+            className={styles.collect_button}
+            onClick={handleCollectPickup}
+            type="button"
+          >
+            Coletar
+          </button>
+        ) : nearbyNode !== null && nearbyNodeLabel !== null ? (
+          <button
+            className={styles.collect_button}
+            onClick={handleStartHarvest}
+            type="button"
+          >
+            {nearbyNodeLabel}
+          </button>
+        ) : null;
 
         // Baú — mesmo princípio do NPC (não abre por cima de outro
         // painel/diálogo já aberto); entra na MESMA pilha, então um
         // baú perto de um NPC ou de um item no chão mostra os dois
         // botões, não some um pelo outro.
         const chestButton =
-          nearbyChest !== null && craftShop === null && activeDialogue === null && activePanel === null ? (
-            <button className={styles.craft_reopen_button} onClick={handleOpenChest} type="button">
+          nearbyChest !== null &&
+          craftShop === null &&
+          activeDialogue === null &&
+          activePanel === null ? (
+            <button
+              className={styles.craft_reopen_button}
+              onClick={handleOpenChest}
+              type="button"
+            >
               Abrir {nearbyChest.name ?? "baú"}
             </button>
           ) : null;
@@ -2317,7 +2850,11 @@ function GamePage() {
         passives={equippedPassives}
       />
       <LeftHudStack>
-        <EffectRingHud effects={ringEffects} passives={equippedPassives} onOpen={() => setActivePanel("effects")} />
+        <EffectRingHud
+          effects={ringEffects}
+          passives={equippedPassives}
+          onOpen={() => setActivePanel("effects")}
+        />
         <QuestTracker
           quests={trackedQuests}
           onOpenDetail={(questId) => {
@@ -2369,7 +2906,9 @@ function GamePage() {
         // components/CraftPanel/index.tsx).
         <CraftPanel
           open={craftShop !== null}
-          shop={craftShop === "forja" || craftShop === "pocoes" ? craftShop : null}
+          shop={
+            craftShop === "forja" || craftShop === "pocoes" ? craftShop : null
+          }
           onClose={() => setCraftShop(null)}
           inventory={inventory}
           onCraft={handleCraft}

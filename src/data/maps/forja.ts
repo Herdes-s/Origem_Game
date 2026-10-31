@@ -40,4 +40,7 @@ export const FORJA: MapDefinition = {
     { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 15, targetTy: 6 },
   ],
   chests: [],
+  lightSources: [
+    { tx: 3, ty: 2, radius: 3, kind: "fogo" }
+  ]
 };

@@ -1,6 +1,10 @@
 import { getItemDefinition } from "../../entities/items/itemRegistry";
-import type { EquipmentSlotKey, EquipmentState } from "../../entities/items/equipmentTypes";
+import type {
+  EquipmentSlotKey,
+  EquipmentState,
+} from "../../entities/items/equipmentTypes";
 import { CONSUMABLE_SLOT_KEYS } from "../../entities/items/equipmentTypes";
+import { lightBarFraction } from "../../entities/items/stackMerge";
 import styles from "./EquipmentHud.module.scss";
 
 type Props = {
@@ -41,18 +45,40 @@ function EquipmentSlotIcon({
       {def && slot && (
         <>
           {def.iconSrc ? (
-            <img src={def.iconSrc} alt="" className={styles.icon_img} draggable={false} />
+            <img
+              src={def.iconSrc}
+              alt=""
+              className={styles.icon_img}
+              draggable={false}
+            />
           ) : (
-            <span className={styles.icon_fallback} style={{ background: def.color }}>
+            <span
+              className={styles.icon_fallback}
+              style={{ background: def.color }}
+            >
               {def.name.charAt(0)}
             </span>
           )}
-          {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+          {slot.quantity > 1 && (
+            <span className={styles.qty}>{slot.quantity}</span>
+          )}
           {def.nucleo && (
             <span className={styles.charge_bar}>
               <span
                 className={styles.charge_bar_fill}
-                style={{ width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%` }}
+                style={{
+                  width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%`,
+                }}
+              />
+            </span>
+          )}
+          {def.lightSource?.unitDurationMs && (
+            <span className={styles.charge_bar}>
+              <span
+                className={styles.charge_bar_fill}
+                style={{
+                  width: `${lightBarFraction(slot, def.lightSource.unitDurationMs, def.maxStack) * 100}%`,
+                }}
               />
             </span>
           )}
@@ -74,14 +100,34 @@ function EquipmentHud({ equipment, onConsume }: Props) {
   return (
     <>
       <div className={styles.hand_group}>
-        <EquipmentSlotIcon slotKey="handRight" equipment={equipment} onConsume={onConsume} />
-        <EquipmentSlotIcon slotKey="handLeft" equipment={equipment} onConsume={onConsume} />
-        <EquipmentSlotIcon slotKey="nucleo" equipment={equipment} onConsume={onConsume} />
+        <EquipmentSlotIcon
+          slotKey="handRight"
+          equipment={equipment}
+          onConsume={onConsume}
+        />
+        <EquipmentSlotIcon
+          slotKey="handLeft"
+          equipment={equipment}
+          onConsume={onConsume}
+        />
+        <EquipmentSlotIcon
+          slotKey="nucleo"
+          equipment={equipment}
+          onConsume={onConsume}
+        />
       </div>
 
       <div className={styles.pocket_group}>
-        <EquipmentSlotIcon slotKey="pocket1" equipment={equipment} onConsume={onConsume} />
-        <EquipmentSlotIcon slotKey="pocket2" equipment={equipment} onConsume={onConsume} />
+        <EquipmentSlotIcon
+          slotKey="pocket1"
+          equipment={equipment}
+          onConsume={onConsume}
+        />
+        <EquipmentSlotIcon
+          slotKey="pocket2"
+          equipment={equipment}
+          onConsume={onConsume}
+        />
       </div>
     </>
   );

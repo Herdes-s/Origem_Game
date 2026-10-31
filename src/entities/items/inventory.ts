@@ -1,5 +1,10 @@
 import { getItemDefinition } from "./itemRegistry";
-import { INVENTORY_SIZE, type Inventory, type InventorySlot } from "./itemTypes";
+import { mergeSlots } from "./stackMerge";
+import {
+  INVENTORY_SIZE,
+  type Inventory,
+  type InventorySlot,
+} from "./itemTypes";
 import { isOverCapacity } from "./weight";
 
 export function createEmptyInventory(): Inventory {
@@ -63,10 +68,14 @@ export function addItem(
   for (let i = 0; i < next.length && remaining > 0; i++) {
     const slot = next[i];
     if (slot && slot.itemId === itemId && slot.quantity < def.maxStack) {
-      const space = def.maxStack - slot.quantity;
-      const take = Math.min(space, remaining);
-      slot.quantity += take;
-      remaining -= take;
+      // mergeSlots: item de luz soma o TEMPO (pilha meio queimada + pedras novas)
+      const { merged, moved } = mergeSlots(
+        slot,
+        { itemId, quantity: remaining },
+        def.maxStack,
+      );
+      next[i] = merged;
+      remaining -= moved;
     }
   }
 
@@ -173,14 +182,12 @@ export function moveItem(
   if (toSlot.itemId === fromSlot.itemId) {
     const def = getItemDefinition(fromSlot.itemId);
     const maxStack = def?.maxStack ?? Infinity;
-    const space = maxStack - toSlot.quantity;
-    const move = Math.min(space, fromSlot.quantity);
+    const { merged, rest, moved } = mergeSlots(toSlot, fromSlot, maxStack);
 
-    if (move <= 0) return inventory; // destino já no máximo, não faz nada
+    if (moved <= 0) return inventory; // destino já no máximo, não faz nada
 
-    next[to] = { ...toSlot, quantity: toSlot.quantity + move };
-    const remaining = fromSlot.quantity - move;
-    next[from] = remaining > 0 ? { ...fromSlot, quantity: remaining } : null;
+    next[to] = merged;
+    next[from] = rest;
     return next;
   }
 
@@ -223,14 +230,12 @@ export function transferItem(
   if (toSlot.itemId === fromSlot.itemId) {
     const def = getItemDefinition(fromSlot.itemId);
     const maxStack = def?.maxStack ?? Infinity;
-    const space = maxStack - toSlot.quantity;
-    const move = Math.min(space, fromSlot.quantity);
+    const { merged, rest, moved } = mergeSlots(toSlot, fromSlot, maxStack);
 
-    if (move <= 0) return { from, to }; // destino já no máximo, não faz nada
+    if (moved <= 0) return { from, to }; // destino já no máximo, não faz nada
 
-    nextTo[toIndex] = { ...toSlot, quantity: toSlot.quantity + move };
-    const remaining = fromSlot.quantity - move;
-    nextFrom[fromIndex] = remaining > 0 ? { ...fromSlot, quantity: remaining } : null;
+    nextTo[toIndex] = merged;
+    nextFrom[fromIndex] = rest;
     return { from: nextFrom, to: nextTo };
   }
 

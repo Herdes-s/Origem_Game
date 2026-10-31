@@ -12,7 +12,10 @@ import { TILE_SIZE } from "../../data/map";
 import { getCurrentMap } from "../../data/maps";
 import type { Enemy } from "../../entities/enemies/enemyTypes";
 import type { ItemPickup } from "../../entities/items/world/itemPickup";
-import type { ResourceNodeState } from "../../entities/items/world/resourceNode";
+import {
+  isPrimaryAvailable,
+  type ResourceNodeState,
+} from "../../entities/items/world/resourceNode";
 import type { HarvestChannel } from "../../entities/items/world/harvestChannel";
 import type { CraftOrder } from "../../entities/items/crafting/craftQueue";
 import type { EquipmentState } from "../../entities/items/equipmentTypes";
@@ -31,7 +34,10 @@ import { usePlayerAnimation } from "./animation/usePlayerAnimation";
 import { useNpcAnimation } from "./animation/useNpcAnimation";
 
 import { renderMap } from "./render/renderMap";
-import { renderBuildings, renderSingleBuilding } from "./render/renderBuildings";
+import {
+  renderBuildings,
+  renderSingleBuilding,
+} from "./render/renderBuildings";
 import { renderResourceNodes } from "./render/renderResourceNodes";
 import { renderChests } from "./render/renderChests";
 import { renderHarvestBar } from "./render/renderHarvestBar";
@@ -60,7 +66,11 @@ import type { Projectile } from "../../entities/skills/projectile";
 import { renderLighting, type LightPoint } from "./render/renderLighting";
 import { DEBUG_HITBOX } from "./utils/hitbox";
 import { computeDeltaScale } from "../../entities/combat/deltaTime";
-import { computeGameTime, formatGameTime, computeAmbientDarkness } from "../../entities/time/gameTime";
+import {
+  computeGameTime,
+  formatGameTime,
+  computeAmbientDarkness,
+} from "../../entities/time/gameTime";
 
 // PROPS
 type Props = {
@@ -147,7 +157,10 @@ function ScreenGame({
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const { x, y, zoom } = camRef.current;
-    onCanvasTap(x + (e.clientX - rect.left) / zoom, y + (e.clientY - rect.top) / zoom);
+    onCanvasTap(
+      x + (e.clientX - rect.left) / zoom,
+      y + (e.clientY - rect.top) / zoom,
+    );
   };
   const tileTexturesRef = useTileTextures();
   const buildingSpritesRef = useBuildingSprites();
@@ -161,7 +174,8 @@ function ScreenGame({
     harvestFrameIndexRef,
     update: updatePlayerAnimation,
   } = usePlayerAnimation();
-  const { frameIndexRef: npcFrameIndexRef, update: updateNpcAnimation } = useNpcAnimation();
+  const { frameIndexRef: npcFrameIndexRef, update: updateNpcAnimation } =
+    useNpcAnimation();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -205,7 +219,14 @@ function ScreenGame({
       const isHarvesting = !!harvestChannelRef.current;
 
       // ANIMAÇÃO DO PLAYER — atualiza direção e avança frames de walk/idle/punch/colheita
-      const isMoving = updatePlayerAnimation(keys, attack, gameState, directionRef, dt, isHarvesting);
+      const isMoving = updatePlayerAnimation(
+        keys,
+        attack,
+        gameState,
+        directionRef,
+        dt,
+        isHarvesting,
+      );
       const direction = directionRef.current;
 
       // ANIMAÇÃO DOS NPCS — um frameIndex só, compartilhado por todos
@@ -228,11 +249,27 @@ function ScreenGame({
       ctx.scale(ZOOM, ZOOM);
 
       // 1 MAPA
-      renderMap(ctx, activeMap.tiles, camX, camY, SCREEN_W, SCREEN_H, tileTexturesRef.current);
+      renderMap(
+        ctx,
+        activeMap.tiles,
+        camX,
+        camY,
+        SCREEN_W,
+        SCREEN_H,
+        tileTexturesRef.current,
+      );
 
       // 1.2 PRÉDIOS — sprite único desenhado por cima do mosaico de tile
       // (a colisão real já vem do grid, isso é só visual)
-      renderBuildings(ctx, activeMap.buildings, camX, camY, SCREEN_W, SCREEN_H, buildingSpritesRef.current);
+      renderBuildings(
+        ctx,
+        activeMap.buildings,
+        camX,
+        camY,
+        SCREEN_W,
+        SCREEN_H,
+        buildingSpritesRef.current,
+      );
 
       // 1.25 SPRITE DO PORTAL (aberto/fechado, ver data/maps/types.ts →
       // PortalVisual) — mesmo princípio de renderBuildings acima: só
@@ -267,10 +304,26 @@ function ScreenGame({
       // lista global como resourceNodes/pickups, já que não precisa
       // sobreviver a troca de mapa: o CONTEÚDO é que persiste, no save,
       // não a posição do baú desenhado).
-      renderChests(ctx, activeMap.chests, camX, camY, SCREEN_W, SCREEN_H, spritesRef.current.get("chest"));
+      renderChests(
+        ctx,
+        activeMap.chests,
+        camX,
+        camY,
+        SCREEN_W,
+        SCREEN_H,
+        spritesRef.current.get("chest"),
+      );
 
       // 1.5 ITENS NO CHÃO — desenhados sobre o mapa, mas sob os inimigos/player
-      renderPickups(ctx, pickupsRef.current, camX, camY, SCREEN_W, SCREEN_H, itemIconsRef.current);
+      renderPickups(
+        ctx,
+        pickupsRef.current,
+        camX,
+        camY,
+        SCREEN_W,
+        SCREEN_H,
+        itemIconsRef.current,
+      );
 
       // 1.7 NPCs — parados, sem combate/animação
       renderNpcs(
@@ -289,7 +342,14 @@ function ScreenGame({
 
       // Bolinha com nº de pedidos de craft prontos (não coletados) acima
       // de cada NPC que tiver algum
-      renderCraftReadyBadges(ctx, activeMap.npcs, craftQueueRef.current, totalPlayedMsRef.current, camX, camY);
+      renderCraftReadyBadges(
+        ctx,
+        activeMap.npcs,
+        craftQueueRef.current,
+        totalPlayedMsRef.current,
+        camX,
+        camY,
+      );
 
       // Cadeado sobre porta de sala do labirinto ainda trancada (ver
       // isRoomLocked em data/maps/labirinto/index.ts) — mesmo princípio
@@ -320,11 +380,20 @@ function ScreenGame({
 
       for (const building of activeMap.buildings) {
         if (!building.occludesEntities) continue;
-        const anchorTileY = building.occludesAnchorTileY ?? building.tileY + building.tilesH;
+        const anchorTileY =
+          building.occludesAnchorTileY ?? building.tileY + building.tilesH;
         ySortables.push({
           sortY: anchorTileY * TILE_SIZE,
           draw: () =>
-            renderSingleBuilding(ctx, building, camX, camY, SCREEN_W, SCREEN_H, buildingSpritesRef.current),
+            renderSingleBuilding(
+              ctx,
+              building,
+              camX,
+              camY,
+              SCREEN_W,
+              SCREEN_H,
+              buildingSpritesRef.current,
+            ),
         });
       }
 
@@ -377,10 +446,40 @@ function ScreenGame({
       renderHarvestBar(ctx, harvestChannelRef.current, pos, camX, camY);
 
       // NÚMEROS DE DANO FLUTUANTES
-      renderSkillEffects(ctx, skillEffectsRef.current, spritesRef.current, camX, camY, viewW, viewH);
-      renderDamageNumbers(ctx, damageNumbersRef.current, camX, camY, viewW, viewH);
-      renderProjectiles(ctx, projectilesRef.current, spritesRef.current, camX, camY, viewW, viewH);
-      renderEnemySkillTelegraph(ctx, enemiesRef.current, camX, camY, viewW, viewH);
+      renderSkillEffects(
+        ctx,
+        skillEffectsRef.current,
+        spritesRef.current,
+        camX,
+        camY,
+        viewW,
+        viewH,
+      );
+      renderDamageNumbers(
+        ctx,
+        damageNumbersRef.current,
+        camX,
+        camY,
+        viewW,
+        viewH,
+      );
+      renderProjectiles(
+        ctx,
+        projectilesRef.current,
+        spritesRef.current,
+        camX,
+        camY,
+        viewW,
+        viewH,
+      );
+      renderEnemySkillTelegraph(
+        ctx,
+        enemiesRef.current,
+        camX,
+        camY,
+        viewW,
+        viewH,
+      );
       renderSkillCast(ctx, skillCastRef.current, pos, camX, camY);
       camRef.current = { x: camX, y: camY, zoom: ZOOM };
 
@@ -398,7 +497,10 @@ function ScreenGame({
       // (camX/camY/ZOOM). Sem custo nenhum quando darkness é 0 (dia
       // cheio ao ar livre) — renderLighting sai de cara nesse caso.
       const gameTime = computeGameTime(totalPlayedMsRef.current);
-      const ambientDarkness = computeAmbientDarkness(gameTime, activeMap.indoor ?? false);
+      const ambientDarkness = computeAmbientDarkness(
+        gameTime,
+        activeMap.indoor ?? false,
+      );
 
       if (ambientDarkness > 0) {
         const lights: LightPoint[] = [];
@@ -408,7 +510,11 @@ function ScreenGame({
           // por posição só pra várias tochas não piscarem em sincronia.
           const flicker =
             src.kind === "fogo"
-              ? 1 + Math.sin(totalPlayedMsRef.current / 220 + src.tx * 13 + src.ty * 7) * 0.08
+              ? 1 +
+                Math.sin(
+                  totalPlayedMsRef.current / 220 + src.tx * 13 + src.ty * 7,
+                ) *
+                  0.08
               : 1;
           lights.push({
             x: src.tx * TILE_SIZE + TILE_SIZE / 2,
@@ -417,10 +523,28 @@ function ScreenGame({
           });
         }
 
+        // Nós de recurso que brilham (pedra luminosa no chão): só enquanto
+        // dá pra colher o primário — colheu, a luz some até recarregar.
+        for (const node of resourceNodesRef.current) {
+          if (node.mapId !== activeMap.id || !node.lightRadius) continue;
+          if (!isPrimaryAvailable(node, totalPlayedMsRef.current)) continue;
+          lights.push({
+            x: node.tileX * TILE_SIZE + TILE_SIZE / 2,
+            y: node.tileY * TILE_SIZE + TILE_SIZE / 2,
+            radius: node.lightRadius * TILE_SIZE,
+          });
+        }
+
         const handLeftItemId = equipmentRef.current.handLeft?.itemId;
-        const handLeftDef = handLeftItemId ? getItemDefinition(handLeftItemId) : undefined;
+        const handLeftDef = handLeftItemId
+          ? getItemDefinition(handLeftItemId)
+          : undefined;
         if (handLeftDef?.lightSource) {
-          lights.push({ x: pos.x, y: pos.y, radius: handLeftDef.lightSource.radius * TILE_SIZE });
+          lights.push({
+            x: pos.x,
+            y: pos.y,
+            radius: handLeftDef.lightSource.radius * TILE_SIZE,
+          });
         }
 
         // Portal aberto ILUMINA com a cor da própria sprite (v0.6) — verde
@@ -430,7 +554,9 @@ function ScreenGame({
         // Trancado (preto) não emite luz nenhuma.
         for (const portal of activeMap.portals) {
           if (!portal.visual) continue;
-          const isLocked = portal.disabled || isRoomLocked(portal.targetMapId, completedRoomsRef.current);
+          const isLocked =
+            portal.disabled ||
+            isRoomLocked(portal.targetMapId, completedRoomsRef.current);
           if (isLocked) continue;
 
           const { kind, tileX, tileY, size } = portal.visual;
@@ -491,7 +617,12 @@ function ScreenGame({
 
       const btn = getRespawnButtonRect(SCREEN_W, SCREEN_H);
 
-      if (cx >= btn.x && cx <= btn.x + btn.w && cy >= btn.y && cy <= btn.y + btn.h) {
+      if (
+        cx >= btn.x &&
+        cx <= btn.x + btn.w &&
+        cy >= btn.y &&
+        cy <= btn.y + btn.h
+      ) {
         onRespawn();
       }
     };

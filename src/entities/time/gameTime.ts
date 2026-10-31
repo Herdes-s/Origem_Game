@@ -49,7 +49,10 @@ const DAWN_END = 7;
 const DUSK_START = 18;
 const DUSK_END = 20;
 
-export function computeAmbientDarkness(time: GameTime, indoor: boolean): number {
+export function computeAmbientDarkness(
+  time: GameTime,
+  indoor: boolean,
+): number {
   if (indoor) return INDOOR_DARKNESS;
 
   const clock = time.hours + time.minutes / 60;
@@ -66,4 +69,12 @@ export function computeAmbientDarkness(time: GameTime, indoor: boolean): number 
   // anoitecendo (DUSK_START..DUSK_END): dia -> noite
   const t = (clock - DUSK_START) / (DUSK_END - DUSK_START);
   return NIGHT_DARKNESS * t;
+}
+
+// Converte MINUTOS REAIS (relógio de parede) em ms de TEMPO DE JOGO — que é
+// o que `regrowGameMs` dos nós de recurso e o resto do relógio do mundo
+// usam. O jogo passa TIME_SCALE vezes mais rápido que o real (ver topo do
+// arquivo), então 30 min reais = 30 × 60000 × TIME_SCALE ms de jogo.
+export function realMinutesToGameMs(realMinutes: number): number {
+  return realMinutes * 60 * 1000 * TIME_SCALE;
 }

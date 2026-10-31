@@ -1,6 +1,13 @@
 import type { Inventory } from "./itemTypes";
 import { getItemDefinition } from "./itemRegistry";
-import { ARMOR_SLOT_KEYS, CONSUMABLE_SLOT_KEYS, NO_STACK_SLOT_KEYS, type EquipmentSlotKey, type EquipmentState } from "./equipmentTypes";
+import { mergeSlots } from "./stackMerge";
+import {
+  ARMOR_SLOT_KEYS,
+  CONSUMABLE_SLOT_KEYS,
+  NO_STACK_SLOT_KEYS,
+  type EquipmentSlotKey,
+  type EquipmentState,
+} from "./equipmentTypes";
 
 // Peso dos itens equipados — soma junto com computeInventoryWeight
 // (inventory.ts) pro peso total continuar contando ferramenta/poção
@@ -27,17 +34,22 @@ export function computeEquipmentWeight(equipment: EquipmentState): number {
 // playerSprite.ts). Mão esquerda e os dois bolsos só consumível (por
 // enquanto só poção, mas qualquer item com `effect` serve, sem precisar
 // de categoria própria pra "comida" ainda).
-export function canEquipInSlot(itemId: string, slotKey: EquipmentSlotKey): boolean {
+export function canEquipInSlot(
+  itemId: string,
+  slotKey: EquipmentSlotKey,
+): boolean {
   const def = getItemDefinition(itemId);
   if (!def) return false;
 
   if (ARMOR_SLOT_KEYS.includes(slotKey)) return false;
-  if (slotKey === "handRight") return def.category === "ferramenta" || def.category === "arma";
+  if (slotKey === "handRight")
+    return def.category === "ferramenta" || def.category === "arma";
   if (slotKey === "nucleo") return def.nucleo !== undefined;
   // Mão esquerda aceita consumível OU item de luz (lanterna, v0.6) — os
   // dois dividem o slot porque só faz sentido segurar UMA coisa ali por
   // vez. Bolsos (pocket1/2) continuam só consumível.
-  if (slotKey === "handLeft") return def.effect !== undefined || def.lightSource !== undefined;
+  if (slotKey === "handLeft")
+    return def.effect !== undefined || def.lightSource !== undefined;
   if (CONSUMABLE_SLOT_KEYS.includes(slotKey)) return def.effect !== undefined;
 
   return false;
@@ -72,17 +84,19 @@ export function equipToSlot(
   const nextEquipment = { ...equipment };
   const equipped = equipment[slotKey];
 
-  if (equipped && equipped.itemId === fromSlot.itemId && !NO_STACK_SLOT_KEYS.includes(slotKey)) {
+  if (
+    equipped &&
+    equipped.itemId === fromSlot.itemId &&
+    !NO_STACK_SLOT_KEYS.includes(slotKey)
+  ) {
     const def = getItemDefinition(fromSlot.itemId);
     const maxStack = def?.maxStack ?? Infinity;
-    const space = maxStack - equipped.quantity;
-    const move = Math.min(space, fromSlot.quantity);
+    const { merged, rest, moved } = mergeSlots(equipped, fromSlot, maxStack);
 
-    if (move <= 0) return { inventory, equipment }; // já no máximo — não faz nada
+    if (moved <= 0) return { inventory, equipment }; // já no máximo — não faz nada
 
-    nextEquipment[slotKey] = { ...equipped, quantity: equipped.quantity + move };
-    const remaining = fromSlot.quantity - move;
-    nextInventory[fromIndex] = remaining > 0 ? { ...fromSlot, quantity: remaining } : null;
+    nextEquipment[slotKey] = merged;
+    nextInventory[fromIndex] = rest;
     return { inventory: nextInventory, equipment: nextEquipment };
   }
 
@@ -111,32 +125,42 @@ export function unequipSlot(
 
   const stackIndex = NO_STACK_SLOT_KEYS.includes(slotKey)
     ? -1
-    : nextInventory.findIndex((s) => s !== null && s.itemId === equipped.itemId && s.quantity < maxStack);
+    : nextInventory.findIndex(
+        (s) =>
+          s !== null && s.itemId === equipped.itemId && s.quantity < maxStack,
+      );
 
   if (stackIndex !== -1) {
-    const target = nextInventory[stackIndex]!;
-    const space = maxStack - target.quantity;
-    const move = Math.min(space, equipped.quantity);
-    target.quantity += move;
+    const { merged, rest } = mergeSlots(
+      nextInventory[stackIndex]!,
+      equipped,
+      maxStack,
+    );
+    nextInventory[stackIndex] = merged;
 
-    const remaining = equipped.quantity - move;
-    if (remaining > 0) {
+    if (rest) {
       // sobrou mais do que cabia nesse slot — precisa de outro pra
       // completar; se não achar, desiste (mantém equipado com o que
       // não coube, nunca perde item)
       const emptyIndex = nextInventory.findIndex((s) => s === null);
       if (emptyIndex === -1) return { inventory, equipment };
-      nextInventory[emptyIndex] = { itemId: equipped.itemId, quantity: remaining };
+      nextInventory[emptyIndex] = rest;
     }
 
-    return { inventory: nextInventory, equipment: { ...equipment, [slotKey]: null } };
+    return {
+      inventory: nextInventory,
+      equipment: { ...equipment, [slotKey]: null },
+    };
   }
 
   const emptyIndex = nextInventory.findIndex((s) => s === null);
   if (emptyIndex === -1) return { inventory, equipment }; // sem espaço — mantém equipado
 
   nextInventory[emptyIndex] = equipped;
-  return { inventory: nextInventory, equipment: { ...equipment, [slotKey]: null } };
+  return {
+    inventory: nextInventory,
+    equipment: { ...equipment, [slotKey]: null },
+  };
 }
 
 // Consome 1 unidade do item equipado em `slotKey` (bolsos ou mão
@@ -148,7 +172,10 @@ export function unequipSlot(
 export function consumeEquipped(
   equipment: EquipmentState,
   slotKey: EquipmentSlotKey,
-): { equipment: EquipmentState; effect: NonNullable<ReturnType<typeof getItemDefinition>>["effect"] } | null {
+): {
+  equipment: EquipmentState;
+  effect: NonNullable<ReturnType<typeof getItemDefinition>>["effect"];
+} | null {
   const slot = equipment[slotKey];
   if (!slot) return null;
 

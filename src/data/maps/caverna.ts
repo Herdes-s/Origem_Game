@@ -1,4 +1,32 @@
 import type { MapDefinition } from "./types";
+import { realMinutesToGameMs } from "../../entities/time/gameTime";
+
+// PEDRAS LUMINOSAS da caverna (v0.6): pontos de coleta que voltam 30 min
+// REAIS depois de colhidos (regrowGameMs é em tempo de JOGO, daí a
+// conversão — o jogo roda TIME_SCALE vezes mais rápido que o relógio real).
+// A mão basta (sem ferramenta); cada ponto dá 1 pedra e brilha enquanto
+// estiver disponível (lightRadius). Pra adicionar mais pontos, é só copiar
+// uma entrada, trocar id/tileX/tileY — o id precisa ser único no jogo todo.
+const PEDRA_LUMINOSA_REGROW_MS = realMinutesToGameMs(30);
+function pedraLuminosaNode(n: number, tileX: number, tileY: number) {
+  return {
+    id: `pedra_luminosa_caverna_${n}`,
+    tileX,
+    tileY,
+    interactionRadius: 48,
+    regrowGameMs: PEDRA_LUMINOSA_REGROW_MS,
+    primary: {
+      itemId: "pedra_luminosa",
+      quantityMin: 1,
+      quantityMax: 1,
+      actionLabel: "Pegar",
+      harvestMs: 1500, // tempo real parado, não tempo de jogo
+    },
+    spriteSrc: "/assets/nature/pedra_luminosa.png",
+    size: 64,
+    lightRadius: 3,
+  };
+}
 
 export const CAVERNA: MapDefinition = {
   id: "caverna",
@@ -288,6 +316,15 @@ export const CAVERNA: MapDefinition = {
       spriteSrcDepleted: "/assets/nature/monte_pedra_quebrada.png",
       size: 96,
     },
+    // Pedras luminosas (v0.6) — 6 pontos espalhados pela caverna; some
+    // quando colhida e volta em 30 min reais. Mais pontos = mais linhas
+    // pedraLuminosaNode(n, tileX, tileY) (n único).
+    pedraLuminosaNode(1, 8, 2),
+    pedraLuminosaNode(2, 24, 2),
+    pedraLuminosaNode(3, 2, 12),
+    pedraLuminosaNode(4, 13, 15),
+    pedraLuminosaNode(5, 27, 10),
+    pedraLuminosaNode(6, 22, 19),
   ],
   portals: [
     // canto superior direito → chegada na floresta perto do portal de lá

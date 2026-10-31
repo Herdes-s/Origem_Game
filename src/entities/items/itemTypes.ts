@@ -54,6 +54,13 @@ export type NucleoConfig = {
 // o alcance em TILES.
 export type ItemLightSource = {
   radius: number;
+  // Item de luz que SE GASTA (v0.6, pedra luminosa): cada unidade da pilha
+  // ilumina por este tempo (ms REAIS) enquanto está equipada na mão
+  // esquerda E o mapa está escuro; juntar unidades soma o tempo (ver
+  // stackMerge.ts). Sem isso a luz é permanente (lanterna).
+  unitDurationMs?: number;
+  // O que cada unidade vira quando esgota (ex: "pedra_sem_brilho").
+  burnedItemId?: string;
 };
 
 export type ItemDefinition = {

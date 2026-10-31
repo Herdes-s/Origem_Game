@@ -19,6 +19,11 @@ import {
 } from "../../../entities/player/totalStats";
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
+import { tickLightItem } from "../../../entities/items/lightStone";
+import {
+  computeAmbientDarkness,
+  computeGameTime,
+} from "../../../entities/time/gameTime";
 import {
   updateSpawnDens,
   type SpawnDen,
@@ -147,6 +152,9 @@ type Args = {
   // Evento que dá XP às passivas (crítico acertado / dano recebido) — ver
   // entities/skills/passiveXp.ts. O de abate vem por onEnemyKilled.
   onPassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
+  // Unidades de item de luz (pedra luminosa) que apagaram neste frame e
+  // viraram `itemId` (pedra sem brilho) — ver entities/items/lightStone.ts.
+  onLightBurned: (itemId: string, count: number) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
   onEnemyKilled: (race: EnemyRace, count: number) => void;
@@ -202,6 +210,7 @@ export function useGameLoop({
   onNucleoChargeSync,
   onNucleoActiveSync,
   onPassiveTrigger,
+  onLightBurned,
   onNucleoBreak,
   onXpGained,
   onEnemyKilled,
@@ -233,6 +242,7 @@ export function useGameLoop({
   // (ver onNucleoChargeSync) — o ref já é atualizado todo frame, isso só
   // controla de quanto em quanto tempo a UI (barra de carga) acompanha.
   const lastNucleoSyncAtRef = useRef(0);
+  const lastLightSyncAtRef = useRef(0);
   const nucleoActiveRef = useRef(false);
   // Atalho de debug da parte 7 (tecla "j" aplica queimadura no player) —
   // intervalo mínimo entre aplicações, senão segurar a tecla empilharia
@@ -332,6 +342,35 @@ export function useGameLoop({
         } else if (timestamp - lastNucleoSyncAtRef.current > 500) {
           lastNucleoSyncAtRef.current = timestamp;
           onNucleoChargeSync(equipmentRef.current);
+        }
+
+        // Luz que se gasta (pedra luminosa na mão esquerda): só queima com o
+        // mapa ESCURO (caverna sempre; ar livre à noite). Cada unidade que
+        // esgota vira "pedra sem brilho" (onLightBurned) e o estado é
+        // sincronizado com a UI pelo mesmo caminho do núcleo (na hora ao
+        // apagar, senão a cada 500ms).
+        const mapIsDark =
+          computeAmbientDarkness(
+            computeGameTime(totalPlayedMsRef.current),
+            getCurrentMap().indoor ?? false,
+          ) > 0;
+        const lightTick = tickLightItem(
+          equipmentRef.current.handLeft,
+          mapIsDark,
+          dtMs,
+        );
+        if (lightTick.nextSlot !== equipmentRef.current.handLeft) {
+          equipmentRef.current = {
+            ...equipmentRef.current,
+            handLeft: lightTick.nextSlot,
+          };
+          if (lightTick.burned) {
+            onLightBurned(lightTick.burned.itemId, lightTick.burned.count);
+            onNucleoChargeSync(equipmentRef.current);
+          } else if (timestamp - lastLightSyncAtRef.current > 500) {
+            lastLightSyncAtRef.current = timestamp;
+            onNucleoChargeSync(equipmentRef.current);
+          }
         }
 
         // Efeitos de status (v0.6, parte 7): dano contínuo (queimadura...)
@@ -710,6 +749,7 @@ export function useGameLoop({
     onNucleoChargeSync,
     onNucleoActiveSync,
     onPassiveTrigger,
+    onLightBurned,
     onNucleoBreak,
     onXpGained,
     onEnemyKilled,

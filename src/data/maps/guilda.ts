@@ -60,6 +60,6 @@ export const GUILDA: MapDefinition = {
   // EXEMPLO (v0.6) — 1 tocha perto do baú, só pra validar o sistema;
   // usuário ajusta/adiciona o resto testando in-game.
   lightSources: [
-    { tx: 5, ty: 2, radius: 3.5, kind: "fogo" },
+    { tx: 4, ty: 3, radius: 4, kind: "fogo" },
   ],
 };
