@@ -19,7 +19,10 @@ export type ItemCategory =
 // usada (ver entities/skills/skillTypes.ts → SkillCategory e
 // activateSkill.ts). Punho vazio (nada equipado) conta como "impacto"
 // na hora de checar — ver activateSkill.ts.
-export type WeaponCategory = "cortante" | "impacto" | "penetrante";
+// "magia" = cajado (v0.6): o ataque básico vira projétil mágico (ver
+// entities/items/staff.ts) e as habilidades físicas ficam bloqueadas enquanto
+// ele estiver na mão — só habilidades de magia (que não exigem arma) saem.
+export type WeaponCategory = "cortante" | "impacto" | "penetrante" | "magia";
 
 // O que acontece ao CONSUMIR o item (botão "Usar" no inventário). Só
 // itens com esse campo preenchido mostram o botão — union type porque

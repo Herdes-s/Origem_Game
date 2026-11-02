@@ -20,6 +20,7 @@ import { playCrit, playEnemyDeath, playHit } from "../audio/soundEngine";
 import { applyKnockback } from "../combat/knockback";
 import { createItemPickup, type ItemPickup } from "../items/world/itemPickup";
 import { markCombatAction, type CombatState } from "../combat/combatState";
+import { staffRangePx, type StaffAttackConfig } from "../items/staff";
 
 // Frames que o número de dano fica visível
 const DAMAGE_NUMBER_LIFETIME = 50;
@@ -38,6 +39,9 @@ export type CombatFrameResult = {
   // Quantos acertos do ataque normal NESTE frame deram crítico — gatilho
   // de XP das passivas com xpTrigger "crit" (ver skills/passiveXp.ts).
   critHits: number;
+  // Cajado equipado: o ataque normal NÃO golpeia, vira um tiro nesta direção
+  // (quem chama cria o projétil, ver useGameLoop.ts). null = nenhum tiro.
+  staffShot: Direction | null;
 };
 
 // ── HITBOX ────────────────────────────────────────────────────────────────────
@@ -160,9 +164,11 @@ export function updatePlayerMovement(
   combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number, // fator de escala de tempo (1.0 = ritmo normal a 60fps)
   effectSpeedMultiplier: number = 1, // produto de todo efeito de lentidão ativo (v0.6, parte 9 — ver entities/effects/activeEffects.ts → getSpeedMultiplier)
+  staffAttack: StaffAttackConfig | null = null, // cajado na mão (ver entities/items/staff.ts): ataque vira tiro de energia
 ): CombatFrameResult {
   let xpGained = 0;
   let critHits = 0;
+  let staffShot: Direction | null = null;
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
 
@@ -210,6 +216,28 @@ export function updatePlayerMovement(
   // enemyAI.ts, então entrar na água pra escapar de um combate não é de
   // graça).
   if (
+    staffAttack &&
+    !inWater &&
+    (keys[" "] || keys["x"]) &&
+    attack.cooldown <= 0 &&
+    !attack.active
+  ) {
+    // CAJADO (v0.6): sem golpe corpo a corpo nem hitbox — o ataque vira um
+    // tiro de energia (o loop cria o projétil). Mesmo cooldown de ataque,
+    // mesma mira teleguiada (vira pro inimigo mais perto dentro do
+    // alcance do tiro) e a animação é só visual (skillAnimFrames), igual à
+    // das habilidades.
+    attack.cooldown = stats.attackCooldown;
+    attack.skillAnimFrames = PLAYER_CONFIG.attackDuration;
+    const targetDirection = findAutoTargetDirection(
+      pos,
+      enemies,
+      staffRangePx(staffAttack),
+    );
+    if (targetDirection) dirRef.current = targetDirection;
+    staffShot = (targetDirection ?? dirRef.current) as Direction;
+    markCombatAction(combatState, performance.now());
+  } else if (
     !inWater &&
     (keys[" "] || keys["x"]) &&
     attack.cooldown <= 0 &&
@@ -355,5 +383,5 @@ export function updatePlayerMovement(
     dn.y -= 0.4 * dt;
   }
 
-  return { xpGained, killedRaces, killedTiers, critHits };
+  return { xpGained, killedRaces, killedTiers, critHits, staffShot };
 }

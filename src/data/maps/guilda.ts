@@ -54,7 +54,6 @@ export const GUILDA: MapDefinition = {
   chests: [
     { tx: 6, ty: 1, name: "Baú da guilda", loot: [
       {itemId: "pocao_cura_fraca", quantity: 2},
-      {itemId: "livro_critico", quantity: 1},
     ] },
   ],
   // EXEMPLO (v0.6) — 1 tocha perto do baú, só pra validar o sistema;

@@ -1,0 +1,41 @@
+import { TILE_SIZE } from "../../data/map";
+
+// ATAQUE BÁSICO DE CAJADO (v0.6) — arma de categoria "magia": em vez do
+// golpe corpo a corpo, o ataque normal solta uma pequena bola de energia
+// em linha reta (mesmo sistema de projétil das habilidades, ver
+// updateProjectiles.ts) com DANO MÁGICO: escala com INT (magicDamageMultiplier),
+// sofre fraqueza e ganha a fúria do núcleo, mas não crita nem usa o bônus de
+// dano de arma de corpo a corpo. Usa a animação de soco por enquanto (o
+// cajado não tem sprite de ataque próprio) e o mesmo cooldown de ataque.
+// Tabela por itemId (mesmo padrão de WEAPON_DAMAGE_BONUS): cajado novo =
+// uma entrada aqui, sem mexer na lógica. Números placeholder pra ele ajustar.
+export type StaffAttackConfig = {
+  damage: number; // dano mágico BASE do tiro, antes de INT/fraqueza/fúria
+  projectileSpeed: number; // px por frame de referência
+  rangeTiles: number; // alcance máximo, em tiles
+  color: string; // cor do projétil quando o sprite não carrega
+  spriteKey: string; // ver SKILL_SPRITES (kind "projectile")
+  impactSpriteKey: string; // ver SKILL_SPRITES (kind "effect") — explosão ao acertar
+};
+
+export const STAFF_ATTACK: Record<string, StaffAttackConfig> = {
+  cajado: {
+    damage: 14,
+    projectileSpeed: 7,
+    rangeTiles: 5,
+    color: "#c4b5fd",
+    spriteKey: "fx_energia_cajado",
+    impactSpriteKey: "fx_explosao_energia",
+  },
+};
+
+export function getStaffAttack(
+  itemId: string | null | undefined,
+): StaffAttackConfig | null {
+  if (!itemId) return null;
+  return STAFF_ATTACK[itemId] ?? null;
+}
+
+export function staffRangePx(config: StaffAttackConfig): number {
+  return config.rangeTiles * TILE_SIZE;
+}

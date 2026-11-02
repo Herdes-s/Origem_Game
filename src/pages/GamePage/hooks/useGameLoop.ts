@@ -20,6 +20,8 @@ import {
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
 import { tickLightItem } from "../../../entities/items/lightStone";
+import { getStaffAttack, staffRangePx } from "../../../entities/items/staff";
+import { nextProjectileId } from "../../../entities/skills/projectile";
 import {
   computeAmbientDarkness,
   computeGameTime,
@@ -459,7 +461,11 @@ export function useGameLoop({
         // aplicados mais acima e não entram nessa conta).
         const hpBeforeCombat = hudRef.current.hp;
 
-        const { xpGained, killedRaces, killedTiers, critHits } =
+        const staffAttack = getStaffAttack(
+          equipmentRef.current.handRight?.itemId,
+        );
+
+        const { xpGained, killedRaces, killedTiers, critHits, staffShot } =
           updatePlayerMovement(
             posRef.current,
             keysRef.current,
@@ -473,7 +479,43 @@ export function useGameLoop({
             combatRef.current,
             dt,
             getSpeedMultiplier(effectsRef.current),
+            staffAttack,
           );
+
+        // Ataque básico do CAJADO: solta a bola de energia (projétil mágico,
+        // mesmo sistema das habilidades de longo alcance). Dano = base do
+        // cajado × INT (dano mágico) × fraqueza × fúria do núcleo; não crita
+        // e não usa o bônus de arma corpo a corpo.
+        if (staffShot && staffAttack) {
+          const dirX =
+            staffShot === "right" ? 1 : staffShot === "left" ? -1 : 0;
+          const dirY = staffShot === "down" ? 1 : staffShot === "up" ? -1 : 0;
+          const magicDamage = Math.max(
+            1,
+            Math.round(
+              staffAttack.damage *
+                stats.magicDamageMultiplier *
+                getDamageMultiplier(effectsRef.current) *
+                (nucleoTick.furia?.damageMultiplier ?? 1),
+            ),
+          );
+          projectilesRef.current.push({
+            id: nextProjectileId(),
+            skillId: "cajado",
+            x: posRef.current.x,
+            y: posRef.current.y,
+            dirX,
+            dirY,
+            speed: staffAttack.projectileSpeed,
+            maxDistance: staffRangePx(staffAttack),
+            traveledDistance: 0,
+            damage: magicDamage,
+            color: staffAttack.color,
+            spriteKey: staffAttack.spriteKey,
+            impactSpriteKey: staffAttack.impactSpriteKey,
+            owner: "player",
+          });
+        }
 
         if (xpGained > 0) onXpGained(xpGained);
         if (critHits > 0) onPassiveTrigger("crit", critHits);

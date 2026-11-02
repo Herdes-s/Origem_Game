@@ -38,6 +38,18 @@ export const RECIPES: Recipe[] = [
     ],
     craftMs: 8 * 60 * 1000,
   },
+  // CAJADO (v0.6) — 1 pedra luminosa (caverna) + 5 madeiras; tempo placeholder.
+  {
+    id: "cajado",
+    shop: "forja",
+    resultItemId: "cajado",
+    resultQuantity: 1,
+    ingredients: [
+      { itemId: "pedra_luminosa", quantity: 1 },
+      { itemId: "madeira", quantity: 5 },
+    ],
+    craftMs: 8 * 60 * 1000,
+  },
   {
     id: "machado",
     shop: "forja",
