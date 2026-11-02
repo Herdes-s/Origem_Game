@@ -1,4 +1,5 @@
 import { TILE_SIZE } from "../../data/map";
+import { getItemDefinition } from "./itemRegistry";
 
 // ATAQUE BÁSICO DE CAJADO (v0.6) — arma de categoria "magia": em vez do
 // golpe corpo a corpo, o ataque normal solta uma pequena bola de energia
@@ -38,4 +39,19 @@ export function getStaffAttack(
 
 export function staffRangePx(config: StaffAttackConfig): number {
   return config.rangeTiles * TILE_SIZE;
+}
+
+// Que tipo de arma estava na mão no momento de um ABATE — usado pelas
+// missões de troca de classe (entities/quests/classChangeMission.ts).
+// "staff" = arma de categoria "magia" (cajado); "other" = qualquer outra
+// coisa, inclusive punho vazio.
+export type KillWeapon = "staff" | "other";
+
+export function getKillWeapon(
+  handRightItemId: string | null | undefined,
+): KillWeapon {
+  if (!handRightItemId) return "other";
+  return getItemDefinition(handRightItemId)?.weaponCategory === "magia"
+    ? "staff"
+    : "other";
 }

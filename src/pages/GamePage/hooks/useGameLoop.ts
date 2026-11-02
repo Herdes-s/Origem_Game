@@ -20,7 +20,12 @@ import {
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
 import { tickLightItem } from "../../../entities/items/lightStone";
-import { getStaffAttack, staffRangePx } from "../../../entities/items/staff";
+import {
+  getKillWeapon,
+  getStaffAttack,
+  staffRangePx,
+  type KillWeapon,
+} from "../../../entities/items/staff";
 import { nextProjectileId } from "../../../entities/skills/projectile";
 import {
   computeAmbientDarkness,
@@ -159,7 +164,8 @@ type Args = {
   onLightBurned: (itemId: string, count: number) => void;
   onNucleoBreak: (raceId: string) => void;
   onXpGained: (amount: number) => void;
-  onEnemyKilled: (race: EnemyRace, count: number) => void;
+  // `weapon` = o que estava na mão quando morreu (missões de troca de classe).
+  onEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
   // Igual a onEnemyKilled, mas por TIER — só usado pelo livro de
   // conquistas (v0.5) pra registrar a variante certa (ver
   // entities/discoveries/discoveries.ts).
@@ -539,7 +545,12 @@ export function useGameLoop({
           if (projResult.xpGained > 0) onXpGained(projResult.xpGained);
           for (const race in projResult.killedRaces) {
             const count = projResult.killedRaces[race as EnemyRace];
-            if (count) onEnemyKilled(race as EnemyRace, count);
+            if (count)
+              onEnemyKilled(
+                race as EnemyRace,
+                count,
+                getKillWeapon(equipmentRef.current.handRight?.itemId),
+              );
           }
           for (const tier in projResult.killedTiers) {
             const count = projResult.killedTiers[tier];
@@ -560,7 +571,12 @@ export function useGameLoop({
         // morreu nesse frame (raro), nunca a 60fps à toa
         for (const race in killedRaces) {
           const count = killedRaces[race as EnemyRace];
-          if (count) onEnemyKilled(race as EnemyRace, count);
+          if (count)
+            onEnemyKilled(
+              race as EnemyRace,
+              count,
+              getKillWeapon(equipmentRef.current.handRight?.itemId),
+            );
         }
 
         // Livro de conquistas (v0.5) — igual ao loop acima, mas por tier

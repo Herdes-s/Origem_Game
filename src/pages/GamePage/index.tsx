@@ -12,6 +12,14 @@ import {
   getNucleoFuria,
 } from "../../entities/effects/nucleoEffect";
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
+import {
+  advanceClassMission,
+  getClassChangeMission,
+  isClassMissionComplete,
+  startClassMission,
+  type ClassMissionState,
+} from "../../entities/quests/classChangeMission";
+import { getKillWeapon, type KillWeapon } from "../../entities/items/staff";
 import { grantPassiveXp } from "../../entities/skills/passiveXp";
 import type { PassiveXpTrigger } from "../../entities/skills/skillTypes";
 import { areActiveSkillsLocked } from "../../entities/effects/activeEffects";
@@ -924,6 +932,19 @@ function GamePage() {
   const [activeQuest, setActiveQuest] = useState<ActiveQuest | null>(
     savedGame?.activeQuest ?? null,
   );
+
+  // Missão de TROCA DE CLASSE em andamento (v0.6, ver
+  // entities/quests/classChangeMission.ts) — conta abates conforme a arma
+  // na mão. Entra no save. Por enquanto só dá pra iniciar pelas teclas de
+  // teste N (mago) e M (guerreiro); o fluxo de verdade na guilda é a
+  // próxima parte do plano.
+  const [classMission, setClassMission] = useState<ClassMissionState | null>(
+    savedGame?.classMission ?? null,
+  );
+  const classMissionRef = useRef<ClassMissionState | null>(classMission);
+  useEffect(() => {
+    classMissionRef.current = classMission;
+  }, [classMission]);
   const activeQuestRef = useRef<ActiveQuest | null>(activeQuest);
 
   useEffect(() => {
@@ -1215,6 +1236,7 @@ function GamePage() {
       labirintoProgress,
       chests: chestsRef.current,
       chestLootVersions: chestLootVersionsRef.current,
+      classMission: classMissionRef.current,
     }),
     [
       totalPlayedMsRef,
@@ -1332,7 +1354,7 @@ function GamePage() {
   // nenhuma ativa, não faz nada. Precisa estar declarado ANTES do
   // useGameLoop (é passado pra ele).
   const handleEnemyKilled = useCallback(
-    (race: EnemyRace, count: number) => {
+    (race: EnemyRace, count: number, weapon: KillWeapon) => {
       setActiveQuest((prev) => {
         if (!prev || prev.targetRace !== race) return prev;
         return {
@@ -1340,6 +1362,10 @@ function GamePage() {
           progress: Math.min(prev.targetCount, prev.progress + count),
         };
       });
+      // Missão de troca de classe: só conta se a arma na mão bate com a regra.
+      setClassMission((prev) =>
+        prev ? advanceClassMission(prev, weapon, count) : prev,
+      );
       // Abate também dá XP às passivas equipadas com xpTrigger "kill".
       handlePassiveTrigger("kill", count);
     },
@@ -1482,7 +1508,12 @@ function GamePage() {
       }
       for (const race in result.killedRaces) {
         const count = result.killedRaces[race as EnemyRace];
-        if (count) handleEnemyKilled(race as EnemyRace, count);
+        if (count)
+          handleEnemyKilled(
+            race as EnemyRace,
+            count,
+            getKillWeapon(equipmentRef.current.handRight?.itemId),
+          );
       }
       for (const tier in result.killedTiers) {
         const count = result.killedTiers[tier];
@@ -1643,6 +1674,29 @@ function GamePage() {
 
     beginSkill(skillId, null);
   };
+
+  // Atalhos de DEBUG da missão de troca de classe (v0.6) — "n" inicia a
+  // missão de mago, "m" a de guerreiro (reinicia o progresso). Existem só
+  // até o fluxo de verdade na guilda entrar (próxima parte do plano).
+  useEffect(() => {
+    const handleMissionDebug = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      const key = e.key.toLowerCase();
+      if (key !== "n" && key !== "m") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      )
+        return;
+      const def = getClassChangeMission(key === "n" ? "mago" : "guerreiro");
+      if (def) setClassMission(startClassMission(def));
+    };
+    window.addEventListener("keydown", handleMissionDebug);
+    return () => window.removeEventListener("keydown", handleMissionDebug);
+  }, []);
 
   // Atalho de DEBUG (v0.6, livros de habilidade) — tecla "k" coloca no
   // inventário 1 livro de cada habilidade que ainda não foi descoberta
@@ -2535,6 +2589,25 @@ function GamePage() {
       rewardLabel: `${activeQuest.reward} moedas`,
       turnInHint: `Fale com ${activeQuest.issuerNpcName} pra entregar`,
     });
+  }
+  // Missão de troca de classe em andamento (v0.6).
+  if (classMission) {
+    const missionDef = getClassChangeMission(classMission.targetClassId);
+    if (missionDef) {
+      trackedQuests.push({
+        id: missionDef.id,
+        title: missionDef.title,
+        description: missionDef.description,
+        progress: classMission.progress,
+        target: missionDef.killsRequired,
+        rewardLabel: "Nova classe e uma habilidade comum",
+        turnInHint: isClassMissionComplete(classMission)
+          ? "Contagem completa — a entrega na guilda entra na próxima parte"
+          : missionDef.weaponRule === "staff"
+            ? "Só contam abates com o cajado na mão"
+            : "Só contam abates com outra arma ou punho (cajado não conta)",
+      });
+    }
   }
   // Só aparece no tracker DEPOIS que o player fala com a Recepcionista
   // pela primeira vez — antes disso a missão "virar aventureiro

@@ -1,3 +1,4 @@
+import type { ClassMissionState } from "../quests/classChangeMission";
 import type { PlayerAttributes } from "../player/playerAttributes";
 import type { PlayerProgress } from "../player/playerProgress";
 import type { Position } from "../../types/game";
@@ -83,6 +84,9 @@ export type SaveData = {
   // entregue ainda — os baús recebem o que o mapa define na próxima vez
   // que forem abertos, sem apagar o que já tinham guardado).
   chestLootVersions?: Record<string, number>;
+  // Missão de troca de classe em andamento (v0.6) — null/ausente = nenhuma.
+  // Ver entities/quests/classChangeMission.ts.
+  classMission?: ClassMissionState | null;
   // Slots de habilidade equipada (v0.6, parte 5 — ver
   // entities/player/playerSkills.ts). Opcional: saves antigos sem isso
   // viram DEFAULT_PLAYER_SKILLS (todos os slots vazios).
