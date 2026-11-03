@@ -384,7 +384,7 @@ function GamePage() {
 
   // Progresso da CLASSE atual (v0.6, parte 10 — ver
   // entities/player/classProgress.ts) — level/XP/pontos de habilidade
-  // PRÓPRIOS da classe, zeram ao trocar (ver handleChooseClass). Mesmo
+  // PRÓPRIOS da classe, zeram ao trocar (ver applyClassChange). Mesmo
   // padrão ref-espelho dos outros: fireSkill (evento, não o loop) lê
   // classProgressRef.current pra não precisar recriar a cada XP ganho.
   const [classProgress, setClassProgress] = useState<ClassProgress>({
@@ -400,7 +400,7 @@ function GamePage() {
   // level/XP/pontos de habilidade DA CLASSE (não do personagem).
   // Habilidades já aprendidas continuam, só o quanto rendem muda (ver
   // getSkillPowerMultiplier.ts).
-  const handleChooseClass = (classId: string) => {
+  const applyClassChange = (classId: string) => {
     setIdentity((prev) => ({ ...prev, classe: classId }));
     setClassProgress(DEFAULT_CLASS_PROGRESS);
     classProgressRef.current = DEFAULT_CLASS_PROGRESS;
@@ -945,6 +945,43 @@ function GamePage() {
   useEffect(() => {
     classMissionRef.current = classMission;
   }, [classMission]);
+
+  // Fluxo da troca de classe por missão (v0.6, parte 3 do plano):
+  //  - aceitar: começa a missão da classe escolhida (uma por vez); a classe
+  //    ATUAL continua valendo
+  //  - abandonar: some a missão e o progresso, sem custo, continua na classe
+  //  - entregar (com a recepcionista, missão completa): AÍ a classe troca e
+  //    o nível da classe reinicia
+  const handleAcceptClassMission = (classId: string) => {
+    if (classMission) return;
+    const def = getClassChangeMission(classId);
+    if (def) setClassMission(startClassMission(def));
+  };
+
+  const handleAbandonClassMission = () => {
+    setClassMission(null);
+  };
+
+  const handleCompleteClassMission = () => {
+    if (!classMission || !isClassMissionComplete(classMission)) return;
+    const targetClass = getClassDefinition(classMission.targetClassId);
+    applyClassChange(classMission.targetClassId);
+    setClassMission(null);
+    damageNumbersRef.current.push({
+      id: nextDamageNumberId(),
+      x: posRef.current.x,
+      y: posRef.current.y - 30,
+      value: 0,
+      timer: 120,
+      maxTimer: 120,
+      isCrit: false,
+      taken: true,
+      text: targetClass
+        ? `Agora você é ${targetClass.name}`
+        : "Missão de classe concluída",
+      color: "#facc15",
+    });
+  };
   const activeQuestRef = useRef<ActiveQuest | null>(activeQuest);
 
   useEffect(() => {
@@ -1674,29 +1711,6 @@ function GamePage() {
 
     beginSkill(skillId, null);
   };
-
-  // Atalhos de DEBUG da missão de troca de classe (v0.6) — "n" inicia a
-  // missão de mago, "m" a de guerreiro (reinicia o progresso). Existem só
-  // até o fluxo de verdade na guilda entrar (próxima parte do plano).
-  useEffect(() => {
-    const handleMissionDebug = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      const key = e.key.toLowerCase();
-      if (key !== "n" && key !== "m") return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
-      )
-        return;
-      const def = getClassChangeMission(key === "n" ? "mago" : "guerreiro");
-      if (def) setClassMission(startClassMission(def));
-    };
-    window.addEventListener("keydown", handleMissionDebug);
-    return () => window.removeEventListener("keydown", handleMissionDebug);
-  }, []);
 
   // Atalho de DEBUG (v0.6, livros de habilidade) — tecla "k" coloca no
   // inventário 1 livro de cada habilidade que ainda não foi descoberta
@@ -2602,7 +2616,7 @@ function GamePage() {
         target: missionDef.killsRequired,
         rewardLabel: "Nova classe e uma habilidade comum",
         turnInHint: isClassMissionComplete(classMission)
-          ? "Contagem completa — a entrega na guilda entra na próxima parte"
+          ? "Contagem completa — fale com a Recepcionista da guilda para entregar"
           : missionDef.weaponRule === "staff"
             ? "Só contam abates com o cajado na mão"
             : "Só contam abates com outra arma ou punho (cajado não conta)",
@@ -2769,6 +2783,17 @@ function GamePage() {
                 </button>
               )}
               {nearbyNpc.role === "guilda" &&
+                classMission &&
+                isClassMissionComplete(classMission) && (
+                  <button
+                    className={styles.craft_reopen_button}
+                    onClick={handleCompleteClassMission}
+                    type="button"
+                  >
+                    Entregar missão de classe
+                  </button>
+                )}
+              {nearbyNpc.role === "guilda" &&
                 isVerifiedAdventurer(identity) && (
                   <button
                     className={styles.craft_reopen_button}
@@ -2914,7 +2939,9 @@ function GamePage() {
         open={activePanel === "classChoice"}
         onClose={() => setActivePanel(null)}
         currentClassId={identity.classe}
-        onChoose={handleChooseClass}
+        mission={classMission}
+        onAccept={handleAcceptClassMission}
+        onAbandon={handleAbandonClassMission}
       />
       <EffectDetailPanel
         open={activePanel === "effects"}
@@ -2940,6 +2967,11 @@ function GamePage() {
         open={activePanel === "questDetail"}
         onClose={() => setActivePanel(null)}
         quest={selectedTrackedQuest}
+        onAbandon={
+          classMission && selectedTrackedQuest?.id === classMission.missionId
+            ? handleAbandonClassMission
+            : undefined
+        }
       />
       <IdentityPanel
         open={activePanel === "identity"}
