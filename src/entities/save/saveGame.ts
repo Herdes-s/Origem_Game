@@ -87,6 +87,11 @@ export type SaveData = {
   // Missão de troca de classe em andamento (v0.6) — null/ausente = nenhuma.
   // Ver entities/quests/classChangeMission.ts.
   classMission?: ClassMissionState | null;
+  // Classes pelas quais o player JÁ recebeu a habilidade de recompensa da
+  // missão de troca (v0.6) — a recompensa é só na primeira vez que vira cada
+  // classe, pra não dar pra farmar habilidades trocando de classe de ida e
+  // volta. Ausente = nenhuma (save antigo).
+  classRewardsClaimed?: string[];
   // Slots de habilidade equipada (v0.6, parte 5 — ver
   // entities/player/playerSkills.ts). Opcional: saves antigos sem isso
   // viram DEFAULT_PLAYER_SKILLS (todos os slots vazios).

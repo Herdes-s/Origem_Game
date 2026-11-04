@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CLASSES } from "../../entities/classes/classRegistry";
+import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import {
   getClassChangeMission,
   isClassMissionComplete,
@@ -13,6 +14,8 @@ type Props = {
   currentClassId: string;
   // Missão de troca em andamento (ou null) — só existe UMA por vez.
   mission: ClassMissionState | null;
+  // Classes cuja habilidade de recompensa já foi entregue (só vale na 1ª vez).
+  claimedRewards: string[];
   onAccept: (classId: string) => void;
   onAbandon: () => void;
 };
@@ -31,6 +34,7 @@ function ClassChoicePanel({
   onClose,
   currentClassId,
   mission,
+  claimedRewards,
   onAccept,
   onAbandon,
 }: Props) {
@@ -76,7 +80,9 @@ function ClassChoicePanel({
           Cada classe tem uma missão. Você continua na classe atual até
           completar e entregar a missão; ao entregar, o nível da classe (e os
           pontos de habilidade ainda não gastos) reinicia do zero. Suas
-          habilidades aprendidas continuam, só muda o quanto cada uma rende.
+          habilidades aprendidas continuam, só muda o quanto cada uma rende. A
+          habilidade de recompensa só vem na primeira vez que você vira cada
+          classe.
         </p>
 
         {mission && activeDef && (
@@ -131,6 +137,13 @@ function ClassChoicePanel({
                 {def && (
                   <p className={styles.requirement}>
                     Missão: {def.description}
+                  </p>
+                )}
+                {def?.rewardSkillId && (
+                  <p className={styles.requirement}>
+                    {claimedRewards.includes(c.id)
+                      ? "Recompensa de habilidade: já recebida (só vale na 1ª vez)"
+                      : `Recompensa: ${getSkillDefinition(def.rewardSkillId)?.name ?? "uma habilidade comum"}, já aprendida`}
                   </p>
                 )}
                 <button

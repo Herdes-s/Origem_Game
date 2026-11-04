@@ -15,6 +15,8 @@ import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import {
   advanceClassMission,
   getClassChangeMission,
+  grantClassRewardSkill,
+  hasClaimedClassReward,
   isClassMissionComplete,
   startClassMission,
   type ClassMissionState,
@@ -946,6 +948,16 @@ function GamePage() {
     classMissionRef.current = classMission;
   }, [classMission]);
 
+  // Classes cuja habilidade de recompensa já foi entregue (só vale na
+  // PRIMEIRA vez que vira cada classe — anti-farm, ver grantClassRewardSkill).
+  const [classRewardsClaimed, setClassRewardsClaimed] = useState<string[]>(
+    savedGame?.classRewardsClaimed ?? [],
+  );
+  const classRewardsClaimedRef = useRef<string[]>(classRewardsClaimed);
+  useEffect(() => {
+    classRewardsClaimedRef.current = classRewardsClaimed;
+  }, [classRewardsClaimed]);
+
   // Fluxo da troca de classe por missão (v0.6, parte 3 do plano):
   //  - aceitar: começa a missão da classe escolhida (uma por vez); a classe
   //    ATUAL continua valendo
@@ -964,23 +976,67 @@ function GamePage() {
 
   const handleCompleteClassMission = () => {
     if (!classMission || !isClassMissionComplete(classMission)) return;
-    const targetClass = getClassDefinition(classMission.targetClassId);
-    applyClassChange(classMission.targetClassId);
+    const classId = classMission.targetClassId;
+    const missionDef = getClassChangeMission(classId);
+    const targetClass = getClassDefinition(classId);
+    applyClassChange(classId);
     setClassMission(null);
-    damageNumbersRef.current.push({
-      id: nextDamageNumberId(),
-      x: posRef.current.x,
-      y: posRef.current.y - 30,
-      value: 0,
-      timer: 120,
-      maxTimer: 120,
-      isCrit: false,
-      taken: true,
-      text: targetClass
+
+    const pushText = (
+      text: string,
+      color: string,
+      yOffset: number,
+      timer: number,
+    ) => {
+      damageNumbersRef.current.push({
+        id: nextDamageNumberId(),
+        x: posRef.current.x,
+        y: posRef.current.y - yOffset,
+        value: 0,
+        timer,
+        maxTimer: timer,
+        isCrit: false,
+        taken: true,
+        text,
+        color,
+      });
+    };
+    pushText(
+      targetClass
         ? `Agora você é ${targetClass.name}`
         : "Missão de classe concluída",
-      color: "#facc15",
-    });
+      "#facc15",
+      30,
+      120,
+    );
+
+    // Habilidade de recompensa — só na PRIMEIRA vez que vira essa classe.
+    if (
+      missionDef?.rewardSkillId &&
+      !hasClaimedClassReward(classRewardsClaimedRef.current, classId)
+    ) {
+      // A classe acabou de reiniciar: os slots destravados são os do nível inicial.
+      const reward = grantClassRewardSkill(
+        skillsRef.current,
+        missionDef.rewardSkillId,
+        countUnlockedActiveSlots(DEFAULT_CLASS_PROGRESS.level),
+      );
+      setSkills(reward.skills);
+      skillsRef.current = reward.skills;
+      const next = [...classRewardsClaimedRef.current, classId];
+      classRewardsClaimedRef.current = next;
+      setClassRewardsClaimed(next);
+      const skillName =
+        getSkillDefinition(missionDef.rewardSkillId)?.name ?? "habilidade";
+      pushText(
+        reward.alreadyKnew
+          ? `Você já conhecia ${skillName}`
+          : `Habilidade aprendida: ${skillName}`,
+        "#4ade80",
+        52,
+        150,
+      );
+    }
   };
   const activeQuestRef = useRef<ActiveQuest | null>(activeQuest);
 
@@ -1274,6 +1330,7 @@ function GamePage() {
       chests: chestsRef.current,
       chestLootVersions: chestLootVersionsRef.current,
       classMission: classMissionRef.current,
+      classRewardsClaimed: classRewardsClaimedRef.current,
     }),
     [
       totalPlayedMsRef,
@@ -2614,7 +2671,12 @@ function GamePage() {
         description: missionDef.description,
         progress: classMission.progress,
         target: missionDef.killsRequired,
-        rewardLabel: "Nova classe e uma habilidade comum",
+        rewardLabel: hasClaimedClassReward(
+          classRewardsClaimed,
+          missionDef.targetClassId,
+        )
+          ? "Nova classe (a habilidade só vale na 1ª vez)"
+          : "Nova classe e uma habilidade comum",
         turnInHint: isClassMissionComplete(classMission)
           ? "Contagem completa — fale com a Recepcionista da guilda para entregar"
           : missionDef.weaponRule === "staff"
@@ -2940,6 +3002,7 @@ function GamePage() {
         onClose={() => setActivePanel(null)}
         currentClassId={identity.classe}
         mission={classMission}
+        claimedRewards={classRewardsClaimed}
         onAccept={handleAcceptClassMission}
         onAbandon={handleAbandonClassMission}
       />
