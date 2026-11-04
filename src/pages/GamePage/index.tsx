@@ -13,7 +13,10 @@ import {
 } from "../../entities/effects/nucleoEffect";
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import {
-  advanceClassMission,
+  advanceClassMissionDeliveries,
+  advanceClassMissionKills,
+  getMissionHint,
+  getMissionTarget,
   getClassChangeMission,
   grantClassRewardSkill,
   hasClaimedClassReward,
@@ -1458,7 +1461,7 @@ function GamePage() {
       });
       // Missão de troca de classe: só conta se a arma na mão bate com a regra.
       setClassMission((prev) =>
-        prev ? advanceClassMission(prev, weapon, count) : prev,
+        prev ? advanceClassMissionKills(prev, weapon, count) : prev,
       );
       // Abate também dá XP às passivas equipadas com xpTrigger "kill".
       handlePassiveTrigger("kill", count);
@@ -2339,6 +2342,11 @@ function GamePage() {
           }
         : prev,
     );
+    // Missão de troca de classe do tipo "entregar missões do mural" (voltar
+    // a aventureiro): cada entrega conta 1.
+    setClassMission((prev) =>
+      prev ? advanceClassMissionDeliveries(prev, 1) : prev,
+    );
   };
 
   // Aplica o efeito de um item consumido — separado do handler que mexe
@@ -2670,18 +2678,15 @@ function GamePage() {
         title: missionDef.title,
         description: missionDef.description,
         progress: classMission.progress,
-        target: missionDef.killsRequired,
-        rewardLabel: hasClaimedClassReward(
-          classRewardsClaimed,
-          missionDef.targetClassId,
-        )
-          ? "Nova classe (a habilidade só vale na 1ª vez)"
-          : "Nova classe e uma habilidade comum",
+        target: getMissionTarget(missionDef),
+        rewardLabel: !missionDef.rewardSkillId
+          ? "Nova classe"
+          : hasClaimedClassReward(classRewardsClaimed, missionDef.targetClassId)
+            ? "Nova classe (a habilidade só vale na 1ª vez)"
+            : "Nova classe e uma habilidade comum",
         turnInHint: isClassMissionComplete(classMission)
-          ? "Contagem completa — fale com a Recepcionista da guilda para entregar"
-          : missionDef.weaponRule === "staff"
-            ? "Só contam abates com o cajado na mão"
-            : "Só contam abates com outra arma ou punho (cajado não conta)",
+          ? "Missão completa — fale com a Recepcionista da guilda para entregar"
+          : getMissionHint(missionDef),
       });
     }
   }

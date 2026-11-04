@@ -3,6 +3,7 @@ import { CLASSES } from "../../entities/classes/classRegistry";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import {
   getClassChangeMission,
+  getMissionTarget,
   isClassMissionComplete,
   type ClassMissionState,
 } from "../../entities/quests/classChangeMission";
@@ -27,8 +28,7 @@ type Props = {
 // continua valendo até a missão ser COMPLETA e entregue na guilda (aí o
 // nível da classe reinicia — GamePage → handleCompleteClassMission);
 // abandonar não custa nada além do progresso da missão. Classe sem missão
-// de abate (Aventureiro: é a primeira missão da guilda, parte 5) fica
-// indisponível por enquanto.
+// de abate (Aventureiro: entregar 2 missões do mural) também é missão.
 function ClassChoicePanel({
   open,
   onClose,
@@ -90,8 +90,8 @@ function ClassChoicePanel({
             <p className={styles.name}>Em andamento: {activeDef.title}</p>
             <p className={styles.description}>{activeDef.description}</p>
             <p className={styles.progress}>
-              {Math.min(mission.progress, activeDef.killsRequired)} /{" "}
-              {activeDef.killsRequired}
+              {Math.min(mission.progress, getMissionTarget(activeDef))} /{" "}
+              {getMissionTarget(activeDef)}
               {complete ? " — concluída! Entregue à Recepcionista." : ""}
             </p>
             {!confirmingAbandon ? (
@@ -156,7 +156,7 @@ function ClassChoicePanel({
                   }}
                 >
                   {!def
-                    ? "Em breve"
+                    ? "Indisponível"
                     : isActive
                       ? "Missão em andamento"
                       : mission
