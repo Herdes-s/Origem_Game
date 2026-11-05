@@ -1175,6 +1175,61 @@ function GamePage() {
     null,
   );
 
+  // Entrega um item ao player (v0.6): vai pro inventário; o que não couber
+  // (slots cheios ou peso estourado) cai no chão aos pés dele, nunca se
+  // perde. Mostra "Recebeu: <item>" na tela. Só refs e setState estáveis,
+  // então pode ser chamado de qualquer callback.
+  const giveItemToPlayer = useCallback((itemId: string, quantity: number) => {
+    const itemDef = getItemDefinition(itemId);
+    if (!itemDef) return;
+    const weightNow =
+      computeInventoryWeight(inventoryRef.current) +
+      computeEquipmentWeight(equipmentRef.current);
+    const capacity = computeCarryCapacity(attributesRef.current.primary.for);
+    const result = addItem(
+      inventoryRef.current,
+      itemId,
+      quantity,
+      weightNow,
+      capacity,
+    );
+    if (result.added > 0) {
+      inventoryRef.current = result.inventory;
+      setInventory(result.inventory);
+      setAttributes((prev) => ({
+        ...prev,
+        secondary: {
+          ...prev.secondary,
+          peso:
+            computeInventoryWeight(inventoryRef.current) +
+            computeEquipmentWeight(equipmentRef.current),
+        },
+      }));
+    }
+    const leftover = quantity - result.added;
+    if (leftover > 0)
+      pickupsRef.current.push(
+        createItemPickup(itemId, leftover, posRef.current),
+      );
+    damageNumbersRef.current.push({
+      id: nextDamageNumberId(),
+      x: posRef.current.x,
+      y: posRef.current.y - 30,
+      value: 0,
+      timer: 120,
+      maxTimer: 120,
+      isCrit: false,
+      taken: true,
+      text: `Recebeu: ${itemDef.name}`,
+      color: "#4ade80",
+    });
+  }, []);
+
+  // O rank F só é concedido UMA vez por save, mas o callback abaixo roda
+  // dentro de um setState (que o React pode executar 2x em desenvolvimento);
+  // a ref evita entregar o livro em dobro.
+  const rankFBookGivenRef = useRef(false);
+
   const handleDialogueFinish = useCallback(() => {
     setActiveDialogue((current) => {
       if (current) {
@@ -1182,6 +1237,11 @@ function GamePage() {
         if (current.onCompleteEffect === "grant_rank_f") {
           setIdentity((prev) => ({ ...prev, rank: "F" }));
           setHasAchievementBook(true); // livro entregue pela Hya no mesmo momento (ver conversa)
+          // Livro de treinamento do rank F: a passiva Crítico (v0.6).
+          if (!rankFBookGivenRef.current) {
+            rankFBookGivenRef.current = true;
+            giveItemToPlayer(bookIdForSkill("critico"), 1);
+          }
         }
         if (current.onCompleteEffect === "mark_pos_rank_f_seen") {
           setDialoguesSeen((prev) =>
@@ -1210,7 +1270,7 @@ function GamePage() {
       }
       return null;
     });
-  }, [labirintoProgress]);
+  }, [labirintoProgress, giveItemToPlayer]);
   const handleNearbyPickupChange = useCallback((id: number | null) => {
     setNearbyPickupId(id);
   }, []);

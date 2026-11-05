@@ -232,5 +232,15 @@ export const LABIRINTO_A1_SALA03: MapDefinition = {
     // corredor (torre.ty=15) — ver andar01.ts.
     { tx: 17, ty: 14, targetMapId: "torre", targetTx: 3, targetTy: 26 },
   ],
-  chests: [],
+  // Baú da câmara interna (v0.6) — guarda o livro da habilidade Perfuração
+  // de Teste (comum, penetrante: exige arma penetrante, hoje a picareta). O
+  // `loot` só entra na 1ª abertura (ver ChestConfig).
+  chests: [
+    {
+      tx: 16,
+      ty: 2,
+      name: "Baú da Cripta",
+      loot: [{ itemId: "livro_perfuracao_de_teste", quantity: 1 }],
+    },
+  ],
 };

@@ -330,7 +330,17 @@ export const CAVERNA: MapDefinition = {
     // canto superior direito → chegada na floresta perto do portal de lá
     { tx: 14, ty: 20, targetMapId: "floresta", targetTx: 1, targetTy: 10 },
   ],
-  chests: [],
+  // Baú ESCONDIDO atrás do bloco de pedra da esquerda (v0.6) — guarda o livro
+  // da habilidade Soco de Teste (comum, impacto: funciona de punho vazio, serve
+  // a qualquer classe). O `loot` só entra na 1ª abertura (ver ChestConfig).
+  chests: [
+    {
+      tx: 1,
+      ty: 4,
+      name: "Baú escondido",
+      loot: [{ itemId: "livro_soco_de_teste", quantity: 1 }],
+    },
+  ],
   // EXEMPLO (v0.6) — só 2 pontos de pedra luminosa pra validar o
   // sistema; usuário espalha o resto pelas paredes de verdade depois
   // (mesma convenção dos baús). Coordenadas escolhidas perto dos nós de

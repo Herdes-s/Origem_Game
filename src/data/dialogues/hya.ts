@@ -92,6 +92,7 @@ export const HYA_RANK_UP: DialogueScript = {
     playerLine("Então já posso ser um aventureiro de verdade?"),
     npcLine("Pode sim. Sua identidade agora tem classificação — rank F."),
     npcLine("Não é muito, mas é um começo. Com isso, a Bely e o Arly já vão poder negociar com você."),
+    npcLine("Leve também isto: o livro de treinamento que a guilda entrega a quem passa a ter rank. O seu ensina a acertar pontos fracos — o Crítico."),
     playerLine("Obrigado, Hya. Vou continuar me esforçando."),
     npcLine("Vá com cuidado por aí. Essa cidade já perdeu gente demais."),
     npcLine("...Ainda bem que você apareceu quando apareceu. Tem algo em você que eu não sei explicar. Mas isso é conversa pra outro dia."),
