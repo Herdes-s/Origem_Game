@@ -29,7 +29,13 @@ export const SCALING = {
   damagePerFor: 1.5,
   knockbackPerFor: 0.6,
 
-  speedPerDes: 0.3,
+  // Velocidade: cada ponto de DES soma esta FRAÇÃO da velocidade BASE (0.01 =
+  // +1% da base por ponto; base 4.29 com DES 5 → 4.5, com DES 50 → 6.4).
+  // Multiplicativo de propósito: o ganho por ponto é pequeno e não explode
+  // com DES alto (antes era +0.3 fixo por ponto → DES 50 andava a 18). Bônus
+  // futuros (bota de +10%...) entram somando na MESMA conta:
+  // base × (1 + DES × speedBonusPerDes + bônus).
+  speedBonusPerDes: 0.01,
   cooldownReductionPerDes: 0.4,
 
   hpPerCon: 8,
@@ -71,7 +77,7 @@ export function computeDerivedCombatStats(
 ): DerivedCombatStats {
   return {
     hpMax: base.hpMax + primary.con * SCALING.hpPerCon,
-    speed: base.speed + primary.des * SCALING.speedPerDes,
+    speed: base.speed * (1 + primary.des * SCALING.speedBonusPerDes),
     damage: base.damage + primary.for * SCALING.damagePerFor,
     attackCooldown: Math.max(
       MIN_ATTACK_COOLDOWN,

@@ -41,6 +41,13 @@ export type EnemyTierConfig = {
   spriteStyle: EnemySpriteStyle;
   spriteKey: string; // qual sheet do registro (useGameSprites.ts) reaproveitar
   sizeScale: number; // multiplicador de tamanho de desenho (1 = 64px normal)
+  // Velocidade BASE do tier (antes do DES): speed final = baseSpeed × (1 +
+  // DES × 1%), mesma fórmula do player. Os valores atuais foram calibrados
+  // pra cada tier andar em média como andava na fórmula antiga (+0.3 fixo
+  // por ponto de DES) nos levels que os mapas usam — a partir daqui é só
+  // balancear. Esqueleto Herói/Chefão ainda não aparecem em mapa: usam o
+  // mesmo valor do esqueleto comum, placeholder.
+  baseSpeed: number;
 
   // Comportamento PADRÃO do tier (usado quando o mapa não escolhe outro).
   // Qualquer entrada de patrolSpawns pode sobrescrever isso com seu

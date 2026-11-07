@@ -1,6 +1,9 @@
 export const PLAYER_CONFIG = {
   hpMax: 100,
-  speed: 3,
+  // Velocidade BASE (antes do DES): 4.5 ÷ 1.05, de modo que o DES inicial (5)
+  // anda a 4.5 como sempre andou — cada ponto de DES soma 1% desta base
+  // (ver SCALING.speedBonusPerDes em combat/attributeFormulas.ts).
+  speed: 4.5 / 1.05,
   damage: 15, // dano base do ataque
 
   // Ataque

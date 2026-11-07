@@ -45,7 +45,7 @@ export function rollEnemyAttributesForLevel(
 // não é uma luta 1 contra 1.
 const ENEMY_BASE: CombatBase = {
   hpMax: 30,
-  speed: 0,
+  speed: 0, // a velocidade base vem do TIER (EnemyTierConfig.baseSpeed), ver computeEnemyStats
   damage: 5,
   attackCooldown: 0,
   knockbackForce: 0,
@@ -53,9 +53,10 @@ const ENEMY_BASE: CombatBase = {
 
 export function computeEnemyStats(
   attributes: EnemyAttributes,
+  baseSpeed: number,
 ): DerivedCombatStats {
   return computeDerivedCombatStats(
-    ENEMY_BASE,
+    { ...ENEMY_BASE, speed: baseSpeed },
     attributes.primary,
     attributes.secondary,
   );

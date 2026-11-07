@@ -25,7 +25,7 @@ export function createEnemy(
   // idênticos.
   const weights = RACE_ATTRIBUTE_WEIGHTS[tierConfig.race];
   const attributes = rollEnemyAttributesForLevel(weights, level);
-  const stats = computeEnemyStats(attributes);
+  const stats = computeEnemyStats(attributes, tierConfig.baseSpeed);
 
   const hp = Math.max(1, Math.round(stats.hpMax));
   const damage = stats.damage;
