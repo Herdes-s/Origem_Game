@@ -254,123 +254,124 @@ function StatusPanel({
             className={styles.close_icon}
           />
         </button>
+        <div className="panel-scroll">
+          <div className={styles.level_row}>
+            <span className={styles.level_label}>Level {progress.level}</span>
+            {progress.unallocatedPoints > 0 && (
+              <span className={styles.points_badge}>
+                {progress.unallocatedPoints} pontos pra alocar
+              </span>
+            )}
+          </div>
 
-        <div className={styles.level_row}>
-          <span className={styles.level_label}>Level {progress.level}</span>
-          {progress.unallocatedPoints > 0 && (
-            <span className={styles.points_badge}>
-              {progress.unallocatedPoints} pontos pra alocar
-            </span>
+          <div className={styles.xp_bar}>
+            <div
+              className={styles.xp_bar_fill}
+              style={{ width: `${xpPercent}%` }}
+            />
+          </div>
+          <div className={styles.xp_label}>
+            {progress.xp} / {progress.xpToNextLevel} XP
+          </div>
+
+          <div className={styles.tabs}>
+            <button
+              className={tab === "primary" ? styles.tab_active : styles.tab}
+              onClick={(e) => clickAndBlur(e, () => setTab("primary"))}
+              type="button"
+            >
+              Atributos
+            </button>
+            <button
+              className={tab === "secondary" ? styles.tab_active : styles.tab}
+              onClick={(e) => clickAndBlur(e, () => setTab("secondary"))}
+              type="button"
+            >
+              Secundários
+            </button>
+            <button
+              className={tab === "total" ? styles.tab_active : styles.tab}
+              onClick={(e) => clickAndBlur(e, () => setTab("total"))}
+              type="button"
+            >
+              Total
+            </button>
+          </div>
+
+          {tab === "primary" && (
+            <ul className={styles.stat_list}>
+              {attributeRows.map((row) => (
+                <li key={row.key}>
+                  <div className={styles.stat_header}>
+                    <span>{row.label}</span>
+                    {progress.unallocatedPoints > 0 && (
+                      <button
+                        className={styles.allocate_button}
+                        onClick={(e) =>
+                          clickAndBlur(e, () => onAllocate(row.key))
+                        }
+                        type="button"
+                        aria-label={`Alocar ponto em ${row.label}`}
+                      >
+                        +
+                      </button>
+                    )}
+                  </div>
+                  <strong>{row.value}</strong>
+                  <small>{row.detail}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {tab === "secondary" && (
+            <ul className={styles.stat_list}>
+              <li>
+                <span>Precisão</span>
+                <strong>{attributes.secondary.precisao}</strong>
+                <small>
+                  {Math.round(stats.critChance * 100)}% chance de crítico · x
+                  {Number(stats.critDamageMultiplier.toFixed(2))} de dano
+                </small>
+              </li>
+              <li>
+                <span>Peso</span>
+                <strong>
+                  {attributes.secondary.peso.toFixed(1)} /{" "}
+                  {computeCarryCapacity(attributes.primary.for).toFixed(1)}
+                </strong>
+                <small>
+                  {Math.round(
+                    computeSpeedMultiplier(
+                      attributes.secondary.peso,
+                      computeCarryCapacity(attributes.primary.for),
+                    ) * 100,
+                  )}
+                  % de velocidade ·{" "}
+                  {Math.round(
+                    computeKnockbackMultiplier(
+                      attributes.secondary.peso,
+                      computeCarryCapacity(attributes.primary.for),
+                    ) * 100,
+                  )}
+                  % de knockback (dado e recebido)
+                </small>
+              </li>
+            </ul>
+          )}
+
+          {tab === "total" && (
+            <ul className={styles.stat_list}>
+              {totalRows.map((row) => (
+                <li key={row.key}>
+                  <span>{row.label}</span>
+                  <strong>{row.value}</strong>
+                  <small>{row.detail}</small>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-
-        <div className={styles.xp_bar}>
-          <div
-            className={styles.xp_bar_fill}
-            style={{ width: `${xpPercent}%` }}
-          />
-        </div>
-        <div className={styles.xp_label}>
-          {progress.xp} / {progress.xpToNextLevel} XP
-        </div>
-
-        <div className={styles.tabs}>
-          <button
-            className={tab === "primary" ? styles.tab_active : styles.tab}
-            onClick={(e) => clickAndBlur(e, () => setTab("primary"))}
-            type="button"
-          >
-            Atributos
-          </button>
-          <button
-            className={tab === "secondary" ? styles.tab_active : styles.tab}
-            onClick={(e) => clickAndBlur(e, () => setTab("secondary"))}
-            type="button"
-          >
-            Secundários
-          </button>
-          <button
-            className={tab === "total" ? styles.tab_active : styles.tab}
-            onClick={(e) => clickAndBlur(e, () => setTab("total"))}
-            type="button"
-          >
-            Total
-          </button>
-        </div>
-
-        {tab === "primary" && (
-          <ul className={styles.stat_list}>
-            {attributeRows.map((row) => (
-              <li key={row.key}>
-                <div className={styles.stat_header}>
-                  <span>{row.label}</span>
-                  {progress.unallocatedPoints > 0 && (
-                    <button
-                      className={styles.allocate_button}
-                      onClick={(e) =>
-                        clickAndBlur(e, () => onAllocate(row.key))
-                      }
-                      type="button"
-                      aria-label={`Alocar ponto em ${row.label}`}
-                    >
-                      +
-                    </button>
-                  )}
-                </div>
-                <strong>{row.value}</strong>
-                <small>{row.detail}</small>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {tab === "secondary" && (
-          <ul className={styles.stat_list}>
-            <li>
-              <span>Precisão</span>
-              <strong>{attributes.secondary.precisao}</strong>
-              <small>
-                {Math.round(stats.critChance * 100)}% chance de crítico · x
-                {Number(stats.critDamageMultiplier.toFixed(2))} de dano
-              </small>
-            </li>
-            <li>
-              <span>Peso</span>
-              <strong>
-                {attributes.secondary.peso.toFixed(1)} /{" "}
-                {computeCarryCapacity(attributes.primary.for).toFixed(1)}
-              </strong>
-              <small>
-                {Math.round(
-                  computeSpeedMultiplier(
-                    attributes.secondary.peso,
-                    computeCarryCapacity(attributes.primary.for),
-                  ) * 100,
-                )}
-                % de velocidade ·{" "}
-                {Math.round(
-                  computeKnockbackMultiplier(
-                    attributes.secondary.peso,
-                    computeCarryCapacity(attributes.primary.for),
-                  ) * 100,
-                )}
-                % de knockback (dado e recebido)
-              </small>
-            </li>
-          </ul>
-        )}
-
-        {tab === "total" && (
-          <ul className={styles.stat_list}>
-            {totalRows.map((row) => (
-              <li key={row.key}>
-                <span>{row.label}</span>
-                <strong>{row.value}</strong>
-                <small>{row.detail}</small>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </div>
   );

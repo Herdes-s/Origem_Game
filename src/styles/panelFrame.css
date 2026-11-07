@@ -51,3 +51,63 @@
   background: rgba(8, 20, 38, 0.9);
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
 }
+
+/* ROLAGEM dos painéis. O painel (`.panel-frame`) NÃO rola: ele é uma caixa
+   flex e quem rola é o `.panel-scroll` lá dentro, com o conteúdo. Assim a
+   moldura — cantos em colchete, brilho — e o botão de fechar ficam parados
+   enquanto o conteúdo desliza por baixo. O espaçamento que antes era
+   padding do painel (44px em cima pro título/botão) vem agora daqui; os
+   painéis com margem lateral diferente ajustam `--scroll-pad-x` e
+   `--scroll-pad-bottom` no próprio `.panel`. */
+.panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 44px var(--scroll-pad-x, 20px) var(--scroll-pad-bottom, 20px);
+}
+
+/* Barra de rolagem no estilo da moldura: fina, arredondada, ciano. Vale pra
+   qualquer área rolável dentro de um painel (inclusive listas internas).
+   Chrome/Edge/Safari usam os pseudo-elementos abaixo; o Firefox não os
+   conhece, então cai no par scrollbar-width/scrollbar-color (que, se
+   fosse declarado pros dois, desligaria o visual customizado do Chrome). */
+.panel-frame::-webkit-scrollbar,
+.panel-frame *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.panel-frame::-webkit-scrollbar-track,
+.panel-frame *::-webkit-scrollbar-track {
+  margin: 10px 0;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.14);
+}
+
+.panel-frame::-webkit-scrollbar-thumb,
+.panel-frame *::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(8, 20, 38, 0.85);
+  background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 55%, #0ea5e9 100%);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+}
+
+.panel-frame::-webkit-scrollbar-thumb:hover,
+.panel-frame *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 55%, #38bdf8 100%);
+}
+
+.panel-frame::-webkit-scrollbar-corner,
+.panel-frame *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .panel-frame,
+  .panel-frame * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.7) rgba(56, 189, 248, 0.08);
+  }
+}

@@ -272,48 +272,142 @@ function InventoryPanel({
               className={styles.close_icon}
             />
           </button>
+          <div className="panel-scroll">
+            <div className={styles.equip_section}>
+              <div className={styles.armor_column}>
+                <div className={styles.player_skin} />
+                <div className={styles.armor_grid}>
+                  {(
+                    [
+                      "armor1",
+                      "armor2",
+                      "armor3",
+                      "armor4",
+                    ] as EquipmentSlotKey[]
+                  ).map((key) => (
+                    <div
+                      key={key}
+                      className={`${styles.slot} ${styles.slot_locked}`}
+                      title="Em breve"
+                    >
+                      <span className={styles.locked_label}>—</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-          <div className={styles.equip_section}>
-            <div className={styles.armor_column}>
-              <div className={styles.player_skin} />
-              <div className={styles.armor_grid}>
-                {(
-                  ["armor1", "armor2", "armor3", "armor4"] as EquipmentSlotKey[]
-                ).map((key) => (
-                  <div
-                    key={key}
-                    className={`${styles.slot} ${styles.slot_locked}`}
-                    title="Em breve"
-                  >
-                    <span className={styles.locked_label}>—</span>
-                  </div>
-                ))}
+              <div className={styles.hand_pocket_grid}>
+                {EQUIPPABLE_SLOT_KEYS.map((key) => {
+                  const slot = equipment[key];
+                  const def = slot ? getItemDefinition(slot.itemId) : undefined;
+                  const isDragSource =
+                    drag?.source.type === "equip" &&
+                    drag.source.slotKey === key;
+                  const isHovered = hoverTarget === key && !isDragSource;
+                  const isSelected = selectedEquipSlot === key;
+
+                  return (
+                    <div
+                      key={key}
+                      data-equip-slot={key}
+                      className={[
+                        styles.slot,
+                        isHovered ? styles.slot_hover : "",
+                        isDragSource ? styles.slot_dragging : "",
+                        isSelected ? styles.slot_selected : "",
+                      ].join(" ")}
+                      onPointerDown={(e) => handleEquipSlotPointerDown(e, key)}
+                      title={def ? def.name : EQUIP_SLOT_LABEL[key]}
+                    >
+                      {def && slot ? (
+                        <>
+                          {def.iconSrc ? (
+                            <img
+                              src={def.iconSrc}
+                              alt={def.name}
+                              draggable={false}
+                              className={styles.icon_img}
+                            />
+                          ) : (
+                            <span
+                              className={styles.icon}
+                              style={{ background: def.color }}
+                            >
+                              {def.name.charAt(0)}
+                            </span>
+                          )}
+                          {slot.quantity > 1 && (
+                            <span className={styles.qty}>{slot.quantity}</span>
+                          )}
+                          {def.nucleo && (
+                            <span className={styles.charge_bar}>
+                              <span
+                                className={styles.charge_bar_fill}
+                                style={{
+                                  width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%`,
+                                }}
+                              />
+                            </span>
+                          )}
+                          {def.lightSource?.unitDurationMs && (
+                            <span className={styles.charge_bar}>
+                              <span
+                                className={styles.charge_bar_fill}
+                                style={{
+                                  width: `${lightBarFraction(slot, def.lightSource.unitDurationMs, def.maxStack) * 100}%`,
+                                }}
+                              />
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className={styles.slot_placeholder}>
+                          {EQUIP_SLOT_LABEL[key]}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            <div className={styles.hand_pocket_grid}>
-              {EQUIPPABLE_SLOT_KEYS.map((key) => {
-                const slot = equipment[key];
+            <div className={styles.weight_row}>
+              <span>
+                Carga: {currentWeight.toFixed(1)} / {carryCapacity.toFixed(1)}
+              </span>
+              {isFull && <span className={styles.full_badge}>CHEIO</span>}
+            </div>
+            <div className={styles.weight_bar}>
+              <div
+                className={
+                  isFull ? styles.weight_bar_fill_full : styles.weight_bar_fill
+                }
+                style={{ width: `${weightPercent}%` }}
+              />
+            </div>
+
+            <div className={styles.grid}>
+              {inventory.map((slot, i) => {
                 const def = slot ? getItemDefinition(slot.itemId) : undefined;
                 const isDragSource =
-                  drag?.source.type === "equip" && drag.source.slotKey === key;
-                const isHovered = hoverTarget === key && !isDragSource;
-                const isSelected = selectedEquipSlot === key;
+                  drag?.source.type === "grid" && drag.source.index === i;
+                const isHovered = hoverTarget === i && !isDragSource;
+                const isSelected = selectedSlot === i;
 
                 return (
                   <div
-                    key={key}
-                    data-equip-slot={key}
+                    key={i}
+                    data-slot-index={i}
                     className={[
                       styles.slot,
                       isHovered ? styles.slot_hover : "",
                       isDragSource ? styles.slot_dragging : "",
                       isSelected ? styles.slot_selected : "",
                     ].join(" ")}
-                    onPointerDown={(e) => handleEquipSlotPointerDown(e, key)}
-                    title={def ? def.name : EQUIP_SLOT_LABEL[key]}
+                    onPointerDown={(e) => handleSlotPointerDown(e, i)}
+                    title={def ? def.name : "Vazio"}
                   >
-                    {def && slot ? (
+                    {def && slot && !isDragSource && (
                       <>
                         {def.iconSrc ? (
                           <img
@@ -333,206 +427,119 @@ function InventoryPanel({
                         {slot.quantity > 1 && (
                           <span className={styles.qty}>{slot.quantity}</span>
                         )}
-                        {def.nucleo && (
-                          <span className={styles.charge_bar}>
-                            <span
-                              className={styles.charge_bar_fill}
-                              style={{
-                                width: `${((slot.charge ?? def.nucleo.totalChargeMs) / def.nucleo.totalChargeMs) * 100}%`,
-                              }}
-                            />
-                          </span>
-                        )}
-                        {def.lightSource?.unitDurationMs && (
-                          <span className={styles.charge_bar}>
-                            <span
-                              className={styles.charge_bar_fill}
-                              style={{
-                                width: `${lightBarFraction(slot, def.lightSource.unitDurationMs, def.maxStack) * 100}%`,
-                              }}
-                            />
-                          </span>
-                        )}
                       </>
-                    ) : (
-                      <span className={styles.slot_placeholder}>
-                        {EQUIP_SLOT_LABEL[key]}
-                      </span>
                     )}
                   </div>
                 );
               })}
             </div>
-          </div>
 
-          <div className={styles.weight_row}>
-            <span>
-              Carga: {currentWeight.toFixed(1)} / {carryCapacity.toFixed(1)}
-            </span>
-            {isFull && <span className={styles.full_badge}>CHEIO</span>}
-          </div>
-          <div className={styles.weight_bar}>
-            <div
-              className={
-                isFull ? styles.weight_bar_fill_full : styles.weight_bar_fill
-              }
-              style={{ width: `${weightPercent}%` }}
-            />
-          </div>
+            {(() => {
+              if (selectedSlot !== null) {
+                const selected = inventory[selectedSlot];
+                const selectedDef = selected
+                  ? getItemDefinition(selected.itemId)
+                  : undefined;
+                if (!selected || !selectedDef) return null;
 
-          <div className={styles.grid}>
-            {inventory.map((slot, i) => {
-              const def = slot ? getItemDefinition(slot.itemId) : undefined;
-              const isDragSource =
-                drag?.source.type === "grid" && drag.source.index === i;
-              const isHovered = hoverTarget === i && !isDragSource;
-              const isSelected = selectedSlot === i;
+                const equipTargets = EQUIPPABLE_SLOT_KEYS.filter((key) =>
+                  canEquipInSlot(selected.itemId, key),
+                );
 
-              return (
-                <div
-                  key={i}
-                  data-slot-index={i}
-                  className={[
-                    styles.slot,
-                    isHovered ? styles.slot_hover : "",
-                    isDragSource ? styles.slot_dragging : "",
-                    isSelected ? styles.slot_selected : "",
-                  ].join(" ")}
-                  onPointerDown={(e) => handleSlotPointerDown(e, i)}
-                  title={def ? def.name : "Vazio"}
-                >
-                  {def && slot && !isDragSource && (
-                    <>
-                      {def.iconSrc ? (
-                        <img
-                          src={def.iconSrc}
-                          alt={def.name}
-                          draggable={false}
-                          className={styles.icon_img}
-                        />
-                      ) : (
-                        <span
-                          className={styles.icon}
-                          style={{ background: def.color }}
+                return (
+                  <div className={styles.action_bar}>
+                    <span>
+                      {selectedDef.name}
+                      {selectedDef.lightSource?.unitDurationMs
+                        ? ` — luz: ${formatLightTime(remainingLightMs(selected, selectedDef.lightSource.unitDurationMs))}`
+                        : ""}
+                    </span>
+                    <div className={styles.action_buttons}>
+                      {(selectedDef.effect || selectedDef.teachesSkillId) && (
+                        <button
+                          type="button"
+                          className={styles.use_button}
+                          onClick={() => {
+                            onUseItem(selectedSlot);
+                            setSelectedSlot(null);
+                          }}
                         >
-                          {def.name.charAt(0)}
-                        </span>
+                          {selectedDef.teachesSkillId ? "Ler" : "Usar"}
+                        </button>
                       )}
-                      {slot.quantity > 1 && (
-                        <span className={styles.qty}>{slot.quantity}</span>
+                      {equipTargets.map((key) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={styles.equip_button}
+                          onClick={() => {
+                            onEquipItem(selectedSlot, key);
+                            setSelectedSlot(null);
+                          }}
+                        >
+                          Equipar ({EQUIP_SLOT_LABEL[key]})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              if (selectedEquipSlot !== null) {
+                const selected = equipment[selectedEquipSlot];
+                const selectedDef = selected
+                  ? getItemDefinition(selected.itemId)
+                  : undefined;
+                if (!selected || !selectedDef) return null;
+
+                return (
+                  <div className={styles.action_bar}>
+                    <span>{selectedDef.name}</span>
+                    <div className={styles.action_buttons}>
+                      {selectedDef.effect && (
+                        <button
+                          type="button"
+                          className={styles.use_button}
+                          onClick={() => {
+                            onConsumeEquipped(selectedEquipSlot);
+                            setSelectedEquipSlot(null);
+                          }}
+                        >
+                          Usar
+                        </button>
                       )}
-                    </>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {(() => {
-            if (selectedSlot !== null) {
-              const selected = inventory[selectedSlot];
-              const selectedDef = selected
-                ? getItemDefinition(selected.itemId)
-                : undefined;
-              if (!selected || !selectedDef) return null;
-
-              const equipTargets = EQUIPPABLE_SLOT_KEYS.filter((key) =>
-                canEquipInSlot(selected.itemId, key),
-              );
-
-              return (
-                <div className={styles.action_bar}>
-                  <span>
-                    {selectedDef.name}
-                    {selectedDef.lightSource?.unitDurationMs
-                      ? ` — luz: ${formatLightTime(remainingLightMs(selected, selectedDef.lightSource.unitDurationMs))}`
-                      : ""}
-                  </span>
-                  <div className={styles.action_buttons}>
-                    {(selectedDef.effect || selectedDef.teachesSkillId) && (
                       <button
-                        type="button"
-                        className={styles.use_button}
-                        onClick={() => {
-                          onUseItem(selectedSlot);
-                          setSelectedSlot(null);
-                        }}
-                      >
-                        {selectedDef.teachesSkillId ? "Ler" : "Usar"}
-                      </button>
-                    )}
-                    {equipTargets.map((key) => (
-                      <button
-                        key={key}
                         type="button"
                         className={styles.equip_button}
                         onClick={() => {
-                          onEquipItem(selectedSlot, key);
-                          setSelectedSlot(null);
-                        }}
-                      >
-                        Equipar ({EQUIP_SLOT_LABEL[key]})
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            }
-
-            if (selectedEquipSlot !== null) {
-              const selected = equipment[selectedEquipSlot];
-              const selectedDef = selected
-                ? getItemDefinition(selected.itemId)
-                : undefined;
-              if (!selected || !selectedDef) return null;
-
-              return (
-                <div className={styles.action_bar}>
-                  <span>{selectedDef.name}</span>
-                  <div className={styles.action_buttons}>
-                    {selectedDef.effect && (
-                      <button
-                        type="button"
-                        className={styles.use_button}
-                        onClick={() => {
-                          onConsumeEquipped(selectedEquipSlot);
+                          onUnequipItem(selectedEquipSlot);
                           setSelectedEquipSlot(null);
                         }}
                       >
-                        Usar
+                        Desequipar
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className={styles.equip_button}
-                      onClick={() => {
-                        onUnequipItem(selectedEquipSlot);
-                        setSelectedEquipSlot(null);
-                      }}
-                    >
-                      Desequipar
-                    </button>
+                    </div>
                   </div>
-                </div>
-              );
-            }
+                );
+              }
 
-            return null;
-          })()}
+              return null;
+            })()}
 
-          <div
-            data-trash="true"
-            className={[
-              styles.trash,
-              hoverTarget === "trash" ? styles.trash_hover : "",
-            ].join(" ")}
-          >
-            <img
-              src="/assets/icons/descartar.png"
-              alt=""
-              className={styles.trash_icon}
-            />
-            Arraste um item aqui pra descartar
+            <div
+              data-trash="true"
+              className={[
+                styles.trash,
+                hoverTarget === "trash" ? styles.trash_hover : "",
+              ].join(" ")}
+            >
+              <img
+                src="/assets/icons/descartar.png"
+                alt=""
+                className={styles.trash_icon}
+              />
+              Arraste um item aqui pra descartar
+            </div>
           </div>
         </div>
       </div>

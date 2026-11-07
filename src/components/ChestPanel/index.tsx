@@ -41,10 +41,18 @@ function resolveDropTarget(clientX: number, clientY: number): SlotRef | null {
   if (!el) return null;
 
   const chestEl = el.closest("[data-chest-index]");
-  if (chestEl) return { side: "chest", index: Number(chestEl.getAttribute("data-chest-index")) };
+  if (chestEl)
+    return {
+      side: "chest",
+      index: Number(chestEl.getAttribute("data-chest-index")),
+    };
 
   const playerEl = el.closest("[data-player-index]");
-  if (playerEl) return { side: "player", index: Number(playerEl.getAttribute("data-player-index")) };
+  if (playerEl)
+    return {
+      side: "player",
+      index: Number(playerEl.getAttribute("data-player-index")),
+    };
 
   return null;
 }
@@ -72,7 +80,11 @@ function ChestPanel({
 
   if (!open) return null;
 
-  const handlePointerDownOnSlot = (e: React.PointerEvent, source: SlotRef, itemId: string) => {
+  const handlePointerDownOnSlot = (
+    e: React.PointerEvent,
+    source: SlotRef,
+    itemId: string,
+  ) => {
     e.preventDefault();
 
     const next: DragState = {
@@ -105,7 +117,10 @@ function ChestPanel({
       setHoverTarget(null);
       if (!current) return;
 
-      const moved = Math.hypot(ev.clientX - current.startX, ev.clientY - current.startY);
+      const moved = Math.hypot(
+        ev.clientX - current.startX,
+        ev.clientY - current.startY,
+      );
       if (moved < TAP_THRESHOLD) return; // toque simples — sem ação própria aqui
 
       const target = resolveDropTarget(ev.clientX, ev.clientY);
@@ -137,8 +152,12 @@ function ChestPanel({
     <div className={styles.grid}>
       {inventory.map((slot, i) => {
         const def = slot ? getItemDefinition(slot.itemId) : undefined;
-        const isDragSource = drag?.source.side === side && drag.source.index === i;
-        const isHovered = hoverTarget?.side === side && hoverTarget.index === i && !isDragSource;
+        const isDragSource =
+          drag?.source.side === side && drag.source.index === i;
+        const isHovered =
+          hoverTarget?.side === side &&
+          hoverTarget.index === i &&
+          !isDragSource;
 
         return (
           <div
@@ -150,19 +169,32 @@ function ChestPanel({
               isHovered ? styles.slot_hover : "",
               isDragSource ? styles.slot_dragging : "",
             ].join(" ")}
-            onPointerDown={(e) => slot && handlePointerDownOnSlot(e, { side, index: i }, slot.itemId)}
+            onPointerDown={(e) =>
+              slot &&
+              handlePointerDownOnSlot(e, { side, index: i }, slot.itemId)
+            }
             title={def ? def.name : "Vazio"}
           >
             {def && slot && !isDragSource && (
               <>
                 {def.iconSrc ? (
-                  <img src={def.iconSrc} alt={def.name} draggable={false} className={styles.icon_img} />
+                  <img
+                    src={def.iconSrc}
+                    alt={def.name}
+                    draggable={false}
+                    className={styles.icon_img}
+                  />
                 ) : (
-                  <span className={styles.icon} style={{ background: def.color }}>
+                  <span
+                    className={styles.icon}
+                    style={{ background: def.color }}
+                  >
                     {def.name.charAt(0)}
                   </span>
                 )}
-                {slot.quantity > 1 && <span className={styles.qty}>{slot.quantity}</span>}
+                {slot.quantity > 1 && (
+                  <span className={styles.qty}>{slot.quantity}</span>
+                )}
               </>
             )}
           </div>
@@ -174,35 +206,62 @@ function ChestPanel({
   return (
     <>
       <div className={styles.backdrop} onClick={onClose}>
-        <div className={`${styles.panel} panel-frame`} onClick={(e) => e.stopPropagation()}>
-          <button className={styles.close_button} onClick={onClose} type="button" aria-label="Fechar">
-            <img src="/assets/icons/fechar.png" alt="" className={styles.close_icon} />
+        <div
+          className={`${styles.panel} panel-frame`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            className={styles.close_button}
+            onClick={onClose}
+            type="button"
+            aria-label="Fechar"
+          >
+            <img
+              src="/assets/icons/fechar.png"
+              alt=""
+              className={styles.close_icon}
+            />
           </button>
+          <div className="panel-scroll">
+            <h2 className={styles.section_title}>{chestName}</h2>
+            {renderGrid(chestInventory, "chest")}
 
-          <h2 className={styles.section_title}>{chestName}</h2>
-          {renderGrid(chestInventory, "chest")}
+            <h2 className={styles.section_title}>Inventário</h2>
+            {renderGrid(playerInventory, "player")}
 
-          <h2 className={styles.section_title}>Inventário</h2>
-          {renderGrid(playerInventory, "player")}
-
-          <p className={styles.hint}>Arraste um item entre os dois pra guardar ou tirar do baú.</p>
+            <p className={styles.hint}>
+              Arraste um item entre os dois pra guardar ou tirar do baú.
+            </p>
+          </div>
         </div>
       </div>
 
-      {drag && (() => {
-        const dragDef = getItemDefinition(drag.itemId);
-        return (
-          <div className={styles.drag_ghost} style={{ left: drag.x, top: drag.y }}>
-            {dragDef?.iconSrc ? (
-              <img src={dragDef.iconSrc} alt={dragDef.name} draggable={false} className={styles.drag_ghost_img} />
-            ) : (
-              <span className={styles.drag_ghost_fallback} style={{ background: dragDef?.color }}>
-                {dragDef?.name.charAt(0)}
-              </span>
-            )}
-          </div>
-        );
-      })()}
+      {drag &&
+        (() => {
+          const dragDef = getItemDefinition(drag.itemId);
+          return (
+            <div
+              className={styles.drag_ghost}
+              style={{ left: drag.x, top: drag.y }}
+            >
+              {dragDef?.iconSrc ? (
+                <img
+                  src={dragDef.iconSrc}
+                  alt={dragDef.name}
+                  draggable={false}
+                  className={styles.drag_ghost_img}
+                />
+              ) : (
+                <span
+                  className={styles.drag_ghost_fallback}
+                  style={{ background: dragDef?.color }}
+                >
+                  {dragDef?.name.charAt(0)}
+                </span>
+              )}
+            </div>
+          );
+        })()}
     </>
   );
 }

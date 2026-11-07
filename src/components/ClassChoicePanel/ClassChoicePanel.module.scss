@@ -12,8 +12,13 @@
   position: relative;
   width: min(420px, 90vw);
   max-height: 80vh;
-  overflow-y: auto;
-  padding: 44px 18px 18px;
+  // Quem rola é o `.panel-scroll` dentro (styles/panelFrame.css) — o painel em
+  // si não rola, então a moldura (cantos) e o botão de fechar ficam parados.
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  --scroll-pad-x: 18px;
+  --scroll-pad-bottom: 18px;
   color: #e2e8f0;
   font-family: "Cinzel", serif;
 }
