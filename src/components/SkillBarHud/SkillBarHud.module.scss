@@ -19,13 +19,11 @@
   gap: 4px;
 }
 
-// Mesma definição de "mobile" do ControlGame (tela de toque + a MENOR
-// dimensão < 768px).
+// A fileira de habilidades ATIVAS não aparece mais aqui: elas ficam em leque
+// em volta do botão de ataque, no canto inferior direito (ControlGame), tanto
+// no desktop quanto no mobile. Só a fileira de passivas continua nesta barra.
 .row_active {
-  @media (pointer: coarse) and (max-width: 767px),
-         (pointer: coarse) and (max-height: 767px) {
-    display: none;
-  }
+  display: none;
 }
 
 .slot {

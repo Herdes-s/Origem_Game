@@ -1,35 +1,51 @@
-// Mobile: fixo no rodapé da tela em position absolute. "Mobile" aqui é
-// pointer:coarse (tela de toque) + a MENOR das duas dimensões — não só
-// a largura sozinha, senão girar pra paisagem some com os controles no
-// meio do giro (mesma lógica de calcZoom em data/map.ts).
+// Controles na tela, fixos no rodapé: botão de ataque + leque de habilidades
+// ativas (canto inferior DIREITO) e, só no mobile, o joystick (esquerda). O
+// leque aparece em desktop e mobile no MESMO lugar. "Mobile" aqui é
+// pointer:coarse (tela de toque) + a MENOR das duas dimensões — não só a
+// largura sozinha, senão girar pra paisagem some com os controles no meio
+// do giro (mesma lógica de calcZoom em data/map.ts).
 .controls_wrapper {
-  display: none; // escondido por padrão (desktop / mouse)
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  // 4rem à direita no desktop: o leque (que se abre pra cima e pra esquerda
+  // do botão de ataque) não encosta na coluna de equipamento do canto.
+  padding: 0 4rem 2rem;
+
+  // Fixo no rodapé — sobrepõe o canvas sem empurrar o layout
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+
+  // O wrapper cobre o rodapé inteiro; sem isso ele engolia o clique/toque de
+  // mira de habilidade de longo alcance (no cenário) em toda a faixa de
+  // baixo. Só os botões de verdade recebem clique/toque.
+  pointer-events: none;
+
+  .joystick {
+    display: none; // joystick é só de tela de toque
+  }
+
+  .action_buttons {
+    pointer-events: auto;
+  }
 
   @media (pointer: coarse) and (max-width: 767px),
-         (pointer: coarse) and (max-height: 767px) {
-    display: flex;
+    (pointer: coarse) and (max-height: 767px) {
     justify-content: space-between;
-    align-items: flex-end;
-    padding: 0 2rem 2rem;
-
-    // Fixo no rodapé — sobrepõe o canvas sem empurrar o layout
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
+    padding: 80px 2rem 2rem;
 
     // Fundo levemente translúcido para separar visualmente do mapa
-    background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%);
-    padding-top: 80px;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.6) 0%,
+      transparent 100%
+    );
 
-    // O wrapper cobre o rodapé inteiro; sem isso ele engolia o toque de
-    // mira de habilidade de longo alcance (toque no cenário) em toda a
-    // faixa de baixo. Só os botões de verdade recebem toque.
-    pointer-events: none;
-
-    .joystick,
-    .action_buttons {
+    .joystick {
+      display: flex;
       pointer-events: auto;
     }
   }
@@ -162,4 +178,24 @@
   transform: translate(-50%, -50%);
   image-rendering: pixelated;
   pointer-events: none;
+}
+
+// Número da tecla de atalho (1 a 6) no canto do botão — só faz sentido com
+// teclado, então some em tela de toque.
+.skill_hotkey {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: bold;
+  color: #e2e8f0;
+  text-shadow:
+    0 0 2px #0f172a,
+    0 0 2px #0f172a;
+  pointer-events: none;
+
+  @media (pointer: coarse) {
+    display: none;
+  }
 }

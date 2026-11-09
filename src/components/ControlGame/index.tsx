@@ -40,7 +40,15 @@ const SKILL_POS: [number, number][] = [
   [0, 135],
 ];
 
-function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onActivate, cooldownsRef, effectLocked }: Props) {
+function ControlGame({
+  keysRef,
+  skills,
+  unlockedActiveSlots,
+  aimingSkillId,
+  onActivate,
+  cooldownsRef,
+  effectLocked,
+}: Props) {
   const handlePress = (key: string) => {
     keysRef.current[key] = true;
   };
@@ -82,7 +90,9 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
                 {
                   "--dx": `${dx}px`,
                   "--up": `${up}px`,
-                  ...(isAiming ? {} : { borderColor: SKILL_RARITY_COLOR[def.rarity] }),
+                  ...(isAiming
+                    ? {}
+                    : { borderColor: SKILL_RARITY_COLOR[def.rarity] }),
                 } as React.CSSProperties
               }
               onPointerDown={() => onActivate(def.id)}
@@ -90,14 +100,32 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
               title={def.name}
             >
               {def.iconSrc ? (
-                <img src={def.iconSrc} alt={def.name} className={styles.skill_icon_img} />
+                <img
+                  src={def.iconSrc}
+                  alt={def.name}
+                  className={styles.skill_icon_img}
+                />
               ) : (
-                <span className={styles.skill_icon} style={{ background: def.color }}>
+                <span
+                  className={styles.skill_icon}
+                  style={{ background: def.color }}
+                >
                   {def.name.charAt(0)}
                 </span>
               )}
-              <SkillCooldownShade skillId={def.id} cooldownMs={def.cooldownMs} cooldownsRef={cooldownsRef} />
-              {effectLocked && <img src="/assets/icons/cadeado.png" alt="" className={styles.skill_lock_icon} />}
+              <SkillCooldownShade
+                skillId={def.id}
+                cooldownMs={def.cooldownMs}
+                cooldownsRef={cooldownsRef}
+              />
+              <span className={styles.skill_hotkey}>{i + 1}</span>
+              {effectLocked && (
+                <img
+                  src="/assets/icons/cadeado.png"
+                  alt=""
+                  className={styles.skill_lock_icon}
+                />
+              )}
             </button>
           );
         })}
@@ -108,7 +136,11 @@ function ControlGame({ keysRef, skills, unlockedActiveSlots, aimingSkillId, onAc
           onPointerLeave={() => handleRelease(ATTACK_KEY)}
           onContextMenu={preventContextMenu}
         >
-          <img src="/assets/icons/atacar.png" alt="Atacar" className={styles.attack_icon} />
+          <img
+            src="/assets/icons/atacar.png"
+            alt="Atacar"
+            className={styles.attack_icon}
+          />
         </button>
       </div>
     </div>
