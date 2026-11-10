@@ -4,7 +4,7 @@ import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 import { resolveEnemyKill } from "../combat/resolveEnemyKill";
-import { playHurt } from "../audio/soundEngine";
+import { playCrit, playHurt } from "../audio/soundEngine";
 import { isSolid, pixelToTile } from "../../utils/collision";
 import { PLAYER_CONFIG } from "../player/player";
 import type { Projectile } from "./projectile";
@@ -32,6 +32,7 @@ export type ProjectileUpdateResult = {
   xpGained: number;
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
+  critHits: number; // acertos CRÍTICOS de projétil do player neste frame (gatilho de XP das passivas "crit")
 };
 
 // Avança cada projétil ativo `dtScale` frames-equivalentes (mesma escala
@@ -57,10 +58,12 @@ export function updateProjectiles(
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
 
-  if (projectiles.length === 0) return { projectiles, xpGained: 0, killedRaces, killedTiers };
+  if (projectiles.length === 0)
+    return { projectiles, xpGained: 0, killedRaces, killedTiers, critHits: 0 };
 
   const next: Projectile[] = [];
   let xpGained = 0;
+  let critHits = 0;
 
   for (const p of projectiles) {
     const step = p.speed * dtScale;
@@ -105,7 +108,8 @@ export function updateProjectiles(
       if (enemy.hp <= 0) continue;
       const dx = enemy.x - nx;
       const dy = enemy.y - ny;
-      const reach = ENEMY_BODY_RADIUS * enemy.sizeScale + PROJECTILE_BODY_RADIUS;
+      const reach =
+        ENEMY_BODY_RADIUS * enemy.sizeScale + PROJECTILE_BODY_RADIUS;
       if (dx * dx + dy * dy <= reach * reach) {
         hit = enemy;
         break;
@@ -123,9 +127,13 @@ export function updateProjectiles(
         value: p.damage,
         timer: DAMAGE_NUMBER_LIFETIME,
         maxTimer: DAMAGE_NUMBER_LIFETIME,
-        isCrit: false,
+        isCrit: p.isCrit ?? false,
         taken: false,
       });
+      if (p.isCrit) {
+        critHits++;
+        playCrit(hit.race);
+      }
 
       if (hit.hp <= 0) {
         xpGained += hit.xpReward;
@@ -138,5 +146,5 @@ export function updateProjectiles(
     next.push({ ...p, x: nx, y: ny, traveledDistance: traveled });
   }
 
-  return { projectiles: next, xpGained, killedRaces, killedTiers };
+  return { projectiles: next, xpGained, killedRaces, killedTiers, critHits };
 }

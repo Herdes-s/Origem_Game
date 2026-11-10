@@ -6,11 +6,16 @@ import {
   type PrimaryAttributes as SharedPrimaryAttributes,
   type SecondaryAttributes as SharedSecondaryAttributes,
 } from "../combat/attributeFormulas";
-import { computeCarryCapacity, computeKnockbackMultiplier, computeSpeedMultiplier } from "../items/weight";
+import {
+  computeCarryCapacity,
+  computeKnockbackMultiplier,
+  computeSpeedMultiplier,
+} from "../items/weight";
 import {
   computeEffectDamageReduction,
   computeMagicDamageMultiplier,
   computeManaMax,
+  computeManaRegen,
 } from "../combat/magicFormulas";
 
 // ── ATRIBUTOS PRIMÁRIOS ──────────────────────────────────────────────────
@@ -53,6 +58,7 @@ export const DEFAULT_ATTRIBUTES: PlayerAttributes = {
 // redução de dano de efeito negativo (ESP) — ver combat/magicFormulas.ts.
 export type DerivedPlayerStats = DerivedCombatStats & {
   manaMax: number;
+  manaRegenPerSecond: number; // regeneração de mana por segundo (MANA)
   magicDamageMultiplier: number;
   effectDamageReduction: number;
 };
@@ -70,15 +76,25 @@ export function computeDerivedStats(
   attributes: PlayerAttributes,
 ): DerivedPlayerStats {
   const stats: DerivedPlayerStats = {
-    ...computeDerivedCombatStats(PLAYER_BASE, attributes.primary, attributes.secondary),
+    ...computeDerivedCombatStats(
+      PLAYER_BASE,
+      attributes.primary,
+      attributes.secondary,
+    ),
     manaMax: computeManaMax(attributes.magic.mana),
+    manaRegenPerSecond: computeManaRegen(attributes.magic.mana),
     magicDamageMultiplier: computeMagicDamageMultiplier(attributes.magic.int),
-    effectDamageReduction: computeEffectDamageReduction(attributes.magic.espirito),
+    effectDamageReduction: computeEffectDamageReduction(
+      attributes.magic.espirito,
+    ),
   };
 
   const capacity = computeCarryCapacity(attributes.primary.for);
   stats.speed *= computeSpeedMultiplier(attributes.secondary.peso, capacity);
-  stats.knockbackForce *= computeKnockbackMultiplier(attributes.secondary.peso, capacity);
+  stats.knockbackForce *= computeKnockbackMultiplier(
+    attributes.secondary.peso,
+    capacity,
+  );
 
   return stats;
 }
@@ -86,11 +102,15 @@ export function computeDerivedStats(
 // Gasta 1 ponto de level up num atributo — primário (FOR/DES/CON/RES) OU
 // mágico (Mana/Espírito/INT) — retorna um objeto novo (não muta), pra
 // combinar direto com setAttributes(prev => ...).
-export type AllocatableAttributeKey = keyof PrimaryAttributes | keyof MagicAttributes;
+export type AllocatableAttributeKey =
+  | keyof PrimaryAttributes
+  | keyof MagicAttributes;
 
 const MAGIC_KEYS: (keyof MagicAttributes)[] = ["mana", "espirito", "int"];
 
-function isMagicKey(key: AllocatableAttributeKey): key is keyof MagicAttributes {
+function isMagicKey(
+  key: AllocatableAttributeKey,
+): key is keyof MagicAttributes {
   return (MAGIC_KEYS as string[]).includes(key);
 }
 
@@ -117,7 +137,15 @@ export function allocatePoint(
   };
 }
 
-const PRIMARY_KEYS: AllocatableAttributeKey[] = ["for", "des", "con", "res", "mana", "espirito", "int"];
+const PRIMARY_KEYS: AllocatableAttributeKey[] = [
+  "for",
+  "des",
+  "con",
+  "res",
+  "mana",
+  "espirito",
+  "int",
+];
 
 // Penalidade de morte com regressão de level: remove `count` pontos de
 // atributos escolhidos aleatoriamente entre TODOS os principais (os 4 de

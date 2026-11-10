@@ -7,7 +7,10 @@ export const MAGIC_SCALING = {
   // regenera sozinha (a poção de mana também enche).
   manaBase: 20,
   manaPerPoint: 6,
-  manaRegenPerSecond: 1.5,
+  // Regeneração por segundo: base × (1 + 0.05 × MANA) — cresce com o atributo
+  // (MANA 5 = 1.5/s, MANA 10 = 1.8/s, MANA 20 = 2.4/s).
+  manaRegenBase: 1.2,
+  manaRegenPerPoint: 0.05,
 
   // INT → dano das habilidades de categoria "magia": multiplica o dano
   // base da habilidade. INT 5 = ×1.25, INT 10 = ×1.5, INT 20 = ×2.
@@ -22,6 +25,10 @@ export const MAGIC_SCALING = {
 
 export function computeManaMax(mana: number): number {
   return MAGIC_SCALING.manaBase + mana * MAGIC_SCALING.manaPerPoint;
+}
+
+export function computeManaRegen(mana: number): number {
+  return MAGIC_SCALING.manaRegenBase * (1 + mana * MAGIC_SCALING.manaRegenPerPoint);
 }
 
 export function computeMagicDamageMultiplier(int: number): number {

@@ -9,7 +9,6 @@ import {
   type FuriaMultipliers,
 } from "../../entities/player/totalStats";
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
-import { MAGIC_SCALING } from "../../entities/combat/magicFormulas";
 import type { PlayerProgress } from "../../entities/player/playerProgress";
 import {
   computeCarryCapacity,
@@ -120,7 +119,7 @@ function StatusPanel({
       key: "mana",
       label: "Mana",
       value: attributes.magic.mana,
-      detail: `${Math.round(stats.manaMax)} de mana máxima · regenera ${MAGIC_SCALING.manaRegenPerSecond}/s`,
+      detail: `${Math.round(stats.manaMax)} de mana máxima · regenera ${Number(stats.manaRegenPerSecond.toFixed(2))}/s`,
     },
     {
       key: "espirito",
@@ -179,6 +178,12 @@ function StatusPanel({
       label: "Mana máxima",
       value: String(Math.round(total.base.manaMax)),
       detail: "atributo Mana",
+    },
+    {
+      key: "manaRegen",
+      label: "Regeneração de mana",
+      value: `${fmt(total.base.manaRegenPerSecond)}/s`,
+      detail: "1,2 base, +5% da base por ponto de Mana",
     },
     {
       key: "damage",

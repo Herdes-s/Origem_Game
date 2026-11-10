@@ -26,6 +26,7 @@ import {
 } from "../../entities/quests/classChangeMission";
 import { getKillWeapon, type KillWeapon } from "../../entities/items/staff";
 import { grantPassiveXp } from "../../entities/skills/passiveXp";
+import { computeBaseStats } from "../../entities/player/totalStats";
 import type { PassiveXpTrigger } from "../../entities/skills/skillTypes";
 import { areActiveSkillsLocked } from "../../entities/effects/activeEffects";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
@@ -1581,6 +1582,13 @@ function GamePage() {
         equipmentRef.current.handRight,
       );
 
+      // Stats do player JÁ com as passivas (a Crítico entra aqui): INT escala o dano
+      // de magia e a chance/dano de crítico valem pras habilidades também.
+      const castStats = computeBaseStats(
+        attributesRef.current,
+        skillsRef.current,
+      );
+
       const result = activateSkill(
         skillId,
         aimAt,
@@ -1591,7 +1599,7 @@ function GamePage() {
         classProgressRef.current.level,
         equippedWeaponCategory,
         effectsRef.current,
-        computeDerivedStats(attributesRef.current).magicDamageMultiplier,
+        castStats.magicDamageMultiplier,
         skillCooldownsRef.current,
         performance.now(),
         enemiesRef.current,
@@ -1600,8 +1608,13 @@ function GamePage() {
         hudRef.current,
         pickupsRef.current,
         skillEffectsRef.current,
+        {
+          chance: castStats.critChance,
+          multiplier: castStats.critDamageMultiplier,
+        },
       );
       if (!result.fired) return;
+      if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);
 
       // Animação de ataque da ferramenta equipada (ou o soco) ao usar a
       // habilidade — só visual (não liga a hitbox do ataque normal). O player
@@ -1677,7 +1690,7 @@ function GamePage() {
         if (count) handleTierKilled(tier);
       }
     },
-    [handleXpGained, handleEnemyKilled, identity.classe],
+    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe],
   );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no

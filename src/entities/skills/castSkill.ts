@@ -3,6 +3,8 @@ import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { nextDamageNumberId } from "../combat/damageNumberId";
+import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
+import { playCrit } from "../audio/soundEngine";
 import { resolveEnemyKill } from "../combat/resolveEnemyKill";
 import { TILE_SIZE } from "../../data/map";
 import { PLAYER_CONFIG } from "../player/player";
@@ -18,11 +20,13 @@ export type SkillCastResult = {
   xpGained: number;
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
+  critHits: number; // 1 se o golpe foi crítico (gatilho de XP das passivas com xpTrigger "crit")
 };
 
-// Motor de habilidade de CURTO alcance (v0.6) — dano fixo aplicado no
-// inimigo vivo mais próximo dentro de `skill.rangeDistance` (tiles). Sem
-// crítico, sem defesa do inimigo, sem knockback — de propósito: isso
+// Motor de habilidade de CURTO alcance (v0.6) — dano aplicado no inimigo
+// vivo mais próximo dentro de `skill.rangeDistance` (tiles). Pode CRITAR
+// (rola com os stats de crítico do player, que já incluem a passiva
+// Crítico), mas sem defesa do inimigo e sem knockback — de propósito: isso
 // prova requisito + cooldown + dano funcionando fim a fim, não é uma
 // habilidade de verdade balanceada. Morte (drop/score/som/missão de
 // caça) usa resolveEnemyKill — o MESMO caminho do ataque normal, então
@@ -37,6 +41,7 @@ export function castSkill(
   hud: HudState,
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
+  crit: CritStats = NO_CRIT,
 ): SkillCastResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -56,24 +61,33 @@ export function castSkill(
     }
   }
 
-  if (!nearest) return { used: false, xpGained: 0, killedRaces, killedTiers };
+  if (!nearest)
+    return { used: false, xpGained: 0, killedRaces, killedTiers, critHits: 0 };
 
-  nearest.hp = Math.max(0, nearest.hp - skill.damage);
+  const { damage, isCrit } = rollCrit(skill.damage, crit);
+  if (isCrit) playCrit(nearest.race);
+  nearest.hp = Math.max(0, nearest.hp - damage);
   nearest.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;
 
   damageNumbers.push({
     id: nextDamageNumberId(),
     x: nearest.x + (Math.random() * 10 - 5),
     y: nearest.y - 20,
-    value: skill.damage,
+    value: damage,
     timer: DAMAGE_NUMBER_LIFETIME,
     maxTimer: DAMAGE_NUMBER_LIFETIME,
-    isCrit: false,
+    isCrit,
     taken: false,
   });
 
   // Efeito visual do golpe (corte/impacto/estocada) no alvo — só visual.
-  spawnSkillEffect(skillEffects, skill.spriteKey, nearest.x, nearest.y - 8, Math.atan2(nearest.y - pos.y, nearest.x - pos.x));
+  spawnSkillEffect(
+    skillEffects,
+    skill.spriteKey,
+    nearest.x,
+    nearest.y - 8,
+    Math.atan2(nearest.y - pos.y, nearest.x - pos.x),
+  );
 
   let xpGained = 0;
   if (nearest.hp <= 0) {
@@ -81,5 +95,11 @@ export function castSkill(
     resolveEnemyKill(nearest, hud, pickups, killedRaces, killedTiers);
   }
 
-  return { used: true, xpGained, killedRaces, killedTiers };
+  return {
+    used: true,
+    xpGained,
+    killedRaces,
+    killedTiers,
+    critHits: isCrit ? 1 : 0,
+  };
 }

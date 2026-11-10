@@ -1,4 +1,9 @@
-import type { DamageNumber, Direction, HudState, Position } from "../../types/game";
+import type {
+  DamageNumber,
+  Direction,
+  HudState,
+  Position,
+} from "../../types/game";
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
@@ -8,11 +13,19 @@ import { getItemDefinition } from "../items/itemRegistry";
 import type { PlayerSkills } from "../player/playerSkills";
 import { isSkillLearned } from "../player/playerSkills";
 import type { ActiveEffect } from "../effects/effectTypes";
-import { applyEffect, areActiveSkillsLocked, getDamageMultiplier } from "../effects/activeEffects";
+import {
+  applyEffect,
+  areActiveSkillsLocked,
+  getDamageMultiplier,
+} from "../effects/activeEffects";
+import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
 import { ELEMENT_TO_EFFECT } from "../effects/elementEffects";
 import { TILE_SIZE } from "../../data/map";
 import { getSkillDefinition } from "./skillRegistry";
-import { getSkillPowerMultiplier, isWrongClassForSkill } from "./getSkillPowerMultiplier";
+import {
+  getSkillPowerMultiplier,
+  isWrongClassForSkill,
+} from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
 import { nextProjectileId, type Projectile } from "./projectile";
 import type { SkillEffectInstance } from "./skillEffects";
@@ -33,6 +46,10 @@ export type ActivateSkillResult = {
   // pro game loop processar.
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
+  // Críticos neste disparo (só curto alcance, que resolve na hora) — gatilho
+  // de XP das passivas com xpTrigger "crit". O projétil de longo alcance
+  // crita ao ACERTAR e conta em updateProjectiles.ts.
+  critHits: number;
   // Backfire (v0.6, parte 9) — preenchido quando a habilidade tem
   // elemento, ainda está em nível baixo, E o sorteio deu ruim: é o novo
   // array de efeitos (já com o efeito aplicado) pra substituir
@@ -46,6 +63,7 @@ const NOT_FIRED: ActivateSkillResult = {
   skillXpGained: false,
   killedRaces: {},
   killedTiers: {},
+  critHits: 0,
   newEffects: null,
 };
 
@@ -65,14 +83,19 @@ const BACKFIRE_CHANCE = 0.3;
 // Categoria da arma/ferramenta na mão direita AGORA — punho vazio conta
 // como "impacto" (soco), ver WeaponCategory em itemTypes.ts. Usada pelo
 // disparo (fireSkill) e pela checagem antes de começar a preparar.
-export function resolveEquippedWeaponCategory(handRight: InventorySlot): WeaponCategory {
+export function resolveEquippedWeaponCategory(
+  handRight: InventorySlot,
+): WeaponCategory {
   const def = handRight ? getItemDefinition(handRight.itemId) : undefined;
   return def?.weaponCategory ?? "impacto";
 }
 
 // Aviso na tela quando uma habilidade é recusada por estar travada por
 // efeito (mesmo formato do "Sem mana!").
-export function pushSkillsLockedMessage(pos: Position, damageNumbers: DamageNumber[]) {
+export function pushSkillsLockedMessage(
+  pos: Position,
+  damageNumbers: DamageNumber[],
+) {
   damageNumbers.push({
     id: nextDamageNumberId(),
     x: pos.x,
@@ -117,7 +140,8 @@ export function checkSkillUsable(
   if (!def) return null;
   if (!isSkillLearned(skills, skillId)) return null;
   if (classLevel < def.requiredLevel) return null;
-  if (def.category !== "magia" && def.category !== equippedWeaponCategory) return null;
+  if (def.category !== "magia" && def.category !== equippedWeaponCategory)
+    return null;
 
   // Poder da classe atual sobre essa habilidade (v0.6, parte 10) — null
   // = bloqueada de vez (hoje só Aventureiro + raridade não-comum).
@@ -197,6 +221,7 @@ export function activateSkill(
   hud: HudState,
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
+  crit: CritStats = NO_CRIT, // stats de crítico do player JÁ com as passivas (computeBaseStats)
 ): ActivateSkillResult {
   const usable = checkSkillUsable(
     skillId,
@@ -223,7 +248,11 @@ export function activateSkill(
   let newEffects: ActiveEffect[] | null = null;
   const skillLevel = skills.learned[skillId]?.level ?? 1;
   const backfireChance = BACKFIRE_CHANCE * (wrongClass ? 2 : 1);
-  if (def.element && skillLevel <= BACKFIRE_MAX_LEVEL && Math.random() < backfireChance) {
+  if (
+    def.element &&
+    skillLevel <= BACKFIRE_MAX_LEVEL &&
+    Math.random() < backfireChance
+  ) {
     const effectId = ELEMENT_TO_EFFECT[def.element];
     newEffects = applyEffect(effects, effectId).effects;
   }
@@ -232,10 +261,21 @@ export function activateSkill(
   const intMultiplier = def.category === "magia" ? magicDamageMultiplier : 1;
   // Fraqueza (e qualquer efeito com damageMultiplier) reduz o dano das
   // habilidades também, não só do ataque normal.
-  const poweredDamage = Math.round(def.damage * powerMultiplier * intMultiplier * getDamageMultiplier(effects));
+  const poweredDamage = Math.round(
+    def.damage * powerMultiplier * intMultiplier * getDamageMultiplier(effects),
+  );
 
   if (def.range === "curto") {
-    const result = castSkill({ ...def, damage: poweredDamage }, pos, enemies, damageNumbers, hud, pickups, skillEffects);
+    const result = castSkill(
+      { ...def, damage: poweredDamage },
+      pos,
+      enemies,
+      damageNumbers,
+      hud,
+      pickups,
+      skillEffects,
+      crit,
+    );
     if (!result.used) return NOT_FIRED; // nem o backfire acontece — a habilidade não saiu de verdade
     cooldowns[skillId] = now;
     spendMana();
@@ -245,6 +285,7 @@ export function activateSkill(
       skillXpGained: true,
       killedRaces: result.killedRaces,
       killedTiers: result.killedTiers,
+      critHits: result.critHits,
       newEffects,
     };
   }
@@ -257,6 +298,9 @@ export function activateSkill(
   const dy = target.y - pos.y;
   const dist = Math.hypot(dx, dy) || 1;
 
+  // Crítico rolado no DISPARO (o projétil carrega o dano já multiplicado e a
+  // marca `isCrit` pro número/som do acerto).
+  const shot = rollCrit(poweredDamage, crit);
   const projectile: Projectile = {
     id: nextProjectileId(),
     skillId: def.id,
@@ -267,7 +311,8 @@ export function activateSkill(
     speed: def.projectileSpeed ?? 6,
     maxDistance: def.rangeDistance * TILE_SIZE,
     traveledDistance: 0,
-    damage: poweredDamage,
+    damage: shot.damage,
+    isCrit: shot.isCrit,
     color: def.color,
     spriteKey: def.spriteKey,
     impactSpriteKey: def.impactSpriteKey,
@@ -277,5 +322,13 @@ export function activateSkill(
 
   cooldowns[skillId] = now;
   spendMana();
-  return { fired: true, xpGained: 0, skillXpGained: true, killedRaces: {}, killedTiers: {}, newEffects };
+  return {
+    fired: true,
+    xpGained: 0,
+    skillXpGained: true,
+    killedRaces: {},
+    killedTiers: {},
+    critHits: 0,
+    newEffects,
+  };
 }
