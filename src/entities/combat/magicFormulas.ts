@@ -12,9 +12,10 @@ export const MAGIC_SCALING = {
   manaRegenBase: 1.2,
   manaRegenPerPoint: 0.05,
 
-  // INT → dano das habilidades de categoria "magia": multiplica o dano
-  // base da habilidade. INT 5 = ×1.25, INT 10 = ×1.5, INT 20 = ×2.
-  magicDamagePerInt: 0.05,
+  // INT → dano mágico (habilidades de categoria "magia" e o ataque básico do
+  // cajado): multiplica o dano base. +4% por ponto — INT 5 = ×1.20, INT 10 =
+  // ×1.40, INT 20 = ×1.80 (README de atributos).
+  magicDamagePerInt: 0.04,
 
   // ESP → reduz o dano dos efeitos NEGATIVOS (queimadura, desidratação...).
   // Só o dano contínuo por enquanto — lentidão e overlay de tela não são

@@ -131,7 +131,7 @@ function StatusPanel({
       key: "int",
       label: "Inteligência (INT)",
       value: attributes.magic.int,
-      detail: `+${Math.round((stats.magicDamageMultiplier - 1) * 100)}% de dano das habilidades de magia`,
+      detail: `+${Math.round((stats.magicDamageMultiplier - 1) * 100)}% de dano mágico (habilidades de magia e cajado)`,
     },
   ];
 
