@@ -13,6 +13,7 @@ import {
 } from "../items/weight";
 import {
   computeEffectDamageReduction,
+  computeEffectMultiplier,
   computeMagicDamageMultiplier,
   computeManaMax,
   computeManaRegen,
@@ -60,7 +61,8 @@ export type DerivedPlayerStats = DerivedCombatStats & {
   manaMax: number;
   manaRegenPerSecond: number; // regeneração de mana por segundo (MANA)
   magicDamageMultiplier: number;
-  effectDamageReduction: number;
+  effectDamageReduction: number; // "% a menos" de dano e duração dos efeitos negativos (ESP) — só pra exibir
+  effectMultiplier: number; // o quanto sobra do dano/duração dos efeitos negativos (1 / (1 + 0.05 × ESP)) — é este que o jogo aplica
 };
 
 const PLAYER_BASE: CombatBase = {
@@ -87,6 +89,7 @@ export function computeDerivedStats(
     effectDamageReduction: computeEffectDamageReduction(
       attributes.magic.espirito,
     ),
+    effectMultiplier: computeEffectMultiplier(attributes.magic.espirito),
   };
 
   const capacity = computeCarryCapacity(attributes.primary.for);

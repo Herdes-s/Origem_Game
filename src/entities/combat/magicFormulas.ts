@@ -17,11 +17,11 @@ export const MAGIC_SCALING = {
   // ×1.40, INT 20 = ×1.80 (README de atributos).
   magicDamagePerInt: 0.04,
 
-  // ESP → reduz o dano dos efeitos NEGATIVOS (queimadura, desidratação...).
-  // Só o dano contínuo por enquanto — lentidão e overlay de tela não são
-  // afetados. Teto pra nunca zerar o dano de vez.
-  effectDamageReductionPerEsp: 0.03,
-  effectDamageReductionMax: 0.75,
+  // ESP → enfraquece os efeitos NEGATIVOS: o DANO e a DURAÇÃO de todos eles
+  // (queimadura, desidratação, cansaço, fraqueza e as telas escuras/ofuscadas)
+  // viram base ÷ (1 + 0.05 × ESP) — ESP 5 = −20%, ESP 10 = −33%, ESP 20 = −50%.
+  // Sem teto: nunca chega a zero (ESP 100 = −83%), então não precisa.
+  effectResistancePerEsp: 0.05,
 };
 
 export function computeManaMax(mana: number): number {
@@ -29,17 +29,23 @@ export function computeManaMax(mana: number): number {
 }
 
 export function computeManaRegen(mana: number): number {
-  return MAGIC_SCALING.manaRegenBase * (1 + mana * MAGIC_SCALING.manaRegenPerPoint);
+  return (
+    MAGIC_SCALING.manaRegenBase * (1 + mana * MAGIC_SCALING.manaRegenPerPoint)
+  );
 }
 
 export function computeMagicDamageMultiplier(int: number): number {
   return 1 + int * MAGIC_SCALING.magicDamagePerInt;
 }
 
-// 0 a effectDamageReductionMax (ex: 0.15 = 15% menos dano de efeito).
+// Multiplicador aplicado ao DANO e à DURAÇÃO de cada efeito NEGATIVO
+// (1 = sem resistência, 0.8 = 20% menos). É este que o jogo usa.
+export function computeEffectMultiplier(esp: number): number {
+  return 1 / (1 + Math.max(0, esp) * MAGIC_SCALING.effectResistancePerEsp);
+}
+
+// O mesmo valor visto como "% a menos" (0.2 = 20% menos) — só pra mostrar
+// no painel de status.
 export function computeEffectDamageReduction(esp: number): number {
-  return Math.min(
-    MAGIC_SCALING.effectDamageReductionMax,
-    Math.max(0, esp * MAGIC_SCALING.effectDamageReductionPerEsp),
-  );
+  return 1 - computeEffectMultiplier(esp);
 }

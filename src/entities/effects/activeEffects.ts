@@ -11,13 +11,24 @@ export type ApplyEffectResult = {
 // Aplica um efeito: se já está ativo, sobe 1 nível (até o teto da
 // config) e renova a duração pra do novo nível; senão entra no nível 1.
 // Efeitos diferentes convivem lado a lado. Não muta o array recebido.
-export function applyEffect(effects: ActiveEffect[], effectId: string): ApplyEffectResult {
+// `durationMultiplier` (v0.6): resistência do ESP — encurta a DURAÇÃO dos
+// efeitos NEGATIVOS no momento em que são aplicados (1 = sem resistência);
+// efeitos positivos ignoram.
+export function applyEffect(
+  effects: ActiveEffect[],
+  effectId: string,
+  durationMultiplier: number = 1,
+): ApplyEffectResult {
   const def = getEffectDefinition(effectId);
   if (!def) return { effects, applied: null };
 
   const existing = effects.find((e) => e.effectId === effectId);
   const level = existing ? Math.min(def.levels.length, existing.level + 1) : 1;
-  const remainingMs = def.levels[level - 1].durationMs;
+  const levelDurationMs = def.levels[level - 1].durationMs;
+  const remainingMs =
+    def.polarity === "negative"
+      ? Math.max(1, Math.round(levelDurationMs * durationMultiplier))
+      : levelDurationMs;
 
   const next: ActiveEffect = { effectId, level, remainingMs };
   const rest = effects.filter((e) => e.effectId !== effectId);
@@ -34,7 +45,8 @@ export type TickEffectsResult = {
 };
 
 // `damageMultiplier` (v0.6) escala só o dano dos efeitos NEGATIVOS — é
-// por onde o ESP reduz queimadura/desidratação (1 = sem redução).
+// por onde o ESP reduz queimadura/desidratação (1 = sem redução). A DURAÇÃO
+// é encurtada no applyEffect.
 export function tickEffects(
   effects: ActiveEffect[],
   dtMs: number,
@@ -51,7 +63,9 @@ export function tickEffects(
     if (!def) continue;
 
     const dps = def.levels[effect.level - 1]?.damagePerSecond ?? 0;
-    damage += ((dps * dtMs) / 1000) * (def.polarity === "negative" ? damageMultiplier : 1);
+    damage +=
+      ((dps * dtMs) / 1000) *
+      (def.polarity === "negative" ? damageMultiplier : 1);
 
     const remainingMs = effect.remainingMs - dtMs;
     if (remainingMs <= 0) {
@@ -96,20 +110,30 @@ export function describeEffectLevel(effectId: string, level: number): string {
   const config = getEffectDefinition(effectId)?.levels[level - 1];
   if (!config) return "";
   const parts: string[] = [];
-  if (config.damagePerSecond !== undefined) parts.push(`${config.damagePerSecond} de dano por segundo`);
-  if (config.speedMultiplier !== undefined) parts.push(`velocidade −${Math.round((1 - config.speedMultiplier) * 100)}%`);
-  if (config.damageMultiplier !== undefined) parts.push(`dano causado −${Math.round((1 - config.damageMultiplier) * 100)}%`);
+  if (config.damagePerSecond !== undefined)
+    parts.push(`${config.damagePerSecond} de dano por segundo`);
+  if (config.speedMultiplier !== undefined)
+    parts.push(
+      `velocidade −${Math.round((1 - config.speedMultiplier) * 100)}%`,
+    );
+  if (config.damageMultiplier !== undefined)
+    parts.push(
+      `dano causado −${Math.round((1 - config.damageMultiplier) * 100)}%`,
+    );
   return parts.join(" · ");
 }
 
 // O overlay de tela mais FORTE entre todos os efeitos ativos (cegueira,
 // escuridão...) — null se nenhum efeito ativo tiver overlay visual.
-export function getScreenOverlay(effects: ActiveEffect[]): { color: string; alpha: number } | null {
+export function getScreenOverlay(
+  effects: ActiveEffect[],
+): { color: string; alpha: number } | null {
   let strongest: { color: string; alpha: number } | null = null;
   for (const effect of effects) {
     const def = getEffectDefinition(effect.effectId);
     const overlay = def?.levels[effect.level - 1]?.screenOverlay;
-    if (overlay && (!strongest || overlay.alpha > strongest.alpha)) strongest = overlay;
+    if (overlay && (!strongest || overlay.alpha > strongest.alpha))
+      strongest = overlay;
   }
   return strongest;
 }
@@ -121,7 +145,10 @@ export function sortEffectsForDisplay(effects: ActiveEffect[]): ActiveEffect[] {
   const positive: ActiveEffect[] = [];
   const rest: ActiveEffect[] = [];
   for (const effect of effects) {
-    (getEffectDefinition(effect.effectId)?.polarity === "positive" ? positive : rest).push(effect);
+    (getEffectDefinition(effect.effectId)?.polarity === "positive"
+      ? positive
+      : rest
+    ).push(effect);
   }
   return [...positive, ...rest];
 }

@@ -125,7 +125,7 @@ function StatusPanel({
       key: "espirito",
       label: "Espírito (ESP)",
       value: attributes.magic.espirito,
-      detail: `-${Math.round(stats.effectDamageReduction * 100)}% de dano dos efeitos negativos (queimadura, desidratação...)`,
+      detail: `-${Math.round(stats.effectDamageReduction * 100)}% de dano e de duração dos efeitos negativos`,
     },
     {
       key: "int",
@@ -237,7 +237,7 @@ function StatusPanel({
       key: "effects",
       label: "Resistência a efeitos",
       value: `${Math.round(total.base.effectDamageReduction * 100)}%`,
-      detail: "Espírito — dano dos efeitos negativos",
+      detail: "Espírito — dano e duração dos efeitos negativos (sem teto)",
     },
   ];
 

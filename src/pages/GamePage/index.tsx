@@ -1612,6 +1612,7 @@ function GamePage() {
           chance: castStats.critChance,
           multiplier: castStats.critDamageMultiplier,
         },
+        castStats.effectMultiplier,
       );
       if (!result.fired) return;
       if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);

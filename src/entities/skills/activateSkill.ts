@@ -222,6 +222,7 @@ export function activateSkill(
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
   crit: CritStats = NO_CRIT, // stats de crítico do player JÁ com as passivas (computeBaseStats)
+  effectMultiplier: number = 1, // resistência do ESP: encurta a duração do efeito de backfire (stats.effectMultiplier)
 ): ActivateSkillResult {
   const usable = checkSkillUsable(
     skillId,
@@ -254,7 +255,7 @@ export function activateSkill(
     Math.random() < backfireChance
   ) {
     const effectId = ELEMENT_TO_EFFECT[def.element];
-    newEffects = applyEffect(effects, effectId).effects;
+    newEffects = applyEffect(effects, effectId, effectMultiplier).effects;
   }
 
   // INT (v0.6): dano de MAGIA escala com o atributo; física não.
