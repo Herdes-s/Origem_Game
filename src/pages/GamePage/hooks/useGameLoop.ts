@@ -45,6 +45,7 @@ import {
 } from "../../../entities/items/weight";
 import {
   findNearestPickup,
+  tickPickups,
   type ItemPickup,
 } from "../../../entities/items/world/itemPickup";
 import { findNearestNpc } from "../../../entities/npc/npcInteraction";
@@ -294,6 +295,10 @@ export function useGameLoop({
         );
 
         const inCombat = isInCombat(combatRef.current, timestamp);
+        // Drops no chão (todos os mapas) gastam o cronômetro e somem quando
+        // acaba (30 min de jogo) — ver entities/items/world/itemPickup.ts.
+        pickupsRef.current = tickPickups(pickupsRef.current, dtMs);
+
         const nucleoTick = tickNucleo(
           equipmentRef.current.nucleo,
           inCombat,
@@ -648,6 +653,7 @@ export function useGameLoop({
         const nearestPickup = findNearestPickup(
           pickupsRef.current,
           posRef.current,
+          getCurrentMap().id,
         );
         const nearestId = nearestPickup?.id ?? null;
         if (nearestId !== lastNearbyPickupIdRef.current) {

@@ -160,6 +160,7 @@ import {
 import { computeCarryCapacity } from "../../entities/items/weight";
 import {
   createItemPickup,
+  restorePickups,
   type ItemPickup,
 } from "../../entities/items/world/itemPickup";
 import {
@@ -869,9 +870,10 @@ function GamePage() {
   const densRef = useRef<SpawnDen[]>(spawnDensFromMap());
   const damageNumbersRef = useRef<DamageNumber[]>([]);
   // Itens largados no mundo (drop de inimigo, descarte do inventário) —
-  // mesmo padrão de enemiesRef: não entra no save, começa vazio a cada
-  // carregamento (ver entities/items/world/itemPickup.ts).
-  const pickupsRef = useRef<ItemPickup[]>([]);
+  // GLOBAL, todos os mapas numa lista só (cada drop sabe o seu mapId), e vai
+  // pro SAVE: trocar de mapa ou morrer não apaga, só o tempo (30 min de jogo,
+  // contados pelo loop). Ver entities/items/world/itemPickup.ts.
+  const pickupsRef = useRef<ItemPickup[]>(restorePickups(savedGame?.pickups));
 
   // Nós de recurso (pedra, macieira...) — GLOBAL, todos os mapas de uma
   // vez, inicializado uma única vez aqui e NUNCA resetado ao trocar de
@@ -1395,6 +1397,7 @@ function GamePage() {
       chestLootVersions: chestLootVersionsRef.current,
       classMission: classMissionRef.current,
       classRewardsClaimed: classRewardsClaimedRef.current,
+      pickups: pickupsRef.current,
     }),
     [
       totalPlayedMsRef,
@@ -1491,7 +1494,8 @@ function GamePage() {
         totalPlayedMsRef.current,
       );
       densRef.current = spawnDensFromMap();
-      pickupsRef.current = [];
+      // Os drops do chão NÃO são limpos ao trocar de mapa: ficam na lista
+      // global e voltam a aparecer quando o player voltar (até acabar o tempo).
       saveGame(buildSnapshot());
     },
     [buildSnapshot, totalPlayedMsRef, labirintoProgress, identity],
@@ -2598,7 +2602,7 @@ function GamePage() {
       worldEventsRef.current,
       totalPlayedMsRef.current,
     );
-    pickupsRef.current = [];
+    // Morrer também não apaga os drops do chão (só o tempo apaga).
     attackRef.current = {
       active: false,
       cooldown: 0,

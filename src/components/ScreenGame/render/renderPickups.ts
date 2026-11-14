@@ -1,5 +1,8 @@
 import { getItemDefinition } from "../../../entities/items/itemRegistry";
-import type { ItemPickup } from "../../../entities/items/world/itemPickup";
+import {
+  PICKUP_BLINK_MS,
+  type ItemPickup,
+} from "../../../entities/items/world/itemPickup";
 
 const PICKUP_RADIUS = 8; // placeholder — mesmo espírito do círculo de inimigo sem sprite
 const PICKUP_ICON_SIZE = 20; // tamanho de desenho quando tem imagem de verdade
@@ -15,8 +18,14 @@ export function renderPickups(
   screenW: number,
   screenH: number,
   icons: Map<string, HTMLImageElement>,
+  mapId: string, // só desenha os drops deste mapa (a lista tem os de todos)
+  now: number, // performance.now() — pro piscar dos drops prestes a sumir
 ) {
   for (const pickup of pickups) {
+    if (pickup.mapId !== mapId) continue;
+    // Últimos segundos: pisca (some e volta) pra avisar que vai desaparecer.
+    if (pickup.remainingMs < PICKUP_BLINK_MS && Math.floor(now / 250) % 2 === 0)
+      continue;
     const px = pickup.x - camX;
     const py = pickup.y - camY;
 

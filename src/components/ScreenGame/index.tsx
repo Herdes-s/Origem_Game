@@ -323,6 +323,8 @@ function ScreenGame({
         SCREEN_W,
         SCREEN_H,
         itemIconsRef.current,
+        activeMap.id,
+        performance.now(),
       );
 
       // 1.7 NPCs — parados, sem combate/animação

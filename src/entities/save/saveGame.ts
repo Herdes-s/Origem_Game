@@ -1,4 +1,5 @@
 import type { ClassMissionState } from "../quests/classChangeMission";
+import type { ItemPickup } from "../items/world/itemPickup";
 import type { PlayerAttributes } from "../player/playerAttributes";
 import type { PlayerProgress } from "../player/playerProgress";
 import type { Position } from "../../types/game";
@@ -87,6 +88,10 @@ export type SaveData = {
   // Missão de troca de classe em andamento (v0.6) — null/ausente = nenhuma.
   // Ver entities/quests/classChangeMission.ts.
   classMission?: ClassMissionState | null;
+  // Itens largados no chão de TODOS os mapas (v0.6) — cada um com o mapa onde
+  // está e o tempo que falta pra sumir (30 min de jogo). Ver
+  // entities/items/world/itemPickup.ts. Ausente = nenhum (save antigo).
+  pickups?: ItemPickup[];
   // Classes pelas quais o player JÁ recebeu a habilidade de recompensa da
   // missão de troca (v0.6) — a recompensa é só na primeira vez que vira cada
   // classe, pra não dar pra farmar habilidades trocando de classe de ida e
