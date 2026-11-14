@@ -37,7 +37,7 @@ export const FORJA: MapDefinition = {
   resourceNodes: [],
   portals: [
     // Porta de saída — devolve exatamente na frente da porta da Forja na cidade
-    { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 15, targetTy: 6 },
+    { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 21, targetTy: 6 },
   ],
   chests: [],
   lightSources: [

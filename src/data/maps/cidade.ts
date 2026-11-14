@@ -22,7 +22,7 @@ export const CIDADE: MapDefinition = {
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 6, 6, 3, 7, 7, 3, 3, 7, 7, 7, 7, 3,
+      1, 3, 7, 7, 7, 7, 7, 7, 7, 10, 10, 3, 3, 6, 6, 3, 10, 10, 3, 3, 7, 7, 7, 7, 3,
       3, 3, 1,
     ],
     [
@@ -30,23 +30,23 @@ export const CIDADE: MapDefinition = {
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 7, 7, 7, 7, 3,
+      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 7, 6, 6, 7, 3,
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3,
+      1, 3, 7, 7, 7, 6, 7, 7, 7, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3,
       3, 3, 1,
     ],
     [
-      1, 3, 3, 6, 6, 6, 6, 6, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 6, 3, 7,
+      1, 3, 3, 6, 6, 6, 6, 6, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 6, 6, 3, 7,
       7, 3, 1,
     ],
     [
-      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 6, 3, 7,
+      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 10, 10, 10, 6, 6, 10, 10, 10, 3, 3, 3, 6, 6, 3, 7,
       7, 3, 1,
     ],
     [
-      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3,
+      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3,
       3, 3, 1,
     ],
     [
@@ -62,27 +62,27 @@ export const CIDADE: MapDefinition = {
       3, 3, 1,
     ],
     [
-      1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+      1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 6, 6, 10, 10, 3, 3, 3, 3, 3, 3, 3, 3,
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 7, 7, 7, 7, 7, 7,
+      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 10, 3, 3, 6, 6, 3, 3, 10, 3, 7, 7, 7, 7, 7, 7,
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 6, 6, 3, 3, 3, 3, 7, 7, 7, 7, 7, 7,
+      1, 3, 7, 7, 7, 7, 7, 7, 7, 10, 10, 3, 3, 6, 6, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6,
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+      1, 3, 7, 7, 7, 7, 7, 7, 7, 10, 10, 3, 3, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 7, 7, 3, 6, 6, 3, 7, 7, 3, 3, 3, 3, 3, 3, 3,
+      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 3, 7, 7, 3, 6, 6, 3, 7, 7, 3, 3, 3, 3, 3, 7, 3,
+      1, 3, 7, 7, 7, 6, 7, 7, 7, 3, 10, 10, 3, 6, 6, 3, 10, 10, 3, 3, 3, 3, 3, 10, 3,
       3, 3, 1,
     ],
     [
@@ -140,16 +140,16 @@ export const CIDADE: MapDefinition = {
       occludesAnchorTileY: 17,
     },
 
-    // Praça central: fonte e bancos em volta, sem bloquear circulação.
-    {
-      spriteSrc: "/assets/buildings/fonte.png",
-      tileX: 13,
-      tileY: 10,
-      tilesW: 2,
-      tilesH: 2,
-      occludesEntities: true,
-      occludesAnchorTileY: 10,
-    },
+    // // Praça central: fonte e bancos em volta, sem bloquear circulação.
+    // {
+    //   spriteSrc: "/assets/buildings/fonte.png",
+    //   tileX: 13,
+    //   tileY: 10,
+    //   tilesW: 2,
+    //   tilesH: 2,
+    //   occludesEntities: true,
+    //   occludesAnchorTileY: 10,
+    // },
     {
       spriteSrc: "/assets/buildings/banco.png",
       tileX: 10,
@@ -304,7 +304,7 @@ export const CIDADE: MapDefinition = {
       occludesAnchorTileY: 18,
     },
     {
-      spriteSrc: "/assets/buildings/arbusto.png",
+      spriteSrc: "/assets/nature/arbusto.png",
       tileX: 11,
       tileY: 5,
       tilesW: 1,
@@ -312,7 +312,7 @@ export const CIDADE: MapDefinition = {
       occludesEntities: false,
     },
     {
-      spriteSrc: "/assets/buildings/arbusto.png",
+      spriteSrc: "/assets/nature/arbusto.png",
       tileX: 17,
       tileY: 5,
       tilesW: 1,
@@ -320,7 +320,7 @@ export const CIDADE: MapDefinition = {
       occludesEntities: false,
     },
     {
-      spriteSrc: "/assets/buildings/canteiro_flores.png",
+      spriteSrc: "/assets/nature/canteiro_flores.png",
       tileX: 11,
       tileY: 8,
       tilesW: 2,
@@ -328,7 +328,7 @@ export const CIDADE: MapDefinition = {
       occludesEntities: false,
     },
     {
-      spriteSrc: "/assets/buildings/canteiro_flores.png",
+      spriteSrc: "/assets/nature/canteiro_flores.png",
       tileX: 15,
       tileY: 8,
       tilesW: 2,
@@ -336,7 +336,7 @@ export const CIDADE: MapDefinition = {
       occludesEntities: false,
     },
     {
-      spriteSrc: "/assets/buildings/canteiro_flores.png",
+      spriteSrc: "/assets/nature/canteiro_flores.png",
       tileX: 11,
       tileY: 13,
       tilesW: 2,
@@ -344,7 +344,7 @@ export const CIDADE: MapDefinition = {
       occludesEntities: false,
     },
     {
-      spriteSrc: "/assets/buildings/canteiro_flores.png",
+      spriteSrc: "/assets/nature/canteiro_flores.png",
       tileX: 15,
       tileY: 13,
       tilesW: 2,
@@ -386,9 +386,10 @@ export const CIDADE: MapDefinition = {
     // Saída norte para a floresta.
     { tx: 13, ty: 1, targetMapId: "floresta", targetTx: 12, targetTy: 19 },
     // Entradas dos edifícios.
-    { tx: 5, ty: 7, targetMapId: "guilda", targetTx: 4, targetTy: 6 },
-    { tx: 22, ty: 6, targetMapId: "forja", targetTx: 3, targetTy: 4 },
-    { tx: 5, ty: 19, targetMapId: "loja_pocoes", targetTx: 3, targetTy: 4 },
+    { tx: 5, ty: 6, targetMapId: "guilda", targetTx: 4, targetTy: 6 },
+    { tx: 22, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },
+    { tx: 21, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },
+    { tx: 5, ty: 18, targetMapId: "loja_pocoes", targetTx: 3, targetTy: 4 },
   ],
   chests: [],
   lightSources: [
