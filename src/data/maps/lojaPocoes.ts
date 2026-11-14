@@ -39,7 +39,7 @@ export const LOJA_POCOES: MapDefinition = {
   resourceNodes: [],
   portals: [
     // Porta de saída — devolve exatamente na frente da porta da Loja na cidade
-    { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 10, targetTy: 15 },
+    { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 5, targetTy: 20 },
   ],
   chests: [],
   lightSources: [

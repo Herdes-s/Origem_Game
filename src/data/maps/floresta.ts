@@ -377,7 +377,7 @@ export const FLORESTA: MapDefinition = {
     // perto de onde o player chega vindo da caverna
     { tx: 0, ty: 10, targetMapId: "caverna", targetTx: 14, targetTy: 19 },
     // baixo → chegada na cidade perto da saída de lá
-    { tx: 12, ty: 20, targetMapId: "cidade", targetTx: 10, targetTy: 2 },
+    { tx: 12, ty: 20, targetMapId: "cidade", targetTx: 13, targetTy: 2 },
 
     { tx: 10, ty: 4, targetMapId: "torre", targetTx: 23, targetTy: 43 },
     { tx: 11, ty: 4, targetMapId: "torre", targetTx: 24, targetTy: 43 },
