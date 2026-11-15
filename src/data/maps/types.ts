@@ -98,6 +98,13 @@ export type BuildingConfig = {
   tileY: number;
   tilesW: number; // largura do footprint em tiles — a imagem já vem pronta nesse múltiplo de 64px
   tilesH: number;
+  // Como a imagem é encaixada no footprint. Padrão "stretch": a imagem é
+  // esticada até cobrir EXATAMENTE tilesW x tilesH (certo quando ela já
+  // vem no múltiplo de 64px do footprint). "contain": mantém a proporção
+  // da imagem (nunca distorce), escala até caber no footprint, centraliza
+  // na horizontal e cola na BASE do footprint — use em props (placa,
+  // caixotes) cuja arte não tem o mesmo tamanho do retângulo que bloqueia.
+  fit?: "stretch" | "contain";
   // Por padrão (undefined/false) o prédio SEMPRE desenha atrás de
   // player/inimigos, não importa a posição de ninguém — é assim que
   // guilda/forja/loja de poções já funcionam, sem custo nenhum.

@@ -5,8 +5,9 @@ import { TILE_SIZE } from "../../../data/map";
 // de verdade já vem do grid (HOUSE_WALL sólido, DOOR andável/portal) —
 // isso aqui é só visual, cobrindo o mosaico de tile por baixo com uma
 // imagem única, alinhada exatamente ao retângulo tileX/tileY/tilesW/
-// tilesH do prédio (a imagem já vem pronta nesse múltiplo de 64px, sem
-// precisar de nenhum ajuste extra de escala/posição).
+// tilesH do prédio (por padrão a imagem já vem pronta nesse múltiplo de
+// 64px e é esticada ao retângulo; props com arte de outro tamanho usam
+// `fit: "contain"` pra não distorcer — ver BuildingConfig.fit).
 //
 // Prédios com `occludesEntities: true` NÃO entram aqui — eles são
 // desenhados individualmente pelo Y-sort em ScreenGame/index.tsx (ver
@@ -49,6 +50,16 @@ export function renderSingleBuilding(
 
   if (drawX + drawW < 0 || drawX > screenW || drawY + drawH < 0 || drawY > screenH) {
     return; // fora da tela — pula
+  }
+
+  if (building.fit === "contain") {
+    // Mantém a proporção da imagem: escala até caber no footprint, fica
+    // centralizada na horizontal e encostada na base do retângulo.
+    const scale = Math.min(drawW / img.width, drawH / img.height);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    ctx.drawImage(img, drawX + (drawW - w) / 2, drawY + drawH - h, w, h);
+    return;
   }
 
   ctx.drawImage(img, drawX, drawY, drawW, drawH);

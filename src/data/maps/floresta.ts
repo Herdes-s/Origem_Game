@@ -369,7 +369,7 @@ export const FLORESTA: MapDefinition = {
         actionLabel: "Coletar",
         harvestMs: 2000, // tempo real parado, não tempo de jogo
       },
-      spriteSrc: "assets/nature/erva_medicinal.png",
+      spriteSrc: "/assets/nature/erva_medicinal.png",
       size: 45,
     },
   ], 

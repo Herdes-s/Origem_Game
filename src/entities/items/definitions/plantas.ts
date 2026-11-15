@@ -8,7 +8,7 @@ export const PLANTAS: Record<string, ItemDefinition> = {
     weight: 0.5,
     maxStack: 15,
     color: "#22c55e",
-    iconSrc: "assets/nature/erva_medicinal.png",
+    iconSrc: "/assets/nature/erva_medicinal.png",
     description: "uma planta medicinal com propriedades curativas."
   },
   maca: {

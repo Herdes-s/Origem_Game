@@ -70,7 +70,7 @@ export const CIDADE: MapDefinition = {
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 7, 7, 7, 7, 10, 10, 3, 3, 6, 6, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6,
+      1, 3, 7, 7, 7, 7, 7, 7, 7, 10, 10, 3, 3, 6, 6, 3, 3, 3, 3, 7, 7, 7, 7, 7, 7,
       3, 3, 1,
     ],
     [
@@ -217,6 +217,7 @@ export const CIDADE: MapDefinition = {
       tileY: 17,
       tilesW: 1,
       tilesH: 2,
+      fit: "contain",
       occludesEntities: false,
     },
     {
@@ -225,6 +226,7 @@ export const CIDADE: MapDefinition = {
       tileY: 15,
       tilesW: 2,
       tilesH: 2,
+      fit: "contain",
       occludesEntities: false,
     },
 
