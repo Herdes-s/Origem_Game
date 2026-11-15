@@ -22,7 +22,7 @@ export function getMapStartPixel(): { x: number; y: number } {
   };
 }
 
-function isSafeSpawnTile(tiles: TileMap, tileX: number, tileY: number): boolean {
+export function isSafeSpawnTile(tiles: TileMap, tileX: number, tileY: number): boolean {
   for (let dy = -SPAWN_MARGIN_TILES; dy <= SPAWN_MARGIN_TILES; dy++) {
     for (let dx = -SPAWN_MARGIN_TILES; dx <= SPAWN_MARGIN_TILES; dx++) {
       const row = tiles[tileY + dy];
