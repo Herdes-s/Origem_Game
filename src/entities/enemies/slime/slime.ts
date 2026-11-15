@@ -13,11 +13,11 @@ export const SLIME_ATTRIBUTE_WEIGHTS: AttributeWeights = {
 };
 
 // Hierarquia da raça: slime (vaga solto) → slimeHeroi (patrulha) →
-// bossSlime (patrulha, maior e mais raro). O MAPA decide quem nasce e em
-// que level (data/maps/*.ts) — aqui só ficam as características fixas do
-// "cargo". Sprite reaproveitado: ainda não existe arte própria pro tier
-// de chefão, então bossSlime usa a mesma sheet "forte" só que maior — até
-// ter sprite dedicado (mesmo espírito de placeholder do resto do jogo).
+// bossSlime (parado até ver o player, maior e mais raro). O MAPA decide
+// quem nasce e em que level (data/maps/*.ts) — aqui só ficam as
+// características fixas do "cargo". O chefão tem sheets próprias
+// (slime_boss_*), desenhadas na mesma grade do slime forte e ampliadas
+// por sizeScale.
 //
 // contactRadius (distância pra encostar e causar dano) subiu em todos os
 // tiers — antes ficava bem menor que o alcance de ataque do player
@@ -69,7 +69,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     race: "slime",
     label: "Slime Chefão",
     spriteStyle: "directional",
-    spriteKey: "slime_strong", // placeholder — reaproveita a sheet "forte", maior
+    spriteKey: "slime_boss", // arte própria; a de morte ainda é provisória (ver slimeSprite.ts)
     sizeScale: 1.7,
     behavior: "stationary",
     visionRadius: 320,
