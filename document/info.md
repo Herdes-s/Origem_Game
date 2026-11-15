@@ -6,7 +6,7 @@
 
 - jogo "Origem" em React, TypeScript, Vite (PWA, rotas /, /game, /apoie, /doar; save em localStorage, chave origem-save-v1); combinou de atualizar esta memória sempre que houver mudança significativa
 
-- todo código é entregue como zips de patch (só arquivos novos/alterados, caminhos src/... a partir da raiz do projeto); o projeto completo vive no ambiente dele. Se o ambiente de Claude resetar, ele reconstrói do zip original origem-v6 + todos os patches /mnt/user-data/outputs/origem-patch-\*.zip aplicados em ordem cronológica (já aconteceu 2x, compilou limpo). Mais seguro: ele mandar o zip completo atualizado no começo da sessão
+- todo código é entregue como zips de patch (só arquivos novos/alterados, caminhos src/... a partir da raiz do projeto); o projeto completo vive no ambiente dele. Se o ambiente de Claude resetar, ele reconstrói do zip original origem-v6 + todos os patches /mnt/user-data/outputs/origem-patch-*.zip aplicados em ordem cronológica (já aconteceu 2x, compilou limpo). Mais seguro: ele mandar o zip completo atualizado no começo da sessão
 
 - ele faz o balanceamento por conta própria, testando; ele faz toda a pixel art (ícones, sprites, retratos) — Claude usa placeholders (gerou arte procedural por código quando ele pediu: sprites de habilidade, ícones de efeito/livro/pedra, explosões, cajado) que ele repinta mantendo nome e tamanho
 
@@ -81,12 +81,12 @@
 
 Código e dados (todos achados por leitura/script, não por teste no jogo):
 
-- [ ] sprite idle do slime fraco: slimeSprite.ts (linha 13) e useGameSprites.ts (linha 61) pedem slime*weak_idle.png, mas o arquivo em public/assets/sprites/enemies/slime/ se chama slime_weak_idle*.png (underscore no fim) → renomear o arquivo
-- [ ] patrulhas que NUNCA nascem: spawnEnemies só cria patrulha se os DOIS pontos tiverem 5x5 tiles livres (isSafeSpawnTile, margem 2) e pula em silêncio. Afetados: floresta goblinHeroi [4,7,4,10] (4,7 é parede) e slimeHeroi [18,7,18,10] (18,7 é grama sólida); caverna slimeHeroi [8,3,19,3] (ponto B perto de parede) e [7,8,26,8] (ponto A perto de parede). Decisão dele: novas coordenadas. Os do labirinto estão ok
+- [x] sprite idle do slime fraco: o arquivo slime_weak_idle_.png (underscore no fim) foi renomeado para slime_weak_idle.png, que é o nome que slimeSprite.ts e useGameSprites.ts já pediam (corrigido em 14/11)
+- [x] patrulhas que NUNCA nasciam (corrigido em 14/11): spawnEnemies só cria patrulha se os DOIS pontos tiverem 5x5 tiles livres (isSafeSpawnTile, margem 2) e pula em silêncio. Coordenadas novas, escolhidas por Claude como a menor mudança possível (ele pode reajustar): floresta goblinHeroi [4,7,4,10] → [8,12,8,15]; floresta slimeHeroi [18,7,18,10] → [15,8,15,11]; caverna slimeHeroi #1 [8,3,19,3] → [8,3,13,3] (patrulha mais curta, de 11 para 5 tiles, porque só x=8..13 da linha 3 tem espaço livre); caverna slimeHeroi #2 [7,8,26,8] → [7,11,26,11] (mesmo comprimento, 3 tiles pra baixo). Regra pra patrulhas novas: os dois pontos precisam de 5x5 tiles sem sólido em volta (e linha reta livre entre eles). Os do labirinto já estavam ok
 - [ ] caminhos de imagem sem "/" inicial: definitions/plantas.ts (erva_medicinal), definitions/minerios.ts (ferro) e floresta.ts (nó erva_medicinal_1, linha ~372); funciona só porque a rota é /game, quebra com rota aninhada
 - [ ] sprites de prédio/natureza que não batem com o footprint (provavelmente esticadas): macieira_sem_maca 96x96 em 2x2 tiles, caixotes 96x80 em 2x2, placa_madeira 64x96 em 1x2; conferir renderBuildings.ts
 - [ ] sprites slime_boss_idle/walk/attack já existem mas o bossSlime ainda usa slime_strong (placeholder em slime.ts); falta ligar e falta sprite de morte
-- [ ] limpeza: src/data/maps/cidade copy.ts (não importado); tiles sem uso (assets/tiles/(2).png, \_(2).png, .png sem nome, water_2.png, house_wall.png) e buildings/arvore_cidade.png
+- [ ] limpeza: src/data/maps/cidade copy.ts (não importado); tiles sem uso (assets/tiles/(2).png, _(2).png, .png sem nome, water_2.png, house_wall.png) e buildings/arvore_cidade.png
 - [ ] portais disabled da torre (6) não apontam pra si mesmos (convenção); o de chefe (42,25) está num tile sólido (12) e aponta pra sala04
 - [ ] floresta: buraco na parede oeste em (0,10) (tile 3 onde o resto da borda é parede)
 - [ ] comentários velhos: staff.ts diz que o tiro do cajado não crita (crita); renderPickups.ts diz que nenhum item tem sprite; critBonus.ts usa exemplo de base 5% (a base real do player é 10%)

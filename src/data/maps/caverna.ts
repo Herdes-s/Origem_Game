@@ -134,13 +134,13 @@ export const CAVERNA: MapDefinition = {
     {
       race: "slime",
       tier: "slimeHeroi",
-      patrol: [8, 3, 19, 3],
+      patrol: [8, 3, 13, 3],
       levelRange: { min: 5, max: 10 },
     },
     {
       race: "slime",
       tier: "slimeHeroi",
-      patrol: [7, 8, 26, 8],
+      patrol: [7, 11, 26, 11],
       levelRange: { min: 5, max: 10 },
     },
     {
