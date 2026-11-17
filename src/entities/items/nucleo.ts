@@ -3,6 +3,7 @@ import { getItemDefinition } from "./itemRegistry";
 import { RACE_ATTRIBUTE_WEIGHTS } from "../enemies/raceConfigs";
 import type { EnemyRace } from "../../data/maps/types";
 import type { PrimaryAttributes } from "../player/playerAttributes";
+import { regenAmount } from "../combat/regeneration";
 
 // Os 2 atributos primários com maior peso pra uma raça (ver
 // RACE_ATTRIBUTE_WEIGHTS em entities/enemies/raceConfigs.ts) — é isso
@@ -54,7 +55,13 @@ export function getFuriaMultipliers(effect: NucleoTemporaryEffect): FuriaMultipl
 // entities/combat/combatState.ts) — fora de combate fica pausado,
 // carga intacta, efeito desligado, exatamente como decidido em
 // conversa. Não muta `slot` — sempre devolve um objeto novo (ou null).
-export function tickNucleo(slot: InventorySlot, inCombat: boolean, dtMs: number): NucleoTickResult {
+// `hpMax` = vida máxima atual do player: a cura do núcleo de slime é um % dela.
+export function tickNucleo(
+  slot: InventorySlot,
+  inCombat: boolean,
+  dtMs: number,
+  hpMax: number,
+): NucleoTickResult {
   if (!slot) return NOOP_RESULT;
 
   const config = getItemDefinition(slot.itemId)?.nucleo;
@@ -66,7 +73,7 @@ export function tickNucleo(slot: InventorySlot, inCombat: boolean, dtMs: number)
 
   const hpDelta =
     config.temporaryEffect.type === "healOverTime"
-      ? (config.temporaryEffect.hpPerSecond * dtMs) / 1000
+      ? regenAmount(hpMax, config.temporaryEffect.hpMaxPctPerSecond, dtMs)
       : 0;
 
   const furia = getFuriaMultipliers(config.temporaryEffect);

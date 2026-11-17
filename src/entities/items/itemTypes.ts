@@ -36,7 +36,7 @@ export type ItemEffect =
 // nucleo.ts) — diferente de ItemEffect (que é instantâneo, ao consumir).
 // Cada tipo de núcleo tem UM efeito fixo, nunca escolhido pelo jogador.
 export type NucleoTemporaryEffect =
-  | { type: "healOverTime"; hpPerSecond: number }
+  | { type: "healOverTime"; hpMaxPctPerSecond: number } // % da vida máxima por segundo (2 = 2%/s), ver combat/regeneration.ts
   | { type: "furia"; damageBonusPct: number; attackSpeedBonusPct: number };
 
 // Configuração de um item que é um núcleo de chefão (v0.5). `raceId`
