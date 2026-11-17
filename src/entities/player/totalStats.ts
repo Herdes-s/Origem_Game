@@ -7,7 +7,8 @@ import {
   getSpeedMultiplier,
 } from "../effects/activeEffects";
 import { applyPassiveBonuses } from "../skills/passiveBonuses";
-import { getWeaponDamageBonus } from "../combat/weaponDamageBonus";
+import { MIN_ATTACK_COOLDOWN, SCALING } from "../combat/attributeFormulas";
+import { getWeaponStats, weaponIntervalFrames } from "../items/weaponStats";
 import type { FuriaMultipliers } from "../items/nucleo";
 
 // FICHA TOTAL do player (v0.6) — UM lugar só que sabe somar todas as
@@ -30,20 +31,41 @@ export function computeBaseStats(
   return applyPassiveBonuses(computeDerivedStats(attributes), skills);
 }
 
-// 2) Stats de COMBATE: base + bônus fixo da arma/ferramenta na mão direita
-// (somado ANTES da fúria, então a fúria também potencializa esse bônus) +
+// Frames entre ataques com a arma da mão direita: intervalo da arma (mão
+// vazia = punhos) menos o bônus de DES, com o piso de sempre.
+export function computeAttackCooldown(
+  handRightItemId: string | null | undefined,
+  des: number,
+): number {
+  return Math.max(
+    MIN_ATTACK_COOLDOWN,
+    weaponIntervalFrames(getWeaponStats(handRightItemId)) -
+      des * SCALING.cooldownReductionPerDes,
+  );
+}
+
+// 2) Stats de COMBATE: base + arma da mão direita (mão vazia = punhos) +
 // fúria do núcleo, se estiver ativa (só em combate). Devolve objeto novo.
+// Dano = dano do jogador (FOR) + dano da arma, e o intervalo entre ataques
+// vem da arma (DES só encurta) — tabela em items/weaponStats.ts. A arma
+// entra ANTES da fúria, então a fúria também potencializa o dano dela.
 export function applyCombatModifiers(
   stats: DerivedPlayerStats,
   handRightItemId: string | null | undefined,
   furia: FuriaMultipliers | null,
+  // DES do player (atributo) — o intervalo vem da arma, então o bônus de DES
+  // é aplicado aqui, não mais em computeDerivedCombatStats.
+  des: number,
   // Fraqueza etc. (getDamageMultiplier) — multiplica o dano FINAL, depois da
   // arma e da fúria. 1 = sem penalidade.
   effectsDamageMultiplier = 1,
 ): DerivedPlayerStats {
-  const weaponBonus = getWeaponDamageBonus(handRightItemId);
-  const withWeapon =
-    weaponBonus > 0 ? { ...stats, damage: stats.damage + weaponBonus } : stats;
+  const weapon = getWeaponStats(handRightItemId);
+  const withWeapon = {
+    ...stats,
+    damage: stats.damage + weapon.damage,
+    attackCooldown: computeAttackCooldown(handRightItemId, des),
+  };
   const withFuria = furia
     ? {
         ...withWeapon,
@@ -67,7 +89,8 @@ export type TotalStatsSources = {
 export type TotalStats = {
   base: DerivedPlayerStats; // atributos + passivas
   combat: DerivedPlayerStats; // base + arma + fúria — o que o combate usa
-  weaponBonus: number; // dano fixo da arma/ferramenta (já somado em combat.damage)
+  weaponDamage: number; // dano da arma na mão (punhos se vazia), já somado em combat.damage
+  weaponCooldown: number; // frames entre ataques com a arma atual e o DES, antes da fúria
   furia: FuriaMultipliers | null;
   passiveCritChance: number; // quanto de chance de crítico as passivas ADICIONARAM (pontos, ex 0.005)
   passiveCritDamage: number; // quanto de multiplicador de crítico as passivas ADICIONARAM
@@ -84,13 +107,18 @@ export function computeTotalStats(src: TotalStatsSources): TotalStats {
     base,
     src.handRightItemId,
     src.furia,
+    src.attributes.primary.des,
     effectsDamageMultiplier,
   );
   const effectsSpeedMultiplier = getSpeedMultiplier(src.effects);
   return {
     base,
     combat,
-    weaponBonus: getWeaponDamageBonus(src.handRightItemId),
+    weaponDamage: getWeaponStats(src.handRightItemId).damage,
+    weaponCooldown: computeAttackCooldown(
+      src.handRightItemId,
+      src.attributes.primary.des,
+    ),
     furia: src.furia,
     passiveCritChance: base.critChance - rawStats.critChance,
     passiveCritDamage:

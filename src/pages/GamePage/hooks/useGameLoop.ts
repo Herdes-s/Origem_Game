@@ -16,6 +16,10 @@ import {
 } from "../../../entities/player/totalStats";
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { getStaffAttack } from "../../../entities/items/staff";
+import {
+  getWeaponStats,
+  weaponReachPx,
+} from "../../../entities/items/weaponStats";
 import { updateSpawnDens } from "../../../entities/enemies/spawnDen";
 import {
   computeCarryCapacity,
@@ -209,17 +213,17 @@ export function useGameLoop({
         // propósito, currency de vida máxima não devia mudar com um buff
         // temporário.
         //
-        // Bônus de dano da ferramenta/arma equipada na mão direita (ver
-        // entities/combat/weaponDamageBonus.ts) entra ANTES da fúria —
-        // é dano FIXO somado ao dano base, então a fúria (multiplicador)
-        // também potencializa esse bônus, não só o dano vindo de FOR.
-        // Bônus fixo da arma/ferramenta + fúria: contas em
-        // entities/player/totalStats.ts (applyCombatModifiers), as MESMAS que
-        // a ficha total do painel de status usa.
+        // Dano e intervalo do ataque vêm da arma equipada na mão direita
+        // (mão vazia = punhos, ver entities/items/weaponStats.ts): dano =
+        // dano do jogador (FOR) + dano da arma, entra ANTES da fúria, então
+        // a fúria (multiplicador) também potencializa o dano da arma. Contas
+        // em entities/player/totalStats.ts (applyCombatModifiers), as MESMAS
+        // que a ficha total do painel de status usa.
         const combatStats = applyCombatModifiers(
           stats,
           equipmentRef.current.handRight?.itemId,
           furia,
+          attributesRef.current.primary.des,
           getDamageMultiplier(effectsRef.current),
         );
 
@@ -259,12 +263,15 @@ export function useGameLoop({
             dt,
             getSpeedMultiplier(effectsRef.current),
             staffAttack,
+            weaponReachPx(
+              getWeaponStats(equipmentRef.current.handRight?.itemId),
+            ),
           );
 
         // Ataque básico do CAJADO: solta a bola de energia (projétil mágico,
-        // mesmo sistema das habilidades de longo alcance). Dano = base do
-        // cajado × INT (dano mágico) × fraqueza × fúria do núcleo; não crita
-        // e não usa o bônus de arma corpo a corpo.
+        // mesmo sistema das habilidades de longo alcance). Dano = (dano do
+        // jogador + dano do cajado) × INT (dano mágico) × fraqueza × fúria do
+        // núcleo, e o tiro pode critar (ver spawnStaffShot).
         if (staffShot && staffAttack) {
           spawnStaffShot(ctx, { staffShot, staffAttack, stats, furia });
         }

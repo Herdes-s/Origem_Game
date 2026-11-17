@@ -10,7 +10,7 @@ export function renderDebugHitbox(
   camX: number,
   camY: number,
 ) {
-  const hb = getHitbox(pos, attack.direction);
+  const hb = getHitbox(pos, attack.direction, attack.reach);
 
   ctx.fillStyle = "rgba(255, 200, 0, 0.25)";
   ctx.fillRect(hb.x - camX, hb.y - camY, hb.w, hb.h);

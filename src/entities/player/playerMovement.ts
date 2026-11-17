@@ -46,8 +46,9 @@ export type CombatFrameResult = {
 
 // ── HITBOX ────────────────────────────────────────────────────────────────────
 // Calcula o retângulo da hitbox baseado na posição e direção do player
-function getHitbox(pos: Position, dir: string) {
-  const { hitboxOffset, hitboxW, hitboxH } = PLAYER_CONFIG;
+function getHitbox(pos: Position, dir: string, reach?: number) {
+  const { hitboxOffset, hitboxH } = PLAYER_CONFIG;
+  const hitboxW = reach ?? PLAYER_CONFIG.hitboxW; // profundidade: alcance da arma
   const half = hitboxH / 2;
 
   switch (dir) {
@@ -165,6 +166,7 @@ export function updatePlayerMovement(
   dt: number, // fator de escala de tempo (1.0 = ritmo normal a 60fps)
   effectSpeedMultiplier: number = 1, // produto de todo efeito de lentidão ativo (v0.6, parte 9 — ver entities/effects/activeEffects.ts → getSpeedMultiplier)
   staffAttack: StaffAttackConfig | null = null, // cajado na mão (ver entities/items/staff.ts): ataque vira tiro de energia
+  meleeReachPx: number = PLAYER_CONFIG.hitboxW, // profundidade da hitbox do golpe = alcance da arma na mão (weaponStats.ts)
 ): CombatFrameResult {
   let xpGained = 0;
   let critHits = 0;
@@ -254,21 +256,24 @@ export function updatePlayerMovement(
     // Também atualiza dirRef.current (não só attack.direction), porque é
     // ele que decide o sprite exibido — o player precisa VISUALMENTE
     // virar, não só a hitbox virar por baixo dos panos.
+    // O raio de detecção acompanha o alcance da arma (frente do player +
+    // profundidade da hitbox), pra não virar pra quem o golpe não alcança.
     const targetDirection = findAutoTargetDirection(
       pos,
       enemies,
-      PLAYER_CONFIG.attackRadius,
+      PLAYER_CONFIG.hitboxOffset + meleeReachPx,
     );
     if (targetDirection) dirRef.current = targetDirection;
     attack.direction = (targetDirection ??
       dirRef.current) as AttackState["direction"];
+    attack.reach = meleeReachPx;
 
     attack.hitEnemyIds = new Set();
   }
 
   // Hitbox ativa — checa colisão com inimigos
   if (attack.active && attack.duration > 0) {
-    const hitbox = getHitbox(pos, attack.direction);
+    const hitbox = getHitbox(pos, attack.direction, attack.reach);
 
     for (const enemy of enemies) {
       if (enemy.hp <= 0) continue;

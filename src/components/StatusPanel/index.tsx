@@ -93,13 +93,13 @@ function StatusPanel({
       key: "for",
       label: "Força (FOR)",
       value: attributes.primary.for,
-      detail: `${Math.round(stats.damage)} dano do soco · ${stats.knockbackForce.toFixed(1)} de knockback · ${computeCarryCapacity(attributes.primary.for).toFixed(1)} de carga máxima`,
+      detail: `${Math.round(stats.damage)} de dano do jogador (soma ao dano da arma) · ${stats.knockbackForce.toFixed(1)} de knockback · ${computeCarryCapacity(attributes.primary.for).toFixed(1)} de carga máxima`,
     },
     {
       key: "des",
       label: "Destreza (DES)",
       value: attributes.primary.des,
-      detail: `${stats.speed.toFixed(2)} px/frame · ${Math.round(stats.attackCooldown)} frames de cooldown`,
+      detail: `${stats.speed.toFixed(2)} px/frame · ${Math.round(total.weaponCooldown)} frames entre ataques (arma atual)`,
     },
     {
       key: "con",
@@ -137,14 +137,14 @@ function StatusPanel({
 
   const fmt = (n: number) => String(Number(n.toFixed(2)));
   const combat = total.combat;
-  const damageParts = [`${Math.round(total.base.damage)} base (soco + FOR)`];
-  if (total.weaponBonus > 0) damageParts.push(`+${total.weaponBonus} da arma`);
+  const damageParts = [`${Math.round(total.base.damage)} do jogador (FOR)`];
+  damageParts.push(`+${total.weaponDamage} da arma`);
   if (total.furia)
     damageParts.push(`× ${fmt(total.furia.damageMultiplier)} de fúria`);
   if (total.effectsDamageMultiplier !== 1)
     damageParts.push(`× ${fmt(total.effectsDamageMultiplier)} de fraqueza`);
   const cooldownParts = [
-    `${Math.round(total.base.attackCooldown)} frames base`,
+    `${Math.round(total.weaponCooldown)} frames base (arma + DES)`,
   ];
   if (total.furia)
     cooldownParts.push(`÷ ${fmt(total.furia.attackSpeedMultiplier)} de fúria`);

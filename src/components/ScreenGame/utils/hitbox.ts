@@ -6,8 +6,9 @@ import { PLAYER_CONFIG } from "../../../entities/player/player";
 export const DEBUG_HITBOX = false;
 
 // Calcula a hitbox do ataque para desenhar no canvas
-export function getHitbox(pos: Position, dir: string) {
-  const { hitboxOffset, hitboxW, hitboxH } = PLAYER_CONFIG;
+export function getHitbox(pos: Position, dir: string, reach?: number) {
+  const { hitboxOffset, hitboxH } = PLAYER_CONFIG;
+  const hitboxW = reach ?? PLAYER_CONFIG.hitboxW; // profundidade: alcance da arma
   const half = hitboxH / 2;
 
   switch (dir) {

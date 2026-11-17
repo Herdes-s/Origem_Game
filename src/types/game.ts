@@ -33,6 +33,10 @@ export type AttackState = {
   direction: Direction; // direção do ataque
   hitFlash: number; // flash vermelho ao receber dano
   hitEnemyIds?: Set<number>;
+  // Profundidade (px) da hitbox do golpe em andamento — alcance da arma
+  // equipada quando o ataque começou (weaponStats.ts). undefined = padrão
+  // (PLAYER_CONFIG.hitboxW).
+  reach?: number;
   // Animação de ataque SÓ VISUAL (v0.6) — frames que ainda faltam de uma
   // animação de golpe disparada por uma HABILIDADE (a hitbox/dano do
   // ataque normal fica por conta de `active`, que a habilidade NÃO liga).

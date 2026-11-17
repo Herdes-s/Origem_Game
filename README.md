@@ -72,3 +72,7 @@ Cada andar da Torre é dividido em **salas laterais** (side rooms) + uma **sala 
 - Masmorras — prisioneiros acorrentados. Mais um contraponto moral: alguns esqueletos aqui podem ter sido vítimas do próprio reino, não defensores dele.
 - Salão do Conselho — nobres. Bom lugar pra plantar a causa da queda (traição interna? decisão errada de guerra?) sem precisar responder tudo agora.
 - Antecâmara do Trono / Cripta Real — última sala antes do chefe, mais pesada, silêncio total antes da tempestade.
+- Sala do Boss / Sala do trono — Um grande trono no final da sala com um portal fechado atras, uma sala luchuosa com carpete vermelho no meio levando ao trono.
+
+
+

@@ -245,7 +245,7 @@ export function spawnStaffShot(
   const baseMagicDamage = Math.max(
     1,
     Math.round(
-      staffAttack.damage *
+      (stats.damage + staffAttack.damage) *
         stats.magicDamageMultiplier *
         getDamageMultiplier(effectsRef.current) *
         (furia?.damageMultiplier ?? 1),

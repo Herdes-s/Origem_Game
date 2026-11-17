@@ -1,17 +1,19 @@
 import { TILE_SIZE } from "../../data/map";
 import { getItemDefinition } from "./itemRegistry";
+import { WEAPON_STATS, weaponReachPx } from "./weaponStats";
 
 // ATAQUE BÁSICO DE CAJADO (v0.6) — arma de categoria "magia": em vez do
 // golpe corpo a corpo, o ataque normal solta uma pequena bola de energia
 // em linha reta (mesmo sistema de projétil das habilidades, ver
-// updateProjectiles.ts) com DANO MÁGICO: escala com INT (magicDamageMultiplier),
-// sofre fraqueza e ganha a fúria do núcleo, mas não crita nem usa o bônus de
-// dano de arma de corpo a corpo. Usa a animação de soco por enquanto (o
-// cajado não tem sprite de ataque próprio) e o mesmo cooldown de ataque.
-// Tabela por itemId (mesmo padrão de WEAPON_DAMAGE_BONUS): cajado novo =
-// uma entrada aqui, sem mexer na lógica. Números placeholder pra ele ajustar.
+// updateProjectiles.ts) com DANO MÁGICO: (dano do jogador + dano do cajado)
+// × INT (magicDamageMultiplier), sofre fraqueza, ganha a fúria do núcleo e
+// pode critar. Usa a animação de soco por enquanto (o cajado não tem sprite
+// de ataque próprio) e o intervalo de ataque do cajado (weaponStats.ts).
+// Tabela por itemId (mesmo padrão de WEAPON_STATS): cajado novo = uma
+// entrada aqui + uma em weaponStats.ts. Dano e alcance vêm de weaponStats.ts
+// (números do documento de combate); aqui ficam só os do projétil.
 export type StaffAttackConfig = {
-  damage: number; // dano mágico BASE do tiro, antes de INT/fraqueza/fúria
+  damage: number; // dano do CAJADO (vem de weaponStats.ts), somado ao dano do jogador antes de INT/fraqueza/fúria
   projectileSpeed: number; // px por frame de referência
   rangeTiles: number; // alcance máximo, em tiles
   color: string; // cor do projétil quando o sprite não carrega
@@ -21,9 +23,9 @@ export type StaffAttackConfig = {
 
 export const STAFF_ATTACK: Record<string, StaffAttackConfig> = {
   cajado: {
-    damage: 14,
+    damage: WEAPON_STATS.cajado.damage,
     projectileSpeed: 7,
-    rangeTiles: 5,
+    rangeTiles: weaponReachPx(WEAPON_STATS.cajado) / TILE_SIZE,
     color: "#c4b5fd",
     spriteKey: "fx_energia_cajado",
     impactSpriteKey: "fx_explosao_energia",
