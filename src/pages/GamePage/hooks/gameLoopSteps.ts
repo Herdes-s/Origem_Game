@@ -1,0 +1,486 @@
+// Passos do loop de atualização (60fps), um por responsabilidade. O
+// useGameLoop só orquestra a ordem; cada passo recebe os refs/callbacks por
+// `ctx` e os controles de "só avisa o React quando muda" por `throttles`.
+import type { GameLoopArgs } from "./gameLoopTypes";
+import type { RefObject } from "react";
+import type { EnemyRace } from "../../../data/maps/types";
+import { updatePlayerMovement } from "../../../entities/player/playerMovement";
+import { computeBaseStats } from "../../../entities/player/totalStats";
+import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
+import { tickLightItem } from "../../../entities/items/lightStone";
+import { rollCrit } from "../../../entities/combat/critRoll";
+import { getKillWeapon, getStaffAttack, staffRangePx } from "../../../entities/items/staff";
+import { nextProjectileId } from "../../../entities/skills/projectile";
+import { computeAmbientDarkness, computeGameTime } from "../../../entities/time/gameTime";
+import { playPlayerDeath } from "../../../entities/audio/soundEngine";
+import { getCurrentMap } from "../../../data/maps";
+import { TILE_SIZE } from "../../../data/map";
+import { findNearestPickup, tickPickups } from "../../../entities/items/world/itemPickup";
+import { findNearestNpc } from "../../../entities/npc/npcInteraction";
+import { findNearestChest } from "../../../entities/items/world/chest";
+import { findNearestAvailableNode, getActiveYield } from "../../../entities/items/world/resourceNode";
+import { updateHarvestChannel } from "../../../entities/items/world/harvestChannel";
+import { updateSkillCast } from "../../../entities/skills/skillCast";
+import { isInCombat } from "../../../entities/combat/combatState";
+import { tickNucleo } from "../../../entities/items/nucleo";
+import { getNucleoEffect } from "../../../entities/effects/nucleoEffect";
+import { getEffectDefinition } from "../../../entities/effects/effectRegistry";
+import { applyEffect, tickEffects } from "../../../entities/effects/activeEffects";
+import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
+
+const PORTAL_COOLDOWN_FRAMES = 30; // ~0.5s — evita re-teleportar no mesmo frame/instante
+
+export type LoopThrottles = {
+  portalCooldownRef: RefObject<number>;
+  lastNucleoSyncAtRef: RefObject<number>;
+  lastLightSyncAtRef: RefObject<number>;
+  nucleoActiveRef: RefObject<boolean>;
+  debugEffectLastAtRef: RefObject<number>;
+  lastEffectsSyncAtRef: RefObject<number>;
+  lastNearbyPickupIdRef: RefObject<number | null>;
+  lastNearNpcIdRef: RefObject<string | null>;
+  lastNearNodeIdRef: RefObject<string | null>;
+  lastNearChestPosRef: RefObject<string | null>;
+};
+
+export function tickPlayerStatus(
+  ctx: GameLoopArgs,
+  throttles: LoopThrottles,
+  { timestamp, dtMs, stats }: {
+    timestamp: number;
+    dtMs: number;
+    stats: ReturnType<typeof computeBaseStats>;
+  },
+) {
+  const {
+    posRef,
+    keysRef,
+    hudRef,
+    damageNumbersRef,
+    pickupsRef,
+    totalPlayedMsRef,
+    equipmentRef,
+    combatRef,
+    effectsRef,
+    onEffectsSync,
+    onNucleoChargeSync,
+    onNucleoActiveSync,
+    onLightBurned,
+    onNucleoBreak,
+  } = ctx;
+  const {
+    lastNucleoSyncAtRef,
+    lastLightSyncAtRef,
+    nucleoActiveRef,
+    debugEffectLastAtRef,
+    lastEffectsSyncAtRef,
+  } = throttles;
+
+  const inCombat = isInCombat(combatRef.current, timestamp);
+  // Drops no chão (todos os mapas) gastam o cronômetro e somem quando
+  // acaba (30 min de jogo) — ver entities/items/world/itemPickup.ts.
+  pickupsRef.current = tickPickups(pickupsRef.current, dtMs);
+
+  const nucleoTick = tickNucleo(
+    equipmentRef.current.nucleo,
+    inCombat,
+    dtMs,
+  );
+  equipmentRef.current = {
+    ...equipmentRef.current,
+    nucleo: nucleoTick.nextSlot,
+  };
+
+  if (nucleoTick.hpDelta > 0) {
+    hudRef.current.hp = Math.min(
+      stats.hpMax,
+      hudRef.current.hp + nucleoTick.hpDelta,
+    );
+  }
+
+  // Efeito do núcleo no anel: avisa a UI só quando liga/desliga. Ao
+  // LIGAR, o nome sobe na tela (mesmo feedback dos efeitos negativos,
+  // só que verde).
+  const nucleoActive =
+    inCombat && (nucleoTick.furia !== null || nucleoTick.hpDelta > 0);
+  if (nucleoActive !== nucleoActiveRef.current) {
+    nucleoActiveRef.current = nucleoActive;
+    onNucleoActiveSync(nucleoActive);
+    if (nucleoActive) {
+      const nucleoEffect = getNucleoEffect(
+        equipmentRef.current.nucleo,
+        true,
+      );
+      const def = nucleoEffect
+        ? getEffectDefinition(nucleoEffect.effectId)
+        : undefined;
+      if (def) {
+        damageNumbersRef.current.push({
+          id: nextDamageNumberId(),
+          x: posRef.current.x,
+          y: posRef.current.y - 30,
+          value: 0,
+          timer: 60,
+          maxTimer: 60,
+          isCrit: false,
+          taken: true,
+          text: `${def.name}!`,
+          color: "#4ade80",
+        });
+      }
+    }
+  }
+  if (nucleoTick.brokeRaceId) {
+    onNucleoBreak(nucleoTick.brokeRaceId);
+    onNucleoChargeSync(equipmentRef.current); // quebra é rara e importante — sincroniza na hora, sem esperar o throttle
+  } else if (timestamp - lastNucleoSyncAtRef.current > 500) {
+    lastNucleoSyncAtRef.current = timestamp;
+    onNucleoChargeSync(equipmentRef.current);
+  }
+
+  // Luz que se gasta (pedra luminosa na mão esquerda): só queima com o
+  // mapa ESCURO (caverna sempre; ar livre à noite). Cada unidade que
+  // esgota vira "pedra sem brilho" (onLightBurned) e o estado é
+  // sincronizado com a UI pelo mesmo caminho do núcleo (na hora ao
+  // apagar, senão a cada 500ms).
+  const mapIsDark =
+    computeAmbientDarkness(
+      computeGameTime(totalPlayedMsRef.current),
+      getCurrentMap().indoor ?? false,
+    ) > 0;
+  const lightTick = tickLightItem(
+    equipmentRef.current.handLeft,
+    mapIsDark,
+    dtMs,
+  );
+  if (lightTick.nextSlot !== equipmentRef.current.handLeft) {
+    equipmentRef.current = {
+      ...equipmentRef.current,
+      handLeft: lightTick.nextSlot,
+    };
+    if (lightTick.burned) {
+      onLightBurned(lightTick.burned.itemId, lightTick.burned.count);
+      onNucleoChargeSync(equipmentRef.current);
+    } else if (timestamp - lastLightSyncAtRef.current > 500) {
+      lastLightSyncAtRef.current = timestamp;
+      onNucleoChargeSync(equipmentRef.current);
+    }
+  }
+
+  // Efeitos de status (v0.6, parte 7): dano contínuo (queimadura...)
+  // e expiração. Debug: tecla "j" aplica queimadura (reaplicar sobe
+  // o nível), com o nome do efeito subindo na tela.
+  if (
+    keysRef.current["j"] &&
+    timestamp - debugEffectLastAtRef.current > 800
+  ) {
+    debugEffectLastAtRef.current = timestamp;
+    const result = applyEffect(
+      effectsRef.current,
+      "queimadura",
+      stats.effectMultiplier,
+    );
+    effectsRef.current = result.effects;
+    if (result.applied) {
+      damageNumbersRef.current.push({
+        id: nextDamageNumberId(),
+        x: posRef.current.x,
+        y: posRef.current.y - 30,
+        value: 0,
+        timer: 60,
+        maxTimer: 60,
+        isCrit: false,
+        taken: true,
+        text: `${result.applied.name} ${result.applied.level}!`,
+        color: "#fb923c",
+      });
+    }
+    onEffectsSync(effectsRef.current);
+  }
+
+  // ESP (v0.6) reduz o dano contínuo dos efeitos NEGATIVOS.
+  const effectTick = tickEffects(
+    effectsRef.current,
+    dtMs,
+    stats.effectMultiplier,
+  );
+  if (effectsRef.current.length > 0) {
+    effectsRef.current = effectTick.effects;
+    if (effectTick.damage > 0) {
+      hudRef.current.hp = Math.max(
+        0,
+        hudRef.current.hp - effectTick.damage,
+      );
+    }
+    if (
+      effectTick.expired ||
+      timestamp - lastEffectsSyncAtRef.current > 500
+    ) {
+      lastEffectsSyncAtRef.current = timestamp;
+      onEffectsSync(effectsRef.current);
+    }
+  }
+
+  return { furia: nucleoTick.furia };
+}
+
+export function spawnStaffShot(
+  ctx: GameLoopArgs,
+  { staffShot, staffAttack, stats, furia }: {
+    staffShot: NonNullable<ReturnType<typeof updatePlayerMovement>["staffShot"]>;
+    staffAttack: NonNullable<ReturnType<typeof getStaffAttack>>;
+    stats: ReturnType<typeof computeBaseStats>;
+    furia: ReturnType<typeof tickNucleo>["furia"];
+  },
+) {
+  const {
+    posRef,
+    projectilesRef,
+    effectsRef,
+  } = ctx;
+
+  const dirX =
+    staffShot === "right" ? 1 : staffShot === "left" ? -1 : 0;
+  const dirY = staffShot === "down" ? 1 : staffShot === "up" ? -1 : 0;
+  const baseMagicDamage = Math.max(
+    1,
+    Math.round(
+      staffAttack.damage *
+        stats.magicDamageMultiplier *
+        getDamageMultiplier(effectsRef.current) *
+        (furia?.damageMultiplier ?? 1),
+    ),
+  );
+  // O tiro também pode CRITAR (mesmos stats de crítico do player, já
+  // com a passiva Crítico).
+  const shot = rollCrit(baseMagicDamage, {
+    chance: stats.critChance,
+    multiplier: stats.critDamageMultiplier,
+  });
+  projectilesRef.current.push({
+    id: nextProjectileId(),
+    skillId: "cajado",
+    x: posRef.current.x,
+    y: posRef.current.y,
+    dirX,
+    dirY,
+    speed: staffAttack.projectileSpeed,
+    maxDistance: staffRangePx(staffAttack),
+    traveledDistance: 0,
+    damage: shot.damage,
+    isCrit: shot.isCrit,
+    color: staffAttack.color,
+    spriteKey: staffAttack.spriteKey,
+    impactSpriteKey: staffAttack.impactSpriteKey,
+    owner: "player",
+  });
+        
+}
+
+export function reportKills(
+  ctx: GameLoopArgs,
+  killedRaces: Partial<Record<EnemyRace, number>>,
+  killedTiers: Partial<Record<string, number>>,
+) {
+  const { equipmentRef, onEnemyKilled, onTierKilled } = ctx;
+  // Progresso de missão de caça — só chama quando algo realmente morreu
+  // (raro), nunca a 60fps à toa.
+  for (const race in killedRaces) {
+    const count = killedRaces[race as EnemyRace];
+    if (count)
+      onEnemyKilled(
+        race as EnemyRace,
+        count,
+        getKillWeapon(equipmentRef.current.handRight?.itemId),
+      );
+  }
+  // Livro de conquistas (v0.5) — igual ao loop acima, mas por tier.
+  for (const tier in killedTiers) {
+    const count = killedTiers[tier];
+    if (count) onTierKilled(tier, count);
+  }
+}
+
+export function trackNearbyThings(
+  ctx: GameLoopArgs,
+  throttles: LoopThrottles,
+) {
+  const {
+    posRef,
+    pickupsRef,
+    resourceNodesRef,
+    equippedToolIdRef,
+    totalPlayedMsRef,
+    onNearbyPickupChange,
+    onNearNpcChange,
+    onNearNodeChange,
+    onNearChestChange,
+  } = ctx;
+  const {
+    lastNearbyPickupIdRef,
+    lastNearNpcIdRef,
+    lastNearNodeIdRef,
+    lastNearChestPosRef,
+  } = throttles;
+
+  // Item largado mais próximo do player, dentro do alcance de coleta
+  // — só avisa o React (pra mostrar/esconder o botão "Coletar")
+  // quando o id muda, não a cada frame.
+  const nearestPickup = findNearestPickup(
+    pickupsRef.current,
+    posRef.current,
+    getCurrentMap().id,
+  );
+  const nearestId = nearestPickup?.id ?? null;
+  if (nearestId !== lastNearbyPickupIdRef.current) {
+    lastNearbyPickupIdRef.current = nearestId;
+    onNearbyPickupChange(nearestId);
+  }
+
+  // NPC mais próximo do player, dentro do alcance de interação
+  // DELE (cada NPC pode ter um raio diferente) — mesmo padrão do
+  // pickup: só avisa o React na borda de mudança, e null quando
+  // ninguém está por perto (quem ouve decide o que fazer, ex:
+  // abrir o CraftPanel sozinho).
+  const nearestNpc = findNearestNpc(getCurrentMap().npcs, posRef.current);
+  const nearestNpcId = nearestNpc?.id ?? null;
+  if (nearestNpcId !== lastNearNpcIdRef.current) {
+    lastNearNpcIdRef.current = nearestNpcId;
+    onNearNpcChange(nearestNpc);
+  }
+
+  // Baú mais próximo do player, dentro do alcance de interação —
+  // mesmo padrão do NPC acima (só avisa o React na borda de
+  // mudança). Ver entities/items/world/chest.ts.
+  const nearestChest = findNearestChest(
+    getCurrentMap().chests,
+    posRef.current,
+  );
+  const nearestChestPos = nearestChest
+    ? `${nearestChest.tx}:${nearestChest.ty}`
+    : null;
+  if (nearestChestPos !== lastNearChestPosRef.current) {
+    lastNearChestPosRef.current = nearestChestPos;
+    onNearChestChange(nearestChest);
+  }
+
+  // Nó de recurso (pedra, macieira...) disponível mais próximo —
+  // a lista é GLOBAL (todos os mapas, não só o atual — ver
+  // resourceNode.ts), por isso passa getCurrentMapId() pra
+  // filtrar. "Disponível" já considera ferramenta necessária (um
+  // nó de picareta sem o player ter uma não conta).
+  const nearestNode = findNearestAvailableNode(
+    resourceNodesRef.current,
+    getCurrentMap().id,
+    posRef.current,
+    totalPlayedMsRef.current,
+    equippedToolIdRef.current,
+  );
+  const nearestNodeId = nearestNode?.id ?? null;
+  if (nearestNodeId !== lastNearNodeIdRef.current) {
+    lastNearNodeIdRef.current = nearestNodeId;
+    // Resolve o rótulo do botão AQUI (dentro do loop, onde ler ref
+    // é seguro) — não em GamePage/render, que é proibido ler ref
+    // durante o render. GamePage só guarda o texto já pronto.
+    const activeYield = nearestNode
+      ? getActiveYield(
+          nearestNode,
+          totalPlayedMsRef.current,
+          equippedToolIdRef.current,
+        )
+      : null;
+    onNearNodeChange(
+      nearestNode,
+      activeYield?.yieldConfig.actionLabel ?? null,
+    );
+  }
+}
+
+export function tickChannelsPortalAndDeath(
+  ctx: GameLoopArgs,
+  throttles: LoopThrottles,
+  dt: number,
+) {
+  const {
+    posRef,
+    hudRef,
+    gameStateRef,
+    harvestChannelRef,
+    skillCastRef,
+    onPortalEnter,
+    onPlayerDeath,
+    onHarvestChannelChange,
+    onHarvestComplete,
+    onSkillCastComplete,
+  } = ctx;
+  const {
+    portalCooldownRef,
+  } = throttles;
+
+  // Canal de coleta em andamento — exige foco total: sair do lugar
+  // (mesmo um pouco) ou tomar dano cancela sem entregar nada. Só
+  // avisa o React na BORDA de início/fim (não a cada frame) — a
+  // barra de progresso em si é desenhada direto do ref no canvas,
+  // sem passar por React state (ver renderHarvestBar.ts).
+  if (harvestChannelRef.current) {
+    const result = updateHarvestChannel(
+      harvestChannelRef.current,
+      posRef.current,
+      hudRef.current.hp,
+      dt,
+    );
+
+    if (result === "complete") {
+      const finished = harvestChannelRef.current;
+      harvestChannelRef.current = null;
+      onHarvestChannelChange(false);
+      onHarvestComplete(finished);
+    } else if (result === "cancelled") {
+      harvestChannelRef.current = null;
+      onHarvestChannelChange(false);
+    }
+  }
+
+  // Preparação de habilidade do player em andamento — parado, sem
+  // sair do lugar (ver skillCast.ts). Ao completar, GamePage dispara
+  // a habilidade (revalidando tudo na hora de sair).
+  if (skillCastRef.current) {
+    const castResult = updateSkillCast(
+      skillCastRef.current,
+      posRef.current,
+      dt,
+    );
+    if (castResult === "complete") {
+      const finishedCast = skillCastRef.current;
+      skillCastRef.current = null;
+      onSkillCastComplete(finishedCast);
+    } else if (castResult === "cancelled") {
+      skillCastRef.current = null;
+    }
+  }
+
+  if (portalCooldownRef.current > 0) {
+    portalCooldownRef.current -= dt;
+  } else {
+    const playerTx = Math.floor(posRef.current.x / TILE_SIZE);
+    const playerTy = Math.floor(posRef.current.y / TILE_SIZE);
+    const portal = getCurrentMap().portals.find(
+      // disabled = portal decorativo sem destino real (ver
+      // data/maps/types.ts) — nunca deve teleportar, mesmo que o
+      // player pise exatamente no tile dele.
+      (p) => p.tx === playerTx && p.ty === playerTy && !p.disabled,
+    );
+
+    if (portal) {
+      portalCooldownRef.current = PORTAL_COOLDOWN_FRAMES;
+      onPortalEnter(portal);
+    }
+  }
+
+  // Checa morte do player
+  if (hudRef.current.hp <= 0) {
+    gameStateRef.current = "dead";
+    playPlayerDeath();
+    onPlayerDeath();
+  }
+}

@@ -1,0 +1,474 @@
+// Lançar habilidades do player: projéteis, efeitos visuais, cooldowns, preparação
+// (telegraph), mira de longo alcance, fireSkill/beginSkill, atalhos 1..6 e a
+// tecla de debug dos livros. Os refs (projéteis, cooldowns, cast) são lidos
+// pelo game loop e pelo canvas a 60fps.
+import { useCallback, useEffect, useRef, useState, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { getKillWeapon, type KillWeapon } from "../../../entities/items/staff";
+import { computeBaseStats } from "../../../entities/player/totalStats";
+import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
+import { areActiveSkillsLocked } from "../../../entities/effects/activeEffects";
+import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
+import type { Enemy } from "../../../entities/enemies/enemyTypes";
+import { type PlayerAttributes } from "../../../entities/player/playerAttributes";
+import { countUnlockedActiveSlots, isSkillDiscovered, gainSkillXp, SKILL_XP_PER_USE, type PlayerSkills } from "../../../entities/player/playerSkills";
+import { getSkillDefinition, SKILLS } from "../../../entities/skills/skillRegistry";
+import { bookIdForSkill } from "../../../entities/items/definitions/livros";
+import { activateSkill, checkSkillUsable, pushSkillsLockedMessage, resolveEquippedWeaponCategory } from "../../../entities/skills/activateSkill";
+import { getPlayerTelegraphMs, startSkillCast, type SkillCast } from "../../../entities/skills/skillCast";
+import type { Projectile } from "../../../entities/skills/projectile";
+import type { SkillEffectInstance } from "../../../entities/skills/skillEffects";
+import type { ActiveEffect } from "../../../entities/effects/effectTypes";
+import { getEffectDefinition } from "../../../entities/effects/effectRegistry";
+import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
+import { type ClassProgress } from "../../../entities/player/classProgress";
+import { TILE_SIZE } from "../../../data/map";
+import { PLAYER_CONFIG } from "../../../entities/player/player";
+import type { Inventory } from "../../../entities/items/itemTypes";
+import { getItemDefinition } from "../../../entities/items/itemRegistry";
+import { addItem, computeInventoryWeight, countItem } from "../../../entities/items/inventory";
+import type { EquipmentState } from "../../../entities/items/equipmentTypes";
+import { computeEquipmentWeight } from "../../../entities/items/equipment";
+import { computeCarryCapacity } from "../../../entities/items/weight";
+import { type ItemPickup } from "../../../entities/items/world/itemPickup";
+import type { NpcRole } from "../../../data/maps";
+import type { EnemyRace } from "../../../data/maps/types";
+import { type PlayerIdentity } from "../../../entities/player/playerIdentity";
+import type { DialogueScript } from "../../../entities/dialogue/dialogueTypes";
+import { useRotatePause } from "./useRotatePause";
+import type { ActivePanel } from "../types";
+
+export function useSkillCasting({
+  keysRef,
+  identity,
+  equipmentRef,
+  attributesRef,
+  skillsRef,
+  classProgressRef,
+  effectsRef,
+  posRef,
+  directionRef,
+  attackRef,
+  enemiesRef,
+  damageNumbersRef,
+  hudRef,
+  pickupsRef,
+  inventoryRef,
+  setInventory,
+  setAttributes,
+  setSkills,
+  setEffects,
+  handleXpGained,
+  handlePassiveTrigger,
+  handleEnemyKilled,
+  handleTierKilled,
+  activePanel,
+  activeDialogue,
+  craftShop,
+}: {
+  keysRef: RefObject<GameKeys>;
+  identity: PlayerIdentity;
+  equipmentRef: RefObject<EquipmentState>;
+  attributesRef: RefObject<PlayerAttributes>;
+  skillsRef: RefObject<PlayerSkills>;
+  classProgressRef: RefObject<ClassProgress>;
+  effectsRef: RefObject<ActiveEffect[]>;
+  posRef: RefObject<{ x: number; y: number }>;
+  directionRef: RefObject<Direction>;
+  attackRef: RefObject<AttackState>;
+  enemiesRef: RefObject<Enemy[]>;
+  damageNumbersRef: RefObject<DamageNumber[]>;
+  hudRef: RefObject<HudState>;
+  pickupsRef: RefObject<ItemPickup[]>;
+  inventoryRef: RefObject<Inventory>;
+  setInventory: Dispatch<SetStateAction<Inventory>>;
+  setAttributes: Dispatch<SetStateAction<PlayerAttributes>>;
+  setSkills: Dispatch<SetStateAction<PlayerSkills>>;
+  setEffects: Dispatch<SetStateAction<ActiveEffect[]>>;
+  handleXpGained: (amount: number) => void;
+  handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
+  handleEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
+  handleTierKilled: (tier: string) => void;
+  activePanel: ActivePanel | null;
+  activeDialogue: DialogueScript | null;
+  craftShop: NpcRole | null;
+}) {
+  // Projéteis de habilidade de longo alcance (v0.6, parte 8) — só ref: o
+  // game loop muta a 60fps (movimento/colisão), a UI (renderProjectiles)
+  // só lê, não precisa de state/re-render nenhum pra isso.
+  const projectilesRef = useRef<Projectile[]>([]);
+
+  // Efeitos visuais de habilidade corpo a corpo (v0.6, ver
+  // entities/skills/skillEffects.ts) — mesma ideia dos projéteis: só ref.
+  const skillEffectsRef = useRef<SkillEffectInstance[]>([]);
+
+  // Cooldown por habilidade — id → timestamp do último uso (mesma escala
+  // de tempo do `performance.now()`/timestamp do loop). Vive numa ref
+  // pura (não state) porque é escrito e lido em resposta a EVENTO
+  // discreto (toque), não precisa de re-render.
+  const skillCooldownsRef = useRef<Record<string, number>>({});
+
+  // Preparação (telegraph) de habilidade do player em andamento, se
+  // houver (ver entities/skills/skillCast.ts) — lida pelo game loop
+  // (avança/cancela/completa) e pelo canvas (desenha o aviso). Ref pura,
+  // sem state: a UI não precisa re-renderizar por causa dela.
+  const skillCastRef = useRef<SkillCast | null>(null);
+
+  // Pausa enquanto o aviso "gire o aparelho" está na tela. Ao voltar,
+  // empurra os cooldowns de habilidade (relógio real) pelo tempo parado,
+  // senão eles "venciam" durante a pausa.
+  const pausedRef = useRotatePause(keysRef, (pausedMs) => {
+    for (const skillId of Object.keys(skillCooldownsRef.current)) {
+      skillCooldownsRef.current[skillId] += pausedMs;
+    }
+  });
+
+  // Habilidade "armada" esperando o toque de mira no cenário (só
+  // habilidade de longo alcance passa por isso — curto alcance dispara
+  // na hora, ver handleActivateSkill). Estado (pro destaque visual no
+  // SkillBarHud) + ref (pro handler de toque no canvas ler sem precisar
+  // depender de closure de state).
+  const [aimingSkillId, setAimingSkillId] = useState<string | null>(null);
+  const aimingSkillIdRef = useRef<string | null>(null);
+
+  // Ativa de fato uma habilidade equipada — chamado tanto por um toque
+  // de curto alcance quanto pela confirmação de mira de longo alcance.
+  // Só usa REFs (não state) internamente, então é seguro deixar
+  // [] nas deps do useCallback: sempre lê o valor mais recente de cada
+  // .current na hora que roda. Também processa drop/score/missão de
+  // caça de uma morte de curto alcance (bugfix da parte 8 — antes só
+  // dava XP, sem chamar resolveEnemyKill nem essas duas callbacks).
+  const fireSkill = useCallback(
+    (skillId: string, aimAt: Position | null) => {
+      // Punho vazio conta como "impacto" (soco) — ver resolveEquippedWeaponCategory.
+      const equippedWeaponCategory = resolveEquippedWeaponCategory(
+        equipmentRef.current.handRight,
+      );
+
+      // Stats do player JÁ com as passivas (a Crítico entra aqui): INT escala o dano
+      // de magia e a chance/dano de crítico valem pras habilidades também.
+      const castStats = computeBaseStats(
+        attributesRef.current,
+        skillsRef.current,
+      );
+
+      const result = activateSkill(
+        skillId,
+        aimAt,
+        posRef.current,
+        directionRef.current,
+        skillsRef.current,
+        identity.classe,
+        classProgressRef.current.level,
+        equippedWeaponCategory,
+        effectsRef.current,
+        castStats.magicDamageMultiplier,
+        skillCooldownsRef.current,
+        performance.now(),
+        enemiesRef.current,
+        damageNumbersRef.current,
+        projectilesRef.current,
+        hudRef.current,
+        pickupsRef.current,
+        skillEffectsRef.current,
+        {
+          chance: castStats.critChance,
+          multiplier: castStats.critDamageMultiplier,
+        },
+        castStats.effectMultiplier,
+      );
+      if (!result.fired) return;
+      if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);
+
+      // Animação de ataque da ferramenta equipada (ou o soco) ao usar a
+      // habilidade — só visual (não liga a hitbox do ataque normal). O player
+      // olha pra onde a habilidade foi: pro ponto mirado (longo alcance) ou
+      // pro inimigo mais perto no alcance (curto), senão fica como estava.
+      attackRef.current.skillAnimFrames = PLAYER_CONFIG.attackDuration;
+      const skillDef = getSkillDefinition(skillId);
+      const from = posRef.current;
+      let faceTarget: Position | null = aimAt;
+      if (!faceTarget && skillDef) {
+        const rangePx = skillDef.rangeDistance * TILE_SIZE;
+        let nearestDistSq = rangePx * rangePx;
+        for (const enemy of enemiesRef.current) {
+          if (enemy.hp <= 0) continue;
+          const d = (enemy.x - from.x) ** 2 + (enemy.y - from.y) ** 2;
+          if (d <= nearestDistSq) {
+            nearestDistSq = d;
+            faceTarget = { x: enemy.x, y: enemy.y };
+          }
+        }
+      }
+      if (faceTarget) {
+        const dx = faceTarget.x - from.x;
+        const dy = faceTarget.y - from.y;
+        directionRef.current =
+          Math.abs(dx) > Math.abs(dy)
+            ? dx > 0
+              ? "right"
+              : "left"
+            : dy > 0
+              ? "down"
+              : "up";
+      }
+
+      if (result.xpGained > 0) handleXpGained(result.xpGained);
+      if (result.skillXpGained)
+        setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
+      if (result.newEffects) {
+        const added = result.newEffects.find(
+          (e) => !effectsRef.current.includes(e),
+        );
+        effectsRef.current = result.newEffects;
+        setEffects(result.newEffects);
+        if (added) {
+          const def = getEffectDefinition(added.effectId);
+          if (def) {
+            damageNumbersRef.current.push({
+              id: nextDamageNumberId(),
+              x: posRef.current.x,
+              y: posRef.current.y - 30,
+              value: 0,
+              timer: 60,
+              maxTimer: 60,
+              isCrit: false,
+              taken: true,
+              text: `${def.name} ${added.level}!`,
+              color: "#fb923c",
+            });
+          }
+        }
+      }
+      for (const race in result.killedRaces) {
+        const count = result.killedRaces[race as EnemyRace];
+        if (count)
+          handleEnemyKilled(
+            race as EnemyRace,
+            count,
+            getKillWeapon(equipmentRef.current.handRight?.itemId),
+          );
+      }
+      for (const tier in result.killedTiers) {
+        const count = result.killedTiers[tier];
+        if (count) handleTierKilled(tier);
+      }
+    },
+    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, classProgressRef, effectsRef, handleTierKilled, setEffects, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
+  );
+
+  // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
+  // slot; longo alcance: toque de mira no cenário). Sem `telegraphMs` na
+  // definição sai na hora (fireSkill). Com `telegraphMs`, abre uma
+  // PREPARAÇÃO (ver skillCast.ts): o aviso aparece no canvas e a
+  // habilidade só sai quando completar — mas antes confere se ela poderia
+  // sair (aprendida, cooldown, mana, arma...) e, no curto alcance, se tem
+  // alvo no alcance, pra ninguém ficar carregando à toa. Nada é gasto
+  // até a habilidade realmente sair.
+  const beginSkill = useCallback(
+    (skillId: string, aimAt: Position | null) => {
+      const def = getSkillDefinition(skillId);
+      if (!def) return;
+
+      const totalMs = getPlayerTelegraphMs(def);
+      if (totalMs <= 0) {
+        fireSkill(skillId, aimAt);
+        return;
+      }
+
+      const usable = checkSkillUsable(
+        skillId,
+        posRef.current,
+        skillsRef.current,
+        identity.classe,
+        classProgressRef.current.level,
+        resolveEquippedWeaponCategory(equipmentRef.current.handRight),
+        effectsRef.current,
+        skillCooldownsRef.current,
+        performance.now(),
+        hudRef.current,
+        damageNumbersRef.current,
+      );
+      if (!usable) return;
+
+      if (def.range === "curto") {
+        const rangePx = def.rangeDistance * TILE_SIZE;
+        const hasTarget = enemiesRef.current.some(
+          (e) =>
+            e.hp > 0 &&
+            Math.hypot(e.x - posRef.current.x, e.y - posRef.current.y) <=
+              rangePx,
+        );
+        if (!hasTarget) return;
+      }
+
+      skillCastRef.current = startSkillCast(
+        skillId,
+        aimAt,
+        posRef.current,
+        totalMs,
+      );
+    },
+    [fireSkill, identity.classe, classProgressRef, effectsRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
+  );
+
+  // Fim da preparação (chamado pelo game loop) — só agora a habilidade sai
+  // de verdade; fireSkill revalida tudo (cooldown, mana, alvo...) e gasta.
+  const handleSkillCastComplete = useCallback(
+    (cast: SkillCast) => {
+      fireSkill(cast.skillId, cast.aimAt);
+    },
+    [fireSkill],
+  );
+
+  // Toque num slot ATIVO do SkillBarHud. Curto alcance dispara na hora,
+  // na direção que o player está olhando; longo alcance só arma a mira
+  // (espera o próximo toque no cenário, ver handleCanvasTap). Tocar de
+  // novo na mesma habilidade já armada cancela, sem gastar nada.
+  const handleActivateSkill = (skillId: string) => {
+    // Preparando uma habilidade: tocar de novo na MESMA cancela (sem gastar
+    // nada); qualquer outra fica bloqueada até terminar ou cancelar.
+    if (skillCastRef.current) {
+      if (skillCastRef.current.skillId === skillId) skillCastRef.current = null;
+      return;
+    }
+
+    if (aimingSkillIdRef.current === skillId) {
+      aimingSkillIdRef.current = null;
+      setAimingSkillId(null);
+      return;
+    }
+
+    const def = getSkillDefinition(skillId);
+    if (!def) return;
+
+    // Efeito negativo no máximo: nem arma a mira nem começa nada (ver
+    // areActiveSkillsLocked). Só avisa.
+    if (areActiveSkillsLocked(effectsRef.current)) {
+      pushSkillsLockedMessage(posRef.current, damageNumbersRef.current);
+      return;
+    }
+
+    if (def.range === "longo") {
+      aimingSkillIdRef.current = skillId;
+      setAimingSkillId(skillId);
+      return;
+    }
+
+    beginSkill(skillId, null);
+  };
+
+  // Atalho de DEBUG (v0.6, livros de habilidade) — tecla "k" coloca no
+  // inventário 1 livro de cada habilidade que ainda não foi descoberta
+  // nem está na mochila, até onde couber (peso e slots). Enquanto não
+  // existe uma fonte "de verdade" dos livros (loja, drop, baú...), é o
+  // jeito de testar a leitura. Mesmo padrão do "j" (queimadura).
+  useEffect(() => {
+    const handleBookDebug = (e: KeyboardEvent) => {
+      if (e.repeat || e.key.toLowerCase() !== "k") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      )
+        return;
+
+      let nextInventory = inventoryRef.current;
+      let weight = attributesRef.current.secondary.peso;
+      const capacity = computeCarryCapacity(attributesRef.current.primary.for);
+      let gaveAny = false;
+      for (const skillId of Object.keys(SKILLS)) {
+        const bookId = bookIdForSkill(skillId);
+        if (
+          isSkillDiscovered(skillsRef.current, skillId) ||
+          countItem(nextInventory, bookId) > 0
+        )
+          continue;
+        const result = addItem(nextInventory, bookId, 1, weight, capacity);
+        if (result.added <= 0) continue;
+        nextInventory = result.inventory;
+        weight += getItemDefinition(bookId)?.weight ?? 0;
+        gaveAny = true;
+      }
+      if (!gaveAny) return;
+      setInventory(nextInventory);
+      setAttributes((prev) => ({
+        ...prev,
+        secondary: {
+          ...prev.secondary,
+          peso:
+            computeInventoryWeight(nextInventory) +
+            computeEquipmentWeight(equipmentRef.current),
+        },
+      }));
+    };
+    window.addEventListener("keydown", handleBookDebug);
+    return () => window.removeEventListener("keydown", handleBookDebug);
+  }, [skillsRef, attributesRef, equipmentRef, inventoryRef, setAttributes, setInventory]);
+
+  // Atalho de teclado 1..6 (v0.6) — mesmo caminho do toque no slot ativo
+  // do SkillBarHud (handleActivateSkill: curto alcance sai na hora, longo
+  // arma a mira). Ref pro handler mais recente + ref de bloqueio, assim o
+  // listener é registrado uma vez só e nunca lê closure velha. Não dispara
+  // com painel/diálogo/loja aberto nem enquanto o foco está num campo de
+  // texto (ficha de identidade tem Nome/Idade editáveis). Slot vazio ou
+  // travado não faz nada.
+  const handleActivateSkillRef = useRef(handleActivateSkill);
+  const skillHotkeyBlockedRef = useRef(false);
+  useEffect(() => {
+    handleActivateSkillRef.current = handleActivateSkill;
+    skillHotkeyBlockedRef.current =
+      activePanel !== null || activeDialogue !== null || craftShop !== null;
+  });
+  useEffect(() => {
+    const handleSkillHotkey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!/^[1-6]$/.test(e.key)) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      )
+        return;
+      if (skillHotkeyBlockedRef.current) return;
+      const slotIndex = Number(e.key) - 1;
+      if (slotIndex >= countUnlockedActiveSlots(classProgressRef.current.level))
+        return;
+      const skillId = skillsRef.current.active[slotIndex];
+      if (!skillId) return;
+      handleActivateSkillRef.current(skillId);
+    };
+    window.addEventListener("keydown", handleSkillHotkey);
+    return () => window.removeEventListener("keydown", handleSkillHotkey);
+  }, [classProgressRef, skillsRef]);
+
+  // Toque no CENÁRIO (canvas do jogo) — só faz algo se tinha uma
+  // habilidade de longo alcance armada esperando mira; do contrário é
+  // um toque qualquer no mundo e não devia acontecer nada (ScreenGame
+  // sempre chama isso, quem decide é aqui).
+  const handleCanvasTap = useCallback(
+    (worldX: number, worldY: number) => {
+      const skillId = aimingSkillIdRef.current;
+      if (!skillId) return;
+      aimingSkillIdRef.current = null;
+      setAimingSkillId(null);
+      beginSkill(skillId, { x: worldX, y: worldY });
+    },
+    [beginSkill],
+  );
+
+  return {
+    aimingSkillId,
+    projectilesRef,
+    skillEffectsRef,
+    skillCooldownsRef,
+    skillCastRef,
+    pausedRef,
+    handleSkillCastComplete,
+    handleActivateSkill,
+    handleCanvasTap,
+  };
+}

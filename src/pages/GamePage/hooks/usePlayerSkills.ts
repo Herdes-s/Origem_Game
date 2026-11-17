@@ -1,0 +1,175 @@
+// Habilidades equipadas/aprendidas, progresso da CLASSE atual (level, XP e pontos
+// de habilidade), efeitos de status ativos e o núcleo ligado em combate.
+// Tudo que mexia nesses estados vivia solto no GamePage; os refs-espelho
+// continuam existindo porque o game loop e o fireSkill leem a 60fps.
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { grantPassiveXp } from "../../../entities/skills/passiveXp";
+import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
+import { DEFAULT_PLAYER_SKILLS, countUnlockedActiveSlots, equipSkill, unequipSkill, isSkillLearned, canLevelUpSkill, learnSkill, levelUpSkill, type PlayerSkills, type SkillSlotType } from "../../../entities/player/playerSkills";
+import { getSkillDefinition } from "../../../entities/skills/skillRegistry";
+import { SKILL_RARITY_COST } from "../../../entities/skills/skillRarity";
+import { canLearnSkillWithClass } from "../../../entities/skills/getSkillPowerMultiplier";
+import type { ActiveEffect } from "../../../entities/effects/effectTypes";
+import { DEFAULT_CLASS_PROGRESS, type ClassProgress } from "../../../entities/player/classProgress";
+import { type PlayerIdentity } from "../../../entities/player/playerIdentity";
+import type { SaveData } from "../../../entities/save/saveGame";
+
+export function usePlayerSkills({
+  savedGame,
+  identity,
+  setIdentity,
+}: {
+  savedGame: SaveData | null;
+  identity: PlayerIdentity;
+  setIdentity: Dispatch<SetStateAction<PlayerIdentity>>;
+}) {
+  // Slots de habilidade equipada (v0.6, parte 5) + aprendizado/evolução
+  // (parte 6 — ver entities/player/playerSkills.ts). Só React state por
+  // enquanto — ainda não precisa de ref-espelho pro game loop, isso
+  // chega junto da mira/uso em tempo real (parte 8). Merge com
+  // DEFAULT_PLAYER_SKILLS (não só `?? DEFAULT`) porque save da parte 5
+  // não tinha `learned` — sem o merge ficaria `undefined`.
+  const [skills, setSkills] = useState<PlayerSkills>({
+    ...DEFAULT_PLAYER_SKILLS,
+    ...savedGame?.skills,
+  });
+  const skillsRef = useRef<PlayerSkills>(skills);
+  useEffect(() => {
+    skillsRef.current = skills;
+  }, [skills]);
+
+  // Progresso da CLASSE atual (v0.6, parte 10 — ver
+  // entities/player/classProgress.ts) — level/XP/pontos de habilidade
+  // PRÓPRIOS da classe, zeram ao trocar (ver applyClassChange). Mesmo
+  // padrão ref-espelho dos outros: fireSkill (evento, não o loop) lê
+  // classProgressRef.current pra não precisar recriar a cada XP ganho.
+  const [classProgress, setClassProgress] = useState<ClassProgress>({
+    ...DEFAULT_CLASS_PROGRESS,
+    ...savedGame?.classProgress,
+  });
+  const classProgressRef = useRef<ClassProgress>(classProgress);
+  useEffect(() => {
+    classProgressRef.current = classProgress;
+  }, [classProgress]);
+
+  // Troca de classe (v0.6, parte 10) — perde a classe atual, zera
+  // level/XP/pontos de habilidade DA CLASSE (não do personagem).
+  // Habilidades já aprendidas continuam, só o quanto rendem muda (ver
+  // getSkillPowerMultiplier.ts).
+  const applyClassChange = (classId: string) => {
+    setIdentity((prev) => ({ ...prev, classe: classId }));
+    setClassProgress(DEFAULT_CLASS_PROGRESS);
+    classProgressRef.current = DEFAULT_CLASS_PROGRESS;
+  };
+
+  // Efeitos de status ativos no player (v0.6, parte 7 — ver
+  // entities/effects/). Mesmo padrão ref-espelho do núcleo: o loop muta
+  // effectsRef DIRETO a 60fps (dano contínuo, expiração), e só chama
+  // onEffectsSync quando algo muda de verdade pra atualizar o anel.
+  const [effects, setEffects] = useState<ActiveEffect[]>(
+    savedGame?.effects ?? [],
+  );
+  const effectsRef = useRef<ActiveEffect[]>(effects);
+  useEffect(() => {
+    effectsRef.current = effects;
+  }, [effects]);
+  const handleEffectsSync = useCallback(
+    (next: ActiveEffect[]) => {
+      setEffects(next);
+    },
+    [setEffects],
+  );
+
+  // Núcleo equipado como fonte de efeito POSITIVO no anel (ver
+  // entities/effects/nucleoEffect.ts): `nucleoActive` = ligado em combate
+  // (o loop só avisa quando muda); fora de combate o efeito aparece pausado.
+  // Montado aqui na hora — nunca entra em effectsRef nem no save.
+  // Passivas ganham XP por EVENTO (crítico acertado, abate, dano recebido) —
+  // cada uma declara o gatilho dela; ver entities/skills/passiveXp.ts.
+  const handlePassiveTrigger = useCallback(
+    (trigger: PassiveXpTrigger, count: number) => {
+      setSkills((prev) => grantPassiveXp(prev, trigger, count));
+    },
+    [],
+  );
+
+  const [nucleoActive, setNucleoActive] = useState(false);
+  const handleNucleoActiveSync = useCallback((active: boolean) => {
+    setNucleoActive(active);
+  }, []);
+
+  const handleEquipSkill = (
+    skillId: string,
+    slotType: SkillSlotType,
+    slotIndex: number,
+  ) => {
+    if (!isSkillLearned(skills, skillId)) return; // não aprendida ainda — ignora
+    if (
+      slotType === "active" &&
+      slotIndex >= countUnlockedActiveSlots(classProgress.level)
+    )
+      return; // slot travado — ignora
+    setSkills((prev) => equipSkill(prev, skillId, slotType, slotIndex));
+  };
+
+  const handleUnequipSkill = (slotType: SkillSlotType, slotIndex: number) => {
+    setSkills((prev) => unequipSkill(prev, slotType, slotIndex));
+  };
+
+  // Aprende uma habilidade nova gastando 1 ponto de habilidade — exige
+  // nível mínimo da própria habilidade (ver SkillDefinition.requiredLevel)
+  // e não deixa aprender 2x a mesma.
+  const handleLearnSkill = (skillId: string) => {
+    const def = getSkillDefinition(skillId);
+    if (!def) return;
+    const cost = SKILL_RARITY_COST[def.rarity];
+    if (classProgress.skillPoints < cost) return;
+    if (classProgress.level < def.requiredLevel) return;
+    if (isSkillLearned(skills, skillId)) return;
+    if (!canLearnSkillWithClass(identity.classe, def)) return; // classe errada (ou Aventureiro + não-comum)
+
+    setSkills((prev) => learnSkill(prev, skillId));
+    setClassProgress((prev) => ({
+      ...prev,
+      skillPoints: prev.skillPoints - cost,
+    }));
+  };
+
+  // Evolui 1 nível de uma habilidade já aprendida — só funciona quando a
+  // XP dela já está cheia (ver canLevelUpSkill), e também gasta 1 ponto
+  // de habilidade (evolução é deliberada, não automática).
+  const handleLevelUpSkill = (skillId: string) => {
+    const def = getSkillDefinition(skillId);
+    if (!def) return;
+    const cost = SKILL_RARITY_COST[def.rarity];
+    if (classProgress.skillPoints < cost) return;
+    if (!canLevelUpSkill(skills, skillId)) return; // XP ainda não encheu
+
+    setSkills((prev) => levelUpSkill(prev, skillId));
+    setClassProgress((prev) => ({
+      ...prev,
+      skillPoints: prev.skillPoints - cost,
+    }));
+  };
+
+  return {
+    skills,
+    setSkills,
+    classProgress,
+    setClassProgress,
+    effects,
+    setEffects,
+    nucleoActive,
+    skillsRef,
+    classProgressRef,
+    applyClassChange,
+    effectsRef,
+    handleEffectsSync,
+    handlePassiveTrigger,
+    handleNucleoActiveSync,
+    handleEquipSkill,
+    handleUnequipSkill,
+    handleLearnSkill,
+    handleLevelUpSkill,
+  };
+}
