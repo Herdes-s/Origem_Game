@@ -15,6 +15,12 @@ import { LABIRINTO_A1_SALA03 } from "./labirinto/andar01_salas/sala03";
 import { LABIRINTO_A1_SALA04 } from "./labirinto/andar01_salas/sala04";
 import { LABIRINTO_A1_SALA05 } from "./labirinto/andar01_salas/sala05";
 
+import { LABIRINTO_A1_SALA06 } from "./labirinto/andar01_salas/sala06";
+import { LABIRINTO_A1_SALA07 } from "./labirinto/andar01_salas/sala07";
+import { LABIRINTO_A1_SALA08 } from "./labirinto/andar01_salas/sala08";
+import { LABIRINTO_A1_SALA09 } from "./labirinto/andar01_salas/sala09";
+import { LABIRINTO_A1_SALA10 } from "./labirinto/andar01_salas/sala10";
+import { LABIRINTO_A1_SALA11 } from "./labirinto/andar01_salas/sala11";
 export type {
   MapDefinition,
   Portal,
@@ -43,6 +49,12 @@ export const MAPS: Record<string, MapDefinition> = {
   labirinto_a1_sala03: LABIRINTO_A1_SALA03,
   labirinto_a1_sala04: LABIRINTO_A1_SALA04,
   labirinto_a1_sala05: LABIRINTO_A1_SALA05,
+  labirinto_a1_sala06: LABIRINTO_A1_SALA06,
+  labirinto_a1_sala07: LABIRINTO_A1_SALA07,
+  labirinto_a1_sala08: LABIRINTO_A1_SALA08,
+  labirinto_a1_sala09: LABIRINTO_A1_SALA09,
+  labirinto_a1_sala10: LABIRINTO_A1_SALA10,
+  labirinto_a1_sala11: LABIRINTO_A1_SALA11,
 };
 
 export const DEFAULT_MAP_ID = "caverna";

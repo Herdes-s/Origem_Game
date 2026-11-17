@@ -8,7 +8,7 @@ import type { MapDefinition } from "../../types";
 // pra onde esse mapId+item estão registrados).
 export const LABIRINTO_A1_SALA01: MapDefinition = {
   id: "labirinto_a1_sala01",
-  name: "Câmara dos Ecos",
+  name: "Muralhas Rompidas",
   startTx: 10,
   startTy: 17, // só usado se esse mapa virar o inicial (não é o caso)
   indoor: true, // sala do labirinto — escura sem luz própria (v0.6)
@@ -24,9 +24,9 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
@@ -45,7 +45,7 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
     {
       race: "esqueleto",
       tier: "esqueleto",
-      count: 6,     
+      count: 6,
       levelRange: { min: 8, max: 20 },
     },
   ],
@@ -55,42 +55,42 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
       tier: "esqueleto",
       patrol: [3, 7, 3, 7],
       levelRange: { min: 15, max: 25 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [6, 7, 6, 7],
       levelRange: { min: 15, max: 25 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [9, 7, 9, 7],
       levelRange: { min: 15, max: 25 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [12, 7, 12, 7],
       levelRange: { min: 15, max: 25 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [15, 7, 15, 7],
       levelRange: { min: 15, max: 25 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [18, 7, 18, 7],
       levelRange: { min: 15, max: 25 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
   ],
   buildings: [
@@ -123,22 +123,17 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
     },
   ],
   npcs: [],
-  resourceNodes: [
+  resourceNodes: [],
+  portals: [
+    { tx: 21, ty: 19, targetMapId: "torre", targetTx: 3, targetTy: 38 },
+  ],
+  chests: [
     {
-      id: "corpo_aventureiro_a1s01",
-      tileX: 11,
-      tileY: 1,
-      interactionRadius: 64,
-      regrowGameMs: 24 * 60 * 60 * 1000, // 1 vez por dia de jogo — não importa muito, o objetivo já fica marcado no 1º pego
-      primary: {
-        itemId: "fragmento_labirinto_a1s01",
-        quantityMin: 1,
-        quantityMax: 1,
-        actionLabel: "Coletar",
-        harvestMs: 2500,
-      },
+      tx: 10,
+      ty: 1,
+      name: "Fragmento — Muralhas Rompidas",
+      loot: [{ itemId: "fragmento_labirinto_a1s01", quantity: 1 }],
     },
   ],
-  portals: [{ tx: 21, ty: 19, targetMapId: "torre", targetTx: 3, targetTy: 38 }],
-  chests: [],
+  lightSources: [{ tx: 10, ty: 10, radius: 5, kind: "fogo" }],
 };

@@ -88,7 +88,7 @@ export const TORRE: MapDefinition = {
       tx: 2,
       ty: 32,
       targetMapId: "labirinto_a1_sala02",
-      targetTx: 18,
+      targetTx: 17,
       targetTy: 15,
       visual: { kind: "mob", facing: "left", tileX: 1, tileY: 30, size: 3 },
     },
@@ -115,73 +115,64 @@ export const TORRE: MapDefinition = {
       tx: 2,
       ty: 14,
       targetMapId: "labirinto_a1_sala05",
-      targetTx: 10,
+      targetTx: 1,
       targetTy: 18,
       visual: { kind: "mob", facing: "left", tileX: 1, tileY: 12, size: 3 },
     },
 
-    // sala 6 — parede direita do corredor (extra, sem destino por
-    // enquanto — mesma sala 1 mas espelhada, só pra testar o visual
-    // de parede direita; fica com a sprite fechada, ver `disabled`)
+    // sala 6 — Pátio/ala direita: entrada ativa
     {
       tx: 42,
       ty: 38,
-      targetMapId: "labirinto_a1_sala01",
-      targetTx: 20,
-      targetTy: 19,
+      targetMapId: "labirinto_a1_sala06",
+      targetTx: 1,
+      targetTy: 10,
       visual: { kind: "mob", facing: "right", tileX: 41, tileY: 36, size: 3 },
-      disabled: true,
     },
-    // sala 7 — parede direita (extra, sem destino por enquanto)
+    // sala 7 — entrada ativa
     {
       tx: 42,
       ty: 32,
-      targetMapId: "labirinto_a1_sala02",
+      targetMapId: "labirinto_a1_sala07",
       targetTx: 1,
-      targetTy: 15,
+      targetTy: 10,
       visual: { kind: "mob", facing: "right", tileX: 41, tileY: 30, size: 3 },
-      disabled: true,
     },
-    // sala 8 — parede direita (extra, sem destino por enquanto)
+    // sala 8 — entrada ativa
     {
       tx: 42,
       ty: 26,
-      targetMapId: "labirinto_a1_sala03",
-      targetTx: 16,
-      targetTy: 14,
+      targetMapId: "labirinto_a1_sala08",
+      targetTx: 1,
+      targetTy: 10,
       visual: { kind: "mob", facing: "right", tileX: 41, tileY: 24, size: 3 },
-      disabled: true,
     },
-    // sala 9 — parede direita (extra, sem destino por enquanto)
+    // sala 9 — entrada ativa
     {
       tx: 42,
       ty: 20,
-      targetMapId: "labirinto_a1_sala04",
+      targetMapId: "labirinto_a1_sala09",
       targetTx: 1,
       targetTy: 10,
       visual: { kind: "mob", facing: "right", tileX: 41, tileY: 18, size: 3 },
-      disabled: true,
     },
-    // sala 10 — parede direita (extra, sem destino por enquanto)
+    // sala 10 — entrada ativa
     {
       tx: 42,
       ty: 14,
-      targetMapId: "labirinto_a1_sala05",
-      targetTx: 11,
-      targetTy: 13,
-      visual: { kind: "mob", facing: "right", tileX: 41, tileY: 12, size: 3 },
-      disabled: true,
-    },
-    // sala 11 — parede TOP (portal de chefe, sem sala de chefe ainda —
-    // permanece fechado nessa versão)
-    {
-      tx: 42,
-      ty: 25,
-      targetMapId: "labirinto_a1_sala04",
+      targetMapId: "labirinto_a1_sala10",
       targetTx: 1,
       targetTy: 10,
-      visual: { kind: "chefe", facing: "up", tileX: 19, tileY: -2, size: 5 },
-      disabled: true,
+      visual: { kind: "mob", facing: "right", tileX: 41, tileY: 12, size: 3 },
+    },
+    // sala 11 — portal do salão do trono / chefe
+    {
+      tx: 22,
+      ty: 2,
+      targetMapId: "labirinto_a1_sala11",
+      targetTx: 10,
+      targetTy: 1,
+      visual: { kind: "chefe", facing: "up", tileX: 19, tileY: -1, size: 5 },
     },
   ],
   chests: [],

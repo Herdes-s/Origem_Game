@@ -4,36 +4,41 @@ import type { MapDefinition } from "../../types";
 // anteriores. Objetivo: pegar "fragmento_labirinto_a1s03".
 export const LABIRINTO_A1_SALA03: MapDefinition = {
   id: "labirinto_a1_sala03",
-  name: "Cripta Silenciosa",
+  name: "Quartel da Guarda",
   startTx: 9,
   startTy: 15, // só usado se esse mapa virar o inicial (não é o caso)
   indoor: true, // sala do labirinto — escura sem luz própria (v0.6)
 
   tiles: [
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,8,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,1,1,1,1,1,1,1,1,1,1,1],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
 
   wanderSpawns: [
-    { race: "esqueleto", tier: "esqueleto", count: 3, levelRange: { min: 12, max: 18 } },
+    {
+      race: "esqueleto",
+      tier: "esqueleto",
+      count: 3,
+      levelRange: { min: 12, max: 18 },
+    },
   ],
   patrolSpawns: [
     {
@@ -41,42 +46,42 @@ export const LABIRINTO_A1_SALA03: MapDefinition = {
       tier: "esqueleto",
       patrol: [11, 3, 11, 3],
       levelRange: { min: 15, max: 20 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [13, 3, 13, 3],
       levelRange: { min: 15, max: 20 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [11, 7, 11, 7],
       levelRange: { min: 15, max: 20 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [13, 7, 13, 7],
       levelRange: { min: 15, max: 20 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [11, 5, 11, 5],
       levelRange: { min: 15, max: 20 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
     {
       race: "esqueleto",
       tier: "esqueleto",
       patrol: [13, 5, 13, 5],
       levelRange: { min: 15, max: 20 },
-      behavior: "stationary"
+      behavior: "stationary",
     },
   ],
   buildings: [
@@ -211,22 +216,7 @@ export const LABIRINTO_A1_SALA03: MapDefinition = {
     },
   ],
   npcs: [],
-  resourceNodes: [
-    {
-      id: "restos_espalhados_a1s03",
-      tileX: 10,
-      tileY: 4,
-      interactionRadius: 64,
-      regrowGameMs: 24 * 60 * 60 * 1000,
-      primary: {
-        itemId: "fragmento_labirinto_a1s03",
-        quantityMin: 1,
-        quantityMax: 1,
-        actionLabel: "Coletar",
-        harvestMs: 2500,
-      },
-    },
-  ],
+  resourceNodes: [],
   portals: [
     // Porta de volta bate com a entrada aberta na parede ESQUERDA do
     // corredor (torre.ty=15) — ver andar01.ts.
@@ -237,10 +227,11 @@ export const LABIRINTO_A1_SALA03: MapDefinition = {
   // `loot` só entra na 1ª abertura (ver ChestConfig).
   chests: [
     {
-      tx: 16,
-      ty: 2,
-      name: "Baú da Cripta",
-      loot: [{ itemId: "livro_perfuracao_de_teste", quantity: 1 }],
+      tx: 10,
+      ty: 1,
+      name: "Fragmento — Quartel da Guarda",
+      loot: [{ itemId: "fragmento_labirinto_a1s03", quantity: 1 }],
     },
   ],
+  lightSources: [{ tx: 10, ty: 10, radius: 5, kind: "fogo" }],
 };
