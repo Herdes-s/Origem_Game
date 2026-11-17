@@ -399,5 +399,11 @@ export const CIDADE: MapDefinition = {
     { tx: 17, ty: 8, radius: 3, kind: "fogo" },
     { tx: 10, ty: 14, radius: 3, kind: "fogo" },
     { tx: 17, ty: 14, radius: 3, kind: "fogo" },
+    { tx: 5, ty: 6, radius: 4, kind: "fogo" },
+    { tx: 22, ty: 5, radius: 4, kind: "fogo" },
+    { tx: 21, ty: 5, radius: 4, kind: "fogo" },
+    { tx: 5, ty: 18, radius: 4, kind: "fogo" },
+    { tx: 21, ty: 15, radius: 4, kind: "fogo" },
+    { tx: 22, ty: 15, radius: 4, kind: "fogo" },
   ],
 };

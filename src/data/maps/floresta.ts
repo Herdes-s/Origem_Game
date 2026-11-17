@@ -30,21 +30,21 @@ export const FLORESTA: MapDefinition = {
       11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 3, 3, 3, 11, 11, 11, 11, 11,
       11, 11, 11, 11, 11,
     ],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 1],
-    [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10, 3, 3, 1],
+    [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 1],
+    [1, 3, 3, 1, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10, 3, 3, 1],
+    [1, 3, 3, 10, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 10, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 10, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 1],
-    [1, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 3, 3, 1, 1, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 1],
+    [1, 3, 3, 1, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 1, 3, 3, 3, 1],
+    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
@@ -88,45 +88,119 @@ export const FLORESTA: MapDefinition = {
       tilesH: 7,
       tilesW: 14,
     },
+    // Vegetação decorativa sem colisão: margeia a água sem fechar a passagem.
+    {
+      spriteSrc: "/assets/nature/junco_lago.png",
+      tileX: 8,
+      tileY: 10,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
+    {
+      spriteSrc: "/assets/nature/junco_lago.png",
+      tileX: 14,
+      tileY: 13,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
+    {
+      spriteSrc: "/assets/nature/nenufar.png",
+      tileX: 11,
+      tileY: 11,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
+    {
+      spriteSrc: "/assets/nature/nenufar.png",
+      tileX: 13,
+      tileY: 12,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
+    {
+      spriteSrc: "/assets/nature/samambaia.png",
+      tileX: 2,
+      tileY: 7,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
+    {
+      spriteSrc: "/assets/nature/samambaia.png",
+      tileX: 21,
+      tileY: 6,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
+    {
+      spriteSrc: "/assets/nature/flores_silvestres.png",
+      tileX: 2,
+      tileY: 16,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
+    {
+      spriteSrc: "/assets/nature/flores_silvestres.png",
+      tileX: 21,
+      tileY: 18,
+      tilesW: 1,
+      tilesH: 1,
+      fit: "contain",
+    },
   ],
   npcs: [
+    // Guardas da entrada da Grande Torre — um de cada lado do acesso.
     {
       id: "guarda_labirinto_1",
-      name: "guarda labirinto 1",
+      name: "Guarda da Torre (esquerda)",
       spriteSrc: "/assets/npcs/guarda01_idle.png",
-      tileX: 10,
+      tileX: 9,
       tileY: 5,
       role: "guarda",
       interactionRadius: 90,
     },
     {
       id: "guarda_labirinto_2",
-      name: "guarda labirinto 2",
+      name: "Guarda da Torre (direita)",
       spriteSrc: "/assets/npcs/guarda02_idle.png",
-      tileX: 13,
+      tileX: 14,
       tileY: 5,
       role: "guarda",
       interactionRadius: 90,
     },
-    // {
-    //   id: "guarda_cidade",
-    //   name: "guarda03",
-    //   spriteSrc: "/assets/npcs/guarda03_idle.png",
-    //   tileX: 11,
-    //   tileY: 19,
-    //   role: "guarda",
-    //   interactionRadius: 90,
-    // }
+    // Guarda da saída sul, que leva à Vila dos Aventureiros.
+    {
+      id: "guarda_cidade",
+      name: "Guarda da Cidade",
+      spriteSrc: "/assets/npcs/guarda03_idle.png",
+      tileX: 15,
+      tileY: 19,
+      role: "guarda",
+      interactionRadius: 90,
+    },
   ],
   resourceNodes: [
-    // Macieira: colhe maçã sem ferramenta (recarrega em 6h de tempo de
-    // JOGO — com TIME_SCALE=4, ~1h30 reais). Depois de colher, vira
-    // "sem fruto" (spriteSrcDepleted) e fica cortável a machado por
-    // madeira UMA vez, até as maçãs voltarem — ver secondary.
-    {
-      id: "macieira_floresta_1",
-      tileX: 7,
-      tileY: 9,
+    // Macieiras: primeiro colhe as maçãs; quando ficam sem frutos, podem
+    // ser cortadas com machado. As árvores ficam nas bordas para preservar
+    // corredores largos de combate e circulação.
+    ...(
+      [
+        [4, 8],
+        [19, 7],
+        [6, 17],
+        [20, 15],
+        [7, 18],
+      ] as const
+    ).map(([tileX, tileY], i) => ({
+      id: `macieira_floresta_${i + 1}`,
+      tileX,
+      tileY,
       interactionRadius: 96,
       regrowGameMs: 6 * 60 * 60 * 1000,
       primary: {
@@ -134,7 +208,7 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 2,
         quantityMax: 4,
         actionLabel: "Coletar",
-        harvestMs: 3000, // tempo real parado, não tempo de jogo
+        harvestMs: 3000,
       },
       secondary: {
         itemId: "madeira",
@@ -142,125 +216,24 @@ export const FLORESTA: MapDefinition = {
         quantityMax: 2,
         requiredTool: "machado",
         actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
+        harvestMs: 5000,
       },
       spriteSrc: "/assets/nature/macieira_com_maca.png",
       spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
       spriteSrcHarvested: "/assets/nature/macieira_cortada.png",
       size: 96,
-    },
-    {
-      id: "macieira_floresta_2",
-      tileX: 16,
-      tileY: 14,
-      interactionRadius: 96,
-      regrowGameMs: 6 * 60 * 60 * 1000,
-      primary: {
-        itemId: "maca",
-        quantityMin: 2,
-        quantityMax: 4,
-        actionLabel: "Coletar",
-        harvestMs: 3000, // tempo real parado, não tempo de jogo
-      },
-      secondary: {
-        itemId: "madeira",
-        quantityMin: 1,
-        quantityMax: 2,
-        requiredTool: "machado",
-        actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
-      },
-      spriteSrc: "/assets/nature/macieira_com_maca.png",
-      spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
-      spriteSrcHarvested: "/assets/nature/macieira_cortada.png",
-      size: 96,
-    },
-    {
-      id: "macieira_floresta_3",
-      tileX: 11,
-      tileY: 15,
-      interactionRadius: 96,
-      regrowGameMs: 6 * 60 * 60 * 1000,
-      primary: {
-        itemId: "maca",
-        quantityMin: 2,
-        quantityMax: 4,
-        actionLabel: "Coletar",
-        harvestMs: 3000, // tempo real parado, não tempo de jogo
-      },
-      secondary: {
-        itemId: "madeira",
-        quantityMin: 1,
-        quantityMax: 2,
-        requiredTool: "machado",
-        actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
-      },
-      spriteSrc: "/assets/nature/macieira_com_maca.png",
-      spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
-      spriteSrcHarvested: "/assets/nature/macieira_cortada.png",
-      size: 96,
-    },
-    {
-      id: "macieira_floresta_4",
-      tileX: 18,
-      tileY: 7,
-      interactionRadius: 96,
-      regrowGameMs: 6 * 60 * 60 * 1000,
-      primary: {
-        itemId: "maca",
-        quantityMin: 2,
-        quantityMax: 4,
-        actionLabel: "Coletar",
-        harvestMs: 3000, // tempo real parado, não tempo de jogo
-      },
-      secondary: {
-        itemId: "madeira",
-        quantityMin: 1,
-        quantityMax: 2,
-        requiredTool: "machado",
-        actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
-      },
-      spriteSrc: "/assets/nature/macieira_com_maca.png",
-      spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
-      spriteSrcHarvested: "/assets/nature/macieira_cortada.png",
-      size: 96,
-    },
-    {
-      id: "macieira_floresta_5",
-      tileX: 20,
-      tileY: 10,
-      interactionRadius: 96,
-      regrowGameMs: 6 * 60 * 60 * 1000,
-      primary: {
-        itemId: "maca",
-        quantityMin: 2,
-        quantityMax: 4,
-        actionLabel: "Coletar",
-        harvestMs: 3000, // tempo real parado, não tempo de jogo
-      },
-      secondary: {
-        itemId: "madeira",
-        quantityMin: 1,
-        quantityMax: 2,
-        requiredTool: "machado",
-        actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
-      },
-      spriteSrc: "/assets/nature/macieira_com_maca.png",
-      spriteSrcDepleted: "/assets/nature/macieira_sem_maca.png",
-      spriteSrcHarvested: "/assets/nature/macieira_cortada.png",
-      size: 96,
-    },
-    // Árvore de madeira — nunca teve fruto, sempre precisou de machado.
-    // Recarrega em 12h de jogo (o dobro da macieira — dá mais madeira
-    // de uma vez, então demora mais). Mesma sprite "sem fruto" da
-    // macieira colhida — já é literalmente uma árvore pelada.
-    {
-      id: "arvore_madeira_floresta_1",
-      tileX: 19,
-      tileY: 13,
+    })),
+    // Árvores sem frutos: fonte direta de madeira, também cortadas com machado.
+    ...(
+      [
+        [3, 12],
+        [20, 11],
+        [18, 18],
+      ] as const
+    ).map(([tileX, tileY], i) => ({
+      id: `arvore_madeira_floresta_${i + 1}`,
+      tileX,
+      tileY,
       interactionRadius: 96,
       regrowGameMs: 12 * 60 * 60 * 1000,
       primary: {
@@ -269,97 +242,50 @@ export const FLORESTA: MapDefinition = {
         quantityMax: 4,
         requiredTool: "machado",
         actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
+        harvestMs: 5000,
       },
       spriteSrc: "/assets/nature/macieira_sem_maca.png",
       spriteSrcDepleted: "/assets/nature/macieira_cortada.png",
       size: 96,
-    },
-    {
-      id: "arvore_madeira_floresta_2",
-      tileX: 5,
-      tileY: 15,
-      interactionRadius: 96,
-      regrowGameMs: 12 * 60 * 60 * 1000,
-      primary: {
-        itemId: "madeira",
-        quantityMin: 2,
-        quantityMax: 4,
-        requiredTool: "machado",
-        actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
-      },
-      spriteSrc: "/assets/nature/macieira_sem_maca.png",
-      spriteSrcDepleted: "/assets/nature/macieira_cortada.png",
-      size: 96,
-    },
-    {
-      id: "arvore_madeira_floresta_3",
-      tileX: 4,
-      tileY: 13,
-      interactionRadius: 96,
-      regrowGameMs: 12 * 60 * 60 * 1000,
-      primary: {
-        itemId: "madeira",
-        quantityMin: 2,
-        quantityMax: 4,
-        requiredTool: "machado",
-        actionLabel: "Cortar",
-        harvestMs: 5000, // tempo real parado, não tempo de jogo
-      },
-      spriteSrc: "/assets/nature/macieira_sem_maca.png",
-      spriteSrcDepleted: "/assets/nature/macieira_cortada.png",
-      size: 96,
-    },
-    // Galho solto — pega com a mão, recarrega rápido (2h de jogo, ~30min
-    // reais) já que é só um graveto caindo de novo, não uma árvore
-    // inteira crescendo. Sem sprite própria, cai no ícone/cor do item.
-    {
-      id: "galho_floresta_1",
-      tileX: 14,
-      tileY: 1,
-      interactionRadius: 40,
+    })),
+    // Galhos caídos pelo caminho — coleta manual, sem ferramenta.
+    ...(
+      [
+        [7, 7, "galho_chao_01"],
+        [17, 9, "galho_chao_02"],
+        [6, 14, "galho_chao_01"],
+        [17, 16, "galho_chao_02"],
+        [10, 18, "galho_chao_01"],
+      ] as const
+    ).map(([tileX, tileY, sprite], i) => ({
+      id: `galho_floresta_${i + 1}`,
+      tileX,
+      tileY,
+      interactionRadius: 42,
       regrowGameMs: 2 * 60 * 60 * 1000,
       primary: {
         itemId: "galho",
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Coletar",
-        harvestMs: 2000, // tempo real parado, não tempo de jogo
+        harvestMs: 2000,
       },
-    },
-    {
-      id: "galho_floresta_2",
-      tileX: 8,
-      tileY: 16,
-      interactionRadius: 40,
-      regrowGameMs: 2 * 60 * 60 * 1000,
-      primary: {
-        itemId: "galho",
-        quantityMin: 1,
-        quantityMax: 2,
-        actionLabel: "Coletar",
-        harvestMs: 2000, // tempo real parado, não tempo de jogo
-      },
-    },
-    {
-      id: "galho_floresta_3",
-      tileX: 21,
-      tileY: 11,
-      interactionRadius: 40,
-      regrowGameMs: 2 * 60 * 60 * 1000,
-      primary: {
-        itemId: "galho",
-        quantityMin: 1,
-        quantityMax: 2,
-        actionLabel: "Coletar",
-        harvestMs: 2000, // tempo real parado, não tempo de jogo
-      },
-    },
-    {
-      id: "erva_medicinal_1",
-      tileX: 5,
-      tileY: 5,
+      spriteSrc: `/assets/nature/${sprite}.png`,
+      size: 58,
+    })),
+    // Ervas medicinais em pequenos agrupamentos, sempre fora dos pontos de patrulha.
+    ...(
+      [
+        [5, 6, "erva_medicinal.png"],
+        [4, 10, "erva_medicinal_azul.png"],
+        [18, 9, "erva_medicinal_roxa.png"],
+        [6, 18, "erva_medicinal.png"],
+        [21, 16, "erva_medicinal_azul.png"],
+      ] as const
+    ).map(([tileX, tileY, sprite], i) => ({
+      id: `erva_medicinal_floresta_${i + 1}`,
+      tileX,
+      tileY,
       interactionRadius: 64,
       regrowGameMs: 2 * 60 * 60 * 1000,
       primary: {
@@ -367,12 +293,12 @@ export const FLORESTA: MapDefinition = {
         quantityMin: 1,
         quantityMax: 2,
         actionLabel: "Coletar",
-        harvestMs: 2000, // tempo real parado, não tempo de jogo
+        harvestMs: 2000,
       },
-      spriteSrc: "/assets/nature/erva_medicinal.png",
-      size: 45,
-    },
-  ], 
+      spriteSrc: `/assets/nature/${sprite}`,
+      size: 48,
+    })),
+  ],
   portals: [
     // perto de onde o player chega vindo da caverna
     { tx: 0, ty: 10, targetMapId: "caverna", targetTx: 14, targetTy: 19 },

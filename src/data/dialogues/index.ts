@@ -3,6 +3,7 @@ import { isReadyForRankUp, isVerifiedAdventurer, type PlayerIdentity } from "../
 import { ARLY_FIRST_MEETING, ARLY_PRE_RANK_FOLLOWUP, ARLY_POS_RANK_F, getArlyIdleDialogue } from "./arly";
 import { BELY_FIRST_MEETING, BELY_PRE_RANK_FOLLOWUP, BELY_POS_RANK_F, getBelyIdleDialogue } from "./bely";
 import {
+  GUARDA_CIDADE_PRIMEIRO_CONTATO,
   GUARDA_LABIRINTO_1_COM_FICHA,
   GUARDA_LABIRINTO_1_SEM_FICHA,
   GUARDA_LABIRINTO_2_COM_FICHA,
@@ -22,6 +23,7 @@ const FIRST_MEETING_SCRIPTS: Record<string, DialogueScript> = {
   ferreiro: ARLY_FIRST_MEETING,
   vendedora_pocoes: BELY_FIRST_MEETING,
   recepcionista_guilda: HYA_FIRST_MEETING,
+  guarda_cidade: GUARDA_CIDADE_PRIMEIRO_CONTATO,
 };
 
 // Fala de acompanhamento pra quando o player já viu o primeiro encontro

@@ -21,6 +21,12 @@ export const TILE = {
   VAO: 13,
   RED: 14,
   MADEIRA: 15,
+  CAVE_FLOOR_WORN: 16,
+  CAVE_WALL: 17,
+  CAVE_RUBBLE: 18,
+  CAVE_WALL_CRYSTAL: 19,
+  CAVE_FLOOR: 20,
+  SOLID_CAVE_FLOOR: 21,
 } as const;
 
 export type TileDefinition = {
@@ -148,6 +154,48 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#ff0000",
     textureSrc: "/assets/tiles/madeira.png",
     solid: false,
+  },
+  [TILE.CAVE_FLOOR_WORN]: {
+    id: TILE.CAVE_FLOOR_WORN,
+    name: "Chão de caverna gasto",
+    color: "#29283b",
+    textureSrc: "/assets/tiles/cave_floor_worn.png",
+    solid: false,
+  },
+  [TILE.CAVE_WALL]: {
+    id: TILE.CAVE_WALL,
+    name: "Rocha da caverna",
+    color: "#343653",
+    textureSrc: "/assets/tiles/cave_wall.png",
+    solid: true,
+  },
+  [TILE.CAVE_RUBBLE]: {
+    id: TILE.CAVE_RUBBLE,
+    name: "Cascalho",
+    color: "#29283b",
+    textureSrc: "/assets/tiles/cave_rubble.png",
+    solid: false,
+  },
+  [TILE.CAVE_WALL_CRYSTAL]: {
+    id: TILE.CAVE_WALL_CRYSTAL,
+    name: "Rocha cristalizada",
+    color: "#253d66",
+    textureSrc: "/assets/tiles/cave_wall_crystal.png",
+    solid: true,
+  },
+  [TILE.CAVE_FLOOR]: {
+    id: TILE.CAVE_FLOOR,
+    name: "Piso de caverna",
+    color: "#23253a",
+    textureSrc: "/assets/tiles/cave_floor.png",
+    solid: false,
+  },
+  [TILE.SOLID_CAVE_FLOOR]: {
+    id: TILE.SOLID_CAVE_FLOOR,
+    name: "Piso de caverna solido",
+    color: "#23253a",
+    textureSrc: "/assets/tiles/cave_floor.png",
+    solid: true,
   },
 };
 
