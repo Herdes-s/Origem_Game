@@ -20,6 +20,7 @@ export const BOLA_DE_TESTE: SkillDefinition = {
   range: "longo",
   rangeDistance: 6,
   projectileSpeed: 6,
+  explosionRadius: 1.5, // parte 3: explode em área ao acertar (provisório; vira a Bola de Água na parte 4)
   element: "agua",
   manaCost: 8,
   // Preparação de 0,6s (mesmo valor do padrão do monstro, então o goblin

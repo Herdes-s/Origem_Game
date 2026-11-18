@@ -18,6 +18,7 @@ export const SOCO_DE_TESTE: SkillDefinition = {
   iconSrc: "/assets/skills/icons/soco_de_teste.png",
   range: "curto",
   rangeDistance: 2,
+  stunMs: 1000, // parte 3: atordoa 1s (vira o Impacto na parte 4)
   element: "terra",
   rarity: "comum",
   compatibleClasses: ["guerreiro"],

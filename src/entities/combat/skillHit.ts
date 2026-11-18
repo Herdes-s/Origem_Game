@@ -1,0 +1,67 @@
+import type { DamageNumber, HudState } from "../../types/game";
+import type { Enemy } from "../enemies/enemyTypes";
+import type { EnemyRace } from "../../data/maps/types";
+import type { ItemPickup } from "../items/world/itemPickup";
+import { playCrit } from "../audio/soundEngine";
+import { PLAYER_CONFIG } from "../player/player";
+import { nextDamageNumberId } from "./damageNumberId";
+import { resolveEnemyKill } from "./resolveEnemyKill";
+import { applyStun } from "./stun";
+
+const DAMAGE_NUMBER_LIFETIME = 50; // mesmo valor do ataque normal (playerMovement.ts)
+
+// Raio do CORPO do inimigo pra acerto de habilidade (px, escala com o
+// sizeScale do tier — o chefão é maior). Vale pro projétil do player e pras
+// formas de área (arco/linha/explosão): o alvo tem corpo, não é um ponto.
+// Números placeholder pra ajustar testando: slime/goblin/esqueleto normais
+// ~24px, chefão (x1.6) ~38px.
+export const ENEMY_BODY_RADIUS = 24;
+
+export type SkillHitContext = {
+  damageNumbers: DamageNumber[];
+  hud: HudState;
+  pickups: ItemPickup[];
+  killedRaces: Partial<Record<EnemyRace, number>>;
+  killedTiers: Partial<Record<string, number>>;
+};
+
+// UM acerto de habilidade do PLAYER num inimigo — o caminho único de
+// castSkill.ts (corpo a corpo, arco/linha) e updateProjectiles.ts (projétil
+// e explosão), pra todas as habilidades respeitarem as mesmas regras:
+//  - a DEFESA do inimigo (RES dele) reduz o dano, piso de 1 — a mesma conta
+//    do ataque normal (playerMovement.ts), depois do crítico;
+//  - flash, número de dano e som de crítico;
+//  - `stunMs` > 0 atordoa se o inimigo sobreviveu (ver stun.ts);
+//  - morte resolvida por resolveEnemyKill (drop/score/som/missão de caça).
+// `rawDamage` já vem com crítico/poder da classe/INT/efeitos aplicados.
+// Devolve o XP de PERSONAGEM ganho (só se o acerto matou).
+export function hitEnemyWithSkill(
+  enemy: Enemy,
+  rawDamage: number,
+  isCrit: boolean,
+  ctx: SkillHitContext,
+  stunMs = 0,
+): number {
+  const damage = Math.max(1, Math.round(rawDamage - enemy.defense));
+  if (isCrit) playCrit(enemy.race);
+  enemy.hp = Math.max(0, enemy.hp - damage);
+  enemy.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;
+
+  ctx.damageNumbers.push({
+    id: nextDamageNumberId(),
+    x: enemy.x + (Math.random() * 10 - 5),
+    y: enemy.y - 20,
+    value: damage,
+    timer: DAMAGE_NUMBER_LIFETIME,
+    maxTimer: DAMAGE_NUMBER_LIFETIME,
+    isCrit,
+    taken: false,
+  });
+
+  if (enemy.hp > 0) {
+    if (stunMs > 0) applyStun(enemy, stunMs, ctx.damageNumbers);
+    return 0;
+  }
+  resolveEnemyKill(enemy, ctx.hud, ctx.pickups, ctx.killedRaces, ctx.killedTiers);
+  return enemy.xpReward;
+}

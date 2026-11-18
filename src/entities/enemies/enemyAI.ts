@@ -11,6 +11,7 @@ import { GOBLIN_FRAME_SPEED } from "./goblin/goblinSprite";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playHurt } from "../audio/soundEngine";
 import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
+import { tickStun } from "../combat/stun";
 import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
 import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
 import { markCombatAction, type CombatState } from "../combat/combatState";
@@ -265,6 +266,13 @@ export function updateEnemies(
         enemy.deathAnimDone = true;
       }
 
+      continue;
+    }
+
+    // Atordoado (ver combat/stun.ts): sem andar, sem atacar por contato e
+    // sem habilidade — só a animação (idle) continua rodando.
+    if (tickStun(enemy, dtMs)) {
+      updateAnimation(enemy, dt);
       continue;
     }
 

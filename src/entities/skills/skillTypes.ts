@@ -80,6 +80,26 @@ export type SkillDefinition = {
   // Aventureiro não entra nessa lista: ele tem a própria regra (só
   // habilidade "comum", sempre a 70%, não importa a lista).
   compatibleClasses: string[];
+  // Forma do golpe de CURTO alcance (v0.6, parte 3 do sistema de combate).
+  // Omitido = o de sempre: um alvo só, o inimigo vivo mais próximo dentro de
+  // `rangeDistance` (sem depender da direção). "arc" = TODOS os inimigos num
+  // arco à frente (abertura `arcDegrees`, raio `rangeDistance`). "line" =
+  // TODOS os inimigos numa faixa à frente (comprimento `rangeDistance`,
+  // largura `lineWidth`) — é o "atravessa alvos em linha". Arco e linha
+  // dependem da direção em que o player olha e só saem se houver pelo menos
+  // um alvo na forma (sem alvo não gasta cooldown, igual ao golpe de um alvo).
+  areaShape?: "arc" | "line";
+  arcDegrees?: number; // abertura total do arco, em graus — só "arc" (padrão 120)
+  lineWidth?: number; // largura da faixa, em TILES — só "line" (padrão 1)
+  // Explosão (v0.6, parte 3) — só LONGO alcance: raio em TILES da área
+  // atingida quando o projétil acerta alguém OU bate na parede (não ao
+  // esgotar o alcance). Todos os inimigos na área levam o dano. Omitido = o
+  // projétil só acerta quem ele toca, como sempre foi.
+  explosionRadius?: number;
+  // Atordoamento (v0.6, parte 3) — ms que o inimigo atingido (e vivo) fica
+  // parado, sem atacar nem usar habilidade (ver combat/stun.ts). Vale pro
+  // corpo a corpo e pro projétil. Omitido = não atordoa.
+  stunMs?: number;
   // Preparação (telegraph) antes de SAIR de verdade — vale pros DOIS
   // lados. MONSTRO (enemySkillAI.ts): sem isso usa um padrão (ver
   // DEFAULT_TELEGRAPH_MS), dando tempo do player reagir. PLAYER

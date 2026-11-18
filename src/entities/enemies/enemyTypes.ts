@@ -156,6 +156,10 @@ export type Enemy = {
 
   // Flash vermelho ao receber dano
   hitFlashTimer: number;
+  // Atordoamento (v0.6, parte 3) — ms restantes; sem o campo ou <= 0 =
+  // livre. Ver entities/combat/stun.ts. Opcional: a fábrica não precisa
+  // preencher.
+  stunMs?: number;
   // Habilidade de monstro (v0.6, parte 11) — cooldown PRÓPRIO por
   // habilidade do loadout (ver EnemyTierConfig.skills), e a preparação
   // (telegraph) em andamento agora, se tiver uma — ver

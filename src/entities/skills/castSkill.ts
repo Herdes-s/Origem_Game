@@ -1,17 +1,22 @@
-import type { DamageNumber, HudState, Position } from "../../types/game";
+import type {
+  DamageNumber,
+  Direction,
+  HudState,
+  Position,
+} from "../../types/game";
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
-import { nextDamageNumberId } from "../combat/damageNumberId";
 import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
-import { playCrit } from "../audio/soundEngine";
-import { resolveEnemyKill } from "../combat/resolveEnemyKill";
+import { DIRECTION_VECTORS } from "../combat/directionVector";
+import {
+  ENEMY_BODY_RADIUS,
+  hitEnemyWithSkill,
+  type SkillHitContext,
+} from "../combat/skillHit";
 import { TILE_SIZE } from "../../data/map";
-import { PLAYER_CONFIG } from "../player/player";
 import type { SkillDefinition } from "./skillTypes";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
-
-const DAMAGE_NUMBER_LIFETIME = 50; // mesmo valor usado pro ataque normal (playerMovement.ts)
 
 export type SkillCastResult = {
   // false = não fez nada (sem alvo no alcance) — cooldown/requisito são
@@ -20,22 +25,91 @@ export type SkillCastResult = {
   xpGained: number;
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
-  critHits: number; // 1 se o golpe foi crítico (gatilho de XP das passivas com xpTrigger "crit")
+  critHits: number; // quantos acertos foram críticos (gatilho de XP das passivas com xpTrigger "crit")
 };
 
-// Motor de habilidade de CURTO alcance (v0.6) — dano aplicado no inimigo
-// vivo mais próximo dentro de `skill.rangeDistance` (tiles). Pode CRITAR
-// (rola com os stats de crítico do player, que já incluem a passiva
-// Crítico), mas sem defesa do inimigo e sem knockback — de propósito: isso
-// prova requisito + cooldown + dano funcionando fim a fim, não é uma
-// habilidade de verdade balanceada. Morte (drop/score/som/missão de
-// caça) usa resolveEnemyKill — o MESMO caminho do ataque normal, então
-// matar com habilidade dropa igual (bugfix da parte 8, que deixava isso
-// incompleto). Habilidade de LONGO alcance não passa por aqui — vira um
+const DEFAULT_ARC_DEGREES = 120;
+const DEFAULT_LINE_WIDTH_TILES = 1;
+
+// Quem o golpe de curto alcance atinge (v0.6, parte 3). Sem `areaShape`:
+// só o inimigo vivo mais próximo dentro de `rangeDistance`, sem depender da
+// direção (o de sempre). "arc"/"line": todos os inimigos vivos na forma, à
+// frente de `direction`; o corpo do inimigo conta (ENEMY_BODY_RADIUS), então
+// encostar na borda da forma já acerta.
+function findTargets(
+  skill: SkillDefinition,
+  pos: Position,
+  direction: Direction,
+  enemies: Enemy[],
+): Enemy[] {
+  const rangePx = skill.rangeDistance * TILE_SIZE;
+
+  if (!skill.areaShape) {
+    let nearest: Enemy | null = null;
+    let nearestDistSq = rangePx * rangePx;
+    for (const enemy of enemies) {
+      if (enemy.hp <= 0) continue;
+      const dx = enemy.x - pos.x;
+      const dy = enemy.y - pos.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= nearestDistSq) {
+        nearest = enemy;
+        nearestDistSq = distSq;
+      }
+    }
+    return nearest ? [nearest] : [];
+  }
+
+  const f = DIRECTION_VECTORS[direction];
+  const targets: Enemy[] = [];
+
+  if (skill.areaShape === "arc") {
+    const halfArc =
+      (((skill.arcDegrees ?? DEFAULT_ARC_DEGREES) / 2) * Math.PI) / 180;
+    for (const enemy of enemies) {
+      if (enemy.hp <= 0) continue;
+      const dx = enemy.x - pos.x;
+      const dy = enemy.y - pos.y;
+      const dist = Math.hypot(dx, dy);
+      const body = ENEMY_BODY_RADIUS * enemy.sizeScale;
+      if (dist - body > rangePx) continue;
+      if (dist === 0) {
+        targets.push(enemy); // em cima do player: dentro do arco
+        continue;
+      }
+      const cos = Math.min(1, Math.max(-1, (dx * f.x + dy * f.y) / dist));
+      if (Math.acos(cos) <= halfArc) targets.push(enemy);
+    }
+    return targets;
+  }
+
+  // "line"
+  const halfWidthPx = ((skill.lineWidth ?? DEFAULT_LINE_WIDTH_TILES) * TILE_SIZE) / 2;
+  for (const enemy of enemies) {
+    if (enemy.hp <= 0) continue;
+    const dx = enemy.x - pos.x;
+    const dy = enemy.y - pos.y;
+    const along = dx * f.x + dy * f.y; // distância à frente
+    const across = Math.abs(dx * -f.y + dy * f.x); // distância pro lado
+    const body = ENEMY_BODY_RADIUS * enemy.sizeScale;
+    if (along < 0 || along - body > rangePx) continue;
+    if (across - body <= halfWidthPx) targets.push(enemy);
+  }
+  return targets;
+}
+
+// Motor de habilidade de CURTO alcance (v0.6) — resolve o golpe na hora.
+// Cada alvo é um acerto completo (hitEnemyWithSkill em
+// combat/skillHit.ts): rola crítico POR ALVO (stats do player, que já
+// incluem a passiva Crítico), a DEFESA do inimigo reduz o dano (piso 1),
+// atordoa se `skill.stunMs`, e a morte (drop/score/som/missão de caça)
+// usa resolveEnemyKill — o MESMO caminho do ataque normal. Sem knockback,
+// de propósito. Habilidade de LONGO alcance não passa por aqui — vira um
 // projétil de verdade (ver activateSkill.ts + updateProjectiles.ts).
 export function castSkill(
   skill: SkillDefinition,
   pos: Position,
+  direction: Direction,
   enemies: Enemy[],
   damageNumbers: DamageNumber[],
   hud: HudState,
@@ -46,60 +120,34 @@ export function castSkill(
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
 
-  const rangePx = skill.rangeDistance * TILE_SIZE;
-  let nearest: Enemy | null = null;
-  let nearestDistSq = rangePx * rangePx;
-
-  for (const enemy of enemies) {
-    if (enemy.hp <= 0) continue;
-    const dx = enemy.x - pos.x;
-    const dy = enemy.y - pos.y;
-    const distSq = dx * dx + dy * dy;
-    if (distSq <= nearestDistSq) {
-      nearest = enemy;
-      nearestDistSq = distSq;
-    }
-  }
-
-  if (!nearest)
+  const targets = findTargets(skill, pos, direction, enemies);
+  if (targets.length === 0)
     return { used: false, xpGained: 0, killedRaces, killedTiers, critHits: 0 };
 
-  const { damage, isCrit } = rollCrit(skill.damage, crit);
-  if (isCrit) playCrit(nearest.race);
-  nearest.hp = Math.max(0, nearest.hp - damage);
-  nearest.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;
-
-  damageNumbers.push({
-    id: nextDamageNumberId(),
-    x: nearest.x + (Math.random() * 10 - 5),
-    y: nearest.y - 20,
-    value: damage,
-    timer: DAMAGE_NUMBER_LIFETIME,
-    maxTimer: DAMAGE_NUMBER_LIFETIME,
-    isCrit,
-    taken: false,
-  });
-
-  // Efeito visual do golpe (corte/impacto/estocada) no alvo — só visual.
-  spawnSkillEffect(
-    skillEffects,
-    skill.spriteKey,
-    nearest.x,
-    nearest.y - 8,
-    Math.atan2(nearest.y - pos.y, nearest.x - pos.x),
-  );
-
-  let xpGained = 0;
-  if (nearest.hp <= 0) {
-    xpGained = nearest.xpReward;
-    resolveEnemyKill(nearest, hud, pickups, killedRaces, killedTiers);
-  }
-
-  return {
-    used: true,
-    xpGained,
+  const ctx: SkillHitContext = {
+    damageNumbers,
+    hud,
+    pickups,
     killedRaces,
     killedTiers,
-    critHits: isCrit ? 1 : 0,
   };
+  let xpGained = 0;
+  let critHits = 0;
+
+  for (const target of targets) {
+    const { damage, isCrit } = rollCrit(skill.damage, crit);
+    if (isCrit) critHits++;
+    xpGained += hitEnemyWithSkill(target, damage, isCrit, ctx, skill.stunMs);
+
+    // Efeito visual do golpe (corte/impacto/estocada) no alvo — só visual.
+    spawnSkillEffect(
+      skillEffects,
+      skill.spriteKey,
+      target.x,
+      target.y - 8,
+      Math.atan2(target.y - pos.y, target.x - pos.x),
+    );
+  }
+
+  return { used: true, xpGained, killedRaces, killedTiers, critHits };
 }

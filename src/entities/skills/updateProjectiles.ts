@@ -3,10 +3,13 @@ import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { nextDamageNumberId } from "../combat/damageNumberId";
-import { resolveEnemyKill } from "../combat/resolveEnemyKill";
-import { playCrit, playHurt } from "../audio/soundEngine";
+import {
+  ENEMY_BODY_RADIUS,
+  hitEnemyWithSkill,
+  type SkillHitContext,
+} from "../combat/skillHit";
+import { playHurt } from "../audio/soundEngine";
 import { isSolid, pixelToTile } from "../../utils/collision";
-import { PLAYER_CONFIG } from "../player/player";
 import type { Projectile } from "./projectile";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
@@ -17,14 +20,12 @@ const DAMAGE_NUMBER_LIFETIME = 50;
 const PROJECTILE_HIT_RADIUS = 14;
 
 // Projétil do PLAYER acertando MONSTRO: o alvo tem corpo, então o raio de
-// acerto é o corpo do monstro (escala com o sizeScale do tier — o chefão
-// é maior) + a "espessura" do projétil. Com o raio fixo de 14px acima o
-// tiro só pegava num miolo de ~28px de um sprite de 64px, bem menos que o
-// alcance de contato dos próprios monstros (46-72px) e que o ataque
-// corpo a corpo do player (70px) — erro por pouco era comum. Números
-// placeholder pra ajustar testando: slime/goblin/esqueleto normais ~32px,
-// chefão (x1.6) ~46px.
-const ENEMY_BODY_RADIUS = 24;
+// acerto é o corpo do monstro (ENEMY_BODY_RADIUS, em combat/skillHit.ts,
+// escala com o sizeScale do tier — o chefão é maior) + a "espessura" do
+// projétil. Com o raio fixo de 14px acima o tiro só pegava num miolo de
+// ~28px de um sprite de 64px, bem menos que o alcance de contato dos
+// próprios monstros (46-72px) e que o ataque corpo a corpo do player
+// (70px) — erro por pouco era comum.
 const PROJECTILE_BODY_RADIUS = 8;
 
 export type ProjectileUpdateResult = {
@@ -65,6 +66,43 @@ export function updateProjectiles(
   let xpGained = 0;
   let critHits = 0;
 
+  const hitCtx: SkillHitContext = {
+    damageNumbers,
+    hud,
+    pickups,
+    killedRaces,
+    killedTiers,
+  };
+
+  // Acerta os inimigos que o projétil `p` atinge ao impactar em (x, y):
+  // sem explosão, só `primary` (quem ele tocou, ou ninguém se bateu na
+  // parede); com `explosionRadiusPx`, TODOS os vivos na área (o corpo conta,
+  // então a borda já acerta). Cada alvo é um acerto completo — defesa,
+  // atordoamento e morte em hitEnemyWithSkill. O crítico foi rolado no
+  // disparo e vale pra todos os alvos deste projétil.
+  const impact = (
+    p: Projectile,
+    x: number,
+    y: number,
+    primary: Enemy | null,
+  ) => {
+    const targets = new Set<Enemy>();
+    if (primary) targets.add(primary);
+    if (p.explosionRadiusPx !== undefined) {
+      for (const enemy of enemies) {
+        if (enemy.hp <= 0) continue;
+        const body = ENEMY_BODY_RADIUS * enemy.sizeScale;
+        if (Math.hypot(enemy.x - x, enemy.y - y) - body <= p.explosionRadiusPx)
+          targets.add(enemy);
+      }
+    }
+    for (const enemy of targets) {
+      const isCrit = p.isCrit ?? false;
+      if (isCrit) critHits++;
+      xpGained += hitEnemyWithSkill(enemy, p.damage, isCrit, hitCtx, p.stunMs);
+    }
+  };
+
   for (const p of projectiles) {
     const step = p.speed * dtScale;
     const nx = p.x + p.dirX * step;
@@ -73,7 +111,10 @@ export function updateProjectiles(
 
     if (traveled >= p.maxDistance) continue; // alcance máximo — some quieto
     if (isSolid(pixelToTile(nx), pixelToTile(ny))) {
-      // bateu na parede — explode onde estava (ainda no lado livre)
+      // bateu na parede — explode onde estava (ainda no lado livre); se a
+      // habilidade tem explosão, quem estiver na área leva o dano
+      if (p.owner === "player" && p.explosionRadiusPx !== undefined)
+        impact(p, p.x, p.y, null);
       spawnSkillEffect(skillEffects, p.impactSpriteKey, p.x, p.y, 0);
       continue;
     }
@@ -117,28 +158,7 @@ export function updateProjectiles(
     }
 
     if (hit) {
-      hit.hp = Math.max(0, hit.hp - p.damage);
-      hit.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;
-
-      damageNumbers.push({
-        id: nextDamageNumberId(),
-        x: hit.x + (Math.random() * 10 - 5),
-        y: hit.y - 20,
-        value: p.damage,
-        timer: DAMAGE_NUMBER_LIFETIME,
-        maxTimer: DAMAGE_NUMBER_LIFETIME,
-        isCrit: p.isCrit ?? false,
-        taken: false,
-      });
-      if (p.isCrit) {
-        critHits++;
-        playCrit(hit.race);
-      }
-
-      if (hit.hp <= 0) {
-        xpGained += hit.xpReward;
-        resolveEnemyKill(hit, hud, pickups, killedRaces, killedTiers);
-      }
+      impact(p, nx, ny, hit);
       spawnSkillEffect(skillEffects, p.impactSpriteKey, nx, ny, 0);
       continue; // acertou — o projétil acaba aqui
     }

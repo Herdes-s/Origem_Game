@@ -16,6 +16,11 @@ export type Projectile = {
   color: string;
   spriteKey?: string; // v0.6 — ver skillSprites.ts (sem isso desenha círculo colorido)
   impactSpriteKey?: string; // v0.6 — explosão ao acertar (ver SkillDefinition.impactSpriteKey)
+  // v0.6, parte 3 — só projétil do PLAYER: raio da explosão em PIXELS ao
+  // acertar/bater na parede (ver SkillDefinition.explosionRadius) e o
+  // atordoamento em ms aplicado em cada inimigo atingido.
+  explosionRadiusPx?: number;
+  stunMs?: number;
   isCrit?: boolean; // v0.6 — o disparo foi crítico (dano já multiplicado ao criar o projétil; só muda o número/som do acerto)
   // Quem disparou (v0.6, parte 11) — decide contra quem colide:
   // "player" acerta inimigo (updateProjectiles.ts checa `enemies`),

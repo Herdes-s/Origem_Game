@@ -19,6 +19,8 @@ export const GOLPE_DE_TESTE: SkillDefinition = {
   iconSrc: "/assets/skills/icons/golpe_de_teste.png",
   range: "curto",
   rangeDistance: 2, // ~ mesmo alcance que já tinha (2 tiles)
+  areaShape: "arc", // parte 3: acerta todos num arco à frente (provisório 120°; vira o Corte na parte 4)
+  arcDegrees: 120,
   element: "fogo",
   rarity: "comum",
   compatibleClasses: ["guerreiro"],

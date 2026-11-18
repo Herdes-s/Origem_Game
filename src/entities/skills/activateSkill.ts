@@ -27,6 +27,7 @@ import {
   isWrongClassForSkill,
 } from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
+import { DIRECTION_VECTORS } from "../combat/directionVector";
 import { nextProjectileId, type Projectile } from "./projectile";
 import type { SkillEffectInstance } from "./skillEffects";
 import type { SkillDefinition } from "./skillTypes";
@@ -65,13 +66,6 @@ const NOT_FIRED: ActivateSkillResult = {
   killedTiers: {},
   critHits: 0,
   newEffects: null,
-};
-
-const DIRECTION_VECTORS: Record<Direction, { x: number; y: number }> = {
-  up: { x: 0, y: -1 },
-  down: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
 };
 
 // Backfire (v0.6, parte 9) — só rola enquanto a habilidade ainda está no
@@ -270,6 +264,7 @@ export function activateSkill(
     const result = castSkill(
       { ...def, damage: poweredDamage },
       pos,
+      direction,
       enemies,
       damageNumbers,
       hud,
@@ -317,6 +312,11 @@ export function activateSkill(
     color: def.color,
     spriteKey: def.spriteKey,
     impactSpriteKey: def.impactSpriteKey,
+    explosionRadiusPx:
+      def.explosionRadius !== undefined
+        ? def.explosionRadius * TILE_SIZE
+        : undefined,
+    stunMs: def.stunMs,
     owner: "player",
   };
   projectiles.push(projectile);

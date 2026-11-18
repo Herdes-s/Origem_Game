@@ -16,7 +16,9 @@ export const PERFURACAO_DE_TESTE: SkillDefinition = {
   spriteKey: "fx_penetrante",
   iconSrc: "/assets/skills/icons/perfuracao_de_teste.png",
   range: "curto",
-  rangeDistance: 2,
+  rangeDistance: 3, // parte 3: linha de 3 tiles que atravessa todos os alvos (provisório; vira a Perfuração na parte 4)
+  areaShape: "line",
+  lineWidth: 1,
   element: "vento",
   rarity: "comum",
   compatibleClasses: ["guerreiro"],
