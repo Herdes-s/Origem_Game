@@ -1,0 +1,24 @@
+import type { SkillDefinition } from "../../skillTypes";
+
+// IMPACTO (v0.6, parte 4) — habilidade comum de TIPO impacto: golpe forte em
+// UM alvo que atordoa por 1 s. Exige mão vazia (punhos) ou arma de impacto.
+// Sem elemento por enquanto (ver Corte). Doc: 180% de (jogador + arma), sem
+// custo, recarga de 10 s.
+export const IMPACTO: SkillDefinition = {
+  id: "impacto",
+  name: "Impacto",
+  category: "impacto",
+  description: "Golpe pesado que atordoa o inimigo por 1 segundo.",
+  damage: 0, // só o MONSTRO usa dano fixo; o player usa damagePercent
+  damagePercent: 180,
+  cooldownMs: 10000,
+  requiredLevel: 1,
+  color: "#92400e",
+  spriteKey: "fx_impacto",
+  iconSrc: "/assets/skills/icons/impacto.png",
+  range: "curto",
+  rangeDistance: 2,
+  stunMs: 1000,
+  rarity: "comum",
+  compatibleClasses: ["guerreiro"],
+};

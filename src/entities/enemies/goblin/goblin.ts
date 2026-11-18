@@ -83,8 +83,8 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     respawnGameMs: RESPAWN_GAME_MS.boss,
     drop: { itemId: "nucleo_goblin", chance: 1, min: 1, max: 1 },
     // v0.6 parte 11 — demonstração do loadout de habilidade de monstro:
-    // arremessa a mesma Bola de Teste que o player pode usar, com
+    // arremessa a mesma Bola de Água que o player pode usar, com
     // preparação (telegraph) antes de sair de verdade.
-    skills: ["bola_de_teste"],
+    skills: ["bola_de_agua"],
   },
 };

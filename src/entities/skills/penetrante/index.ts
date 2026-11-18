@@ -1,6 +1,6 @@
 import type { SkillDefinition } from "../skillTypes";
-import { PERFURACAO_DE_TESTE } from "./perfuracaoDeTeste";
+import { PERFURACAO } from "./perfuracao";
 
 export const PENETRANTE_SKILLS: Record<string, SkillDefinition> = {
-  [PERFURACAO_DE_TESTE.id]: PERFURACAO_DE_TESTE,
+  [PERFURACAO.id]: PERFURACAO,
 };

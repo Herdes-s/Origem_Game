@@ -42,7 +42,15 @@ export type SkillDefinition = {
   // de entities/skills/ (ver skillRegistry.ts).
   category: SkillCategory;
   description: string;
+  // Dano FIXO — hoje só do MONSTRO (enemySkillAI.ts lê isto; vira % do dano
+  // do monstro na parte 9). O PLAYER usa damagePercent abaixo; sem ele (só
+  // habilidade de teste/legada) cai neste valor fixo.
   damage: number;
+  // Dano do PLAYER como % de (dano do jogador + dano da arma na mão) —
+  // fórmula do doc "Sistema de Combate" (120 = 120%). Depois vêm o poder da
+  // classe (Aventureiro 70%), a INT (só magia), os efeitos (fraqueza) e, no
+  // acerto, o crítico e a defesa do inimigo. Ver activateSkill.ts.
+  damagePercent?: number;
   cooldownMs: number;
   // Nível do PERSONAGEM (não da classe — essa ainda não existe) mínimo
   // pra poder usar. Requisito "bobo" só pra provar que dá pra travar

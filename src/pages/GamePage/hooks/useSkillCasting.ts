@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject, type Dispatch, type SetStateAction } from "react";
 import { getKillWeapon, type KillWeapon } from "../../../entities/items/staff";
 import { computeBaseStats } from "../../../entities/player/totalStats";
+import { getWeaponStats } from "../../../entities/items/weaponStats";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
 import { areActiveSkillsLocked } from "../../../entities/effects/activeEffects";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
@@ -162,6 +163,9 @@ export function useSkillCasting({
         equippedWeaponCategory,
         effectsRef.current,
         castStats.magicDamageMultiplier,
+        // base da fórmula: dano do jogador (FOR) + dano da arma na mão
+        castStats.damage +
+          getWeaponStats(equipmentRef.current.handRight?.itemId).damage,
         skillCooldownsRef.current,
         performance.now(),
         enemiesRef.current,

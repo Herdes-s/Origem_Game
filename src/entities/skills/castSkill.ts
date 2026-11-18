@@ -1,14 +1,8 @@
-import type {
-  DamageNumber,
-  Direction,
-  HudState,
-  Position,
-} from "../../types/game";
+import type { DamageNumber, HudState, Position } from "../../types/game";
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
-import { DIRECTION_VECTORS } from "../combat/directionVector";
 import {
   ENEMY_BODY_RADIUS,
   hitEnemyWithSkill,
@@ -34,12 +28,13 @@ const DEFAULT_LINE_WIDTH_TILES = 1;
 // Quem o golpe de curto alcance atinge (v0.6, parte 3). Sem `areaShape`:
 // só o inimigo vivo mais próximo dentro de `rangeDistance`, sem depender da
 // direção (o de sempre). "arc"/"line": todos os inimigos vivos na forma, à
-// frente de `direction`; o corpo do inimigo conta (ENEMY_BODY_RADIUS), então
-// encostar na borda da forma já acerta.
+// frente de `facing` (vetor unitário — activateSkill já mira no inimigo mais
+// próximo); o corpo do inimigo conta (ENEMY_BODY_RADIUS), então encostar na
+// borda da forma já acerta.
 function findTargets(
   skill: SkillDefinition,
   pos: Position,
-  direction: Direction,
+  facing: { x: number; y: number },
   enemies: Enemy[],
 ): Enemy[] {
   const rangePx = skill.rangeDistance * TILE_SIZE;
@@ -60,7 +55,7 @@ function findTargets(
     return nearest ? [nearest] : [];
   }
 
-  const f = DIRECTION_VECTORS[direction];
+  const f = facing;
   const targets: Enemy[] = [];
 
   if (skill.areaShape === "arc") {
@@ -84,7 +79,8 @@ function findTargets(
   }
 
   // "line"
-  const halfWidthPx = ((skill.lineWidth ?? DEFAULT_LINE_WIDTH_TILES) * TILE_SIZE) / 2;
+  const halfWidthPx =
+    ((skill.lineWidth ?? DEFAULT_LINE_WIDTH_TILES) * TILE_SIZE) / 2;
   for (const enemy of enemies) {
     if (enemy.hp <= 0) continue;
     const dx = enemy.x - pos.x;
@@ -109,7 +105,7 @@ function findTargets(
 export function castSkill(
   skill: SkillDefinition,
   pos: Position,
-  direction: Direction,
+  facing: { x: number; y: number }, // vetor unitário pra onde o golpe aponta (só arco/linha usam)
   enemies: Enemy[],
   damageNumbers: DamageNumber[],
   hud: HudState,
@@ -120,7 +116,7 @@ export function castSkill(
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
 
-  const targets = findTargets(skill, pos, direction, enemies);
+  const targets = findTargets(skill, pos, facing, enemies);
   if (targets.length === 0)
     return { used: false, xpGained: 0, killedRaces, killedTiers, critHits: 0 };
 

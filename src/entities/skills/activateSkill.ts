@@ -207,6 +207,11 @@ export function activateSkill(
   equippedWeaponCategory: WeaponCategory,
   effects: ActiveEffect[],
   magicDamageMultiplier: number, // INT — só escala habilidade de categoria "magia" (ver combat/magicFormulas.ts)
+  // Dano do JOGADOR + dano da ARMA na mão (FOR × 1,5 + dano da arma, punhos
+  // se vazia) — a base da fórmula do doc: dano da habilidade = base × % da
+  // habilidade (SkillDefinition.damagePercent). Calculado por quem chama
+  // (useSkillCasting.ts), com a mesma tabela do ataque normal.
+  damageBase: number,
   cooldowns: Record<string, number>,
   now: number,
   enemies: Enemy[],
@@ -256,15 +261,42 @@ export function activateSkill(
   const intMultiplier = def.category === "magia" ? magicDamageMultiplier : 1;
   // Fraqueza (e qualquer efeito com damageMultiplier) reduz o dano das
   // habilidades também, não só do ataque normal.
+  // Habilidade nova: (jogador + arma) × %. Sem damagePercent (legada) cai no
+  // dano fixo de sempre.
+  const baseDamage =
+    def.damagePercent !== undefined
+      ? damageBase * (def.damagePercent / 100)
+      : def.damage;
   const poweredDamage = Math.round(
-    def.damage * powerMultiplier * intMultiplier * getDamageMultiplier(effects),
+    baseDamage * powerMultiplier * intMultiplier * getDamageMultiplier(effects),
   );
 
   if (def.range === "curto") {
+    // Arco e linha (areaShape) apontam pro inimigo MAIS PRÓXIMO no alcance —
+    // mesmo critério do golpe de um alvo e do auto-alvo do ataque normal —,
+    // e só sem ninguém no alcance caem na direção em que o player olha. Mira
+    // livre (não só 4 lados), senão um inimigo na diagonal escaparia da
+    // linha estreita.
+    let facing = DIRECTION_VECTORS[direction];
+    if (def.areaShape) {
+      const rangePx = def.rangeDistance * TILE_SIZE;
+      let nearestDistSq = rangePx * rangePx;
+      for (const enemy of enemies) {
+        if (enemy.hp <= 0) continue;
+        const dx = enemy.x - pos.x;
+        const dy = enemy.y - pos.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq > 0 && distSq <= nearestDistSq) {
+          nearestDistSq = distSq;
+          const dist = Math.sqrt(distSq);
+          facing = { x: dx / dist, y: dy / dist };
+        }
+      }
+    }
     const result = castSkill(
       { ...def, damage: poweredDamage },
       pos,
-      direction,
+      facing,
       enemies,
       damageNumbers,
       hud,

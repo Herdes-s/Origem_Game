@@ -16,6 +16,7 @@ import type { DiscoveryState } from "../discoveries/discoveries";
 import type { PlayerSkills } from "../player/playerSkills";
 import type { ClassProgress } from "../player/classProgress";
 import type { ActiveEffect } from "../effects/effectTypes";
+import { migrateSaveSkillIds } from "./migrateSkillIds";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -140,7 +141,8 @@ export function loadGame(): SaveData | null {
       return null;
     }
 
-    return parsed as SaveData;
+    // ids de habilidade antigos (de teste) viram os atuais — ver migrateSkillIds.ts
+    return migrateSaveSkillIds(parsed as SaveData);
   } catch {
     return null;
   }

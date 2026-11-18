@@ -230,7 +230,10 @@ export const LABIRINTO_A1_SALA03: MapDefinition = {
       tx: 10,
       ty: 1,
       name: "Fragmento — Quartel da Guarda",
-      loot: [{ itemId: "fragmento_labirinto_a1s03", quantity: 1 }],
+      loot: [
+        { itemId: "fragmento_labirinto_a1s03", quantity: 1 },
+        { itemId: "livro_perfuracao", quantity: 1 },
+      ],
     },
   ],
   lightSources: [{ tx: 10, ty: 10, radius: 5, kind: "fogo" }],

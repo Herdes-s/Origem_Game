@@ -291,7 +291,7 @@ export const CAVERNA: MapDefinition = {
       tx: 1,
       ty: 4,
       name: "Baú escondido",
-      loot: [{ itemId: "livro_soco_de_teste", quantity: 1 }],
+      loot: [{ itemId: "livro_impacto", quantity: 1 }],
     },
   ],
   // Tochas fixas nas bordas: complementam as seis pedras coletáveis.
