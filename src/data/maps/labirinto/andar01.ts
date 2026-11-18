@@ -97,8 +97,8 @@ export const TORRE: MapDefinition = {
       tx: 2,
       ty: 26,
       targetMapId: "labirinto_a1_sala03",
-      targetTx: 16,
-      targetTy: 14,
+      targetTx: 8,
+      targetTy: 18,
       visual: { kind: "mob", facing: "left", tileX: 1, tileY: 24, size: 3 },
     },
     // sala 4 — parede esquerda (portal de verdade, funciona)
