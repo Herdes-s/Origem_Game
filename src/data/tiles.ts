@@ -27,6 +27,9 @@ export const TILE = {
   CAVE_WALL_CRYSTAL: 19,
   CAVE_FLOOR: 20,
   SOLID_CAVE_FLOOR: 21,
+  DEAD_DIRT: 22,
+  DEAD_GRASS: 23,
+  SOLID_DEAD_DIRT: 24,
 } as const;
 
 export type TileDefinition = {
@@ -195,6 +198,27 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     name: "Piso de caverna solido",
     color: "#23253a",
     textureSrc: "/assets/tiles/cave_floor.png",
+    solid: true,
+  },
+  [TILE.DEAD_DIRT]: {
+    id: TILE.DEAD_DIRT,
+    name: "Terra morta",
+    color: "#514638",
+    textureSrc: "/assets/tiles/dead_dirt.png",
+    solid: false,
+  },
+  [TILE.DEAD_GRASS]: {
+    id: TILE.DEAD_GRASS,
+    name: "Grama morta",
+    color: "#555039",
+    textureSrc: "/assets/tiles/dead_grass.png",
+    solid: false,
+  },
+  [TILE.SOLID_DEAD_DIRT]: {
+    id: TILE.SOLID_DEAD_DIRT,
+    name: "Terra morta",
+    color: "#514638",
+    textureSrc: "/assets/tiles/dead_dirt.png",
     solid: true,
   },
 };

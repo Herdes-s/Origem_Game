@@ -1,7 +1,7 @@
 import type { MapDefinition } from "../../types";
 
-// Sala 01 do andar 1 do Labirinto da Origem — tema caverna (um dos
-// biomas repetidos, como combinado). Objetivo: pegar o item
+// Sala 01 do andar 1 do Labirinto da Origem — Muralhas Rompidas.
+// Pátio externo devastado pela invasão; mobs e objetivo preservados. Objetivo: pegar o item
 // "fragmento_labirinto_a1s01" que o corpo de um aventureiro anterior
 // guarda (ver resourceNodes) — GamePage detecta o item no inventário e
 // chama handleCompleteLabirintoRoom (ver data/maps/labirinto/index.ts
@@ -11,36 +11,34 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
   name: "Muralhas Rompidas",
   startTx: 10,
   startTy: 17, // só usado se esse mapa virar o inicial (não é o caso)
-  indoor: true, // sala do labirinto — escura sem luz própria (v0.6)
+  indoor: false, // pátio externo destruído; mantém a luz ambiente do mundo
 
   tiles: [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
-    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
-    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
-    [1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 7, 7, 7, 7, 7, 7, 7, 1],
-    [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
-    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5],
-    [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+    [1, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 1],
+    [1, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 1],
+    [1, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 1],
+    [1, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 22, 22, 24, 24, 24, 24, 24, 24, 24, 1],
+    [1, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 22, 22, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 24, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 22, 24, 24, 22, 22, 22, 22, 22, 22, 23, 23, 22, 22, 22, 24, 22, 22, 24, 24, 22, 1],
+    [1, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 23, 22, 22, 22, 22, 22, 22, 22, 22, 22, 1],
+    [1, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 23, 22, 22, 22, 22, 22, 22, 22, 22, 22, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 24, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
+    [1, 23, 23, 23, 23, 23, 23, 24, 24, 24, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 5],
+    [1, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
 
-  // Slimes vagando pela sala — mesmo bicho já usado na caverna/floresta,
-  // só reaproveitando (combinado: só bioma/monstro se repete, o mapa em
-  // si é único).
+  // Distribuição original dos esqueletos preservada nesta atualização.
   wanderSpawns: [
     {
       race: "esqueleto",
@@ -94,6 +92,21 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
     },
   ],
   buildings: [
+    // Vegetação morta — posicionada nas bordas para manter o pátio jogável.
+    { spriteSrc: "/assets/ruins/arvore_seca_grande.png", tileX: 1, tileY: 8, tilesW: 4, tilesH: 3,occludesEntities: true, occludesAnchorTileY: 10, fit: "contain" },
+    { spriteSrc: "/assets/ruins/arvore_seca_torta.png", tileX: 17, tileY: 8, tilesW: 4, tilesH: 3,occludesEntities: true, occludesAnchorTileY: 10, fit: "contain" },
+    { spriteSrc: "/assets/ruins/arbusto_espinhoso_seco.png", tileX: 2, tileY: 14, tilesW: 2, tilesH: 2, occludesEntities: true, occludesAnchorTileY: 15, fit: "contain" },
+    { spriteSrc: "/assets/ruins/tufo_grama_morta.png", tileX: 6, tileY: 12, tilesW: 2, tilesH: 1, fit: "contain" },
+    { spriteSrc: "/assets/ruins/tufo_grama_morta.png", tileX: 14, tileY: 15, tilesW: 2, tilesH: 1, fit: "contain" },
+    // Vestígios da defesa que caiu durante a invasão.
+    { spriteSrc: "/assets/ruins/muralha_desabada_pedras.png", tileX: 5, tileY: 6, tilesW: 3, tilesH: 2, occludesEntities: true, occludesAnchorTileY: 7, fit: "contain" },
+    { spriteSrc: "/assets/ruins/barricada_quebrada.png", tileX: 14, tileY: 9, tilesW: 3, tilesH: 2,occludesEntities: true, occludesAnchorTileY: 10, fit: "contain" },
+    { spriteSrc: "/assets/ruins/roda_carroca_quebrada.png", tileX: 3, tileY: 17, tilesW: 2, tilesH: 2,occludesEntities: true, occludesAnchorTileY: 18, fit: "contain" },
+    { spriteSrc: "/assets/ruins/caixote_danificado.png", tileX: 17, tileY: 16, tilesW: 2, tilesH: 2,occludesEntities: true, occludesAnchorTileY: 17, fit: "contain" },
+    { spriteSrc: "/assets/ruins/bandeira_invadida.png", tileX: 18, tileY: 5, tilesW: 2, tilesH: 3,occludesEntities: true, occludesAnchorTileY: 7, fit: "contain" },
+    { spriteSrc: "/assets/ruins/fogueira_brasa.png", tileX: 9, tileY: 9, tilesW: 2, tilesH: 2, fit: "contain" },
+    { spriteSrc: "/assets/ruins/pedras_espalhadas.png", tileX: 8, tileY: 14, tilesW: 2, tilesH: 1, fit: "contain" },
+    { spriteSrc: "/assets/ruins/tronco_seco_caido.png", tileX: 7, tileY: 18, tilesW: 3, tilesH: 2,occludesEntities: true, occludesAnchorTileY: 19, fit: "contain" },
     {
       spriteSrc: "/assets/buildings/muralha_quebrada.png",
       tileX: 4,
