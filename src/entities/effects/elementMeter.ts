@@ -45,8 +45,7 @@ export const METER_COLOR: Record<MeterId, string> = {
   exaustao: "#94a3b8",
 };
 
-// Efeito negativo (sustentado) de cada medidor sobrecarregado. Exaustão entra
-// aqui na parte 7.
+// Efeito negativo (sustentado) de cada medidor sobrecarregado.
 const OVERLOAD_EFFECT: Partial<Record<MeterId, string>> = {
   luz: ELEMENT_EFFECTS.luz.negative,
   trevas: ELEMENT_EFFECTS.trevas.negative,
@@ -54,6 +53,7 @@ const OVERLOAD_EFFECT: Partial<Record<MeterId, string>> = {
   agua: ELEMENT_EFFECTS.agua.negative,
   terra: ELEMENT_EFFECTS.terra.negative,
   vento: ELEMENT_EFFECTS.vento.negative,
+  exaustao: "exaustao", // Guerreiro (parte 7) — definitions/exaustao.ts
 };
 
 // Soma `amount` ao medidor `id` (teto 100). `overloadStarted` = este uso foi
@@ -124,6 +124,25 @@ export function syncOverloadEffects(
     }
   }
   return next;
+}
+
+// USO de uma habilidade física do Guerreiro: soma `gain` ao medidor de
+// Exaustão (parte 7) e, se chegou em 100, o efeito Exaustão entra (perde
+// atributos até o medidor baixar de 50). Não aplica efeito positivo nenhum —
+// físico não tem. `overloadName` = nome do efeito se ESTE uso sobrecarregou.
+export function applyExhaustionUse(
+  effects: ActiveEffect[],
+  meters: Meters,
+  gain: number,
+): { effects: ActiveEffect[]; meters: Meters; overloadName: string | null } {
+  const added = addToMeter(meters, "exaustao", gain);
+  return {
+    effects: syncOverloadEffects(effects, added.meters),
+    meters: added.meters,
+    overloadName: added.overloadStarted
+      ? (getEffectDefinition("exaustao")?.name ?? null)
+      : null,
+  };
 }
 
 export type ElementUseResult = {

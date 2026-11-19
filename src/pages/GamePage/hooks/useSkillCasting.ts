@@ -2,20 +2,56 @@
 // (telegraph), mira de longo alcance, fireSkill/beginSkill, atalhos 1..6 e a
 // tecla de debug dos livros. Os refs (projéteis, cooldowns, cast) são lidos
 // pelo game loop e pelo canvas a 60fps.
-import { useCallback, useEffect, useRef, useState, type RefObject, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { getKillWeapon, type KillWeapon } from "../../../entities/items/staff";
 import { computeBaseStats } from "../../../entities/player/totalStats";
 import { getWeaponStats } from "../../../entities/items/weaponStats";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
-import { applyElementUse, type Meters } from "../../../entities/effects/elementMeter";
-import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
+import {
+  applyElementUse,
+  applyExhaustionUse,
+  type Meters,
+} from "../../../entities/effects/elementMeter";
+import type {
+  AttackState,
+  DamageNumber,
+  Direction,
+  GameKeys,
+  HudState,
+  Position,
+} from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
 import { type PlayerAttributes } from "../../../entities/player/playerAttributes";
-import { countUnlockedActiveSlots, isSkillDiscovered, gainSkillXp, SKILL_XP_PER_USE, type PlayerSkills } from "../../../entities/player/playerSkills";
-import { getSkillDefinition, SKILLS } from "../../../entities/skills/skillRegistry";
+import {
+  countUnlockedActiveSlots,
+  isSkillDiscovered,
+  gainSkillXp,
+  SKILL_XP_PER_USE,
+  type PlayerSkills,
+} from "../../../entities/player/playerSkills";
+import {
+  getSkillDefinition,
+  SKILLS,
+} from "../../../entities/skills/skillRegistry";
 import { bookIdForSkill } from "../../../entities/items/definitions/livros";
-import { activateSkill, checkSkillUsable, resolveEquippedWeaponCategory } from "../../../entities/skills/activateSkill";
-import { getPlayerTelegraphMs, startSkillCast, type SkillCast } from "../../../entities/skills/skillCast";
+import {
+  activateSkill,
+  checkSkillUsable,
+  resolveEquippedWeaponCategory,
+} from "../../../entities/skills/activateSkill";
+import {
+  getPlayerTelegraphMs,
+  startSkillCast,
+  type SkillCast,
+} from "../../../entities/skills/skillCast";
 import type { Projectile } from "../../../entities/skills/projectile";
 import type { SkillEffectInstance } from "../../../entities/skills/skillEffects";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
@@ -25,7 +61,11 @@ import { TILE_SIZE } from "../../../data/map";
 import { PLAYER_CONFIG } from "../../../entities/player/player";
 import type { Inventory } from "../../../entities/items/itemTypes";
 import { getItemDefinition } from "../../../entities/items/itemRegistry";
-import { addItem, computeInventoryWeight, countItem } from "../../../entities/items/inventory";
+import {
+  addItem,
+  computeInventoryWeight,
+  countItem,
+} from "../../../entities/items/inventory";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import { computeEquipmentWeight } from "../../../entities/items/equipment";
 import { computeCarryCapacity } from "../../../entities/items/weight";
@@ -90,7 +130,11 @@ export function useSkillCasting({
   setElementMeters: Dispatch<SetStateAction<Meters>>;
   handleXpGained: (amount: number) => void;
   handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
-  handleEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
+  handleEnemyKilled: (
+    race: EnemyRace,
+    count: number,
+    weapon: KillWeapon,
+  ) => void;
   handleTierKilled: (tier: string) => void;
   activePanel: ActivePanel | null;
   activeDialogue: DialogueScript | null;
@@ -153,6 +197,7 @@ export function useSkillCasting({
       const castStats = computeBaseStats(
         attributesRef.current,
         skillsRef.current,
+        effectsRef.current, // Exaustão (parte 7) tira FOR: o dano base da habilidade acompanha
       );
 
       const result = activateSkill(
@@ -255,6 +300,32 @@ export function useSkillCasting({
         if (used.positiveName) popup(`${used.positiveName}!`, "#4ade80", 30);
         if (used.overloadName) popup(`${used.overloadName}!`, "#f87171", 46);
       }
+      // Exaustão (parte 7): habilidade física soma ao medidor de Exaustão; em
+      // 100 o corpo cobra (−FOR/−DES até o medidor baixar de 50).
+      if (result.exhaustionGain > 0) {
+        const tired = applyExhaustionUse(
+          effectsRef.current,
+          elementMetersRef.current,
+          result.exhaustionGain,
+        );
+        effectsRef.current = tired.effects;
+        elementMetersRef.current = tired.meters;
+        setEffects(tired.effects);
+        setElementMeters(tired.meters);
+        if (tired.overloadName)
+          damageNumbersRef.current.push({
+            id: nextDamageNumberId(),
+            x: posRef.current.x,
+            y: posRef.current.y - 46,
+            value: 0,
+            timer: 60,
+            maxTimer: 60,
+            isCrit: false,
+            taken: true,
+            text: `${tired.overloadName}!`,
+            color: "#f87171",
+          });
+      }
       for (const race in result.killedRaces) {
         const count = result.killedRaces[race as EnemyRace];
         if (count)
@@ -269,7 +340,29 @@ export function useSkillCasting({
         if (count) handleTierKilled(tier);
       }
     },
-    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, classProgressRef, effectsRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
+    [
+      handleXpGained,
+      handleEnemyKilled,
+      handlePassiveTrigger,
+      identity.classe,
+      classProgressRef,
+      effectsRef,
+      elementMetersRef,
+      handleTierKilled,
+      setEffects,
+      setElementMeters,
+      setSkills,
+      skillsRef,
+      attackRef,
+      attributesRef,
+      damageNumbersRef,
+      directionRef,
+      enemiesRef,
+      equipmentRef,
+      hudRef,
+      pickupsRef,
+      posRef,
+    ],
   );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
@@ -323,7 +416,17 @@ export function useSkillCasting({
         totalMs,
       );
     },
-    [fireSkill, identity.classe, classProgressRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
+    [
+      fireSkill,
+      identity.classe,
+      classProgressRef,
+      skillsRef,
+      damageNumbersRef,
+      enemiesRef,
+      equipmentRef,
+      hudRef,
+      posRef,
+    ],
   );
 
   // Fim da preparação (chamado pelo game loop) — só agora a habilidade sai
@@ -413,7 +516,14 @@ export function useSkillCasting({
     };
     window.addEventListener("keydown", handleBookDebug);
     return () => window.removeEventListener("keydown", handleBookDebug);
-  }, [skillsRef, attributesRef, equipmentRef, inventoryRef, setAttributes, setInventory]);
+  }, [
+    skillsRef,
+    attributesRef,
+    equipmentRef,
+    inventoryRef,
+    setAttributes,
+    setInventory,
+  ]);
 
   // Atalho de teclado 1..6 (v0.6) — mesmo caminho do toque no slot ativo
   // do SkillBarHud (handleActivateSkill: curto alcance sai na hora, longo

@@ -25,6 +25,10 @@ export type EffectLevelConfig = {
   defenseMultiplier?: number;
   // Cura por segundo como % da VIDA MÁXIMA (1.25 = 1,25%/s) — renovação.
   healMaxHpPctPerSecond?: number;
+  // Multiplica ATRIBUTOS PRIMÁRIOS do player (0.9 = −10%) — exaustão
+  // (ver applyEffectAttributes em activeEffects.ts). Só os que estiverem aqui
+  // mudam. Vários efeitos acumulam.
+  attributeMultipliers?: Partial<Record<"for" | "des" | "con" | "res", number>>;
   // Tingimento de tela PURAMENTE visual (cegueira, trevas) — sem efeito
   // mecânico nenhum, só desenha um overlay colorido translúcido por
   // cima de tudo.

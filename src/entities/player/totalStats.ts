@@ -4,6 +4,7 @@ import type { PlayerSkills } from "./playerSkills";
 import type { ActiveEffect } from "../effects/effectTypes";
 import {
   getDamageMultiplier,
+  applyEffectAttributes,
   getDefenseMultiplier,
   getSpeedMultiplier,
 } from "../effects/activeEffects";
@@ -28,8 +29,16 @@ export type { FuriaMultipliers };
 export function computeBaseStats(
   attributes: PlayerAttributes,
   skills: PlayerSkills,
+  // Efeitos ativos: a Exaustão (parte 7) tira % de FOR/DES enquanto dura. Sem
+  // efeitos = atributos como estão. Atenção: quem lê `attributes.primary.des`
+  // direto (intervalo de ataque) precisa passar pelo applyEffectAttributes
+  // também — o loop e o painel já fazem.
+  effects: ActiveEffect[] = [],
 ): DerivedPlayerStats {
-  return applyPassiveBonuses(computeDerivedStats(attributes), skills);
+  return applyPassiveBonuses(
+    computeDerivedStats(applyEffectAttributes(attributes, effects)),
+    skills,
+  );
 }
 
 // Frames entre ataques com a arma da mão direita: intervalo da arma (mão
@@ -101,7 +110,13 @@ export type TotalStats = {
   moveSpeed: number; // velocidade REAL andando: base.speed × lentidão dos efeitos
 };
 
-export function computeTotalStats(src: TotalStatsSources): TotalStats {
+export function computeTotalStats(rawSrc: TotalStatsSources): TotalStats {
+  // Atributos JÁ com a Exaustão (e o que mais mexer em atributo) — tudo
+  // abaixo (dano de FOR, intervalo de DES, velocidade) usa estes.
+  const src = {
+    ...rawSrc,
+    attributes: applyEffectAttributes(rawSrc.attributes, rawSrc.effects),
+  };
   const rawStats = computeDerivedStats(src.attributes);
   const base = applyPassiveBonuses(rawStats, src.skills);
   const effectsDamageMultiplier = getDamageMultiplier(src.effects);

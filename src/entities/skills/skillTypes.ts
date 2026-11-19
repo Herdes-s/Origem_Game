@@ -110,6 +110,11 @@ export type SkillDefinition = {
   // (4 s). Ao chegar em 100 o efeito negativo entra (ver
   // effects/elementMeter.ts). Omitido = a habilidade não mexe em medidor.
   meterGain?: number;
+  // Exaustão (v0.6, parte 7) — quanto ESTA habilidade FÍSICA soma ao medidor de
+  // Exaustão a cada uso (Corte 20, Perfuração 30, Impacto 35). Em 100 entra o
+  // efeito Exaustão (−FOR/−DES até o medidor baixar de 50). Independe do
+  // elemento (habilidade física não tem). Omitido = não cansa.
+  exhaustionGain?: number;
   // Atordoamento (v0.6, parte 3) — ms que o inimigo atingido (e vivo) fica
   // parado, sem atacar nem usar habilidade (ver combat/stun.ts). Vale pro
   // corpo a corpo e pro projétil. Omitido = não atordoa.

@@ -12,6 +12,7 @@ export const IMPACTO: SkillDefinition = {
   damage: 0, // só o MONSTRO usa dano fixo; o player usa damagePercent
   damagePercent: 180,
   cooldownMs: 10000,
+  exhaustionGain: 35, // parte 7: soma ao medidor de Exaustão (provisório)
   requiredLevel: 1,
   color: "#92400e",
   spriteKey: "fx_impacto",

@@ -64,6 +64,9 @@ export type ActivateSkillResult = {
   // elemento e soma `meterGain` ao medidor (applyElementUse em
   // effects/elementMeter.ts). null = habilidade sem elemento.
   elementUse: { element: SkillElement; meterGain: number } | null;
+  // Exaustão (parte 7): quanto somar ao medidor de Exaustão (0 = nada). Quem
+  // chama aplica com applyExhaustionUse (effects/elementMeter.ts).
+  exhaustionGain: number;
 };
 
 const NOT_FIRED: ActivateSkillResult = {
@@ -74,6 +77,7 @@ const NOT_FIRED: ActivateSkillResult = {
   killedTiers: {},
   critHits: 0,
   elementUse: null,
+  exhaustionGain: 0,
 };
 
 // Categoria da arma/ferramenta na mão direita AGORA — punho vazio conta
@@ -288,6 +292,7 @@ export function activateSkill(
       killedTiers: result.killedTiers,
       critHits: result.critHits,
       elementUse,
+      exhaustionGain: def.exhaustionGain ?? 0,
     };
   }
 
@@ -336,5 +341,6 @@ export function activateSkill(
     killedTiers: {},
     critHits: 0,
     elementUse,
+    exhaustionGain: def.exhaustionGain ?? 0,
   };
 }

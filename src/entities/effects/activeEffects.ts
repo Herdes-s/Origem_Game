@@ -1,3 +1,4 @@
+import type { PlayerAttributes } from "../player/playerAttributes";
 import type { ActiveEffect } from "./effectTypes";
 import { getEffectDefinition } from "./effectRegistry";
 
@@ -139,6 +140,29 @@ function signedPercent(multiplier: number): string {
   return `${pct >= 0 ? "+" : "−"}${Math.abs(pct)}%`;
 }
 
+// Atributos primários do player com os efeitos ativos aplicados (exaustão
+// tira % de FOR/DES enquanto durar). Devolve o MESMO objeto se nenhum efeito
+// mexe em atributo (o caso comum, sem alocar); senão um novo, sem mutar. Os
+// valores ficam fracionados (4,5 de FOR) de propósito: arredondar comeria o
+// penalty com poucos pontos.
+export function applyEffectAttributes(
+  attributes: PlayerAttributes,
+  effects: ActiveEffect[],
+): PlayerAttributes {
+  let primary: PlayerAttributes["primary"] | null = null;
+  for (const effect of effects) {
+    const mult = getEffectDefinition(effect.effectId)?.levels[effect.level - 1]
+      ?.attributeMultipliers;
+    if (!mult) continue;
+    primary ??= { ...attributes.primary };
+    for (const key of Object.keys(mult) as (keyof typeof mult)[]) {
+      const m = mult[key];
+      if (m !== undefined) primary[key] *= m;
+    }
+  }
+  return primary ? { ...attributes, primary } : attributes;
+}
+
 // Texto curto do que o efeito faz NO NÍVEL em que está (painel de efeitos)
 // — vazio se o nível não tem número pra mostrar (overlays só visuais).
 export function describeEffectLevel(effectId: string, level: number): string {
@@ -153,6 +177,12 @@ export function describeEffectLevel(effectId: string, level: number): string {
     parts.push(`dano causado ${signedPercent(config.damageMultiplier)}`);
   if (config.defenseMultiplier !== undefined)
     parts.push(`defesa ${signedPercent(config.defenseMultiplier)}`);
+  if (config.attributeMultipliers) {
+    const label = { for: "FOR", des: "DES", con: "CON", res: "RES" } as const;
+    for (const [key, m] of Object.entries(config.attributeMultipliers)) {
+      parts.push(`${label[key as keyof typeof label]} ${signedPercent(m)}`);
+    }
+  }
   if (config.healMaxHpPctPerSecond !== undefined)
     parts.push(`cura ${config.healMaxHpPctPerSecond}% da vida máxima por segundo`);
   return parts.join(" · ");

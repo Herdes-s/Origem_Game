@@ -30,10 +30,13 @@ import {
   computeDeltaScale,
   REFERENCE_FRAME_MS,
 } from "../../../entities/combat/deltaTime";
-import { getDefenseMultiplier, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
+import {
+  applyEffectAttributes,
+  getDefenseMultiplier,
+  getSpeedMultiplier,
+} from "../../../entities/effects/activeEffects";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
 import { tickSkillEffects } from "../../../entities/skills/skillEffects";
-
 
 // Loop principal de atualização (não é o de desenho, esse fica no
 // ScreenGame): movimento do player, IA dos inimigos, limpeza de mortos e
@@ -186,9 +189,16 @@ export function useGameLoop({
         // de computeDerivedStats — ver playerAttributes.ts). Recalcular
         // por frame é barato e mantém a HUD e o combate sempre em dia com
         // o que estiver em attributesRef.
+        // Atributos já com a Exaustão (parte 7): FOR/DES caem enquanto o
+        // efeito durar, e dano, intervalo de ataque e velocidade seguem.
+        const effAttributes = applyEffectAttributes(
+          attributesRef.current,
+          effectsRef.current,
+        );
         const stats = computeBaseStats(
           attributesRef.current,
           skillsRef.current,
+          effectsRef.current,
         );
         hudRef.current.hpMax = stats.hpMax;
         hudRef.current.manaMax = stats.manaMax;
@@ -231,7 +241,7 @@ export function useGameLoop({
           stats,
           equipmentRef.current.handRight?.itemId,
           furia,
-          attributesRef.current.primary.des,
+          effAttributes.primary.des,
           getDamageMultiplier(effectsRef.current),
         );
 

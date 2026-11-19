@@ -12,6 +12,7 @@ export const PERFURACAO: SkillDefinition = {
   damage: 0, // só o MONSTRO usa dano fixo; o player usa damagePercent
   damagePercent: 150,
   cooldownMs: 8000,
+  exhaustionGain: 30, // parte 7: soma ao medidor de Exaustão (provisório)
   requiredLevel: 1,
   color: "#334155",
   spriteKey: "fx_penetrante",

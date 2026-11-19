@@ -14,6 +14,7 @@ export const CORTE: SkillDefinition = {
   damage: 0, // só o MONSTRO usa dano fixo (enemySkillAI.ts); o player usa damagePercent
   damagePercent: 120,
   cooldownMs: 4000,
+  exhaustionGain: 20, // parte 7: soma ao medidor de Exaustão (provisório)
   requiredLevel: 1,
   color: "#dc2626",
   spriteKey: "fx_corte",
