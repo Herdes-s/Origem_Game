@@ -1,4 +1,10 @@
 import { getSkillDefinition } from "../skills/skillRegistry";
+import {
+  ADVENTURER_XP_MULTIPLIER,
+  SKILL_XP_BASE,
+  SKILL_XP_GROWTH_PER_LEVEL,
+  getMaxSkillLevel,
+} from "../skills/skillProgression";
 
 // Slots de habilidade (v0.6, parte 5) — "aprendida" (pool sem limite,
 // ver skillRegistry.ts) é diferente de "equipada" (limitada aos slots
@@ -55,23 +61,49 @@ export type SkillSlotType = "active" | "passive";
 // mudando isso é a parte 12).
 export const SKILL_XP_PER_USE = 5;
 
-// Curva de XP por nível da habilidade — placeholder simples e linear
-// (10, 20, 30...); pode virar mais elaborada (ou variar por raridade)
-// quando o balanceamento de verdade começar.
-export function xpRequiredForSkillLevel(level: number): number {
-  return level * 10;
+// Curva de XP por nível da habilidade (v0.6, parte 6 do sistema de
+// combate): a base de skillProgression.ts sobe ~25% por nível (10, 13, 16,
+// 20...), e o Aventureiro precisa de 50% a mais (evolui mais devagar). Sem
+// `classId` vale como as demais classes.
+export function xpRequiredForSkillLevel(
+  level: number,
+  classId?: string,
+): number {
+  const base = SKILL_XP_BASE * SKILL_XP_GROWTH_PER_LEVEL ** (level - 1);
+  return Math.round(
+    classId === "aventureiro" ? base * ADVENTURER_XP_MULTIPLIER : base,
+  );
+}
+
+// Nível máximo já alcançado? (comum 10, rara 7 — ver skillProgression.ts.)
+// Habilidade desconhecida do registro nunca conta como no máximo.
+export function isSkillAtMaxLevel(
+  skills: PlayerSkills,
+  skillId: string,
+): boolean {
+  const current = skills.learned[skillId];
+  const def = getSkillDefinition(skillId);
+  return !!current && !!def && current.level >= getMaxSkillLevel(def);
 }
 
 // A habilidade aparece no Livro de Habilidades? Já aprendida sempre
 // aparece (inclui saves antigos); senão precisa ter sido descoberta lendo
 // o livro.
-export function isSkillDiscovered(skills: PlayerSkills, skillId: string): boolean {
-  return skills.learned[skillId] !== undefined || skills.discovered.includes(skillId);
+export function isSkillDiscovered(
+  skills: PlayerSkills,
+  skillId: string,
+): boolean {
+  return (
+    skills.learned[skillId] !== undefined || skills.discovered.includes(skillId)
+  );
 }
 
 // Registra a habilidade como descoberta (ler o livro). Não faz nada se já
 // era conhecida — quem chama decide se consome o livro.
-export function discoverSkill(skills: PlayerSkills, skillId: string): PlayerSkills {
+export function discoverSkill(
+  skills: PlayerSkills,
+  skillId: string,
+): PlayerSkills {
   if (isSkillDiscovered(skills, skillId)) return skills;
   return { ...skills, discovered: [...skills.discovered, skillId] };
 }
@@ -85,7 +117,10 @@ export function isSkillLearned(skills: PlayerSkills, skillId: string): boolean {
 // requisito de nível nem desconta ponto de habilidade — quem chama
 // decide isso antes (ver GamePage/index.tsx → handleLearnSkill), essa
 // função só aplica o resultado.
-export function learnSkill(skills: PlayerSkills, skillId: string): PlayerSkills {
+export function learnSkill(
+  skills: PlayerSkills,
+  skillId: string,
+): PlayerSkills {
   if (isSkillLearned(skills, skillId)) return skills;
   return {
     ...skills,
@@ -98,9 +133,15 @@ export function learnSkill(skills: PlayerSkills, skillId: string): PlayerSkills 
 // "esperando" até o player gastar 1 ponto pra evoluir de verdade (ver
 // levelUpSkill), exatamente como decidido em conversa: XP cheia é só o
 // REQUISITO pra poder evoluir, a evolução em si é um gasto deliberado.
-export function gainSkillXp(skills: PlayerSkills, skillId: string, amount: number): PlayerSkills {
+export function gainSkillXp(
+  skills: PlayerSkills,
+  skillId: string,
+  amount: number,
+): PlayerSkills {
   const current = skills.learned[skillId];
   if (!current) return skills;
+  // No nível máximo não há mais pra onde evoluir: o XP para de acumular.
+  if (isSkillAtMaxLevel(skills, skillId)) return skills;
 
   return {
     ...skills,
@@ -111,20 +152,30 @@ export function gainSkillXp(skills: PlayerSkills, skillId: string, amount: numbe
   };
 }
 
-export function canLevelUpSkill(skills: PlayerSkills, skillId: string): boolean {
+export function canLevelUpSkill(
+  skills: PlayerSkills,
+  skillId: string,
+  classId?: string,
+): boolean {
   const current = skills.learned[skillId];
   if (!current) return false;
-  return current.xp >= xpRequiredForSkillLevel(current.level);
+  if (isSkillAtMaxLevel(skills, skillId)) return false;
+  return current.xp >= xpRequiredForSkillLevel(current.level, classId);
 }
 
 // Evolui 1 nível — só faz efeito se a XP já estiver cheia (ver
 // canLevelUpSkill); quem chama já checou ponto de habilidade disponível
 // antes (mesmo padrão de learnSkill acima). Consome só o XP do
 // requisito, o excedente continua acumulado pro próximo nível.
-export function levelUpSkill(skills: PlayerSkills, skillId: string): PlayerSkills {
+export function levelUpSkill(
+  skills: PlayerSkills,
+  skillId: string,
+  classId?: string,
+): PlayerSkills {
   const current = skills.learned[skillId];
   if (!current) return skills;
-  const required = xpRequiredForSkillLevel(current.level);
+  if (isSkillAtMaxLevel(skills, skillId)) return skills;
+  const required = xpRequiredForSkillLevel(current.level, classId);
   if (current.xp < required) return skills;
 
   return {

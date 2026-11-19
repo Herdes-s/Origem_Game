@@ -3,6 +3,7 @@ import type { PlayerSkills } from "../../entities/player/playerSkills";
 import { ACTIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
+import { getEffectiveCooldownMs } from "../../entities/skills/skillProgression";
 import SkillCooldownShade from "../SkillCooldownShade";
 import Joystick from "../Joystick";
 import styles from "./ControlGame.module.scss";
@@ -111,7 +112,10 @@ function ControlGame({
               )}
               <SkillCooldownShade
                 skillId={def.id}
-                cooldownMs={def.cooldownMs}
+                cooldownMs={getEffectiveCooldownMs(
+                  def,
+                  skills.learned[def.id]?.level ?? 1,
+                )}
                 cooldownsRef={cooldownsRef}
               />
               <span className={styles.skill_hotkey}>{i + 1}</span>

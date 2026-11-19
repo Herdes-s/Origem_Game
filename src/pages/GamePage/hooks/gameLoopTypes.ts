@@ -77,6 +77,8 @@ export type GameLoopArgs = {
   // atualizar a duração restante.
   effectsRef: React.RefObject<ActiveEffect[]>;
   onEffectsSync: (effects: ActiveEffect[]) => void;
+  // XP de habilidade de longo alcance por acerto (parte 6): id → alvos (teto 3 por impacto, já aplicado).
+  onSkillHits: (hits: Record<string, number>) => void;
   // Medidores de elemento (v0.6, parte 5 — ver effects/elementMeter.ts):
   // o loop faz o decaimento a 60fps direto na ref; onMetersSync só avisa a
   // UI (barras) de tempos em tempos e quando algo muda de faixa.

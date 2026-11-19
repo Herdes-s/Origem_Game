@@ -66,6 +66,7 @@ export function useGameLoop({
   skillEffectsRef,
   effectsRef,
   onEffectsSync,
+  onSkillHits,
   elementMetersRef,
   onMetersSync,
   onNucleoChargeSync,
@@ -141,6 +142,7 @@ export function useGameLoop({
       skillEffectsRef,
       effectsRef,
       onEffectsSync,
+      onSkillHits,
       elementMetersRef,
       onMetersSync,
       onNucleoChargeSync,
@@ -304,6 +306,8 @@ export function useGameLoop({
           if (projResult.xpGained > 0) onXpGained(projResult.xpGained);
           if (projResult.critHits > 0)
             onPassiveTrigger("crit", projResult.critHits);
+          if (Object.keys(projResult.skillHits).length > 0)
+            onSkillHits(projResult.skillHits);
           reportKills(ctx, projResult.killedRaces, projResult.killedTiers);
         }
 
@@ -406,6 +410,7 @@ export function useGameLoop({
     skillEffectsRef,
     effectsRef,
     onEffectsSync,
+    onSkillHits,
     elementMetersRef,
     onMetersSync,
     onNucleoChargeSync,

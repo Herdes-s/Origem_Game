@@ -20,6 +20,7 @@ export type SkillCastResult = {
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
   critHits: number; // quantos acertos foram críticos (gatilho de XP das passivas com xpTrigger "crit")
+  targets: number; // quantos inimigos o golpe atingiu (XP da habilidade, ver skillProgression.ts)
 };
 
 const DEFAULT_ARC_DEGREES = 120;
@@ -79,8 +80,7 @@ function findTargets(
   }
 
   // "line"
-  const halfWidthPx =
-    ((skill.lineWidth ?? DEFAULT_LINE_WIDTH_TILES) * TILE_SIZE) / 2;
+  const halfWidthPx = ((skill.lineWidth ?? DEFAULT_LINE_WIDTH_TILES) * TILE_SIZE) / 2;
   for (const enemy of enemies) {
     if (enemy.hp <= 0) continue;
     const dx = enemy.x - pos.x;
@@ -118,7 +118,7 @@ export function castSkill(
 
   const targets = findTargets(skill, pos, facing, enemies);
   if (targets.length === 0)
-    return { used: false, xpGained: 0, killedRaces, killedTiers, critHits: 0 };
+    return { used: false, xpGained: 0, killedRaces, killedTiers, critHits: 0, targets: 0 };
 
   const ctx: SkillHitContext = {
     damageNumbers,
@@ -145,5 +145,12 @@ export function castSkill(
     );
   }
 
-  return { used: true, xpGained, killedRaces, killedTiers, critHits };
+  return {
+    used: true,
+    xpGained,
+    killedRaces,
+    killedTiers,
+    critHits,
+    targets: targets.length,
+  };
 }

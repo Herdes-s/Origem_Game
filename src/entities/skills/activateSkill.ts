@@ -13,7 +13,9 @@ import { getItemDefinition } from "../items/itemRegistry";
 import type { PlayerSkills } from "../player/playerSkills";
 import { isSkillLearned } from "../player/playerSkills";
 import type { ActiveEffect } from "../effects/effectTypes";
-import { getDamageMultiplier } from "../effects/activeEffects";
+import {
+  getDamageMultiplier,
+} from "../effects/activeEffects";
 import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
 import { TILE_SIZE } from "../../data/map";
 import { getSkillDefinition } from "./skillRegistry";
@@ -26,6 +28,12 @@ import { DIRECTION_VECTORS } from "../combat/directionVector";
 import { nextProjectileId, type Projectile } from "./projectile";
 import type { SkillEffectInstance } from "./skillEffects";
 import type { SkillDefinition, SkillElement } from "./skillTypes";
+import {
+  SKILL_XP_MAX_TARGETS,
+  getEffectiveCooldownMs,
+  getEffectiveManaCost,
+  getSkillLevelBonuses,
+} from "./skillProgression";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 
 export type ActivateSkillResult = {
@@ -34,7 +42,12 @@ export type ActivateSkillResult = {
   // nada aconteceu, cooldown NÃO é gasto.
   fired: boolean;
   xpGained: number; // XP de PERSONAGEM (matou um inimigo na hora — só curto alcance)
-  skillXpGained: boolean; // se true, quem chamou dá SKILL_XP_PER_USE nela
+  // Quantos alvos contam pro XP da habilidade (v0.6, parte 6): o golpe de
+  // CURTO alcance acerta na hora, então devolve min(3, alvos atingidos); o
+  // projétil de longo alcance devolve 0 aqui e o XP vem quando ele ACERTA
+  // (updateProjectiles.ts → skillHits). Quem chama dá SKILL_XP_PER_USE por
+  // alvo. Doc: cada uso que acerta dá XP, área conta no máximo 3 alvos.
+  skillXpTargets: number;
   // Só preenchido no curto alcance (o golpe resolve na hora); longo
   // alcance sempre devolve vazio aqui — o projétil ainda está voando, a
   // morte (se acontecer) só se resolve depois, dentro de
@@ -56,7 +69,7 @@ export type ActivateSkillResult = {
 const NOT_FIRED: ActivateSkillResult = {
   fired: false,
   xpGained: 0,
-  skillXpGained: false,
+  skillXpTargets: 0,
   killedRaces: {},
   killedTiers: {},
   critHits: 0,
@@ -78,6 +91,7 @@ export type UsableSkill = {
   powerMultiplier: number;
   wrongClass: boolean;
   manaCost: number;
+  level: number; // nível da habilidade (bônus de dano/recarga/mana da parte 6)
 };
 
 // Requisitos pra a habilidade poder SAIR agora (aprendida, nível,
@@ -113,12 +127,16 @@ export function checkSkillUsable(
   // Nunca usada = sem cooldown (com `?? 0` ela ficava bloqueada nos
   // primeiros segundos depois de abrir o jogo, enquanto now < cooldownMs).
   const lastUsed = cooldowns[skillId] ?? -Infinity;
-  if (now - lastUsed < def.cooldownMs) return null;
+  // Nível da habilidade (parte 6): cada nível reduz a recarga e a mana e
+  // aumenta o dano (skillProgression.ts). Nunca aprendida (não deveria
+  // chegar aqui) vale nível 1.
+  const level = skills.learned[skillId]?.level ?? 1;
+  if (now - lastUsed < getEffectiveCooldownMs(def, level)) return null;
 
   // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Sem mana
   // suficiente não faz nada e avisa na tela.
   const wrongClass = isWrongClassForSkill(classId, def);
-  const manaCost = (def.manaCost ?? 0) * (wrongClass ? 2 : 1);
+  const manaCost = getEffectiveManaCost(def, level) * (wrongClass ? 2 : 1);
   if (hud.mana < manaCost) {
     damageNumbers.push({
       id: nextDamageNumberId(),
@@ -135,7 +153,7 @@ export function checkSkillUsable(
     return null;
   }
 
-  return { def, powerMultiplier, wrongClass, manaCost };
+  return { def, powerMultiplier, wrongClass, manaCost, level };
 }
 
 // Ativa uma habilidade equipada (v0.6, partes 8-9) — chamada DIRETO pelo
@@ -194,7 +212,7 @@ export function activateSkill(
     damageNumbers,
   );
   if (!usable) return NOT_FIRED;
-  const { def, powerMultiplier, manaCost } = usable;
+  const { def, powerMultiplier, manaCost, level } = usable;
   const spendMana = () => {
     hud.mana = Math.max(0, hud.mana - manaCost);
   };
@@ -219,7 +237,11 @@ export function activateSkill(
       ? damageBase * (def.damagePercent / 100)
       : def.damage;
   const poweredDamage = Math.round(
-    baseDamage * powerMultiplier * intMultiplier * getDamageMultiplier(effects),
+    baseDamage *
+      getSkillLevelBonuses(def, level).damageMultiplier *
+      powerMultiplier *
+      intMultiplier *
+      getDamageMultiplier(effects),
   );
 
   if (def.range === "curto") {
@@ -261,7 +283,7 @@ export function activateSkill(
     return {
       fired: true,
       xpGained: result.xpGained,
-      skillXpGained: true,
+      skillXpTargets: Math.min(SKILL_XP_MAX_TARGETS, result.targets),
       killedRaces: result.killedRaces,
       killedTiers: result.killedTiers,
       critHits: result.critHits,
@@ -309,7 +331,7 @@ export function activateSkill(
   return {
     fired: true,
     xpGained: 0,
-    skillXpGained: true,
+    skillXpTargets: 0, // o projétil ainda vai voar: o XP vem quando ele acertar (updateProjectiles.ts)
     killedRaces: {},
     killedTiers: {},
     critHits: 0,

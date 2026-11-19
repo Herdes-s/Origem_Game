@@ -306,3 +306,11 @@
   font-size: 8px;
   color: #60a5fa;
 }
+
+// Bônus do nível atual (parte 6): "+9% de dano · −6% de recarga · ...".
+.level_bonus {
+  font-size: 10px;
+  color: #86efac;
+  line-height: 1.2;
+  text-align: center;
+}

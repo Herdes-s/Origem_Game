@@ -291,6 +291,7 @@ function GamePage() {
     handleUnequipSkill,
     handleLearnSkill,
     handleLevelUpSkill,
+    handleSkillHits,
   } = usePlayerSkills({ savedGame, identity, setIdentity });
   useEffect(() => {
     equipmentRef.current = equipment;
@@ -927,6 +928,7 @@ function GamePage() {
     skillEffectsRef,
     effectsRef,
     onEffectsSync: handleEffectsSync,
+    onSkillHits: handleSkillHits,
     elementMetersRef,
     onMetersSync: handleMetersSync,
     onNucleoChargeSync: handleNucleoChargeSync,

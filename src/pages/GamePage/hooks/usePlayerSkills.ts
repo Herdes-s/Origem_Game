@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { grantPassiveXp } from "../../../entities/skills/passiveXp";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
-import { DEFAULT_PLAYER_SKILLS, countUnlockedActiveSlots, equipSkill, unequipSkill, isSkillLearned, canLevelUpSkill, learnSkill, levelUpSkill, type PlayerSkills, type SkillSlotType } from "../../../entities/player/playerSkills";
+import { DEFAULT_PLAYER_SKILLS, countUnlockedActiveSlots, equipSkill, unequipSkill, isSkillLearned, canLevelUpSkill, gainSkillXp, SKILL_XP_PER_USE, learnSkill, levelUpSkill, type PlayerSkills, type SkillSlotType } from "../../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COST } from "../../../entities/skills/skillRarity";
 import { canLearnSkillWithClass } from "../../../entities/skills/getSkillPowerMultiplier";
@@ -157,14 +157,30 @@ export function usePlayerSkills({
   // Evolui 1 nível de uma habilidade já aprendida — só funciona quando a
   // XP dela já está cheia (ver canLevelUpSkill), e também gasta 1 ponto
   // de habilidade (evolução é deliberada, não automática).
+  // XP de habilidade de longo alcance (parte 6): o projétil avisa quando
+  // ACERTA (id → alvos, teto 3 por impacto). gainSkillXp ignora o que não
+  // está aprendido (ex: o tiro do cajado).
+  const handleSkillHits = useCallback(
+    (hits: Record<string, number>) => {
+      setSkills((prev) => {
+        let next = prev;
+        for (const [skillId, targets] of Object.entries(hits)) {
+          next = gainSkillXp(next, skillId, SKILL_XP_PER_USE * targets);
+        }
+        return next;
+      });
+    },
+    [setSkills],
+  );
+
   const handleLevelUpSkill = (skillId: string) => {
     const def = getSkillDefinition(skillId);
     if (!def) return;
     const cost = SKILL_RARITY_COST[def.rarity];
     if (classProgress.skillPoints < cost) return;
-    if (!canLevelUpSkill(skills, skillId)) return; // XP ainda não encheu
+    if (!canLevelUpSkill(skills, skillId, identity.classe)) return; // XP ainda não encheu (ou já no nível máximo)
 
-    setSkills((prev) => levelUpSkill(prev, skillId));
+    setSkills((prev) => levelUpSkill(prev, skillId, identity.classe));
     setClassProgress((prev) => ({
       ...prev,
       skillPoints: prev.skillPoints - cost,
@@ -194,5 +210,6 @@ export function usePlayerSkills({
     handleUnequipSkill,
     handleLearnSkill,
     handleLevelUpSkill,
+    handleSkillHits,
   };
 }

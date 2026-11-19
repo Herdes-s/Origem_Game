@@ -22,6 +22,11 @@ import {
   SKILL_RARITY_LABEL,
 } from "../../entities/skills/skillRarity";
 import { canLearnSkillWithClass } from "../../entities/skills/getSkillPowerMultiplier";
+import {
+  describeSkillLevelBonuses,
+  getMaxSkillLevel,
+  getEffectiveManaCost,
+} from "../../entities/skills/skillProgression";
 import styles from "./SkillBookPanel.module.scss";
 
 type Props = {
@@ -288,12 +293,14 @@ function SkillBookPanel({
               const isDragSource =
                 drag?.source.type === "known" &&
                 drag.source.skillId === skillId;
-              const required = xpRequiredForSkillLevel(skillProgress.level);
-              const xpPercent = Math.min(
-                100,
-                (skillProgress.xp / required) * 100,
-              );
-              const readyToLevelUp = canLevelUpSkill(skills, skillId);
+              const required = xpRequiredForSkillLevel(skillProgress.level, classId);
+              const maxLevel = getMaxSkillLevel(def);
+              const atMaxLevel = skillProgress.level >= maxLevel;
+              const xpPercent = atMaxLevel
+                ? 100
+                : Math.min(100, (skillProgress.xp / required) * 100);
+              const readyToLevelUp = canLevelUpSkill(skills, skillId, classId);
+              const levelBonusText = describeSkillLevelBonuses(def, skillProgress.level);
 
               return (
                 <div key={skillId} className={styles.known_card}>
@@ -329,14 +336,25 @@ function SkillBookPanel({
                     </span>
                     {(def.manaCost ?? 0) > 0 && (
                       <span className={styles.mana_label}>
-                        {def.manaCost} mana
+                        {getEffectiveManaCost(def, skillProgress.level)} mana
                       </span>
                     )}
                     <span className={styles.skill_level}>
-                      Nv. {skillProgress.level}
+                      Nv. {skillProgress.level}/{maxLevel}
+                      {atMaxLevel ? " (máx.)" : ""}
                     </span>
+                    {levelBonusText && (
+                      <span className={styles.level_bonus}>{levelBonusText}</span>
+                    )}
                   </div>
-                  <div className={styles.xp_bar}>
+                  <div
+                    className={styles.xp_bar}
+                    title={
+                      atMaxLevel
+                        ? "Nível máximo"
+                        : `${skillProgress.xp} / ${required} XP`
+                    }
+                  >
                     <div
                       className={styles.xp_bar_fill}
                       style={{ width: `${xpPercent}%` }}

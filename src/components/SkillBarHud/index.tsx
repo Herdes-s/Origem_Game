@@ -5,6 +5,7 @@ import {
 } from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
+import { getEffectiveCooldownMs } from "../../entities/skills/skillProgression";
 import SkillCooldownShade from "../SkillCooldownShade";
 import styles from "./SkillBarHud.module.scss";
 
@@ -87,7 +88,10 @@ function SkillBarHud({
               {def && (
                 <SkillCooldownShade
                   skillId={def.id}
-                  cooldownMs={def.cooldownMs}
+                  cooldownMs={getEffectiveCooldownMs(
+                    def,
+                    skills.learned[def.id]?.level ?? 1,
+                  )}
                   cooldownsRef={cooldownsRef}
                 />
               )}

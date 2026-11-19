@@ -219,8 +219,12 @@ export function useSkillCasting({
       }
 
       if (result.xpGained > 0) handleXpGained(result.xpGained);
-      if (result.skillXpGained)
-        setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
+      // XP da habilidade só quando ACERTA, por alvo (teto 3): o golpe de
+      // curto alcance já sabe agora; o projétil dá o dele no impacto.
+      if (result.skillXpTargets > 0)
+        setSkills((prev) =>
+          gainSkillXp(prev, skillId, SKILL_XP_PER_USE * result.skillXpTargets),
+        );
       // Elemento (parte 5): usar a habilidade soma ao medidor do elemento e
       // aplica o efeito positivo dele; se o medidor chegou em 100, o efeito
       // negativo entra (applyElementUse faz a conta toda).

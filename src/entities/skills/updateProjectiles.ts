@@ -9,6 +9,7 @@ import {
   type SkillHitContext,
 } from "../combat/skillHit";
 import { playHurt } from "../audio/soundEngine";
+import { SKILL_XP_MAX_TARGETS } from "./skillProgression";
 import { isSolid, pixelToTile } from "../../utils/collision";
 import type { Projectile } from "./projectile";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
@@ -34,6 +35,11 @@ export type ProjectileUpdateResult = {
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
   critHits: number; // acertos CRÍTICOS de projétil do player neste frame (gatilho de XP das passivas "crit")
+  // Alvos atingidos neste frame por habilidade do player (id → alvos), com
+  // teto de 3 por impacto — o XP da habilidade de longo alcance vem daqui,
+  // quando o projétil ACERTA (parte 6). O tiro do cajado também aparece
+  // (id "cajado"); quem consome ignora o que não é habilidade aprendida.
+  skillHits: Record<string, number>;
 };
 
 // Avança cada projétil ativo `dtScale` frames-equivalentes (mesma escala
@@ -60,11 +66,12 @@ export function updateProjectiles(
   const killedTiers: Partial<Record<string, number>> = {};
 
   if (projectiles.length === 0)
-    return { projectiles, xpGained: 0, killedRaces, killedTiers, critHits: 0 };
+    return { projectiles, xpGained: 0, killedRaces, killedTiers, critHits: 0, skillHits: {} };
 
   const next: Projectile[] = [];
   let xpGained = 0;
   let critHits = 0;
+  const skillHits: Record<string, number> = {};
 
   const hitCtx: SkillHitContext = {
     damageNumbers,
@@ -96,6 +103,10 @@ export function updateProjectiles(
           targets.add(enemy);
       }
     }
+    // XP da habilidade: alvos atingidos, no máximo 3 por impacto (doc).
+    if (targets.size > 0)
+      skillHits[p.skillId] =
+        (skillHits[p.skillId] ?? 0) + Math.min(SKILL_XP_MAX_TARGETS, targets.size);
     for (const enemy of targets) {
       const isCrit = p.isCrit ?? false;
       if (isCrit) critHits++;
@@ -166,5 +177,5 @@ export function updateProjectiles(
     next.push({ ...p, x: nx, y: ny, traveledDistance: traveled });
   }
 
-  return { projectiles: next, xpGained, killedRaces, killedTiers, critHits };
+  return { projectiles: next, xpGained, killedRaces, killedTiers, critHits, skillHits };
 }
