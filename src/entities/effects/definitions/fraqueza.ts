@@ -1,9 +1,9 @@
 import type { EffectDefinition } from "../effectTypes";
 
-// Fraqueza (elemento terra) — reduz o DANO que o player CAUSA, tanto no
-// ataque normal quanto nas habilidades (ver getDamageMultiplier em
-// activeEffects.ts). Não mexe mais na velocidade (isso é do cansaço). Os
-// multiplicadores por nível são placeholder pra ele balancear.
+// Fraqueza (elemento terra) — efeito NEGATIVO de excesso do medidor de Terra
+// (ver elementMeter.ts): reduz o DANO que o player CAUSA, no ataque normal e
+// nas habilidades (getDamageMultiplier em activeEffects.ts). Um nível só;
+// número placeholder (o do antigo nível 2).
 export const FRAQUEZA: EffectDefinition = {
   id: "fraqueza",
   name: "Fraqueza",
@@ -11,9 +11,5 @@ export const FRAQUEZA: EffectDefinition = {
   polarity: "negative",
   color: "#a16207",
   iconSrc: "/assets/effects/icons/fraqueza.png",
-  levels: [
-    { durationMs: 4000, damageMultiplier: 0.85 },
-    { durationMs: 5000, damageMultiplier: 0.7 },
-    { durationMs: 6000, damageMultiplier: 0.55 },
-  ],
+  levels: [{ durationMs: 0, damageMultiplier: 0.7 }],
 };

@@ -7,6 +7,7 @@ import { type ClassMissionState } from "../../../entities/quests/classChangeMiss
 import type { HudState } from "../../../types/game";
 import { type PlayerAttributes } from "../../../entities/player/playerAttributes";
 import { type PlayerSkills } from "../../../entities/player/playerSkills";
+import type { Meters } from "../../../entities/effects/elementMeter";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { type PlayerProgress } from "../../../entities/player/playerProgress";
 import { type ClassProgress } from "../../../entities/player/classProgress";
@@ -36,6 +37,7 @@ export function useAutosave({
   skillsRef,
   classProgressRef,
   effectsRef,
+  elementMetersRef,
   nucleoBonusGrantedRef,
   discoveriesRef,
   hasAchievementBook,
@@ -71,6 +73,7 @@ export function useAutosave({
   skillsRef: RefObject<PlayerSkills>;
   classProgressRef: RefObject<ClassProgress>;
   effectsRef: RefObject<ActiveEffect[]>;
+  elementMetersRef: RefObject<Meters>;
   nucleoBonusGrantedRef: RefObject<Record<string, boolean>>;
   discoveriesRef: RefObject<DiscoveryState>;
   hasAchievementBook: boolean;
@@ -117,6 +120,7 @@ export function useAutosave({
       skills: skillsRef.current,
       classProgress: classProgressRef.current,
       effects: effectsRef.current,
+      elementMeters: elementMetersRef.current,
       nucleoBonusGranted: nucleoBonusGrantedRef.current,
       discoveries: discoveriesRef.current,
       hasAchievementBook,
@@ -149,6 +153,7 @@ export function useAutosave({
       classRewardsClaimedRef,
       discoveriesRef,
       effectsRef,
+      elementMetersRef,
       skillsRef,
       chestLootVersionsRef,
       chestsRef,

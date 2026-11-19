@@ -1,14 +1,20 @@
 import type { SkillElement } from "../skills/skillTypes";
 
-// Qual efeito de status (ver effectRegistry.ts) cada elemento aplica —
-// usado pelo backfire de habilidade em nível baixo (ver
-// activateSkill.ts) e, no futuro, por qualquer ataque elemental que
-// precise aplicar status em alguém.
-export const ELEMENT_TO_EFFECT: Record<SkillElement, string> = {
-  fogo: "queimadura",
-  agua: "desidratacao",
-  vento: "cansaco",
-  terra: "fraqueza",
-  luz: "cegueira",
-  trevas: "escuridao",
+// Os dois efeitos de cada elemento (v0.6, parte 5 do sistema de combate —
+// doc "Sistema de Combate", tabela de elementos):
+//  - positive: entra ao USAR uma habilidade do elemento, dura 4 s;
+//  - negative: entra quando o medidor do elemento chega a 100 (excesso) e
+//    dura até ele baixar (ver elementMeter.ts).
+// Substitui o antigo ELEMENT_TO_EFFECT (backfire de habilidade em nível
+// baixo, que saiu com o medidor).
+export const ELEMENT_EFFECTS: Record<
+  SkillElement,
+  { positive: string; negative: string }
+> = {
+  luz: { positive: "clareza", negative: "cegueira" },
+  trevas: { positive: "sombra", negative: "trevas" },
+  fogo: { positive: "impeto", negative: "queimadura" },
+  agua: { positive: "renovacao", negative: "desidratacao" },
+  terra: { positive: "firmeza", negative: "fraqueza" },
+  vento: { positive: "leveza", negative: "cansaco" },
 };

@@ -1,5 +1,8 @@
 import type { PlayerSkills } from "../../entities/player/playerSkills";
-import { ACTIVE_SKILL_SLOT_COUNT, PASSIVE_SKILL_SLOT_COUNT } from "../../entities/player/playerSkills";
+import {
+  ACTIVE_SKILL_SLOT_COUNT,
+  PASSIVE_SKILL_SLOT_COUNT,
+} from "../../entities/player/playerSkills";
 import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
 import SkillCooldownShade from "../SkillCooldownShade";
@@ -17,16 +20,19 @@ type Props = {
   onActivate: (skillId: string) => void;
   // Cooldowns por habilidade (ver SkillCooldownShade) — pra sombra no slot.
   cooldownsRef: React.RefObject<Record<string, number>>;
-  // Efeito negativo no nível máximo travando as habilidades ativas (ver
-  // areActiveSkillsLocked) — slots ficam apagados com cadeado por cima.
-  effectLocked: boolean;
 };
 
 // Barra de habilidades — sempre visível. Ativos agora são BOTÕES de
 // verdade (v0.6, parte 8): tocar dispara curto alcance na hora, ou arma
 // a mira de longo alcance (ver GamePage → handleActivateSkill). Passivos
 // continuam só mostrando (nenhuma lógica de passiva existe ainda).
-function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate, cooldownsRef, effectLocked }: Props) {
+function SkillBarHud({
+  skills,
+  unlockedActiveSlots,
+  aimingSkillId,
+  onActivate,
+  cooldownsRef,
+}: Props) {
   return (
     <div className={styles.wrapper}>
       {/* Fileira ativa: no mobile as habilidades ficam em volta do botão de
@@ -35,32 +41,56 @@ function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate, c
         {Array.from({ length: ACTIVE_SKILL_SLOT_COUNT }).map((_, i) => {
           const locked = i >= unlockedActiveSlots;
           const skillId = skills.active[i];
-          const def = !locked && skillId ? getSkillDefinition(skillId) : undefined;
+          const def =
+            !locked && skillId ? getSkillDefinition(skillId) : undefined;
           const isAiming = !!def && aimingSkillId === def.id;
 
           return (
             <button
               key={i}
               type="button"
-              className={`${styles.slot} ${locked ? styles.slot_locked : ""} ${isAiming ? styles.slot_aiming : ""} ${effectLocked && def ? styles.slot_effect_locked : ""}`}
+              className={`${styles.slot} ${locked ? styles.slot_locked : ""} ${isAiming ? styles.slot_aiming : ""}`}
               disabled={locked || !def}
               onClick={() => def && onActivate(def.id)}
-              style={def && !isAiming ? { borderStyle: "solid", borderColor: SKILL_RARITY_COLOR[def.rarity] } : undefined}
-              title={locked ? "Travado" : effectLocked && def ? `${def.name} (travada por efeito)` : def?.name}
+              style={
+                def && !isAiming
+                  ? {
+                      borderStyle: "solid",
+                      borderColor: SKILL_RARITY_COLOR[def.rarity],
+                    }
+                  : undefined
+              }
+              title={locked ? "Travado" : def?.name}
             >
               {locked ? (
-                <img src="/assets/icons/cadeado.png" alt="" className={styles.lock_icon} />
+                <img
+                  src="/assets/icons/cadeado.png"
+                  alt=""
+                  className={styles.lock_icon}
+                />
               ) : def ? (
                 def.iconSrc ? (
-                  <img src={def.iconSrc} alt={def.name} className={styles.icon_img} />
+                  <img
+                    src={def.iconSrc}
+                    alt={def.name}
+                    className={styles.icon_img}
+                  />
                 ) : (
-                  <span className={styles.icon} style={{ background: def.color }}>
+                  <span
+                    className={styles.icon}
+                    style={{ background: def.color }}
+                  >
                     {def.name.charAt(0)}
                   </span>
                 )
               ) : null}
-              {def && <SkillCooldownShade skillId={def.id} cooldownMs={def.cooldownMs} cooldownsRef={cooldownsRef} />}
-              {effectLocked && def && <img src="/assets/icons/cadeado.png" alt="" className={styles.effect_lock_icon} />}
+              {def && (
+                <SkillCooldownShade
+                  skillId={def.id}
+                  cooldownMs={def.cooldownMs}
+                  cooldownsRef={cooldownsRef}
+                />
+              )}
               {!locked && <span className={styles.hotkey}>{i + 1}</span>}
             </button>
           );
@@ -75,14 +105,25 @@ function SkillBarHud({ skills, unlockedActiveSlots, aimingSkillId, onActivate, c
             <div
               key={i}
               className={`${styles.slot} ${styles.slot_passive}`}
-              style={def ? { borderColor: SKILL_RARITY_COLOR[def.rarity] } : undefined}
+              style={
+                def
+                  ? { borderColor: SKILL_RARITY_COLOR[def.rarity] }
+                  : undefined
+              }
               title={def?.name}
             >
               {def ? (
                 def.iconSrc ? (
-                  <img src={def.iconSrc} alt={def.name} className={styles.icon_img} />
+                  <img
+                    src={def.iconSrc}
+                    alt={def.name}
+                    className={styles.icon_img}
+                  />
                 ) : (
-                  <span className={styles.icon} style={{ background: def.color }}>
+                  <span
+                    className={styles.icon}
+                    style={{ background: def.color }}
+                  >
                     {def.name.charAt(0)}
                   </span>
                 )

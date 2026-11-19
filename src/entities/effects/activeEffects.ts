@@ -10,7 +10,10 @@ export type ApplyEffectResult = {
 
 // Aplica um efeito: se já está ativo, sobe 1 nível (até o teto da
 // config) e renova a duração pra do novo nível; senão entra no nível 1.
-// Efeitos diferentes convivem lado a lado. Não muta o array recebido.
+// Efeitos diferentes convivem lado a lado. Não muta o array recebido. Os
+// efeitos de elemento (parte 5) têm um nível só: reaplicar o positivo só
+// RENOVA os 4 s (os negativos de excesso não passam por aqui — entram
+// sustentados pelo medidor, ver elementMeter.ts).
 // `durationMultiplier` (v0.6): resistência do ESP — encurta a DURAÇÃO dos
 // efeitos NEGATIVOS no momento em que são aplicados (1 = sem resistência);
 // efeitos positivos ignoram.
@@ -42,6 +45,8 @@ export type TickEffectsResult = {
   damage: number;
   // true se algum efeito expirou nesse tick (a UI sincroniza na hora).
   expired: boolean;
+  // Cura total a somar ao HP nesse tick (renovação) — 0 se nenhum efeito cura.
+  heal: number;
 };
 
 // `damageMultiplier` (v0.6) escala só o dano dos efeitos NEGATIVOS — é
@@ -51,10 +56,13 @@ export function tickEffects(
   effects: ActiveEffect[],
   dtMs: number,
   damageMultiplier: number = 1,
+  hpMax: number = 0, // vida máxima do player — base da cura em % (renovação)
 ): TickEffectsResult {
-  if (effects.length === 0) return { effects, damage: 0, expired: false };
+  if (effects.length === 0)
+    return { effects, damage: 0, expired: false, heal: 0 };
 
   let damage = 0;
+  let heal = 0;
   let expired = false;
   const next: ActiveEffect[] = [];
 
@@ -62,10 +70,19 @@ export function tickEffects(
     const def = getEffectDefinition(effect.effectId);
     if (!def) continue;
 
-    const dps = def.levels[effect.level - 1]?.damagePerSecond ?? 0;
+    const levelConfig = def.levels[effect.level - 1];
+    const dps = levelConfig?.damagePerSecond ?? 0;
     damage +=
       ((dps * dtMs) / 1000) *
       (def.polarity === "negative" ? damageMultiplier : 1);
+    heal +=
+      (hpMax * ((levelConfig?.healMaxHpPctPerSecond ?? 0) / 100) * dtMs) / 1000;
+
+    // Sustentado (excesso de medidor): sem relógio, quem tira é o medidor.
+    if (effect.sustained) {
+      next.push(effect);
+      continue;
+    }
 
     const remainingMs = effect.remainingMs - dtMs;
     if (remainingMs <= 0) {
@@ -75,7 +92,7 @@ export function tickEffects(
     next.push({ ...effect, remainingMs });
   }
 
-  return { effects: next, damage, expired };
+  return { effects: next, damage, expired, heal };
 }
 
 // Produto de TODOS os `speedMultiplier` ativos (vários efeitos de
@@ -104,6 +121,24 @@ export function getDamageMultiplier(effects: ActiveEffect[]): number {
   return multiplier;
 }
 
+// Produto de TODOS os `defenseMultiplier` ativos (firmeza) — 1 = sem bônus.
+// Multiplica a DEFESA do player no dano que ele recebe dos inimigos.
+export function getDefenseMultiplier(effects: ActiveEffect[]): number {
+  let multiplier = 1;
+  for (const effect of effects) {
+    const def = getEffectDefinition(effect.effectId);
+    const m = def?.levels[effect.level - 1]?.defenseMultiplier;
+    if (m !== undefined) multiplier *= m;
+  }
+  return multiplier;
+}
+
+// 0.7 → "−30%", 1.15 → "+15%".
+function signedPercent(multiplier: number): string {
+  const pct = Math.round((multiplier - 1) * 100);
+  return `${pct >= 0 ? "+" : "−"}${Math.abs(pct)}%`;
+}
+
 // Texto curto do que o efeito faz NO NÍVEL em que está (painel de efeitos)
 // — vazio se o nível não tem número pra mostrar (overlays só visuais).
 export function describeEffectLevel(effectId: string, level: number): string {
@@ -113,13 +148,13 @@ export function describeEffectLevel(effectId: string, level: number): string {
   if (config.damagePerSecond !== undefined)
     parts.push(`${config.damagePerSecond} de dano por segundo`);
   if (config.speedMultiplier !== undefined)
-    parts.push(
-      `velocidade −${Math.round((1 - config.speedMultiplier) * 100)}%`,
-    );
+    parts.push(`velocidade ${signedPercent(config.speedMultiplier)}`);
   if (config.damageMultiplier !== undefined)
-    parts.push(
-      `dano causado −${Math.round((1 - config.damageMultiplier) * 100)}%`,
-    );
+    parts.push(`dano causado ${signedPercent(config.damageMultiplier)}`);
+  if (config.defenseMultiplier !== undefined)
+    parts.push(`defesa ${signedPercent(config.defenseMultiplier)}`);
+  if (config.healMaxHpPctPerSecond !== undefined)
+    parts.push(`cura ${config.healMaxHpPctPerSecond}% da vida máxima por segundo`);
   return parts.join(" · ");
 }
 
@@ -151,17 +186,4 @@ export function sortEffectsForDisplay(effects: ActiveEffect[]): ActiveEffect[] {
     ).push(effect);
   }
   return [...positive, ...rest];
-}
-
-// Efeito NEGATIVO no nível máximo da sua config (queimadura 5/5, cansaço
-// 3/3...) — regra do jogo: enquanto existir um assim, TODAS as habilidades
-// ATIVAS ficam travadas (passivas continuam valendo). Positivo nunca
-// conta: os efeitos de núcleo têm 1 nível só e já nasceriam "no máximo".
-export function isEffectAtMax(effect: ActiveEffect): boolean {
-  const def = getEffectDefinition(effect.effectId);
-  return def?.polarity === "negative" && effect.level >= def.levels.length;
-}
-
-export function areActiveSkillsLocked(effects: ActiveEffect[]): boolean {
-  return effects.some(isEffectAtMax);
 }

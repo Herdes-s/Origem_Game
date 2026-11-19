@@ -13,13 +13,8 @@ import { getItemDefinition } from "../items/itemRegistry";
 import type { PlayerSkills } from "../player/playerSkills";
 import { isSkillLearned } from "../player/playerSkills";
 import type { ActiveEffect } from "../effects/effectTypes";
-import {
-  applyEffect,
-  areActiveSkillsLocked,
-  getDamageMultiplier,
-} from "../effects/activeEffects";
+import { getDamageMultiplier } from "../effects/activeEffects";
 import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
-import { ELEMENT_TO_EFFECT } from "../effects/elementEffects";
 import { TILE_SIZE } from "../../data/map";
 import { getSkillDefinition } from "./skillRegistry";
 import {
@@ -30,7 +25,7 @@ import { castSkill } from "./castSkill";
 import { DIRECTION_VECTORS } from "../combat/directionVector";
 import { nextProjectileId, type Projectile } from "./projectile";
 import type { SkillEffectInstance } from "./skillEffects";
-import type { SkillDefinition } from "./skillTypes";
+import type { SkillDefinition, SkillElement } from "./skillTypes";
 import { nextDamageNumberId } from "../combat/damageNumberId";
 
 export type ActivateSkillResult = {
@@ -51,11 +46,11 @@ export type ActivateSkillResult = {
   // de XP das passivas com xpTrigger "crit". O projétil de longo alcance
   // crita ao ACERTAR e conta em updateProjectiles.ts.
   critHits: number;
-  // Backfire (v0.6, parte 9) — preenchido quando a habilidade tem
-  // elemento, ainda está em nível baixo, E o sorteio deu ruim: é o novo
-  // array de efeitos (já com o efeito aplicado) pra substituir
-  // effectsRef.current; null = sem backfire nenhum dessa vez.
-  newEffects: ActiveEffect[] | null;
+  // Uso de elemento (v0.6, parte 5) — preenchido quando a habilidade tem
+  // elemento e ganho de medidor: quem chama aplica o efeito positivo do
+  // elemento e soma `meterGain` ao medidor (applyElementUse em
+  // effects/elementMeter.ts). null = habilidade sem elemento.
+  elementUse: { element: SkillElement; meterGain: number } | null;
 };
 
 const NOT_FIRED: ActivateSkillResult = {
@@ -65,14 +60,8 @@ const NOT_FIRED: ActivateSkillResult = {
   killedRaces: {},
   killedTiers: {},
   critHits: 0,
-  newEffects: null,
+  elementUse: null,
 };
-
-// Backfire (v0.6, parte 9) — só rola enquanto a habilidade ainda está no
-// nível 1 (não evoluiu nenhuma vez ainda); evoluir ela PARA de vez o
-// risco. Números placeholder pra balancear testando.
-const BACKFIRE_MAX_LEVEL = 1;
-const BACKFIRE_CHANCE = 0.3;
 
 // Categoria da arma/ferramenta na mão direita AGORA — punho vazio conta
 // como "impacto" (soco), ver WeaponCategory em itemTypes.ts. Usada pelo
@@ -82,26 +71,6 @@ export function resolveEquippedWeaponCategory(
 ): WeaponCategory {
   const def = handRight ? getItemDefinition(handRight.itemId) : undefined;
   return def?.weaponCategory ?? "impacto";
-}
-
-// Aviso na tela quando uma habilidade é recusada por estar travada por
-// efeito (mesmo formato do "Sem mana!").
-export function pushSkillsLockedMessage(
-  pos: Position,
-  damageNumbers: DamageNumber[],
-) {
-  damageNumbers.push({
-    id: nextDamageNumberId(),
-    x: pos.x,
-    y: pos.y - 30,
-    value: 0,
-    timer: 45,
-    maxTimer: 45,
-    isCrit: false,
-    taken: true,
-    text: "Habilidades travadas!",
-    color: "#ef4444",
-  });
 }
 
 export type UsableSkill = {
@@ -124,7 +93,6 @@ export function checkSkillUsable(
   classId: string,
   classLevel: number,
   equippedWeaponCategory: WeaponCategory,
-  effects: ActiveEffect[],
   cooldowns: Record<string, number>,
   now: number,
   hud: HudState,
@@ -146,15 +114,6 @@ export function checkSkillUsable(
   // primeiros segundos depois de abrir o jogo, enquanto now < cooldownMs).
   const lastUsed = cooldowns[skillId] ?? -Infinity;
   if (now - lastUsed < def.cooldownMs) return null;
-
-  // Efeito negativo no nível máximo trava TODAS as habilidades ativas
-  // (ver areActiveSkillsLocked). Checado aqui também (e não só ao tocar no
-  // slot) porque uma preparação em andamento pode ter sido travada no
-  // meio do caminho — na hora de sair, cai aqui e não gasta nada.
-  if (areActiveSkillsLocked(effects)) {
-    pushSkillsLockedMessage(pos, damageNumbers);
-    return null;
-  }
 
   // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Sem mana
   // suficiente não faz nada e avisa na tela.
@@ -221,7 +180,6 @@ export function activateSkill(
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
   crit: CritStats = NO_CRIT, // stats de crítico do player JÁ com as passivas (computeBaseStats)
-  effectMultiplier: number = 1, // resistência do ESP: encurta a duração do efeito de backfire (stats.effectMultiplier)
 ): ActivateSkillResult {
   const usable = checkSkillUsable(
     skillId,
@@ -230,32 +188,25 @@ export function activateSkill(
     classId,
     classLevel,
     equippedWeaponCategory,
-    effects,
     cooldowns,
     now,
     hud,
     damageNumbers,
   );
   if (!usable) return NOT_FIRED;
-  const { def, powerMultiplier, wrongClass, manaCost } = usable;
+  const { def, powerMultiplier, manaCost } = usable;
   const spendMana = () => {
     hud.mana = Math.max(0, hud.mana - manaCost);
   };
 
-  // Backfire — calculado ANTES de disparar (não depende de acertar
-  // ninguém), mesmo pro longo alcance que pode errar o alvo. Classe
-  // errada DOBRA a chance, como decidido ("as duas penalidades somam").
-  let newEffects: ActiveEffect[] | null = null;
-  const skillLevel = skills.learned[skillId]?.level ?? 1;
-  const backfireChance = BACKFIRE_CHANCE * (wrongClass ? 2 : 1);
-  if (
-    def.element &&
-    skillLevel <= BACKFIRE_MAX_LEVEL &&
-    Math.random() < backfireChance
-  ) {
-    const effectId = ELEMENT_TO_EFFECT[def.element];
-    newEffects = applyEffect(effects, effectId, effectMultiplier).effects;
-  }
+  // Elemento (parte 5): USAR a habilidade soma `meterGain` ao medidor do
+  // elemento e aplica o efeito positivo dele — não depende de acertar
+  // ninguém (o longo alcance pode errar o alvo). Substitui o backfire por
+  // nível baixo.
+  const elementUse =
+    def.element && def.meterGain !== undefined
+      ? { element: def.element, meterGain: def.meterGain }
+      : null;
 
   // INT (v0.6): dano de MAGIA escala com o atributo; física não.
   const intMultiplier = def.category === "magia" ? magicDamageMultiplier : 1;
@@ -304,7 +255,7 @@ export function activateSkill(
       skillEffects,
       crit,
     );
-    if (!result.used) return NOT_FIRED; // nem o backfire acontece — a habilidade não saiu de verdade
+    if (!result.used) return NOT_FIRED; // nem o elemento é usado — a habilidade não saiu de verdade
     cooldowns[skillId] = now;
     spendMana();
     return {
@@ -314,7 +265,7 @@ export function activateSkill(
       killedRaces: result.killedRaces,
       killedTiers: result.killedTiers,
       critHits: result.critHits,
-      newEffects,
+      elementUse,
     };
   }
 
@@ -362,6 +313,6 @@ export function activateSkill(
     killedRaces: {},
     killedTiers: {},
     critHits: 0,
-    newEffects,
+    elementUse,
   };
 }

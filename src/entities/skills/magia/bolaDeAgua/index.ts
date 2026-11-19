@@ -3,7 +3,7 @@ import type { SkillDefinition } from "../../skillTypes";
 // BOLA DE ÁGUA (v0.6, parte 4) — habilidade comum de TIPO mágico: projétil
 // de longo alcance que explode em área, elemento ÁGUA (fixo). Doc: 110% de
 // (jogador + arma), 20 de mana, recarga de 7 s. O medidor de elemento
-// (+15 de Desidratação) e o efeito positivo Renovação entram na parte 5.
+// (+15, Desidratação em 100) e o efeito positivo Renovação são da parte 5.
 //
 // O goblin chefão também usa esta habilidade (entities/enemies/goblin):
 // monstro lê só `damage` (fixo), NÃO damagePercent, até a parte 9 trocar o
@@ -27,6 +27,7 @@ export const BOLA_DE_AGUA: SkillDefinition = {
   projectileSpeed: 6,
   explosionRadius: 1.5, // provisório, ajustar testando
   element: "agua",
+  meterGain: 15, // +15 no medidor de Água (Desidratação em 100); aplica Renovação
   manaCost: 20,
   // Preparação de 0,6s (mesmo valor do padrão do monstro, então o goblin
   // chefão não muda) — o player precisa ficar parado carregando.

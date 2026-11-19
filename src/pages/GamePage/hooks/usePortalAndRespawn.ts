@@ -5,6 +5,7 @@ import type { AttackState, GameState, HudState } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
 import type { SpawnDen } from "../../../entities/enemies/spawnDen";
 import { computeDerivedStats, type PlayerAttributes } from "../../../entities/player/playerAttributes";
+import type { Meters } from "../../../entities/effects/elementMeter";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { applyDeathPenalty, type PlayerProgress } from "../../../entities/player/playerProgress";
 import { spawnEnemies, spawnDensFromMap, getMapStartPixel } from "../../../entities/enemies/enemySpawner";
@@ -44,6 +45,8 @@ export function usePortalAndRespawn({
   attackRef,
   effectsRef,
   setEffects,
+  elementMetersRef,
+  setElementMeters,
   gameStateRef,
 }: {
   identity: PlayerIdentity;
@@ -68,6 +71,8 @@ export function usePortalAndRespawn({
   attackRef: RefObject<AttackState>;
   effectsRef: RefObject<ActiveEffect[]>;
   setEffects: Dispatch<SetStateAction<ActiveEffect[]>>;
+  elementMetersRef: RefObject<Meters>;
+  setElementMeters: Dispatch<SetStateAction<Meters>>;
   gameStateRef: RefObject<GameState>;
 }) {
   // Player pisou num portal — troca de mapa, reposiciona, e gera os
@@ -196,6 +201,8 @@ export function usePortalAndRespawn({
     // mesmo espírito de vida/inimigos/pickups resetando acima.
     effectsRef.current = [];
     setEffects([]);
+    elementMetersRef.current = {};
+    setElementMeters({});
     gameStateRef.current = "playing";
     saveGame(buildSnapshot());
   };

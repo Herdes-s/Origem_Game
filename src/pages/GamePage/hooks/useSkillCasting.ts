@@ -7,19 +7,18 @@ import { getKillWeapon, type KillWeapon } from "../../../entities/items/staff";
 import { computeBaseStats } from "../../../entities/player/totalStats";
 import { getWeaponStats } from "../../../entities/items/weaponStats";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
-import { areActiveSkillsLocked } from "../../../entities/effects/activeEffects";
+import { applyElementUse, type Meters } from "../../../entities/effects/elementMeter";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
 import { type PlayerAttributes } from "../../../entities/player/playerAttributes";
 import { countUnlockedActiveSlots, isSkillDiscovered, gainSkillXp, SKILL_XP_PER_USE, type PlayerSkills } from "../../../entities/player/playerSkills";
 import { getSkillDefinition, SKILLS } from "../../../entities/skills/skillRegistry";
 import { bookIdForSkill } from "../../../entities/items/definitions/livros";
-import { activateSkill, checkSkillUsable, pushSkillsLockedMessage, resolveEquippedWeaponCategory } from "../../../entities/skills/activateSkill";
+import { activateSkill, checkSkillUsable, resolveEquippedWeaponCategory } from "../../../entities/skills/activateSkill";
 import { getPlayerTelegraphMs, startSkillCast, type SkillCast } from "../../../entities/skills/skillCast";
 import type { Projectile } from "../../../entities/skills/projectile";
 import type { SkillEffectInstance } from "../../../entities/skills/skillEffects";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
-import { getEffectDefinition } from "../../../entities/effects/effectRegistry";
 import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
 import { type ClassProgress } from "../../../entities/player/classProgress";
 import { TILE_SIZE } from "../../../data/map";
@@ -58,6 +57,8 @@ export function useSkillCasting({
   setAttributes,
   setSkills,
   setEffects,
+  elementMetersRef,
+  setElementMeters,
   handleXpGained,
   handlePassiveTrigger,
   handleEnemyKilled,
@@ -73,6 +74,7 @@ export function useSkillCasting({
   skillsRef: RefObject<PlayerSkills>;
   classProgressRef: RefObject<ClassProgress>;
   effectsRef: RefObject<ActiveEffect[]>;
+  elementMetersRef: RefObject<Meters>;
   posRef: RefObject<{ x: number; y: number }>;
   directionRef: RefObject<Direction>;
   attackRef: RefObject<AttackState>;
@@ -85,6 +87,7 @@ export function useSkillCasting({
   setAttributes: Dispatch<SetStateAction<PlayerAttributes>>;
   setSkills: Dispatch<SetStateAction<PlayerSkills>>;
   setEffects: Dispatch<SetStateAction<ActiveEffect[]>>;
+  setElementMeters: Dispatch<SetStateAction<Meters>>;
   handleXpGained: (amount: number) => void;
   handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
   handleEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
@@ -178,7 +181,6 @@ export function useSkillCasting({
           chance: castStats.critChance,
           multiplier: castStats.critDamageMultiplier,
         },
-        castStats.effectMultiplier,
       );
       if (!result.fired) return;
       if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);
@@ -219,29 +221,35 @@ export function useSkillCasting({
       if (result.xpGained > 0) handleXpGained(result.xpGained);
       if (result.skillXpGained)
         setSkills((prev) => gainSkillXp(prev, skillId, SKILL_XP_PER_USE));
-      if (result.newEffects) {
-        const added = result.newEffects.find(
-          (e) => !effectsRef.current.includes(e),
+      // Elemento (parte 5): usar a habilidade soma ao medidor do elemento e
+      // aplica o efeito positivo dele; se o medidor chegou em 100, o efeito
+      // negativo entra (applyElementUse faz a conta toda).
+      if (result.elementUse) {
+        const used = applyElementUse(
+          effectsRef.current,
+          elementMetersRef.current,
+          result.elementUse.element,
+          result.elementUse.meterGain,
         );
-        effectsRef.current = result.newEffects;
-        setEffects(result.newEffects);
-        if (added) {
-          const def = getEffectDefinition(added.effectId);
-          if (def) {
-            damageNumbersRef.current.push({
-              id: nextDamageNumberId(),
-              x: posRef.current.x,
-              y: posRef.current.y - 30,
-              value: 0,
-              timer: 60,
-              maxTimer: 60,
-              isCrit: false,
-              taken: true,
-              text: `${def.name} ${added.level}!`,
-              color: "#fb923c",
-            });
-          }
-        }
+        effectsRef.current = used.effects;
+        elementMetersRef.current = used.meters;
+        setEffects(used.effects);
+        setElementMeters(used.meters);
+        const popup = (text: string, color: string, dy: number) =>
+          damageNumbersRef.current.push({
+            id: nextDamageNumberId(),
+            x: posRef.current.x,
+            y: posRef.current.y - dy,
+            value: 0,
+            timer: 60,
+            maxTimer: 60,
+            isCrit: false,
+            taken: true,
+            text,
+            color,
+          });
+        if (used.positiveName) popup(`${used.positiveName}!`, "#4ade80", 30);
+        if (used.overloadName) popup(`${used.overloadName}!`, "#f87171", 46);
       }
       for (const race in result.killedRaces) {
         const count = result.killedRaces[race as EnemyRace];
@@ -257,7 +265,7 @@ export function useSkillCasting({
         if (count) handleTierKilled(tier);
       }
     },
-    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, classProgressRef, effectsRef, handleTierKilled, setEffects, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
+    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, classProgressRef, effectsRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
   );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
@@ -286,7 +294,6 @@ export function useSkillCasting({
         identity.classe,
         classProgressRef.current.level,
         resolveEquippedWeaponCategory(equipmentRef.current.handRight),
-        effectsRef.current,
         skillCooldownsRef.current,
         performance.now(),
         hudRef.current,
@@ -312,7 +319,7 @@ export function useSkillCasting({
         totalMs,
       );
     },
-    [fireSkill, identity.classe, classProgressRef, effectsRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
+    [fireSkill, identity.classe, classProgressRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
   );
 
   // Fim da preparação (chamado pelo game loop) — só agora a habilidade sai
@@ -344,13 +351,6 @@ export function useSkillCasting({
 
     const def = getSkillDefinition(skillId);
     if (!def) return;
-
-    // Efeito negativo no máximo: nem arma a mira nem começa nada (ver
-    // areActiveSkillsLocked). Só avisa.
-    if (areActiveSkillsLocked(effectsRef.current)) {
-      pushSkillsLockedMessage(posRef.current, damageNumbersRef.current);
-      return;
-    }
 
     if (def.range === "longo") {
       aimingSkillIdRef.current = skillId;

@@ -56,3 +56,33 @@
 .bubble_paused {
   opacity: 0.45;
 }
+
+// Medidores de elemento (parte 5): uma barrinha por elemento com valor,
+// embaixo das bolinhas. Borda vermelha = sobrecarregado (efeito negativo
+// ativo até o medidor baixar de 50).
+.meters {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.meter {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+}
+
+.meter_overloaded {
+  border-color: #ef4444;
+}
+
+.meter_fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}

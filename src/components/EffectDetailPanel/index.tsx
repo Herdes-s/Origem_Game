@@ -2,9 +2,15 @@ import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import { getEffectDefinition } from "../../entities/effects/effectRegistry";
 import {
   describeEffectLevel,
-  isEffectAtMax,
   sortEffectsForDisplay,
 } from "../../entities/effects/activeEffects";
+import {
+  METER_COLOR,
+  METER_LABEL,
+  METER_OVERLOAD_END_BELOW,
+  type MeterId,
+  type Meters,
+} from "../../entities/effects/elementMeter";
 import type { EquippedPassive } from "../../entities/skills/passiveBonuses";
 import { describePassiveBonus } from "../../entities/skills/passiveBonuses";
 import styles from "./EffectDetailPanel.module.scss";
@@ -14,6 +20,7 @@ type Props = {
   onClose: () => void;
   effects: ActiveEffect[];
   passives: EquippedPassive[];
+  meters: Meters;
 };
 
 // Aberto ao tocar no EffectRingHud — lista TODOS os efeitos ativos com
@@ -21,8 +28,17 @@ type Props = {
 // todos os efeitos"). Serve tanto pra efeito negativo (queimadura) quanto
 // positivo (cura, fúria) e pra núcleo de chefão no futuro — é só mais um
 // ActiveEffect pro anel, não sabe a origem.
-function EffectDetailPanel({ open, onClose, effects, passives }: Props) {
+function EffectDetailPanel({
+  open,
+  onClose,
+  effects,
+  passives,
+  meters,
+}: Props) {
   if (!open) return null;
+  const meterIds = (Object.keys(meters) as MeterId[]).filter(
+    (id) => meters[id],
+  );
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -43,11 +59,13 @@ function EffectDetailPanel({ open, onClose, effects, passives }: Props) {
           />
         </button>
         <div className="panel-scroll">
-          <h2 className={styles.title}>Efeitos e passivas</h2>
+          <h2 className={styles.title}>Efeitos, medidores e passivas</h2>
 
-          {effects.length === 0 && passives.length === 0 && (
-            <p className={styles.empty}>Nenhum efeito ativo agora.</p>
-          )}
+          {effects.length === 0 &&
+            passives.length === 0 &&
+            meterIds.length === 0 && (
+              <p className={styles.empty}>Nenhum efeito ativo agora.</p>
+            )}
 
           <div className={styles.list}>
             {passives.map(({ skillId, level, def }) => (
@@ -101,7 +119,9 @@ function EffectDetailPanel({ open, onClose, effects, passives }: Props) {
                   </span>
                   <div className={styles.info}>
                     <p className={styles.name}>
-                      {def.name} {effect.level}
+                      {def.levels.length > 1
+                        ? `${def.name} ${effect.level}`
+                        : def.name}
                     </p>
                     <p className={styles.description}>{def.description}</p>
                     {effect.paused === undefined &&
@@ -110,17 +130,45 @@ function EffectDetailPanel({ open, onClose, effects, passives }: Props) {
                           {describeEffectLevel(effect.effectId, effect.level)}
                         </p>
                       )}
-                    {isEffectAtMax(effect) && (
-                      <p className={styles.max_note}>
-                        Nível máximo — habilidades ativas travadas
-                      </p>
-                    )}
                     <p className={styles.duration}>
-                      {effect.paused === undefined
-                        ? `${Math.ceil(effect.remainingMs / 1000)}s restantes`
-                        : effect.paused
-                          ? `Pausado fora de combate — ${Math.ceil(effect.remainingMs / 1000)}s de carga`
-                          : `${Math.ceil(effect.remainingMs / 1000)}s de carga restantes`}
+                      {effect.sustained
+                        ? `Dura até o medidor baixar de ${METER_OVERLOAD_END_BELOW}`
+                        : effect.paused === undefined
+                          ? `${Math.ceil(effect.remainingMs / 1000)}s restantes`
+                          : effect.paused
+                            ? `Pausado fora de combate — ${Math.ceil(effect.remainingMs / 1000)}s de carga`
+                            : `${Math.ceil(effect.remainingMs / 1000)}s de carga restantes`}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+            {meterIds.map((id) => {
+              const state = meters[id];
+              if (!state) return null;
+              return (
+                <div
+                  key={id}
+                  className={`${styles.row} ${state.overloaded ? styles.row_negative : ""}`}
+                >
+                  <div className={styles.info}>
+                    <p className={styles.name}>
+                      Medidor de {METER_LABEL[id]} — {Math.round(state.value)}
+                      /100
+                    </p>
+                    <span className={styles.meter_bar}>
+                      <span
+                        className={styles.meter_fill}
+                        style={{
+                          width: `${state.value}%`,
+                          background: METER_COLOR[id],
+                        }}
+                      />
+                    </span>
+                    <p className={styles.duration}>
+                      {state.overloaded
+                        ? `Sobrecarregado — o efeito negativo dura até baixar de ${METER_OVERLOAD_END_BELOW} (desce 5 por segundo fora de combate)`
+                        : "Cada uso soma ao medidor; em 100 entra o efeito negativo. Desce 5 por segundo fora de combate."}
                     </p>
                   </div>
                 </div>

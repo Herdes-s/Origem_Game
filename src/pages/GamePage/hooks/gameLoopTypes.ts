@@ -18,6 +18,7 @@ import type { NpcConfig } from "../../../data/maps";
 import { type CombatState } from "../../../entities/combat/combatState";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
+import type { Meters } from "../../../entities/effects/elementMeter";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { type SkillEffectInstance } from "../../../entities/skills/skillEffects";
 import type { Projectile } from "../../../entities/skills/projectile";
@@ -76,6 +77,11 @@ export type GameLoopArgs = {
   // atualizar a duração restante.
   effectsRef: React.RefObject<ActiveEffect[]>;
   onEffectsSync: (effects: ActiveEffect[]) => void;
+  // Medidores de elemento (v0.6, parte 5 — ver effects/elementMeter.ts):
+  // o loop faz o decaimento a 60fps direto na ref; onMetersSync só avisa a
+  // UI (barras) de tempos em tempos e quando algo muda de faixa.
+  elementMetersRef: React.RefObject<Meters>;
+  onMetersSync: (meters: Meters) => void;
   onNucleoChargeSync: (equipment: EquipmentState) => void;
   // O núcleo "ligou/desligou" (em combate = ativo). Só chamada quando MUDA
   // — o anel de efeitos usa pra mostrar o efeito do núcleo aceso ou

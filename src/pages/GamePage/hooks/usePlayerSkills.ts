@@ -10,6 +10,7 @@ import { getSkillDefinition } from "../../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COST } from "../../../entities/skills/skillRarity";
 import { canLearnSkillWithClass } from "../../../entities/skills/getSkillPowerMultiplier";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
+import type { Meters } from "../../../entities/effects/elementMeter";
 import { DEFAULT_CLASS_PROGRESS, type ClassProgress } from "../../../entities/player/classProgress";
 import { type PlayerIdentity } from "../../../entities/player/playerIdentity";
 import type { SaveData } from "../../../entities/save/saveGame";
@@ -78,6 +79,24 @@ export function usePlayerSkills({
       setEffects(next);
     },
     [setEffects],
+  );
+
+  // Medidores de elemento (v0.6, parte 5 — ver effects/elementMeter.ts): mesmo
+  // padrão ref-espelho. O loop muta elementMetersRef a 60fps (decaimento fora
+  // de combate) e só chama onMetersSync de tempos em tempos / quando algo muda
+  // de faixa, pra a barra do painel acompanhar sem re-renderizar todo frame.
+  const [elementMeters, setElementMeters] = useState<Meters>(
+    savedGame?.elementMeters ?? {},
+  );
+  const elementMetersRef = useRef<Meters>(elementMeters);
+  useEffect(() => {
+    elementMetersRef.current = elementMeters;
+  }, [elementMeters]);
+  const handleMetersSync = useCallback(
+    (next: Meters) => {
+      setElementMeters(next);
+    },
+    [setElementMeters],
   );
 
   // Núcleo equipado como fonte de efeito POSITIVO no anel (ver
@@ -159,6 +178,10 @@ export function usePlayerSkills({
     setClassProgress,
     effects,
     setEffects,
+    elementMeters,
+    setElementMeters,
+    elementMetersRef,
+    handleMetersSync,
     nucleoActive,
     skillsRef,
     classProgressRef,

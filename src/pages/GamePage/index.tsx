@@ -14,7 +14,6 @@ import {
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import { advanceClassMissionKills } from "../../entities/quests/classChangeMission";
 import { type KillWeapon } from "../../entities/items/staff";
-import { areActiveSkillsLocked } from "../../entities/effects/activeEffects";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
 import EffectScreenOverlay from "../../components/EffectScreenOverlay";
 import type {
@@ -276,6 +275,10 @@ function GamePage() {
     setClassProgress,
     effects,
     setEffects,
+    elementMeters,
+    setElementMeters,
+    elementMetersRef,
+    handleMetersSync,
     nucleoActive,
     skillsRef,
     classProgressRef,
@@ -704,6 +707,7 @@ function GamePage() {
     skillsRef,
     classProgressRef,
     effectsRef,
+    elementMetersRef,
     nucleoBonusGrantedRef,
     discoveriesRef,
     hasAchievementBook,
@@ -754,6 +758,8 @@ function GamePage() {
       attackRef,
       effectsRef,
       setEffects,
+      elementMetersRef,
+      setElementMeters,
       gameStateRef,
     });
   // Chamado pelo game loop quando algum inimigo morre nesse frame (raro
@@ -810,6 +816,8 @@ function GamePage() {
     setAttributes,
     setSkills,
     setEffects,
+    elementMetersRef,
+    setElementMeters,
     handleXpGained,
     handlePassiveTrigger,
     handleEnemyKilled,
@@ -919,6 +927,8 @@ function GamePage() {
     skillEffectsRef,
     effectsRef,
     onEffectsSync: handleEffectsSync,
+    elementMetersRef,
+    onMetersSync: handleMetersSync,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoActiveSync: handleNucleoActiveSync,
     onPassiveTrigger: handlePassiveTrigger,
@@ -1025,7 +1035,6 @@ function GamePage() {
   // Passivas equipadas — bolinhas fixas do anel (ver passiveBonuses.ts).
   const equippedPassives = getEquippedPassives(skills);
   // Algum efeito negativo no nível máximo → habilidades ativas travadas.
-  const skillsLocked = areActiveSkillsLocked(effects);
 
   return (
     <>
@@ -1060,7 +1069,6 @@ function GamePage() {
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
         cooldownsRef={skillCooldownsRef}
-        effectLocked={skillsLocked}
       />
       <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />
@@ -1090,7 +1098,6 @@ function GamePage() {
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
         cooldownsRef={skillCooldownsRef}
-        effectLocked={skillsLocked}
       />
       <EffectScreenOverlay effects={effects} />
       {hasAchievementBook && (
@@ -1213,11 +1220,13 @@ function GamePage() {
         onClose={() => setActivePanel(null)}
         effects={ringEffects}
         passives={equippedPassives}
+        meters={elementMeters}
       />
       <LeftHudStack>
         <EffectRingHud
           effects={ringEffects}
           passives={equippedPassives}
+          meters={elementMeters}
           onOpen={() => setActivePanel("effects")}
         />
         <QuestTracker

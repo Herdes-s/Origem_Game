@@ -30,7 +30,7 @@ import {
   computeDeltaScale,
   REFERENCE_FRAME_MS,
 } from "../../../entities/combat/deltaTime";
-import { getSpeedMultiplier } from "../../../entities/effects/activeEffects";
+import { getDefenseMultiplier, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
 import { tickSkillEffects } from "../../../entities/skills/skillEffects";
 
@@ -66,6 +66,8 @@ export function useGameLoop({
   skillEffectsRef,
   effectsRef,
   onEffectsSync,
+  elementMetersRef,
+  onMetersSync,
   onNucleoChargeSync,
   onNucleoActiveSync,
   onPassiveTrigger,
@@ -109,6 +111,7 @@ export function useGameLoop({
   // verdade puderem aplicar o efeito.
   const debugEffectLastAtRef = useRef(0);
   const lastEffectsSyncAtRef = useRef(0);
+  const lastMetersSyncAtRef = useRef(0);
 
   useEffect(() => {
     const ctx: GameLoopArgs = {
@@ -138,6 +141,8 @@ export function useGameLoop({
       skillEffectsRef,
       effectsRef,
       onEffectsSync,
+      elementMetersRef,
+      onMetersSync,
       onNucleoChargeSync,
       onNucleoActiveSync,
       onPassiveTrigger,
@@ -163,6 +168,7 @@ export function useGameLoop({
       nucleoActiveRef,
       debugEffectLastAtRef,
       lastEffectsSyncAtRef,
+      lastMetersSyncAtRef,
       lastNearbyPickupIdRef,
       lastNearNpcIdRef,
       lastNearNodeIdRef,
@@ -321,7 +327,7 @@ export function useGameLoop({
           posRef.current,
           hudRef.current,
           attackRef,
-          stats.defense,
+          stats.defense * getDefenseMultiplier(effectsRef.current),
           weightMultiplier,
           damageNumbersRef.current,
           combatRef.current,
@@ -400,6 +406,8 @@ export function useGameLoop({
     skillEffectsRef,
     effectsRef,
     onEffectsSync,
+    elementMetersRef,
+    onMetersSync,
     onNucleoChargeSync,
     onNucleoActiveSync,
     onPassiveTrigger,

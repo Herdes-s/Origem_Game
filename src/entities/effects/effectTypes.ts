@@ -15,10 +15,16 @@ export type EffectLevelConfig = {
   // Multiplica a velocidade de movimento (ex: 0.7 = 30% mais lento) —
   // só efeito de lentidão usa (cansaço, fraqueza).
   speedMultiplier?: number;
-  // Multiplica o DANO que o player CAUSA (ex: 0.7 = causa 30% menos) —
-  // vale pro ataque normal e pras habilidades (fraqueza). Só afeta o dano
-  // dele; o dano que ele recebe não muda. Vários efeitos acumulam.
+  // Multiplica o DANO que o player CAUSA (0.7 = causa 30% menos, 1.1 = 10%
+  // a mais) — vale pro ataque normal e pras habilidades (fraqueza, ímpeto).
+  // Só afeta o dano dele; o dano que ele recebe não muda. Vários efeitos
+  // acumulam.
   damageMultiplier?: number;
+  // Multiplica a DEFESA do player (1.15 = +15%) — firmeza. Vale no dano que
+  // ele recebe dos inimigos. Vários efeitos acumulam.
+  defenseMultiplier?: number;
+  // Cura por segundo como % da VIDA MÁXIMA (1.25 = 1,25%/s) — renovação.
+  healMaxHpPctPerSecond?: number;
   // Tingimento de tela PURAMENTE visual (cegueira, trevas) — sem efeito
   // mecânico nenhum, só desenha um overlay colorido translúcido por
   // cima de tudo.
@@ -40,6 +46,11 @@ export type ActiveEffect = {
   effectId: string;
   level: number;
   remainingMs: number;
+  // v0.6, parte 5 — efeito SUSTENTADO: sem relógio, não expira sozinho; quem
+  // o põe e o tira é o medidor de elemento (efeito negativo de excesso,
+  // enquanto o medidor está sobrecarregado — ver elementMeter.ts). O
+  // remainingMs dele não vale nada.
+  sustained?: boolean;
   // Só preenchido nos efeitos que vêm do NÚCLEO equipado (nucleoEffect.ts —
   // montados na hora pra UI, nunca ficam em effectsRef nem no save): aí
   // `remainingMs` é a CARGA restante e `paused` diz se o núcleo está parado

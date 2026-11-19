@@ -17,6 +17,7 @@ import type { PlayerSkills } from "../player/playerSkills";
 import type { ClassProgress } from "../player/classProgress";
 import type { ActiveEffect } from "../effects/effectTypes";
 import { migrateSaveSkillIds } from "./migrateSkillIds";
+import type { Meters } from "../effects/elementMeter";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -109,6 +110,9 @@ export type SaveData = {
   // Efeitos de status ativos (v0.6, parte 7). Opcional: save antigo vira
   // array vazio (sem efeito nenhum ativo).
   effects?: ActiveEffect[];
+  // Medidores de elemento (v0.6, parte 5 — ver effects/elementMeter.ts).
+  // Opcional: save antigo não tem (começa tudo zerado).
+  elementMeters?: Meters;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

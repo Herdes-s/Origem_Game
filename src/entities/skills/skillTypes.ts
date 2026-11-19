@@ -104,6 +104,12 @@ export type SkillDefinition = {
   // esgotar o alcance). Todos os inimigos na área levam o dano. Omitido = o
   // projétil só acerta quem ele toca, como sempre foi.
   explosionRadius?: number;
+  // Medidor de elemento (v0.6, parte 5) — quanto ESTA habilidade soma ao
+  // medidor do `element` dela a cada uso (Bola de Água = 15). Junto com o
+  // `element`, usar a habilidade também aplica o efeito POSITIVO do elemento
+  // (4 s). Ao chegar em 100 o efeito negativo entra (ver
+  // effects/elementMeter.ts). Omitido = a habilidade não mexe em medidor.
+  meterGain?: number;
   // Atordoamento (v0.6, parte 3) — ms que o inimigo atingido (e vivo) fica
   // parado, sem atacar nem usar habilidade (ver combat/stun.ts). Vale pro
   // corpo a corpo e pro projétil. Omitido = não atordoa.

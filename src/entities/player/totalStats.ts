@@ -4,6 +4,7 @@ import type { PlayerSkills } from "./playerSkills";
 import type { ActiveEffect } from "../effects/effectTypes";
 import {
   getDamageMultiplier,
+  getDefenseMultiplier,
   getSpeedMultiplier,
 } from "../effects/activeEffects";
 import { applyPassiveBonuses } from "../skills/passiveBonuses";
@@ -95,7 +96,8 @@ export type TotalStats = {
   passiveCritChance: number; // quanto de chance de crítico as passivas ADICIONARAM (pontos, ex 0.005)
   passiveCritDamage: number; // quanto de multiplicador de crítico as passivas ADICIONARAM
   effectsSpeedMultiplier: number; // produto da lentidão dos efeitos ativos (1 = nenhuma)
-  effectsDamageMultiplier: number; // produto da fraqueza dos efeitos ativos (1 = nenhuma)
+  effectsDamageMultiplier: number; // produto da fraqueza/ímpeto dos efeitos ativos (1 = nenhum)
+  effectsDefenseMultiplier: number; // produto da firmeza dos efeitos ativos (1 = nenhum), já aplicado em combat.defense
   moveSpeed: number; // velocidade REAL andando: base.speed × lentidão dos efeitos
 };
 
@@ -111,9 +113,11 @@ export function computeTotalStats(src: TotalStatsSources): TotalStats {
     effectsDamageMultiplier,
   );
   const effectsSpeedMultiplier = getSpeedMultiplier(src.effects);
+  // Firmeza (e qualquer efeito com defenseMultiplier) soma na DEFESA total.
+  const effectsDefenseMultiplier = getDefenseMultiplier(src.effects);
   return {
     base,
-    combat,
+    combat: { ...combat, defense: combat.defense * effectsDefenseMultiplier },
     weaponDamage: getWeaponStats(src.handRightItemId).damage,
     weaponCooldown: computeAttackCooldown(
       src.handRightItemId,
@@ -125,6 +129,7 @@ export function computeTotalStats(src: TotalStatsSources): TotalStats {
       base.critDamageMultiplier - rawStats.critDamageMultiplier,
     effectsSpeedMultiplier,
     effectsDamageMultiplier,
+    effectsDefenseMultiplier,
     moveSpeed: base.speed * effectsSpeedMultiplier,
   };
 }

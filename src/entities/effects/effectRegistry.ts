@@ -4,7 +4,13 @@ import { DESIDRATACAO } from "./definitions/desidratacao";
 import { CANSACO } from "./definitions/cansaco";
 import { FRAQUEZA } from "./definitions/fraqueza";
 import { CEGUEIRA } from "./definitions/cegueira";
-import { ESCURIDAO } from "./definitions/escuridao";
+import { TREVAS } from "./definitions/trevas";
+import { RENOVACAO } from "./definitions/renovacao";
+import { IMPETO } from "./definitions/impeto";
+import { FIRMEZA } from "./definitions/firmeza";
+import { LEVEZA } from "./definitions/leveza";
+import { CLAREZA } from "./definitions/clareza";
+import { SOMBRA } from "./definitions/sombra";
 import { CURA_CONTINUA } from "./definitions/curaContinua";
 import { FURIA } from "./definitions/furia";
 
@@ -15,7 +21,13 @@ export const EFFECTS: Record<string, EffectDefinition> = {
   [CANSACO.id]: CANSACO,
   [FRAQUEZA.id]: FRAQUEZA,
   [CEGUEIRA.id]: CEGUEIRA,
-  [ESCURIDAO.id]: ESCURIDAO,
+  [TREVAS.id]: TREVAS,
+  [RENOVACAO.id]: RENOVACAO,
+  [IMPETO.id]: IMPETO,
+  [FIRMEZA.id]: FIRMEZA,
+  [LEVEZA.id]: LEVEZA,
+  [CLAREZA.id]: CLAREZA,
+  [SOMBRA.id]: SOMBRA,
   [CURA_CONTINUA.id]: CURA_CONTINUA,
   [FURIA.id]: FURIA,
 };

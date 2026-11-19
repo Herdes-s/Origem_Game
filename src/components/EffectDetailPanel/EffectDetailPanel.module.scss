@@ -142,3 +142,22 @@
   font-weight: bold;
   color: #ef4444;
 }
+
+// Barra do medidor de elemento (parte 5).
+.meter_bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+}
+
+.meter_fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
