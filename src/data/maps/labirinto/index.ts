@@ -31,6 +31,12 @@ export const LABIRINTO_FLOORS: LabirintoFloor[] = [
       { mapId: "labirinto_a1_sala03", objectiveItemId: "fragmento_labirinto_a1s03" },
       { mapId: "labirinto_a1_sala04", objectiveItemId: "fragmento_labirinto_a1s04" },
       { mapId: "labirinto_a1_sala05", objectiveItemId: "fragmento_labirinto_a1s05" },
+      { mapId: "labirinto_a1_sala06", objectiveItemId: "fragmento_labirinto_a1s06" },
+      { mapId: "labirinto_a1_sala07", objectiveItemId: "fragmento_labirinto_a1s07" },
+      { mapId: "labirinto_a1_sala08", objectiveItemId: "fragmento_labirinto_a1s08" },
+      { mapId: "labirinto_a1_sala09", objectiveItemId: "fragmento_labirinto_a1s09" },
+      { mapId: "labirinto_a1_sala10", objectiveItemId: "fragmento_labirinto_a1s10" },
+      { mapId: "labirinto_a1_sala11", objectiveItemId: "fragmento_labirinto_a1s11" },
     ],
   },
 ];

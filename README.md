@@ -62,17 +62,17 @@ Cada andar da Torre é dividido em **salas laterais** (side rooms) + uma **sala 
 
 ## Mapas do andar 1
 
-- Muralhas Rompidas — a invasão começando, primeira sala, tom de introdução/tutorial de combate do andar.
-- Pátio de Treinamento — soldados jovens, mortos ainda em formação de exercício. Sensação de "pegou todo mundo de surpresa".
-- Quartel da Guarda — mais combate direto, sala mais "cheia".
-- Praça do Mercado Silenciosa — civis, não só soldados. Contraponto emocional — nem todo esqueleto ali era guerreiro.
-- Capela Esquecida — clérigos/curandeiros. Pode ter uma mecânica diferente (menos combate, mais puzzle ou armadilha).
-- Salão dos Escribas / Biblioteca — ótimo lugar pro primeiro pergaminho de receita (o Arly ou a Bely aprendem algo novo aqui).
-- Galeria Real — corredor de retratos dos reis antigos. Sala de respiro, quase sem combate, só ambientação — conta a história do reino visualmente (ganho barato de lore sem precisar de diálogo).
-- Masmorras — prisioneiros acorrentados. Mais um contraponto moral: alguns esqueletos aqui podem ter sido vítimas do próprio reino, não defensores dele.
-- Salão do Conselho — nobres. Bom lugar pra plantar a causa da queda (traição interna? decisão errada de guerra?) sem precisar responder tudo agora.
-- Antecâmara do Trono / Cripta Real — última sala antes do chefe, mais pesada, silêncio total antes da tempestade.
-- Sala do Boss / Sala do trono — Um grande trono no final da sala com um portal fechado atras, uma sala luchuosa com carpete vermelho no meio levando ao trono.
+01 - Muralhas Rompidas — a invasão começando, primeira sala, tom de introdução/tutorial de combate do andar.
+02 - Pátio de Treinamento — soldados jovens, mortos ainda em formação de exercício. Sensação de "pegou todo mundo de surpresa".
+03 - Quartel da Guarda — mais combate direto, sala mais "cheia".
+04 - Praça do Mercado Silenciosa — civis, não só soldados. Contraponto emocional — nem todo esqueleto ali era guerreiro.
+05 - Capela Esquecida — clérigos/curandeiros. Pode ter uma mecânica diferente (menos combate, mais puzzle ou armadilha).
+06 - Salão dos Escribas / Biblioteca — ótimo lugar pro primeiro pergaminho de receita (o Arly ou a Bely aprendem algo novo aqui).
+07 - Galeria Real — corredor de retratos dos reis antigos. Sala de respiro, quase sem combate, só ambientação — conta a história do reino visualmente (ganho barato de lore sem precisar de diálogo).
+08 - Masmorras — prisioneiros acorrentados. Mais um contraponto moral: alguns esqueletos aqui podem ter sido vítimas do próprio reino, não defensores dele.
+09 - Salão do Conselho — nobres. Bom lugar pra plantar a causa da queda (traição interna? decisão errada de guerra?) sem precisar responder tudo agora.
+10 - Antecâmara do Trono / Cripta Real — última sala antes do chefe, mais pesada, silêncio total antes da tempestade.
+11 - Sala do Boss / Sala do trono — Um grande trono no final da sala com um portal fechado atras, uma sala luchuosa com carpete vermelho no meio levando ao trono.
 
 
 
