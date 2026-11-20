@@ -246,6 +246,7 @@ export function updateEnemies(
   dt: number,
   projectiles: Projectile[], // v0.6 parte 11 — só usado por tier com loadout de habilidade (ver enemySkillAI.ts)
   skillEffects: SkillEffectInstance[], // efeito visual de habilidade corpo a corpo do monstro (v0.6)
+  applyPlayerEffect?: (effectId: string) => void, // efeito de status que habilidade de monstro aplica no player (parte 9b: sangramento do Combate)
 ) {
   const dtMs = dt * REFERENCE_FRAME_MS;
   const now = performance.now();
@@ -305,7 +306,7 @@ export function updateEnemies(
       );
       const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
       if (skillIds && skillIds.length > 0) {
-        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects);
+        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect);
       }
       continue;
     }
@@ -354,7 +355,7 @@ export function updateEnemies(
     );
     const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
     if (skillIds && skillIds.length > 0) {
-      updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects);
+      updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect);
     }
     updateAnimation(enemy, dt);
   }

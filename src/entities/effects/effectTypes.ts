@@ -34,6 +34,9 @@ export type EffectLevelConfig = {
   // Multiplica a VISÃO do player (raio da luz que ele carrega em mapa escuro):
   // 1.5 = +50% (clareza), 0.6 = −40% (cegueira). Ver getVisionMultiplier.
   visionMultiplier?: number;
+  // Dano contínuo como % da VIDA MÁXIMA do player por segundo (1 = 1%/s) —
+  // sangramento. Ignora a defesa; a ESP reduz (como o damagePerSecond).
+  damageMaxHpPctPerSecond?: number;
   attributeMultipliers?: Partial<Record<"for" | "des" | "con" | "res", number>>;
   // Tingimento de tela PURAMENTE visual (cegueira, trevas) — sem efeito
   // mecânico nenhum, só desenha um overlay colorido translúcido por

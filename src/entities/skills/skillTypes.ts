@@ -134,6 +134,18 @@ export type SkillDefinition = {
   // 9): o Impacto pausa a cura do Slime por 3 s (ver enemyPassives.ts).
   // Omitido = não pausa.
   pausesRegenMs?: number;
+  // HABILIDADE DE MONSTRO (v0.6, parte 9b) — campos que só enemySkillAI.ts lê.
+  // monsterOnly: o player não aprende (sem livro, ver items/definitions/
+  // livros.ts). monsterDamagePercent: dano de CADA golpe como % do dano do
+  // próprio monstro (50 = 50%), no lugar do `damage` fixo. comboHits: quantos
+  // golpes a habilidade dá em sequência (omitido = 1), um a cada
+  // comboIntervalMs. appliesPlayerEffectOnLastHit: id do efeito que o ÚLTIMO
+  // golpe aplica no player (sangramento).
+  monsterOnly?: boolean;
+  monsterDamagePercent?: number;
+  comboHits?: number;
+  comboIntervalMs?: number;
+  appliesPlayerEffectOnLastHit?: string;
   // Preparação (telegraph) antes de SAIR de verdade — vale pros DOIS
   // lados. MONSTRO (enemySkillAI.ts): sem isso usa um padrão (ver
   // DEFAULT_TELEGRAPH_MS), dando tempo do player reagir. PLAYER

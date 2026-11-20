@@ -101,6 +101,7 @@ export function createEnemy(
     xpReward: computeEnemyXpReward(level, tierConfig.xpTier),
     scoreReward: tierConfig.scoreReward,
     drop: tierConfig.drop,
+    passives: tierConfig.passives,
 
     // Animação começa em idle, frame 0
     animState:  "idle",

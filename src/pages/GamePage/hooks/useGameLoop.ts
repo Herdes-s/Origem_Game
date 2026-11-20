@@ -31,10 +31,15 @@ import {
   computeDeltaScale,
   REFERENCE_FRAME_MS,
 } from "../../../entities/combat/deltaTime";
-import { applyEffectAttributes, getDefenseMultiplier, getLifestealPct, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
+import {
+  applyEffect,
+  applyEffectAttributes,
+  getDefenseMultiplier,
+  getLifestealPct,
+  getSpeedMultiplier,
+} from "../../../entities/effects/activeEffects";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
 import { tickSkillEffects } from "../../../entities/skills/skillEffects";
-
 
 // Loop principal de atualização (não é o de desenho, esse fica no
 // ScreenGame): movimento do player, IA dos inimigos, limpeza de mortos e
@@ -369,6 +374,17 @@ export function useGameLoop({
           dt,
           projectilesRef.current,
           skillEffectsRef.current,
+          // Efeito de status de habilidade de monstro no player (sangramento do
+          // Combate): a ESP encurta a duração, como nos outros negativos.
+          (effectId) => {
+            const applied = applyEffect(
+              effectsRef.current,
+              effectId,
+              stats.effectMultiplier,
+            );
+            effectsRef.current = applied.effects;
+            onEffectsSync(applied.effects);
+          },
         );
 
         if (hudRef.current.hp < hpBeforeCombat)

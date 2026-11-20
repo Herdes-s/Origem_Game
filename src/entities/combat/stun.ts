@@ -24,6 +24,7 @@ export function applyStun(
   // em andamento (a animação de ataque é o que dispara o dano de contato) e
   // para a animação de andar.
   enemy.skillTelegraph = undefined;
+  enemy.skillCombo = undefined; // golpes em sequência (Combate) também param
   if (enemy.animState !== "death" && enemy.animState !== "idle") {
     enemy.animState = "idle";
     enemy.frameIndex = 0;

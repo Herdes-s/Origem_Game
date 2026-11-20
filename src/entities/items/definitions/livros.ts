@@ -21,7 +21,9 @@ export function bookIdForSkill(skillId: string): string {
 }
 
 export const LIVROS: Record<string, ItemDefinition> = Object.fromEntries(
-  Object.values(SKILLS).map((skill) => {
+  Object.values(SKILLS)
+    .filter((skill) => !skill.monsterOnly) // habilidade só de monstro não tem livro
+    .map((skill) => {
     const id = bookIdForSkill(skill.id);
     const def: ItemDefinition = {
       id,

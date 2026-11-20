@@ -9,6 +9,7 @@ import {
   type SkillHitContext,
 } from "../combat/skillHit";
 import { TILE_SIZE } from "../../data/map";
+import { tryDodge } from "../enemies/enemyPassives";
 import type { SkillDefinition } from "./skillTypes";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
@@ -23,6 +24,8 @@ export type SkillCastResult = {
   targets: number; // quantos inimigos o golpe atingiu (XP da habilidade, ver skillProgression.ts)
 };
 
+// Categorias de golpe FÍSICO direto (a Astúcia do Goblin esquiva destas).
+const PHYSICAL_CATEGORIES: string[] = ["cortante", "penetrante", "impacto"];
 const DEFAULT_ARC_DEGREES = 120;
 const DEFAULT_LINE_WIDTH_TILES = 1;
 
@@ -132,7 +135,14 @@ export function castSkill(
   let xpGained = 0;
   let critHits = 0;
 
+  // Golpe físico direto (cortante/penetrante/impacto): o alvo pode ESQUIVAR
+  // (Astúcia do Goblin) — esquivou = sem dano, atordoamento nem XP.
+  const physical = PHYSICAL_CATEGORIES.includes(skill.category);
+  let hits = 0;
+
   for (const target of targets) {
+    if (physical && tryDodge(target, damageNumbers)) continue;
+    hits++;
     const { damage, isCrit } = rollCrit(skill.damage, crit);
     if (isCrit) critHits++;
     xpGained += hitEnemyWithSkill(
@@ -160,6 +170,6 @@ export function castSkill(
     killedRaces,
     killedTiers,
     critHits,
-    targets: targets.length,
+    targets: hits,
   };
 }

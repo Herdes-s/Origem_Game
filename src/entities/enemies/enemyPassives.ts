@@ -12,7 +12,7 @@ import { nextDamageNumberId } from "../combat/damageNumberId";
 // EnemyTierConfig.passives; updateEnemies chama updateEnemyPassives 1x por
 // frame por inimigo vivo. Hoje só o Slime (Regeneração e Divisão); Goblin e
 // Esqueleto entram nas próximas partes.
-export type EnemyPassiveId = "regeneracao" | "divisao";
+export type EnemyPassiveId = "regeneracao" | "divisao" | "astucia";
 
 // ── REGENERAÇÃO (Slime) ──────────────────────────────────────────────────
 // Cura 2% da vida máxima por segundo (a MESMA regra do Núcleo de Slime, ver
@@ -25,6 +25,33 @@ export const REGEN_PAUSE_MS = 3000;
 
 export function pauseEnemyRegen(enemy: Enemy, ms: number): void {
   enemy.regenPausedMs = Math.max(enemy.regenPausedMs ?? 0, ms);
+}
+
+// ── ASTÚCIA (Goblin, parte 9b) ───────────────────────────────────────────
+// 15% de chance de ESQUIVAR de golpes FÍSICOS DIRETOS do player (cortante,
+// penetrante e impacto: o ataque normal e as habilidades dessas categorias).
+// NÃO vale contra magia nem dano em área (projétil, explosão, zona). Esquivou
+// = nenhum dano, atordoamento ou efeito daquele golpe, e não conta como
+// acerto pro XP da habilidade. Quem aplica o golpe físico chama tryDodge ANTES
+// de causar o dano (castSkill.ts e playerMovement.ts).
+export const ASTUCIA_DODGE_CHANCE = 0.15;
+
+export function tryDodge(enemy: Enemy, damageNumbers: DamageNumber[]): boolean {
+  if (!enemy.passives?.includes("astucia")) return false;
+  if (Math.random() >= ASTUCIA_DODGE_CHANCE) return false;
+  damageNumbers.push({
+    id: nextDamageNumberId(),
+    x: enemy.x,
+    y: enemy.y - 24,
+    value: 0,
+    timer: 40,
+    maxTimer: 40,
+    isCrit: false,
+    taken: false,
+    text: "Desviou!",
+    color: "#e2e8f0",
+  });
+  return true;
 }
 
 // ── DIVISÃO (Slime) ──────────────────────────────────────────────────────

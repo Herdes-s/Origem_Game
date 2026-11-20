@@ -72,7 +72,9 @@ export function tickEffects(
     if (!def) continue;
 
     const levelConfig = def.levels[effect.level - 1];
-    const dps = levelConfig?.damagePerSecond ?? 0;
+    const dps =
+      (levelConfig?.damagePerSecond ?? 0) +
+      (hpMax * (levelConfig?.damageMaxHpPctPerSecond ?? 0)) / 100; // sangramento: % da vida máxima
     damage +=
       ((dps * dtMs) / 1000) *
       (def.polarity === "negative" ? damageMultiplier : 1);
@@ -206,6 +208,8 @@ export function describeEffectLevel(effectId: string, level: number): string {
       parts.push(`${label[key as keyof typeof label]} ${signedPercent(m)}`);
     }
   }
+  if (config.damageMaxHpPctPerSecond !== undefined)
+    parts.push(`perde ${config.damageMaxHpPctPerSecond}% da vida máxima por segundo`);
   if (config.lifestealPct !== undefined)
     parts.push(`rouba ${config.lifestealPct}% do dano causado como vida`);
   if (config.visionMultiplier !== undefined)

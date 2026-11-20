@@ -43,7 +43,35 @@ export function updateEnemySkillAI(
   dtMs: number,
   now: number,
   skillEffects: SkillEffectInstance[],
+  // Aplica um efeito de status no PLAYER (ex: "sangramento" do Combate) — quem
+  // chama (useGameLoop) é dono da lista de efeitos. Omitido = o efeito não sai.
+  applyPlayerEffect?: (effectId: string) => void,
 ): void {
+  // Golpes em SEQUÊNCIA em andamento (Combate): conta o intervalo e dá o
+  // próximo; o último aplica o efeito da habilidade (sangramento).
+  if (enemy.skillCombo) {
+    enemy.skillCombo.timerMs -= dtMs;
+    if (enemy.skillCombo.timerMs > 0) return;
+
+    const combo = enemy.skillCombo;
+    const comboDef = getSkillDefinition(combo.skillId);
+    if (!comboDef) {
+      enemy.skillCombo = undefined;
+      return;
+    }
+    combo.hitsLeft -= 1;
+    const isLast = combo.hitsLeft <= 0;
+    // O player pode ter andado entre um corte e outro: tolera 30% a mais de
+    // alcance nos cortes seguintes; fora disso o corte passa em branco.
+    const reach = comboDef.rangeDistance * TILE_SIZE * 1.3;
+    if (distSq(enemy.x, enemy.y, player.x, player.y) <= reach * reach) {
+      hitPlayerWithSkill(comboDef, enemy, player, hud, attackRef, damageNumbers, skillEffects, isLast ? applyPlayerEffect : undefined);
+    }
+    if (isLast) enemy.skillCombo = undefined;
+    else combo.timerMs = comboDef.comboIntervalMs ?? 250;
+    return;
+  }
+
   if (enemy.skillTelegraph) {
     enemy.skillTelegraph.remainingMs -= dtMs;
     if (enemy.skillTelegraph.remainingMs > 0) return;
@@ -54,7 +82,7 @@ export function updateEnemySkillAI(
     enemy.skillCooldowns[skillId] = now;
 
     const def = getSkillDefinition(skillId);
-    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles, skillEffects);
+    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles, skillEffects, applyPlayerEffect);
     return;
   }
 
@@ -73,6 +101,46 @@ export function updateEnemySkillAI(
   }
 }
 
+// UM golpe de habilidade de monstro de curto alcance no player: dano (% do dano
+// do monstro quando a habilidade define monsterDamagePercent, senão o dano
+// fixo de sempre), efeito visual, som, flash e número de dano; `effectId`, se
+// dado, é aplicado no player (último golpe da sequência). Não desconta a
+// defesa do player (como as outras habilidades de monstro).
+function hitPlayerWithSkill(
+  def: SkillDefinition,
+  enemy: Enemy,
+  player: Position,
+  hud: HudState,
+  attackRef: React.RefObject<AttackState>,
+  damageNumbers: DamageNumber[],
+  skillEffects: SkillEffectInstance[],
+  applyPlayerEffect?: (effectId: string) => void,
+): void {
+  const damage =
+    def.monsterDamagePercent !== undefined
+      ? Math.max(1, Math.round((enemy.damage * def.monsterDamagePercent) / 100))
+      : def.damage;
+
+  spawnSkillEffect(skillEffects, def.spriteKey, player.x, player.y - 8, Math.atan2(player.y - enemy.y, player.x - enemy.x));
+  hud.hp = Math.max(0, hud.hp - damage);
+  playHurt();
+  if (attackRef.current) attackRef.current.hitFlash = PLAYER_CONFIG.hitFlashDuration;
+
+  damageNumbers.push({
+    id: nextDamageNumberId(),
+    x: player.x + (Math.random() * 10 - 5),
+    y: player.y - 20,
+    value: damage,
+    timer: DAMAGE_NUMBER_LIFETIME,
+    maxTimer: DAMAGE_NUMBER_LIFETIME,
+    isCrit: false,
+    taken: true,
+  });
+
+  if (def.appliesPlayerEffectOnLastHit && applyPlayerEffect)
+    applyPlayerEffect(def.appliesPlayerEffectOnLastHit);
+}
+
 function fireMonsterSkill(
   def: SkillDefinition,
   enemy: Enemy,
@@ -82,26 +150,18 @@ function fireMonsterSkill(
   damageNumbers: DamageNumber[],
   projectiles: Projectile[],
   skillEffects: SkillEffectInstance[],
+  applyPlayerEffect?: (effectId: string) => void,
 ): void {
   if (def.range === "curto") {
     const rangePx = def.rangeDistance * TILE_SIZE;
     if (distSq(enemy.x, enemy.y, player.x, player.y) > rangePx * rangePx) return; // player fugiu enquanto preparava
 
-    spawnSkillEffect(skillEffects, def.spriteKey, player.x, player.y - 8, Math.atan2(player.y - enemy.y, player.x - enemy.x));
-    hud.hp = Math.max(0, hud.hp - def.damage);
-    playHurt();
-    if (attackRef.current) attackRef.current.hitFlash = PLAYER_CONFIG.hitFlashDuration;
-
-    damageNumbers.push({
-      id: nextDamageNumberId(),
-      x: player.x + (Math.random() * 10 - 5),
-      y: player.y - 20,
-      value: def.damage,
-      timer: DAMAGE_NUMBER_LIFETIME,
-      maxTimer: DAMAGE_NUMBER_LIFETIME,
-      isCrit: false,
-      taken: true,
-    });
+    const hits = def.comboHits ?? 1;
+    // 1º golpe agora; os outros vêm de updateEnemySkillAI a cada comboIntervalMs
+    // (o último aplica o efeito). Habilidade de golpe único aplica já.
+    hitPlayerWithSkill(def, enemy, player, hud, attackRef, damageNumbers, skillEffects, hits <= 1 ? applyPlayerEffect : undefined);
+    if (hits > 1)
+      enemy.skillCombo = { skillId: def.id, hitsLeft: hits - 1, timerMs: def.comboIntervalMs ?? 250 };
     return;
   }
 

@@ -177,6 +177,13 @@ export type Enemy = {
   regenPausedMs?: number;
   splitDone?: boolean;
   splitFamily?: { alive: number };
+  // Passivas do tier copiadas na criação (enemyFactory) — pra o acerto do
+  // player consultar (Astúcia) sem procurar o tier toda vez.
+  passives?: EnemyPassiveId[];
+  // Habilidade em SEQUÊNCIA em andamento (Combate do Goblin, parte 9b — ver
+  // enemySkillAI.ts): golpes que faltam e tempo até o próximo. Atordoar
+  // cancela.
+  skillCombo?: { skillId: string; hitsLeft: number; timerMs: number };
   // Habilidade de monstro (v0.6, parte 11) — cooldown PRÓPRIO por
   // habilidade do loadout (ver EnemyTierConfig.skills), e a preparação
   // (telegraph) em andamento agora, se tiver uma — ver

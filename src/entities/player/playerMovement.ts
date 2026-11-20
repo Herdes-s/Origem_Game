@@ -1,5 +1,6 @@
 import { resolveEnemyKill } from "../combat/resolveEnemyKill";
 import { applyLifesteal } from "../combat/lifesteal";
+import { tryDodge } from "../enemies/enemyPassives";
 import type {
   GameKeys,
   Position,
@@ -291,6 +292,13 @@ export function updatePlayerMovement(
         enemy.y <= hitbox.y + hitbox.h;
 
       if (hit) {
+        // Astúcia (Goblin, parte 9b): o ataque normal é golpe físico direto e
+        // pode ser esquivado — o golpe passa reto e não vale de novo neste
+        // swing.
+        if (tryDodge(enemy, damageNumbers)) {
+          attack.hitEnemyIds?.add(enemy.id);
+          continue;
+        }
         // Rolagem de crítico — chance vem da Precisão (atributo secundário)
         const isCrit = Math.random() < stats.critChance;
         const rawDamage = isCrit

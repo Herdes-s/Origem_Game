@@ -44,6 +44,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     scoreReward: 12,
     respawnGameMs: RESPAWN_GAME_MS.normal,
     drop: { itemId: "sangue_de_goblin", chance: 1, min: 1, max: 2 },
+    passives: ["astucia"], // parte 9b: 15% de esquiva de golpe físico direto
   },
   goblinHeroi: {
     tier: "goblinHeroi",
@@ -63,6 +64,8 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     scoreReward: 28,
     respawnGameMs: RESPAWN_GAME_MS.heroi,
     drop: { itemId: "sangue_de_goblin", chance: 1, min: 2, max: 4 },
+    skills: ["combate"], // parte 9b (o chefão segue só com a Bola de Água)
+    passives: ["astucia"],
   },
   bossGoblin: {
     tier: "bossGoblin",
@@ -85,6 +88,7 @@ export const GOBLIN_TIERS: Record<string, EnemyTierConfig> = {
     // v0.6 parte 11 — demonstração do loadout de habilidade de monstro:
     // arremessa a mesma Bola de Água que o player pode usar, com
     // preparação (telegraph) antes de sair de verdade.
-    skills: ["bola_de_agua"],
+    skills: ["combate"],
+    passives: ["astucia"],
   },
 };
