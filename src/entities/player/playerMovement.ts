@@ -1,3 +1,4 @@
+import { resolveEnemyKill } from "../combat/resolveEnemyKill";
 import { applyLifesteal } from "../combat/lifesteal";
 import type {
   GameKeys,
@@ -17,9 +18,9 @@ import type { DerivedPlayerStats } from "./playerAttributes";
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import { nextDamageNumberId } from "../combat/damageNumberId";
-import { playCrit, playEnemyDeath, playHit } from "../audio/soundEngine";
+import { playCrit, playHit } from "../audio/soundEngine";
 import { applyKnockback } from "../combat/knockback";
-import { createItemPickup, type ItemPickup } from "../items/world/itemPickup";
+import type { ItemPickup } from "../items/world/itemPickup";
 import { markCombatAction, type CombatState } from "../combat/combatState";
 import { staffRangePx, type StaffAttackConfig } from "../items/staff";
 
@@ -347,31 +348,10 @@ export function updatePlayerMovement(
         }
 
         if (enemy.hp <= 0) {
-          enemy.animState = "death";
-          enemy.frameIndex = 0;
-          enemy.frameTimer = 0;
-
-          playEnemyDeath(enemy.race);
-
-          hud.score += enemy.scoreReward;
+          // Morte resolvida no caminho ÚNICO (animação, som, score, abate e
+          // drop) — ver combat/resolveEnemyKill.ts. O XP é somado aqui.
           xpGained += enemy.xpReward;
-          killedRaces[enemy.race] = (killedRaces[enemy.race] ?? 0) + 1;
-          killedTiers[enemy.tier] = (killedTiers[enemy.tier] ?? 0) + 1;
-
-          // Drop — rola a chance (config-driven, vem do tier via
-          // enemy.drop) e nasce como um ItemPickup no local da morte, não
-          // direto no inventário. Mesmo timing de XP/score: no golpe
-          // fatal, não depois da animação de morte terminar.
-          if (enemy.drop && Math.random() < enemy.drop.chance) {
-            const { min, max } = enemy.drop;
-            const quantity = Math.round(min + Math.random() * (max - min));
-            pickups.push(
-              createItemPickup(enemy.drop.itemId, quantity, {
-                x: enemy.x,
-                y: enemy.y,
-              }),
-            );
-          }
+          resolveEnemyKill(enemy, hud, pickups, killedRaces, killedTiers);
         }
       }
     }

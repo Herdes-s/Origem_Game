@@ -1,0 +1,111 @@
+import type { DamageNumber } from "../../types/game";
+import type { Enemy } from "./enemyTypes";
+import { cloneEnemyForSplit } from "./enemyFactory";
+import {
+  SLIME_REGEN_PCT_PER_SECOND,
+  regenAmount,
+} from "../combat/regeneration";
+import { nextDamageNumberId } from "../combat/damageNumberId";
+
+// PASSIVAS DE MONSTRO (v0.6, parte 9 do sistema de combate — doc "Sistema de
+// Combate", seção "Monstros"). Cada tier lista as que tem em
+// EnemyTierConfig.passives; updateEnemies chama updateEnemyPassives 1x por
+// frame por inimigo vivo. Hoje só o Slime (Regeneração e Divisão); Goblin e
+// Esqueleto entram nas próximas partes.
+export type EnemyPassiveId = "regeneracao" | "divisao";
+
+// ── REGENERAÇÃO (Slime) ──────────────────────────────────────────────────
+// Cura 2% da vida máxima por segundo (a MESMA regra do Núcleo de Slime, ver
+// combat/regeneration.ts). Uma queimadura ou um golpe de Impacto PAUSA a cura
+// por 3 s. Hoje só o Impacto pausa (SkillDefinition.pausesRegenMs); a
+// queimadura no inimigo ainda não existe (não há habilidade de fogo), mas a
+// função abaixo já é o gancho: quem aplicar fogo num inimigo chama
+// pauseEnemyRegen(enemy, REGEN_PAUSE_MS).
+export const REGEN_PAUSE_MS = 3000;
+
+export function pauseEnemyRegen(enemy: Enemy, ms: number): void {
+  enemy.regenPausedMs = Math.max(enemy.regenPausedMs ?? 0, ms);
+}
+
+// ── DIVISÃO (Slime) ──────────────────────────────────────────────────────
+// Ao chegar em 50% de vida (e ainda vivo), se divide em 2 slimes menores,
+// cada um com 25% da vida máxima do ORIGINAL (vida cheia dos menores, não os
+// 50% que sobraram) e 60% do dano. Os menores NÃO se dividem. O original vira
+// o 1º menor (mesmo id: covil e slot de spawn seguem apontando pra ele) e
+// nasce o 2º ao lado. XP e pontuação de cada menor: 25% do original (sugestão
+// do doc, ele ainda confirma).
+export const SPLIT_HP_THRESHOLD = 0.5;
+export const SPLIT_HP_FRACTION = 0.25;
+export const SPLIT_DAMAGE_MULTIPLIER = 0.6;
+export const SPLIT_REWARD_FRACTION = 0.25;
+export const SPLIT_SIZE_MULTIPLIER = 0.7; // visual: o menor é ~70% do tamanho
+
+// Chamado por updateEnemies pra cada inimigo VIVO. `spawned` recebe os
+// inimigos novos (ex: o 2º slime da divisão) — updateEnemies os acrescenta à
+// lista depois do laço.
+export function updateEnemyPassives(
+  enemy: Enemy,
+  passives: EnemyPassiveId[],
+  dtMs: number,
+  damageNumbers: DamageNumber[],
+  spawned: Enemy[],
+): void {
+  if (passives.includes("regeneracao")) {
+    if (enemy.regenPausedMs && enemy.regenPausedMs > 0) {
+      enemy.regenPausedMs -= dtMs;
+    } else if (enemy.hp < enemy.hpMax) {
+      enemy.hp = Math.min(
+        enemy.hpMax,
+        enemy.hp + regenAmount(enemy.hpMax, SLIME_REGEN_PCT_PER_SECOND, dtMs),
+      );
+    }
+  }
+
+  if (
+    passives.includes("divisao") &&
+    !enemy.splitDone &&
+    enemy.hp > 0 &&
+    enemy.hp <= enemy.hpMax * SPLIT_HP_THRESHOLD
+  ) {
+    splitEnemy(enemy, damageNumbers, spawned);
+  }
+}
+
+function splitEnemy(
+  enemy: Enemy,
+  damageNumbers: DamageNumber[],
+  spawned: Enemy[],
+): void {
+  const childHpMax = Math.max(1, Math.round(enemy.hpMax * SPLIT_HP_FRACTION));
+  const family = { alive: 2 }; // compartilhado: o abate só conta quando o último morre
+
+  // O original vira o 1º menor…
+  enemy.splitDone = true;
+  enemy.splitFamily = family;
+  enemy.hpMax = childHpMax;
+  enemy.hp = childHpMax;
+  enemy.damage = enemy.damage * SPLIT_DAMAGE_MULTIPLIER;
+  enemy.sizeScale = enemy.sizeScale * SPLIT_SIZE_MULTIPLIER;
+  enemy.xpReward = enemy.xpReward * SPLIT_REWARD_FRACTION;
+  enemy.scoreReward = Math.max(1, Math.round(enemy.scoreReward * SPLIT_REWARD_FRACTION));
+  enemy.regenPausedMs = 0;
+
+  // …e o 2º nasce ao lado (afastados 16 px em lados opostos).
+  const sibling = cloneEnemyForSplit(enemy);
+  enemy.x -= 16;
+  sibling.x += 16;
+  spawned.push(sibling);
+
+  damageNumbers.push({
+    id: nextDamageNumberId(),
+    x: enemy.x,
+    y: enemy.y - 36,
+    value: 0,
+    timer: 45,
+    maxTimer: 45,
+    isCrit: false,
+    taken: false,
+    text: "Dividiu!",
+    color: "#86efac",
+  });
+}

@@ -8,6 +8,7 @@ import { nextDamageNumberId } from "./damageNumberId";
 import { applyLifesteal } from "./lifesteal";
 import { resolveEnemyKill } from "./resolveEnemyKill";
 import { applyStun } from "./stun";
+import { pauseEnemyRegen } from "../enemies/enemyPassives";
 
 const DAMAGE_NUMBER_LIFETIME = 50; // mesmo valor do ataque normal (playerMovement.ts)
 
@@ -45,6 +46,7 @@ export function hitEnemyWithSkill(
   isCrit: boolean,
   ctx: SkillHitContext,
   stunMs = 0,
+  pauseRegenMs = 0, // pausa a Regeneração do monstro (Impacto, ver enemyPassives.ts)
 ): number {
   const damage = Math.max(1, Math.round(rawDamage - enemy.defense));
   const hpBefore = enemy.hp;
@@ -66,6 +68,8 @@ export function hitEnemyWithSkill(
     isCrit,
     taken: false,
   });
+
+  if (pauseRegenMs > 0) pauseEnemyRegen(enemy, pauseRegenMs);
 
   if (enemy.hp > 0) {
     if (stunMs > 0) applyStun(enemy, stunMs, ctx.damageNumbers);

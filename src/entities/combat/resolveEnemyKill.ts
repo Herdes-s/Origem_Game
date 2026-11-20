@@ -14,7 +14,9 @@ import { playEnemyDeath } from "../audio/soundEngine";
 // porque castSkill.ts/updateProjectiles.ts resolviam a morte na mão,
 // incompleto) — playerMovement.ts (ataque normal) ainda resolve a morte
 // dele mesmo, igual sempre foi; só não foi trocado por essa função pra
-// não mexer em código já testado sem necessidade.
+// não mexer em código já testado sem necessidade. (Atualização da parte 9:
+// agora o ataque normal também passa por aqui, pra o slime dividido contar
+// o abate e o drop UMA vez nos três caminhos.)
 export function resolveEnemyKill(
   enemy: Enemy,
   hud: HudState,
@@ -28,6 +30,16 @@ export function resolveEnemyKill(
 
   playEnemyDeath(enemy.race);
   hud.score += enemy.scoreReward;
+
+  // Slime dividido (parte 9, enemyPassives.ts): cada menor dá o próprio XP e
+  // pontuação (25% do original), mas o ABATE (missão de caça, livro de
+  // conquistas) e o DROP contam UMA vez só, quando o último da divisão morre.
+  const family = enemy.splitFamily;
+  if (family) {
+    family.alive -= 1;
+    if (family.alive > 0) return;
+  }
+
   killedRaces[enemy.race] = (killedRaces[enemy.race] ?? 0) + 1;
   killedTiers[enemy.tier] = (killedTiers[enemy.tier] ?? 0) + 1;
 

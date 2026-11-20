@@ -20,6 +20,7 @@ export const IMPACTO: SkillDefinition = {
   range: "curto",
   rangeDistance: 2,
   stunMs: 1000,
+  pausesRegenMs: 3000, // parte 9: pausa a Regeneração do Slime por 3 s
   rarity: "comum",
   compatibleClasses: ["guerreiro"],
 };

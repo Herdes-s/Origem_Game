@@ -44,6 +44,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     scoreReward: 10,
     respawnGameMs: RESPAWN_GAME_MS.normal,
     drop: { itemId: "pedaco_slime", chance: 1, min: 1, max: 2 },
+    passives: ["regeneracao"], // parte 9: cura 2%/s e se divide em 2 aos 50% de vida
   },
   slimeHeroi: {
     tier: "slimeHeroi",
@@ -63,6 +64,7 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     scoreReward: 25,
     respawnGameMs: RESPAWN_GAME_MS.heroi,
     drop: { itemId: "pedaco_slime", chance: 1, min: 2, max: 4 },
+    passives: ["regeneracao", "divisao"], // parte 9 (o chefão não tem: ver bossSlime)
   },
   bossSlime: {
     tier: "bossSlime",
@@ -82,5 +84,6 @@ export const SLIME_TIERS: Record<string, EnemyTierConfig> = {
     scoreReward: 60,
     respawnGameMs: RESPAWN_GAME_MS.boss,
     drop: { itemId: "nucleo_slime", chance: 1, min: 1, max: 1 },
+    passives: ["regeneracao", "divisao"], // parte 9: cura 2%/s e se divide em 2 aos 50% de vida
   },
 };

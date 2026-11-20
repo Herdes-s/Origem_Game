@@ -12,6 +12,7 @@ import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playHurt } from "../audio/soundEngine";
 import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
 import { tickStun } from "../combat/stun";
+import { updateEnemyPassives } from "./enemyPassives";
 import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
 import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
 import { markCombatAction, type CombatState } from "../combat/combatState";
@@ -249,6 +250,10 @@ export function updateEnemies(
   const dtMs = dt * REFERENCE_FRAME_MS;
   const now = performance.now();
 
+  // Inimigos que nascem durante o frame (a divisão do Slime) entram na lista
+  // só depois do laço.
+  const spawned: Enemy[] = [];
+
   for (const enemy of enemies) {
     if (enemy.hitFlashTimer > 0) enemy.hitFlashTimer -= dt;
 
@@ -268,6 +273,12 @@ export function updateEnemies(
 
       continue;
     }
+
+    // Passivas do tier (parte 9): Regeneração e Divisão do Slime. Rodam antes
+    // do atordoamento: a cura continua atordoado (só o Impacto pausa).
+    const passives = getTierConfig(enemy.race, enemy.tier)?.passives;
+    if (passives && passives.length > 0)
+      updateEnemyPassives(enemy, passives, dtMs, damageNumbers, spawned);
 
     // Atordoado (ver combat/stun.ts): sem andar, sem atacar por contato e
     // sem habilidade — só a animação (idle) continua rodando.
@@ -347,4 +358,6 @@ export function updateEnemies(
     }
     updateAnimation(enemy, dt);
   }
+
+  if (spawned.length > 0) enemies.push(...spawned);
 }

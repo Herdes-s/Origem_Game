@@ -10,6 +10,28 @@ function randBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
 
+// Cópia de `parent` pra a DIVISÃO do Slime (parte 9, ver enemyPassives.ts):
+// mesmos stats (já reduzidos), id novo, SEM covil nem slot de spawn (o
+// original continua com eles) e estado de animação/knockback zerado.
+export function cloneEnemyForSplit(parent: Enemy): Enemy {
+  return {
+    ...parent,
+    id: nextId++,
+    denId: undefined,
+    spawnId: undefined,
+    skillCooldowns: parent.skillCooldowns ? { ...parent.skillCooldowns } : undefined,
+    skillTelegraph: undefined,
+    animState: "idle",
+    frameIndex: 0,
+    frameTimer: 0,
+    hitFlashTimer: 0,
+    knockbackX: 0,
+    knockbackY: 0,
+    damageCooldownTimer: 0,
+    deathAnimDone: false,
+  };
+}
+
 export function createEnemy(
   tierConfig: EnemyTierConfig,
   level:      number,

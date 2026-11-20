@@ -130,6 +130,10 @@ export type SkillDefinition = {
   // parado, sem atacar nem usar habilidade (ver combat/stun.ts). Vale pro
   // corpo a corpo e pro projétil. Omitido = não atordoa.
   stunMs?: number;
+  // Pausa a Regeneração do monstro atingido por esse tempo em ms (v0.6, parte
+  // 9): o Impacto pausa a cura do Slime por 3 s (ver enemyPassives.ts).
+  // Omitido = não pausa.
+  pausesRegenMs?: number;
   // Preparação (telegraph) antes de SAIR de verdade — vale pros DOIS
   // lados. MONSTRO (enemySkillAI.ts): sem isso usa um padrão (ver
   // DEFAULT_TELEGRAPH_MS), dando tempo do player reagir. PLAYER

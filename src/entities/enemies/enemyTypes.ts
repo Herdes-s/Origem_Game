@@ -1,3 +1,4 @@
+import type { EnemyPassiveId } from "./enemyPassives";
 import type { Direction, Position } from "../../types/game";
 import type { EnemyAttributes } from "./enemyAttributes";
 import type { EnemyRace } from "../../data/maps/types";
@@ -76,6 +77,9 @@ export type EnemyTierConfig = {
   // chefão (isso continua à parte, como decidido). Ver
   // entities/enemies/enemySkillAI.ts.
   skills?: string[];
+  // Passivas do tier (v0.6, parte 9 — ver enemyPassives.ts): Regeneração e
+  // Divisão do Slime. Opcional: tier sem isso não tem nenhuma.
+  passives?: EnemyPassiveId[];
   // XP não é mais um número fixo aqui — é calculado na hora de criar o
   // inimigo (ver enemyFactory.ts → computeEnemyXpReward, em
   // entities/player/playerProgress.ts), a partir do LEVEL do inimigo e
@@ -165,6 +169,14 @@ export type Enemy = {
   // skills/skillZone.ts). Quem põe renova todo frame dentro da zona.
   blindedMs?: number;
   blindVisionMultiplier?: number;
+  // Passivas de monstro (v0.6, parte 9 — ver enemyPassives.ts). regenPausedMs:
+  // ms restantes de pausa da Regeneração do Slime (Impacto pausa 3 s).
+  // splitDone: já se dividiu (ou nasceu de uma divisão) — nunca divide de
+  // novo. splitFamily: contador COMPARTILHADO entre os slimes da mesma
+  // divisão; o abate (missão de caça, drop) só conta quando o último morre.
+  regenPausedMs?: number;
+  splitDone?: boolean;
+  splitFamily?: { alive: number };
   // Habilidade de monstro (v0.6, parte 11) — cooldown PRÓPRIO por
   // habilidade do loadout (ver EnemyTierConfig.skills), e a preparação
   // (telegraph) em andamento agora, se tiver uma — ver

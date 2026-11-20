@@ -135,7 +135,14 @@ export function castSkill(
   for (const target of targets) {
     const { damage, isCrit } = rollCrit(skill.damage, crit);
     if (isCrit) critHits++;
-    xpGained += hitEnemyWithSkill(target, damage, isCrit, ctx, skill.stunMs);
+    xpGained += hitEnemyWithSkill(
+      target,
+      damage,
+      isCrit,
+      ctx,
+      skill.stunMs,
+      skill.pausesRegenMs,
+    );
 
     // Efeito visual do golpe (corte/impacto/estocada) no alvo — só visual.
     spawnSkillEffect(
