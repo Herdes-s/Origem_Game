@@ -26,8 +26,10 @@ import {
 import { castSkill } from "./castSkill";
 import { DIRECTION_VECTORS } from "../combat/directionVector";
 import { nextProjectileId, type Projectile } from "./projectile";
-import type { SkillEffectInstance } from "./skillEffects";
+import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 import type { SkillDefinition, SkillElement } from "./skillTypes";
+import { nextZoneId, type SkillZone } from "./skillZone";
+import { getLifestealPct } from "../effects/activeEffects";
 import {
   SKILL_XP_MAX_TARGETS,
   getEffectiveCooldownMs,
@@ -198,6 +200,7 @@ export function activateSkill(
   enemies: Enemy[],
   damageNumbers: DamageNumber[],
   projectiles: Projectile[],
+  zones: SkillZone[], // zonas no chão (parte 8): habilidade com `zone` abre uma aqui em vez de soltar projétil
   hud: HudState,
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
@@ -280,6 +283,7 @@ export function activateSkill(
       pickups,
       skillEffects,
       crit,
+      getLifestealPct(effects), // Sombra: rouba vida do dano das habilidades também
     );
     if (!result.used) return NOT_FIRED; // nem o elemento é usado — a habilidade não saiu de verdade
     cooldowns[skillId] = now;
@@ -291,6 +295,51 @@ export function activateSkill(
       killedRaces: result.killedRaces,
       killedTiers: result.killedTiers,
       critHits: result.critHits,
+      elementUse,
+      exhaustionGain: def.exhaustionGain ?? 0,
+    };
+  }
+
+  // ZONA no chão (parte 8, Área de Trevas): em vez de projétil, abre uma área
+  // no ponto mirado (limitado ao alcance; sem mira, a 60% do alcance à frente).
+  // O dano por tick já vai calculado (poder, INT, nível, efeitos; sem crítico).
+  if (def.zone) {
+    const rangePx = def.rangeDistance * TILE_SIZE;
+    const aim = aimAt ?? {
+      x: pos.x + DIRECTION_VECTORS[direction].x * rangePx * 0.6,
+      y: pos.y + DIRECTION_VECTORS[direction].y * rangePx * 0.6,
+    };
+    const zdx = aim.x - pos.x;
+    const zdy = aim.y - pos.y;
+    const zdist = Math.hypot(zdx, zdy);
+    const reach = zdist > rangePx ? rangePx / zdist : 1;
+    const zoneX = pos.x + zdx * reach;
+    const zoneY = pos.y + zdy * reach;
+    zones.push({
+      id: nextZoneId(),
+      skillId: def.id,
+      x: zoneX,
+      y: zoneY,
+      radiusPx: def.zone.radius * TILE_SIZE,
+      durationMs: def.zone.durationMs,
+      remainingMs: def.zone.durationMs,
+      tickMs: def.zone.tickMs,
+      tickTimerMs: 0,
+      damage: poweredDamage,
+      color: def.color,
+      visionMultiplier: def.zone.visionMultiplier ?? 1,
+      xpGiven: false,
+    });
+    spawnSkillEffect(skillEffects, def.spriteKey, zoneX, zoneY, 0); // clarão ao abrir
+    cooldowns[skillId] = now;
+    spendMana();
+    return {
+      fired: true,
+      xpGained: 0,
+      skillXpTargets: 0, // o XP sai no 1º tick que acertar (skillZone.ts)
+      killedRaces: {},
+      killedTiers: {},
+      critHits: 0,
       elementUse,
       exhaustionGain: def.exhaustionGain ?? 0,
     };

@@ -40,9 +40,7 @@ export const LABIRINTO_A1_SALA03: MapDefinition = {
       levelRange: { min: 20, max: 25 },
     },
   ],
-  patrolSpawns: [
-    
-  ],
+  patrolSpawns: [],
   buildings: [
     // Alojamentos: dormitório longo na ala superior esquerda.
     { spriteSrc: "/assets/buildings/quartel_ruinas.png", tileX: 1, tileY: 2, tilesW: 5, tilesH: 4, fit: "contain", occludesEntities: true, occludesAnchorTileY: 4 },

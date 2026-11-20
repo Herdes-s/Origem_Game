@@ -1,3 +1,4 @@
+import { applyLifesteal } from "../combat/lifesteal";
 import type {
   GameKeys,
   Position,
@@ -167,6 +168,7 @@ export function updatePlayerMovement(
   effectSpeedMultiplier: number = 1, // produto de todo efeito de lentidão ativo (v0.6, parte 9 — ver entities/effects/activeEffects.ts → getSpeedMultiplier)
   staffAttack: StaffAttackConfig | null = null, // cajado na mão (ver entities/items/staff.ts): ataque vira tiro de energia
   meleeReachPx: number = PLAYER_CONFIG.hitboxW, // profundidade da hitbox do golpe = alcance da arma na mão (weaponStats.ts)
+  lifestealPct = 0, // Sombra ativa (combat/lifesteal.ts): % do dano causado que volta como vida
 ): CombatFrameResult {
   let xpGained = 0;
   let critHits = 0;
@@ -304,6 +306,7 @@ export function updatePlayerMovement(
         }
 
         // Causa dano
+        applyLifesteal(hud, Math.min(dmg, enemy.hp), lifestealPct); // dano que de fato tirou
         enemy.hp = Math.max(0, enemy.hp - dmg);
         markCombatAction(combatState, performance.now());
 

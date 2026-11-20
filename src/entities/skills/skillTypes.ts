@@ -104,6 +104,17 @@ export type SkillDefinition = {
   // esgotar o alcance). Todos os inimigos na área levam o dano. Omitido = o
   // projétil só acerta quem ele toca, como sempre foi.
   explosionRadius?: number;
+  // ZONA no chão (v0.6, parte 8) — só LONGO alcance, no lugar do projétil:
+  // abre uma área que dá `damagePercent` a CADA tick em quem estiver dentro,
+  // por `durationMs` (ver skills/skillZone.ts). `radius` em TILES, `tickMs`
+  // entre ticks, `visionMultiplier` = quanto sobra da visão dos inimigos
+  // dentro (0.4 = 40%). O centro é o ponto mirado (limitado ao alcance).
+  zone?: {
+    radius: number;
+    durationMs: number;
+    tickMs: number;
+    visionMultiplier?: number;
+  };
   // Medidor de elemento (v0.6, parte 5) — quanto ESTA habilidade soma ao
   // medidor do `element` dela a cada uso (Bola de Água = 15). Junto com o
   // `element`, usar a habilidade também aplica o efeito POSITIVO do elemento

@@ -160,6 +160,11 @@ export type Enemy = {
   // livre. Ver entities/combat/stun.ts. Opcional: a fábrica não precisa
   // preencher.
   stunMs?: number;
+  // Cegueira (v0.6, parte 8) — enquanto blindedMs > 0 o raio de visão do
+  // inimigo vale visionRadius × blindVisionMultiplier (Área de Trevas, ver
+  // skills/skillZone.ts). Quem põe renova todo frame dentro da zona.
+  blindedMs?: number;
+  blindVisionMultiplier?: number;
   // Habilidade de monstro (v0.6, parte 11) — cooldown PRÓPRIO por
   // habilidade do loadout (ver EnemyTierConfig.skills), e a preparação
   // (telegraph) em andamento agora, se tiver uma — ver

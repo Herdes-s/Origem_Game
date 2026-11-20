@@ -36,54 +36,11 @@ export const LABIRINTO_A1_SALA04: MapDefinition = {
     {
       race: "esqueleto",
       tier: "esqueleto",
-      count: 3,
-      levelRange: { min: 12, max: 18 },
+      count: 7,
+      levelRange: { min: 20, max: 25 },
     },
   ],
-  patrolSpawns: [
-    {
-      race: "esqueleto",
-      tier: "esqueleto",
-      patrol: [11, 3, 11, 3],
-      levelRange: { min: 15, max: 20 },
-      behavior: "stationary",
-    },
-    {
-      race: "esqueleto",
-      tier: "esqueleto",
-      patrol: [13, 3, 13, 3],
-      levelRange: { min: 15, max: 20 },
-      behavior: "stationary",
-    },
-    {
-      race: "esqueleto",
-      tier: "esqueleto",
-      patrol: [11, 7, 11, 7],
-      levelRange: { min: 15, max: 20 },
-      behavior: "stationary",
-    },
-    {
-      race: "esqueleto",
-      tier: "esqueleto",
-      patrol: [13, 7, 13, 7],
-      levelRange: { min: 15, max: 20 },
-      behavior: "stationary",
-    },
-    {
-      race: "esqueleto",
-      tier: "esqueleto",
-      patrol: [11, 5, 11, 5],
-      levelRange: { min: 15, max: 20 },
-      behavior: "stationary",
-    },
-    {
-      race: "esqueleto",
-      tier: "esqueleto",
-      patrol: [13, 5, 13, 5],
-      levelRange: { min: 15, max: 20 },
-      behavior: "stationary",
-    },
-  ],
+  patrolSpawns: [],
   buildings: [
     // Sprites fornecidas pelo usuário: células 4x3, ajustadas sem cortar ou deformar.
     { spriteSrc: "/assets/buildings/loja_praca.png", tileX: 1, tileY: 1, tilesW: 5, tilesH: 4, fit: "contain", occludesEntities: true, occludesAnchorTileY: 4 },

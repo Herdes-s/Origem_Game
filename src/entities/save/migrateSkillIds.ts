@@ -8,9 +8,10 @@ import type { SaveData } from "./saveGame";
 // continua válido — o progresso (nível e XP) passa pra nova. Roda em TODO
 // loadGame e é idempotente (depois de migrado, nada mais bate com o mapa).
 //
-// rajada_de_teste NÃO está aqui: ela só vira a Bola de Luz (rara) na parte 8,
-// quando a nova existir; até lá continua com o id antigo no registro.
+// A Rajada de Teste (rara, luz) virou a Bola de Luz na parte 8 do sistema de
+// combate, junto com o livro dela (livro_rajada_de_teste → livro_bola_de_luz).
 export const SKILL_ID_MIGRATION: Record<string, string> = {
+  rajada_de_teste: "bola_de_luz",
   golpe_de_teste: "corte",
   soco_de_teste: "impacto",
   perfuracao_de_teste: "perfuracao",

@@ -1,3 +1,7 @@
+import type { ActiveEffect } from "../../entities/effects/effectTypes";
+import { renderSkillZones } from "./render/renderSkillZones";
+import { getVisionMultiplier } from "../../entities/effects/activeEffects";
+import type { SkillZone } from "../../entities/skills/skillZone";
 import { useRef, useEffect } from "react";
 import type {
   GameKeys,
@@ -96,6 +100,12 @@ type Props = {
   // mutados a 60fps pelo game loop (useGameLoop.ts → updateProjectiles),
   // só desenhados aqui.
   projectilesRef: React.RefObject<Projectile[]>;
+  // Zonas no chão abertas por habilidade (v0.6, parte 8) — mutadas pelo game
+  // loop (skillZone.ts), só desenhadas aqui.
+  skillZonesRef: React.RefObject<SkillZone[]>;
+  // Efeitos ativos: só pra ler a VISÃO (Clareza amplia, Cegueira encolhe o
+  // raio de luz que o player carrega em mapa escuro).
+  effectsRef: React.RefObject<ActiveEffect[]>;
   // Efeitos visuais de habilidade corpo a corpo tocando agora (v0.6, ver
   // skillEffects.ts) — mutados pelo game loop, só desenhados aqui.
   skillEffectsRef: React.RefObject<SkillEffectInstance[]>;
@@ -132,6 +142,8 @@ function ScreenGame({
   craftQueueRef,
   equipmentRef,
   projectilesRef,
+  skillZonesRef,
+  effectsRef,
   skillEffectsRef,
   onCanvasTap,
   isVerifiedAdventurerRef,
@@ -465,6 +477,7 @@ function ScreenGame({
         viewW,
         viewH,
       );
+      renderSkillZones(ctx, skillZonesRef.current, camX, camY, viewW, viewH);
       renderProjectiles(
         ctx,
         projectilesRef.current,
@@ -541,12 +554,18 @@ function ScreenGame({
         const handLeftDef = handLeftItemId
           ? getItemDefinition(handLeftItemId)
           : undefined;
+        // Visão do player (parte 8): Clareza amplia o raio da luz que ele
+        // carrega, Cegueira encolhe. Sem lanterna, a Clareza dá um brilho
+        // mínimo ao redor dele (3 tiles). Só muda algo em mapa escuro.
+        const vision = getVisionMultiplier(effectsRef.current);
         if (handLeftDef?.lightSource) {
           lights.push({
             x: pos.x,
             y: pos.y,
-            radius: handLeftDef.lightSource.radius * TILE_SIZE,
+            radius: handLeftDef.lightSource.radius * TILE_SIZE * vision,
           });
+        } else if (vision > 1) {
+          lights.push({ x: pos.x, y: pos.y, radius: 3 * TILE_SIZE });
         }
 
         // Portal aberto ILUMINA com a cor da própria sprite (v0.6) — verde
@@ -664,6 +683,8 @@ function ScreenGame({
     craftQueueRef,
     equipmentRef,
     projectilesRef,
+    skillZonesRef,
+    effectsRef,
     skillEffectsRef,
     onCanvasTap,
     lightCanvasRef,

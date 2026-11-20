@@ -140,6 +140,29 @@ function signedPercent(multiplier: number): string {
   return `${pct >= 0 ? "+" : "−"}${Math.abs(pct)}%`;
 }
 
+// Soma de TODOS os `lifestealPct` ativos (sombra) — 0 = sem roubo de vida.
+export function getLifestealPct(effects: ActiveEffect[]): number {
+  let pct = 0;
+  for (const effect of effects) {
+    const def = getEffectDefinition(effect.effectId);
+    pct += def?.levels[effect.level - 1]?.lifestealPct ?? 0;
+  }
+  return pct;
+}
+
+// Produto de TODOS os `visionMultiplier` ativos (clareza amplia, cegueira
+// encolhe) — 1 = visão normal. Multiplica o raio da luz do player em mapa
+// escuro (ScreenGame).
+export function getVisionMultiplier(effects: ActiveEffect[]): number {
+  let multiplier = 1;
+  for (const effect of effects) {
+    const def = getEffectDefinition(effect.effectId);
+    const m = def?.levels[effect.level - 1]?.visionMultiplier;
+    if (m !== undefined) multiplier *= m;
+  }
+  return multiplier;
+}
+
 // Atributos primários do player com os efeitos ativos aplicados (exaustão
 // tira % de FOR/DES enquanto durar). Devolve o MESMO objeto se nenhum efeito
 // mexe em atributo (o caso comum, sem alocar); senão um novo, sem mutar. Os
@@ -183,6 +206,10 @@ export function describeEffectLevel(effectId: string, level: number): string {
       parts.push(`${label[key as keyof typeof label]} ${signedPercent(m)}`);
     }
   }
+  if (config.lifestealPct !== undefined)
+    parts.push(`rouba ${config.lifestealPct}% do dano causado como vida`);
+  if (config.visionMultiplier !== undefined)
+    parts.push(`visão ${signedPercent(config.visionMultiplier)}`);
   if (config.healMaxHpPctPerSecond !== undefined)
     parts.push(`cura ${config.healMaxHpPctPerSecond}% da vida máxima por segundo`);
   return parts.join(" · ");

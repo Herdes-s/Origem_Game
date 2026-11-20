@@ -61,6 +61,7 @@ export function updateProjectiles(
   // Efeitos visuais de habilidade (skillEffectsRef.current) — recebe a
   // EXPLOSÃO no ponto de impacto (acerto ou parede). Só visual.
   skillEffects: SkillEffectInstance[],
+  lifestealPct = 0, // Sombra ativa no player (combat/lifesteal.ts)
 ): ProjectileUpdateResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -79,6 +80,7 @@ export function updateProjectiles(
     pickups,
     killedRaces,
     killedTiers,
+    lifestealPct,
   };
 
   // Acerta os inimigos que o projétil `p` atinge ao impactar em (x, y):

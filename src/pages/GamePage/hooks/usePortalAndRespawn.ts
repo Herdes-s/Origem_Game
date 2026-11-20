@@ -1,5 +1,6 @@
 // Ciclo de mapa e morte: entrar num portal (com as barreiras do labirinto e dos
 // guardas), penalidade de morte e renascer.
+import type { SkillZone } from "../../../entities/skills/skillZone";
 import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
 import type { AttackState, GameState, HudState } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
@@ -44,6 +45,7 @@ export function usePortalAndRespawn({
   hudRef,
   attackRef,
   effectsRef,
+  skillZonesRef,
   setEffects,
   elementMetersRef,
   setElementMeters,
@@ -70,6 +72,7 @@ export function usePortalAndRespawn({
   hudRef: RefObject<HudState>;
   attackRef: RefObject<AttackState>;
   effectsRef: RefObject<ActiveEffect[]>;
+  skillZonesRef: RefObject<SkillZone[]>; // zonas no chão (parte 8): somem ao trocar de mapa e ao morrer
   setEffects: Dispatch<SetStateAction<ActiveEffect[]>>;
   elementMetersRef: RefObject<Meters>;
   setElementMeters: Dispatch<SetStateAction<Meters>>;
@@ -153,7 +156,9 @@ export function usePortalAndRespawn({
         x: portal.targetTx * TILE_SIZE + TILE_SIZE / 2,
         y: portal.targetTy * TILE_SIZE + TILE_SIZE / 2,
       };
-      enemiesRef.current = spawnEnemies(
+      skillZonesRef.current = [];
+      skillZonesRef.current = [];
+    enemiesRef.current = spawnEnemies(
         worldEventsRef.current,
         totalPlayedMsRef.current,
       );
@@ -162,7 +167,7 @@ export function usePortalAndRespawn({
       // global e voltam a aparecer quando o player voltar (até acabar o tempo).
       saveGame(buildSnapshot());
     },
-    [buildSnapshot, totalPlayedMsRef, labirintoProgress, identity, setActiveDialogue, densRef, enemiesRef, posRef, setCraftShop, setNearbyNode, setNearbyNodeLabel, setNearbyNpc, setNearbyPickupId, worldEventsRef],
+    [buildSnapshot, totalPlayedMsRef, labirintoProgress, identity, setActiveDialogue, densRef, enemiesRef, skillZonesRef, posRef, setCraftShop, setNearbyNode, setNearbyNodeLabel, setNearbyNpc, setNearbyPickupId, worldEventsRef],
   );
 
   const handlePlayerDeath = useCallback(() => {
@@ -200,6 +205,7 @@ export function usePortalAndRespawn({
     // Efeitos de status (v0.6, parte 7) somem no respawn — renasce "limpo",
     // mesmo espírito de vida/inimigos/pickups resetando acima.
     effectsRef.current = [];
+    skillZonesRef.current = [];
     setEffects([]);
     elementMetersRef.current = {};
     setElementMeters({});

@@ -112,6 +112,7 @@ export function castSkill(
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
   crit: CritStats = NO_CRIT,
+  lifestealPct = 0, // Sombra ativa (combat/lifesteal.ts)
 ): SkillCastResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -126,6 +127,7 @@ export function castSkill(
     pickups,
     killedRaces,
     killedTiers,
+    lifestealPct,
   };
   let xpGained = 0;
   let critHits = 0;

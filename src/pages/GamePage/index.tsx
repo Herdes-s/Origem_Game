@@ -1,3 +1,4 @@
+import type { SkillZone } from "../../entities/skills/skillZone";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ControlGame from "../../components/ControlGame";
 import RotateDeviceOverlay from "../../components/RotateDeviceOverlay";
@@ -423,6 +424,10 @@ function GamePage() {
   );
   const densRef = useRef<SpawnDen[]>(spawnDensFromMap());
   const damageNumbersRef = useRef<DamageNumber[]>([]);
+  // Zonas no chão abertas por habilidade (parte 8, Área de Trevas): criadas no
+  // disparo, avançadas no game loop, desenhadas no ScreenGame e limpas ao
+  // trocar de mapa ou morrer.
+  const skillZonesRef = useRef<SkillZone[]>([]);
   // Itens largados no mundo (drop de inimigo, descarte do inventário) —
   // GLOBAL, todos os mapas numa lista só (cada drop sabe o seu mapId), e vai
   // pro SAVE: trocar de mapa ou morrer não apaga, só o tempo (30 min de jogo,
@@ -737,6 +742,7 @@ function GamePage() {
   });
   const { handlePortalEnter, handlePlayerDeath, handleRespawn } =
     usePortalAndRespawn({
+      skillZonesRef,
       identity,
       labirintoProgress,
       setActiveDialogue,
@@ -805,6 +811,7 @@ function GamePage() {
     skillsRef,
     classProgressRef,
     effectsRef,
+    skillZonesRef,
     posRef,
     directionRef,
     attackRef,
@@ -927,6 +934,7 @@ function GamePage() {
     projectilesRef,
     skillEffectsRef,
     effectsRef,
+    skillZonesRef,
     onEffectsSync: handleEffectsSync,
     onSkillHits: handleSkillHits,
     elementMetersRef,
@@ -1058,6 +1066,8 @@ function GamePage() {
         craftQueueRef={craftQueueRef}
         equipmentRef={equipmentRef}
         projectilesRef={projectilesRef}
+        skillZonesRef={skillZonesRef}
+        effectsRef={effectsRef}
         skillEffectsRef={skillEffectsRef}
         onCanvasTap={handleCanvasTap}
         isVerifiedAdventurerRef={isVerifiedAdventurerRef}

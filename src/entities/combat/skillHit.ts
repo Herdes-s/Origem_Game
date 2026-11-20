@@ -5,6 +5,7 @@ import type { ItemPickup } from "../items/world/itemPickup";
 import { playCrit } from "../audio/soundEngine";
 import { PLAYER_CONFIG } from "../player/player";
 import { nextDamageNumberId } from "./damageNumberId";
+import { applyLifesteal } from "./lifesteal";
 import { resolveEnemyKill } from "./resolveEnemyKill";
 import { applyStun } from "./stun";
 
@@ -23,6 +24,9 @@ export type SkillHitContext = {
   pickups: ItemPickup[];
   killedRaces: Partial<Record<EnemyRace, number>>;
   killedTiers: Partial<Record<string, number>>;
+  // Sombra ativa no player (% do dano causado que volta como vida, 0 = nenhuma)
+  // — ver combat/lifesteal.ts. Omitido = sem roubo de vida.
+  lifestealPct?: number;
 };
 
 // UM acerto de habilidade do PLAYER num inimigo — o caminho único de
@@ -43,9 +47,14 @@ export function hitEnemyWithSkill(
   stunMs = 0,
 ): number {
   const damage = Math.max(1, Math.round(rawDamage - enemy.defense));
+  const hpBefore = enemy.hp;
   if (isCrit) playCrit(enemy.race);
   enemy.hp = Math.max(0, enemy.hp - damage);
   enemy.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;
+  if (ctx.lifestealPct) {
+    // dano que de fato tirou (sem o excesso do golpe que matou)
+    applyLifesteal(ctx.hud, Math.min(damage, hpBefore), ctx.lifestealPct);
+  }
 
   ctx.damageNumbers.push({
     id: nextDamageNumberId(),

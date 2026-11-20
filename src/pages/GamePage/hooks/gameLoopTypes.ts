@@ -1,4 +1,5 @@
 // Argumentos do useGameLoop (refs do estado vivo + callbacks pro GamePage).
+import type { SkillZone } from "../../../entities/skills/skillZone";
 import type { AttackState, DamageNumber, GameKeys, GameState, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
 import type { EnemyRace } from "../../../data/maps/types";
@@ -76,6 +77,7 @@ export type GameLoopArgs = {
   // onEffectsSync quando muda (aplicou/expirou) e de vez em quando pra
   // atualizar a duração restante.
   effectsRef: React.RefObject<ActiveEffect[]>;
+  skillZonesRef: React.RefObject<SkillZone[]>; // zonas no chão (parte 8): o loop dá os ticks de dano
   onEffectsSync: (effects: ActiveEffect[]) => void;
   // XP de habilidade de longo alcance por acerto (parte 6): id → alvos (teto 3 por impacto, já aplicado).
   onSkillHits: (hits: Record<string, number>) => void;

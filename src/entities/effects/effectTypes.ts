@@ -28,6 +28,12 @@ export type EffectLevelConfig = {
   // Multiplica ATRIBUTOS PRIMÁRIOS do player (0.9 = −10%) — exaustão
   // (ver applyEffectAttributes em activeEffects.ts). Só os que estiverem aqui
   // mudam. Vários efeitos acumulam.
+  // Roubo de vida: % do DANO causado que volta como vida (5 = 5%) — sombra.
+  // Ver combat/lifesteal.ts. Vários efeitos somam.
+  lifestealPct?: number;
+  // Multiplica a VISÃO do player (raio da luz que ele carrega em mapa escuro):
+  // 1.5 = +50% (clareza), 0.6 = −40% (cegueira). Ver getVisionMultiplier.
+  visionMultiplier?: number;
   attributeMultipliers?: Partial<Record<"for" | "des" | "con" | "res", number>>;
   // Tingimento de tela PURAMENTE visual (cegueira, trevas) — sem efeito
   // mecânico nenhum, só desenha um overlay colorido translúcido por

@@ -1,3 +1,4 @@
+import { updateSkillZones } from "../../../entities/skills/skillZone";
 import { useEffect, useRef } from "react";
 import type { GameLoopArgs } from "./gameLoopTypes";
 import {
@@ -30,13 +31,10 @@ import {
   computeDeltaScale,
   REFERENCE_FRAME_MS,
 } from "../../../entities/combat/deltaTime";
-import {
-  applyEffectAttributes,
-  getDefenseMultiplier,
-  getSpeedMultiplier,
-} from "../../../entities/effects/activeEffects";
+import { applyEffectAttributes, getDefenseMultiplier, getLifestealPct, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
 import { tickSkillEffects } from "../../../entities/skills/skillEffects";
+
 
 // Loop principal de atualização (não é o de desenho, esse fica no
 // ScreenGame): movimento do player, IA dos inimigos, limpeza de mortos e
@@ -68,6 +66,7 @@ export function useGameLoop({
   projectilesRef,
   skillEffectsRef,
   effectsRef,
+  skillZonesRef,
   onEffectsSync,
   onSkillHits,
   elementMetersRef,
@@ -143,6 +142,7 @@ export function useGameLoop({
       progressRef,
       projectilesRef,
       skillEffectsRef,
+      skillZonesRef,
       effectsRef,
       onEffectsSync,
       onSkillHits,
@@ -284,6 +284,7 @@ export function useGameLoop({
             weaponReachPx(
               getWeaponStats(equipmentRef.current.handRight?.itemId),
             ),
+            getLifestealPct(effectsRef.current),
           );
 
         // Ataque básico do CAJADO: solta a bola de energia (projétil mágico,
@@ -311,6 +312,7 @@ export function useGameLoop({
             hudRef.current,
             pickupsRef.current,
             skillEffectsRef.current,
+            getLifestealPct(effectsRef.current),
           );
           projectilesRef.current = projResult.projectiles;
           if (projResult.xpGained > 0) onXpGained(projResult.xpGained);
@@ -319,6 +321,25 @@ export function useGameLoop({
           if (Object.keys(projResult.skillHits).length > 0)
             onSkillHits(projResult.skillHits);
           reportKills(ctx, projResult.killedRaces, projResult.killedTiers);
+        }
+
+        // Zonas no chão (parte 8, Área de Trevas): dá os ticks de dano em quem
+        // está dentro e deixa os inimigos dela cegos (visão reduzida).
+        if (skillZonesRef.current.length > 0) {
+          const zoneResult = updateSkillZones(
+            skillZonesRef.current,
+            dtMs,
+            enemiesRef.current,
+            damageNumbersRef.current,
+            hudRef.current,
+            pickupsRef.current,
+            getLifestealPct(effectsRef.current),
+          );
+          skillZonesRef.current = zoneResult.zones;
+          if (zoneResult.xpGained > 0) onXpGained(zoneResult.xpGained);
+          if (Object.keys(zoneResult.skillHits).length > 0)
+            onSkillHits(zoneResult.skillHits);
+          reportKills(ctx, zoneResult.killedRaces, zoneResult.killedTiers);
         }
 
         // Efeitos visuais de habilidade corpo a corpo (v0.6) — só avança o
@@ -419,6 +440,7 @@ export function useGameLoop({
     projectilesRef,
     skillEffectsRef,
     effectsRef,
+    skillZonesRef,
     onEffectsSync,
     onSkillHits,
     elementMetersRef,
