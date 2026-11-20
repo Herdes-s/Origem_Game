@@ -184,6 +184,13 @@ export type Enemy = {
   // enemySkillAI.ts): golpes que faltam e tempo até o próximo. Atordoar
   // cancela.
   skillCombo?: { skillId: string; hitsLeft: number; timerMs: number };
+  // Reconstrução do Esqueleto (parte 9c, ver enemyPassives.ts): reconstructed =
+  // já usou a única reconstrução; reviveInMs = ms até levantar de novo (só
+  // existe enquanto está "morto" esperando); deathAnimFrozen = a animação de
+  // morte já parou no último quadro (o corpo fica no chão até levantar).
+  reconstructed?: boolean;
+  reviveInMs?: number;
+  deathAnimFrozen?: boolean;
   // Habilidade de monstro (v0.6, parte 11) — cooldown PRÓPRIO por
   // habilidade do loadout (ver EnemyTierConfig.skills), e a preparação
   // (telegraph) em andamento agora, se tiver uma — ver

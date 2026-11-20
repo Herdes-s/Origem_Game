@@ -75,6 +75,7 @@ export function hitEnemyWithSkill(
     if (stunMs > 0) applyStun(enemy, stunMs, ctx.damageNumbers);
     return 0;
   }
-  resolveEnemyKill(enemy, ctx.hud, ctx.pickups, ctx.killedRaces, ctx.killedTiers);
-  return enemy.xpReward;
+  // false = o esqueleto vai se reconstruir (parte 9c): ainda não morreu, sem XP
+  const died = resolveEnemyKill(enemy, ctx.hud, ctx.pickups, ctx.killedRaces, ctx.killedTiers);
+  return died ? enemy.xpReward : 0;
 }

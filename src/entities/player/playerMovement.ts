@@ -358,8 +358,8 @@ export function updatePlayerMovement(
         if (enemy.hp <= 0) {
           // Morte resolvida no caminho ÚNICO (animação, som, score, abate e
           // drop) — ver combat/resolveEnemyKill.ts. O XP é somado aqui.
-          xpGained += enemy.xpReward;
-          resolveEnemyKill(enemy, hud, pickups, killedRaces, killedTiers);
+          if (resolveEnemyKill(enemy, hud, pickups, killedRaces, killedTiers))
+            xpGained += enemy.xpReward; // esqueleto que vai se reconstruir não dá XP ainda
         }
       }
     }

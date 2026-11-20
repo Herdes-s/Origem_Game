@@ -11,5 +11,8 @@ export const TREVAS: EffectDefinition = {
   polarity: "negative",
   color: "#1e1b4b",
   iconSrc: "/assets/effects/icons/escuridao.png",
-  levels: [{ durationMs: 0, screenOverlay: { color: "0, 0, 0", alpha: 0.55 } }],
+  // durationMs 3000: vale quando o efeito é APLICADO por uma habilidade (Osso
+  // Arremessado do Esqueleto, parte 9c); entrando pelo medidor ele é
+  // sustentado e este tempo não conta.
+  levels: [{ durationMs: 3000, screenOverlay: { color: "0, 0, 0", alpha: 0.55 } }],
 };

@@ -62,6 +62,7 @@ export function updateProjectiles(
   // EXPLOSÃO no ponto de impacto (acerto ou parede). Só visual.
   skillEffects: SkillEffectInstance[],
   lifestealPct = 0, // Sombra ativa no player (combat/lifesteal.ts)
+  applyPlayerEffect?: (effectId: string) => void, // efeito que projétil de MONSTRO aplica no player ao acertar (parte 9c)
 ): ProjectileUpdateResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -148,6 +149,7 @@ export function updateProjectiles(
           isCrit: false,
           taken: true,
         });
+        if (p.appliesPlayerEffect) applyPlayerEffect?.(p.appliesPlayerEffect);
         spawnSkillEffect(skillEffects, p.impactSpriteKey, nx, ny, 0);
         continue; // acertou o player — acaba aqui
       }

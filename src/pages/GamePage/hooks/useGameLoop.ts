@@ -307,6 +307,19 @@ export function useGameLoop({
         // DISPARO em si acontece fora do loop, direto no clique/toque
         // (ver activateSkill.ts, chamado pelo GamePage); aqui só avança
         // quem já está voando e resolve colisão (parede ou inimigo).
+        // Efeito de status que habilidade de MONSTRO aplica no player (sangramento
+        // do Combate do Goblin, escuridão do Osso do Esqueleto): a ESP encurta a
+        // duração, como nos outros negativos.
+        const applyMonsterEffect = (effectId: string) => {
+          const applied = applyEffect(
+            effectsRef.current,
+            effectId,
+            stats.effectMultiplier,
+          );
+          effectsRef.current = applied.effects;
+          onEffectsSync(applied.effects);
+        };
+
         if (projectilesRef.current.length > 0) {
           const projResult = updateProjectiles(
             projectilesRef.current,
@@ -318,6 +331,7 @@ export function useGameLoop({
             pickupsRef.current,
             skillEffectsRef.current,
             getLifestealPct(effectsRef.current),
+            applyMonsterEffect,
           );
           projectilesRef.current = projResult.projectiles;
           if (projResult.xpGained > 0) onXpGained(projResult.xpGained);
@@ -374,17 +388,7 @@ export function useGameLoop({
           dt,
           projectilesRef.current,
           skillEffectsRef.current,
-          // Efeito de status de habilidade de monstro no player (sangramento do
-          // Combate): a ESP encurta a duração, como nos outros negativos.
-          (effectId) => {
-            const applied = applyEffect(
-              effectsRef.current,
-              effectId,
-              stats.effectMultiplier,
-            );
-            effectsRef.current = applied.effects;
-            onEffectsSync(applied.effects);
-          },
+          applyMonsterEffect,
         );
 
         if (hudRef.current.hp < hpBeforeCombat)

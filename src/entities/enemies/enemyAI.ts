@@ -12,7 +12,7 @@ import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playHurt } from "../audio/soundEngine";
 import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
 import { tickStun } from "../combat/stun";
-import { updateEnemyPassives } from "./enemyPassives";
+import { reviveEnemy, updateEnemyPassives } from "./enemyPassives";
 import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
 import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
 import { markCombatAction, type CombatState } from "../combat/combatState";
@@ -265,6 +265,19 @@ export function updateEnemies(
         enemy.animState = "death";
         enemy.frameIndex = 0;
         enemy.frameTimer = 0;
+      }
+
+      // Reconstrução (Esqueleto, parte 9c): o corpo fica no chão (a animação
+      // de morte para no último quadro) e levanta depois de 3 s; enquanto
+      // isso NÃO é removido da lista nem libera o slot de spawn.
+      if (enemy.reviveInMs !== undefined) {
+        if (!enemy.deathAnimFrozen && updateAnimation(enemy, dt)) {
+          enemy.frameIndex = 3;
+          enemy.deathAnimFrozen = true;
+        }
+        enemy.reviveInMs -= dtMs;
+        if (enemy.reviveInMs <= 0) reviveEnemy(enemy, damageNumbers);
+        continue;
       }
 
       const cycleDone = updateAnimation(enemy, dt);

@@ -179,7 +179,11 @@ function fireMonsterSkill(
     speed: def.projectileSpeed ?? 6,
     maxDistance: def.rangeDistance * TILE_SIZE,
     traveledDistance: 0,
-    damage: def.damage,
+    damage:
+      def.monsterDamagePercent !== undefined
+        ? Math.max(1, Math.round((enemy.damage * def.monsterDamagePercent) / 100))
+        : def.damage,
+    appliesPlayerEffect: def.appliesPlayerEffectOnLastHit,
     color: def.color,
     spriteKey: def.spriteKey,
     impactSpriteKey: def.impactSpriteKey,

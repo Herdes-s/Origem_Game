@@ -44,6 +44,8 @@ export const ESQUELETO_TIERS: Record<string, EnemyTierConfig> = {
     scoreReward: 12,
     respawnGameMs: RESPAWN_GAME_MS.normal,
     drop: { itemId: "osso", chance: 1, min: 1, max: 2 },
+    skills: ["osso_arremessado"], // parte 9c: osso perfurante que escurece a tela
+    passives: ["reconstrucao"], // parte 9c: revive uma vez com 25% da vida
   },
   esqueletoHeroi: {
     tier: "esqueletoHeroi",
@@ -63,6 +65,8 @@ export const ESQUELETO_TIERS: Record<string, EnemyTierConfig> = {
     scoreReward: 28,
     respawnGameMs: RESPAWN_GAME_MS.heroi,
     drop: { itemId: "osso", chance: 1, min: 2, max: 4 },
+    skills: ["osso_arremessado"], // parte 9c (o chefão fica como está)
+    passives: ["reconstrucao"],
   },
   bossEsqueleto: {
     tier: "bossEsqueleto",

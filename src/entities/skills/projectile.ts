@@ -19,6 +19,9 @@ export type Projectile = {
   // v0.6, parte 3 — só projétil do PLAYER: raio da explosão em PIXELS ao
   // acertar/bater na parede (ver SkillDefinition.explosionRadius) e o
   // atordoamento em ms aplicado em cada inimigo atingido.
+  // Só projétil de MONSTRO (parte 9c): id do efeito de status aplicado no player
+  // quando o projétil o ACERTA (escuridão do Osso Arremessado).
+  appliesPlayerEffect?: string;
   explosionRadiusPx?: number;
   stunMs?: number;
   isCrit?: boolean; // v0.6 — o disparo foi crítico (dano já multiplicado ao criar o projétil; só muda o número/som do acerto)

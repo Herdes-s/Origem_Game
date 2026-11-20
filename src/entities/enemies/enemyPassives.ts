@@ -12,7 +12,11 @@ import { nextDamageNumberId } from "../combat/damageNumberId";
 // EnemyTierConfig.passives; updateEnemies chama updateEnemyPassives 1x por
 // frame por inimigo vivo. Hoje só o Slime (Regeneração e Divisão); Goblin e
 // Esqueleto entram nas próximas partes.
-export type EnemyPassiveId = "regeneracao" | "divisao" | "astucia";
+export type EnemyPassiveId =
+  | "regeneracao"
+  | "divisao"
+  | "astucia"
+  | "reconstrucao";
 
 // ── REGENERAÇÃO (Slime) ──────────────────────────────────────────────────
 // Cura 2% da vida máxima por segundo (a MESMA regra do Núcleo de Slime, ver
@@ -52,6 +56,38 @@ export function tryDodge(enemy: Enemy, damageNumbers: DamageNumber[]): boolean {
     color: "#e2e8f0",
   });
   return true;
+}
+
+// ── RECONSTRUÇÃO (Esqueleto, parte 9c) ───────────────────────────────────
+// Ao MORRER, revive UMA ÚNICA VEZ com 25% da vida máxima depois de 3 s. A
+// primeira "morte" não conta como abate: sem XP, pontuação, drop nem missão de
+// caça — tudo isso só na morte de verdade (ver combat/resolveEnemyKill.ts, que
+// devolve false nesse caso). Enquanto espera o corpo fica no chão (hp 0, o
+// player não o acerta, nenhuma habilidade o pega) e o covil/slot de spawn
+// seguem apontando pra ele. Quem levanta é updateEnemies → reviveEnemy.
+export const RECONSTRUCTION_DELAY_MS = 3000;
+export const RECONSTRUCTION_HP_FRACTION = 0.25;
+
+export function reviveEnemy(enemy: Enemy, damageNumbers: DamageNumber[]): void {
+  enemy.hp = Math.max(1, Math.round(enemy.hpMax * RECONSTRUCTION_HP_FRACTION));
+  enemy.reviveInMs = undefined;
+  enemy.deathAnimFrozen = false;
+  enemy.animState = "idle";
+  enemy.frameIndex = 0;
+  enemy.frameTimer = 0;
+  enemy.hitFlashTimer = 0;
+  damageNumbers.push({
+    id: nextDamageNumberId(),
+    x: enemy.x,
+    y: enemy.y - 36,
+    value: 0,
+    timer: 50,
+    maxTimer: 50,
+    isCrit: false,
+    taken: false,
+    text: "Reconstruído!",
+    color: "#e2e8f0",
+  });
 }
 
 // ── DIVISÃO (Slime) ──────────────────────────────────────────────────────
