@@ -10,6 +10,7 @@ import {
 } from "../combat/skillHit";
 import { TILE_SIZE } from "../../data/map";
 import { tryDodge } from "../enemies/enemyPassives";
+import { applyEnemyBleed } from "../combat/enemyBleed";
 import type { SkillDefinition } from "./skillTypes";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
@@ -143,25 +144,42 @@ export function castSkill(
   for (const target of targets) {
     if (physical && tryDodge(target, damageNumbers)) continue;
     hits++;
-    const { damage, isCrit } = rollCrit(skill.damage, crit);
-    if (isCrit) critHits++;
-    xpGained += hitEnemyWithSkill(
-      target,
-      damage,
-      isCrit,
-      ctx,
-      skill.stunMs,
-      skill.pausesRegenMs,
-    );
+    // Golpes em SEQUÊNCIA (Combate do player, parte 10): `comboHits` golpes no
+    // mesmo alvo, cada um com o próprio crítico e a própria defesa; o último
+    // aplica o sangramento no inimigo. A esquiva (Astúcia) vale pra sequência
+    // inteira, rolada uma vez.
+    const comboHits = Math.max(1, skill.comboHits ?? 1);
+    const baseAngle = Math.atan2(target.y - pos.y, target.x - pos.x);
+    for (let i = 0; i < comboHits; i++) {
+      if (target.hp <= 0) break; // morreu no meio da sequência
+      const { damage, isCrit } = rollCrit(skill.damage, crit);
+      if (isCrit) critHits++;
+      xpGained += hitEnemyWithSkill(
+        target,
+        damage,
+        isCrit,
+        ctx,
+        skill.stunMs,
+        skill.pausesRegenMs,
+      );
 
-    // Efeito visual do golpe (corte/impacto/estocada) no alvo — só visual.
-    spawnSkillEffect(
-      skillEffects,
-      skill.spriteKey,
-      target.x,
-      target.y - 8,
-      Math.atan2(target.y - pos.y, target.x - pos.x),
-    );
+      // Efeito visual do golpe (corte/impacto/estocada) no alvo — só visual;
+      // os da sequência saem levemente abertos em leque.
+      spawnSkillEffect(
+        skillEffects,
+        skill.spriteKey,
+        target.x + (i - (comboHits - 1) / 2) * 6,
+        target.y - 8,
+        baseAngle + (i - (comboHits - 1) / 2) * 0.5,
+      );
+    }
+    if (skill.appliesEnemyBleedOnLastHit && target.hp > 0) {
+      applyEnemyBleed(
+        target,
+        skill.appliesEnemyBleedOnLastHit.pctPerSecond,
+        skill.appliesEnemyBleedOnLastHit.durationMs,
+      );
+    }
   }
 
   return {

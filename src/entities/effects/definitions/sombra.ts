@@ -7,6 +7,7 @@ export const SOMBRA: EffectDefinition = {
   id: "sombra",
   name: "Sombra",
   description: "Recupera vida igual a 5% do dano que você causa por 4 segundos.",
+  iconSrc: "/assets/effects/icons/sombra.png",
   polarity: "positive",
   color: "#6d28d9",
   levels: [{ durationMs: 4000, lifestealPct: 5 }],

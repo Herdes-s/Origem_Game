@@ -188,6 +188,11 @@ export type Enemy = {
   // já usou a única reconstrução; reviveInMs = ms até levantar de novo (só
   // existe enquanto está "morto" esperando); deathAnimFrozen = a animação de
   // morte já parou no último quadro (o corpo fica no chão até levantar).
+  // Sangramento sofrido do PLAYER (Combate do player, parte 10): ms restantes,
+  // % da vida máxima por segundo e tempo até o próximo tick. Ver combat/enemyBleed.ts.
+  bleedMs?: number;
+  bleedPctPerSecond?: number;
+  bleedTickMs?: number;
   reconstructed?: boolean;
   reviveInMs?: number;
   deathAnimFrozen?: boolean;

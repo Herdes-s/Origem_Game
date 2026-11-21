@@ -7,6 +7,7 @@ export const FIRMEZA: EffectDefinition = {
   id: "firmeza",
   name: "Firmeza",
   description: "Aumenta sua defesa em 15% por 4 segundos.",
+  iconSrc: "/assets/effects/icons/firmeza.png",
   polarity: "positive",
   color: "#a16207",
   levels: [{ durationMs: 4000, defenseMultiplier: 1.15 }],

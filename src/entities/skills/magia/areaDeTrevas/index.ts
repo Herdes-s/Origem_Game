@@ -23,7 +23,7 @@ export const AREA_DE_TREVAS: SkillDefinition = {
   cooldownMs: 16000,
   requiredLevel: 1,
   color: "#6d28d9",
-  spriteKey: "fx_explosao_energia", // clarão ao abrir a zona (a zona em si é desenhada à mão)
+  spriteKey: "fx_explosao_trevas", // clarão ao ABRIR a zona (a zona em si é desenhada à mão)
   iconSrc: "/assets/skills/icons/area_de_trevas.png",
   range: "longo",
   rangeDistance: 6, // até onde a zona pode ser aberta
@@ -32,6 +32,8 @@ export const AREA_DE_TREVAS: SkillDefinition = {
     durationMs: 8000,
     tickMs: 1000,
     visionMultiplier: 0.4, // a visão dos inimigos na área cai a 40%, provisório
+    orbSpriteKey: "fx_magia_trevas", // a escuridão é LANÇADA: um orbe voa até o ponto e só então a zona abre
+    orbSpeed: 0.55, // px por ms (6 tiles de alcance = ~0,7 s de voo)
   },
   element: "trevas",
   meterGain: 25, // +25 no medidor de Trevas (tela escura em 100); aplica Sombra

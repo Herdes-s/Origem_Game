@@ -22,6 +22,9 @@ export type Projectile = {
   // Só projétil de MONSTRO (parte 9c): id do efeito de status aplicado no player
   // quando o projétil o ACERTA (escuridão do Osso Arremessado).
   appliesPlayerEffect?: string;
+  // Só projétil do PLAYER (parte 10): ms de cegueira aplicados em cada inimigo
+  // atingido (Osso Arremessado).
+  blindEnemyMs?: number;
   explosionRadiusPx?: number;
   stunMs?: number;
   isCrit?: boolean; // v0.6 — o disparo foi crítico (dano já multiplicado ao criar o projétil; só muda o número/som do acerto)

@@ -1,6 +1,8 @@
 // Passos do loop de atualização (60fps), um por responsabilidade. O
 // useGameLoop só orquestra a ordem; cada passo recebe os refs/callbacks por
 // `ctx` e os controles de "só avisa o React quando muda" por `throttles`.
+import { regenAmount } from "../../../entities/combat/regeneration";
+import { getPassiveBonuses } from "../../../entities/skills/passiveBonuses";
 import type { GameLoopArgs } from "./gameLoopTypes";
 import type { RefObject } from "react";
 import type { EnemyRace } from "../../../data/maps/types";
@@ -25,7 +27,7 @@ import { isInCombat } from "../../../entities/combat/combatState";
 import { tickNucleo } from "../../../entities/items/nucleo";
 import { getNucleoEffect } from "../../../entities/effects/nucleoEffect";
 import { getEffectDefinition } from "../../../entities/effects/effectRegistry";
-import { tickEffects } from "../../../entities/effects/activeEffects";
+import { applyEffect, tickEffects } from "../../../entities/effects/activeEffects";
 import { applyElementUse, syncOverloadEffects, tickMeters } from "../../../entities/effects/elementMeter";
 import { nextDamageNumberId } from "../../../entities/combat/damageNumberId";
 
@@ -39,11 +41,113 @@ export type LoopThrottles = {
   debugEffectLastAtRef: RefObject<number>;
   lastEffectsSyncAtRef: RefObject<number>;
   lastMetersSyncAtRef: RefObject<number>;
+  // Estado das passivas do player vindas dos monstros (parte 10) — vive aqui
+  // porque é por partida, não vai pro save.
+  passiveStateRef: RefObject<PlayerPassiveState>;
   lastNearbyPickupIdRef: RefObject<number | null>;
   lastNearNpcIdRef: RefObject<string | null>;
   lastNearNodeIdRef: RefObject<string | null>;
   lastNearChestPosRef: RefObject<string | null>;
 };
+
+// Estado das passivas Divisão e Reconstrução do player (parte 10).
+//  - splitArmed: a Divisão pode disparar de novo (rearma fora de combate com a vida acima do limite)
+//  - reviveUsed: a Reconstrução desta vida já foi gasta (reabilita numa morte de verdade)
+//  - reconstructingMs: > 0 = "morto" esperando, imóvel e invulnerável
+export type PlayerPassiveState = {
+  splitArmed: boolean;
+  reviveUsed: boolean;
+  reconstructingMs: number;
+};
+
+export function createPlayerPassiveState(): PlayerPassiveState {
+  return { splitArmed: true, reviveUsed: false, reconstructingMs: 0 };
+}
+
+const passivePopup = (
+  ctx: GameLoopArgs,
+  text: string,
+  color: string,
+  dy: number,
+) =>
+  ctx.damageNumbersRef.current.push({
+    id: nextDamageNumberId(),
+    x: ctx.posRef.current.x,
+    y: ctx.posRef.current.y - dy,
+    value: 0,
+    timer: 60,
+    maxTimer: 60,
+    isCrit: false,
+    taken: true,
+    text,
+    color,
+  });
+
+// Passivas do PLAYER vindas dos monstros (parte 10 — ver skills/passiva/):
+// Regeneração (cura 2%/s, pausa se queimar), Divisão (a 50% de vida entra o
+// efeito Dividido, uma vez por combate) e a ESPERA da Reconstrução (imóvel e
+// invulnerável até levantar). A Astúcia mora no enemyAI (esquiva do golpe) e o
+// disparo da Reconstrução em tickChannelsPortalAndDeath. 1x por frame, logo
+// depois de tickPlayerStatus.
+export function tickPlayerPassives(
+  ctx: GameLoopArgs,
+  throttles: LoopThrottles,
+  { timestamp, dtMs, stats }: {
+    timestamp: number;
+    dtMs: number;
+    stats: ReturnType<typeof computeBaseStats>;
+  },
+) {
+  const { skillsRef, hudRef, effectsRef, onEffectsSync, keysRef, combatRef } = ctx;
+  const state = throttles.passiveStateRef.current;
+  const hud = hudRef.current;
+
+  // Reconstrução em andamento: o corpo se refaz — sem agir, sem morrer.
+  if (state.reconstructingMs > 0) {
+    state.reconstructingMs -= dtMs;
+    for (const key of Object.keys(keysRef.current)) keysRef.current[key] = false;
+    hud.hp = 1;
+    if (state.reconstructingMs <= 0) {
+      state.reconstructingMs = 0;
+      const bonus = getPassiveBonuses(skillsRef.current);
+      hud.hp = Math.max(1, Math.round(stats.hpMax * (bonus.reviveHpFraction || 0.25)));
+      passivePopup(ctx, "Reconstruído!", "#e2e8f0", 36);
+    }
+    return;
+  }
+
+  const bonus = getPassiveBonuses(skillsRef.current);
+
+  // Regeneração: 2% da vida máxima por segundo; pausa enquanto queima.
+  if (bonus.regenPctPerSecond > 0 && hud.hp > 0 && hud.hp < stats.hpMax) {
+    const burning = effectsRef.current.some((e) => e.effectId === "queimadura");
+    if (!burning) {
+      hud.hp = Math.min(
+        stats.hpMax,
+        hud.hp + regenAmount(stats.hpMax, bonus.regenPctPerSecond, dtMs),
+      );
+    }
+  }
+
+  // Divisão: ao cair no limite entra o efeito Dividido; rearma fora de combate
+  // com a vida de volta acima do limite.
+  if (bonus.splitBelowHpFraction > 0) {
+    const limit = stats.hpMax * bonus.splitBelowHpFraction;
+    if (state.splitArmed && hud.hp > 0 && hud.hp <= limit) {
+      state.splitArmed = false;
+      const applied = applyEffect(effectsRef.current, "dividido");
+      effectsRef.current = applied.effects;
+      onEffectsSync(applied.effects);
+      passivePopup(ctx, "Dividido!", "#86efac", 36);
+    } else if (
+      !state.splitArmed &&
+      hud.hp > limit &&
+      !isInCombat(combatRef.current, timestamp)
+    ) {
+      state.splitArmed = true;
+    }
+  }
+}
 
 export function tickPlayerStatus(
   ctx: GameLoopArgs,
@@ -519,10 +623,24 @@ export function tickChannelsPortalAndDeath(
     }
   }
 
-  // Checa morte do player
-  if (hudRef.current.hp <= 0) {
-    gameStateRef.current = "dead";
-    playPlayerDeath();
-    onPlayerDeath();
+  // Reconstrução (parte 10): se a passiva está equipada e ainda não foi usada
+  // nesta vida, a morte vira uma ESPERA — vida 1, imóvel e invulnerável pelo
+  // tempo dela (tickPlayerPassives) — e o player volta com parte da vida.
+  const passiveState = throttles.passiveStateRef.current;
+  if (passiveState.reconstructingMs > 0) {
+    hudRef.current.hp = Math.max(1, hudRef.current.hp); // dano no meio da espera não mata
+  } else if (hudRef.current.hp <= 0) {
+    const bonus = getPassiveBonuses(ctx.skillsRef.current);
+    if (bonus.reviveHpFraction > 0 && !passiveState.reviveUsed) {
+      passiveState.reviveUsed = true;
+      passiveState.reconstructingMs = bonus.reviveDelayMs || 3000;
+      hudRef.current.hp = 1;
+      passivePopup(ctx, "Reconstruindo...", "#e2e8f0", 36);
+    } else {
+      passiveState.reviveUsed = false; // morte de verdade: a próxima vida rearma
+      gameStateRef.current = "dead";
+      playPlayerDeath();
+      onPlayerDeath();
+    }
   }
 }

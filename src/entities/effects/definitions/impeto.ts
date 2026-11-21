@@ -7,6 +7,7 @@ export const IMPETO: EffectDefinition = {
   id: "impeto",
   name: "Ímpeto",
   description: "Causa 10% a mais de dano por 4 segundos.",
+  iconSrc: "/assets/effects/icons/impeto.png",
   polarity: "positive",
   color: "#f97316",
   levels: [{ durationMs: 4000, damageMultiplier: 1.1 }],

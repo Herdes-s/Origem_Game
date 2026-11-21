@@ -1,3 +1,5 @@
+import { getPassiveBonuses } from "../../../entities/skills/passiveBonuses";
+import { updateEnemyBleeding } from "../../../entities/combat/enemyBleed";
 import { updateSkillZones } from "../../../entities/skills/skillZone";
 import { useEffect, useRef } from "react";
 import type { GameLoopArgs } from "./gameLoopTypes";
@@ -6,6 +8,9 @@ import {
   spawnStaffShot,
   tickChannelsPortalAndDeath,
   tickPlayerStatus,
+  tickPlayerPassives,
+  createPlayerPassiveState,
+  type PlayerPassiveState,
   trackNearbyThings,
   type LoopThrottles,
 } from "./gameLoopSteps";
@@ -31,15 +36,10 @@ import {
   computeDeltaScale,
   REFERENCE_FRAME_MS,
 } from "../../../entities/combat/deltaTime";
-import {
-  applyEffect,
-  applyEffectAttributes,
-  getDefenseMultiplier,
-  getLifestealPct,
-  getSpeedMultiplier,
-} from "../../../entities/effects/activeEffects";
+import { applyEffect, applyEffectAttributes, getDefenseMultiplier, getLifestealPct, getSpeedMultiplier } from "../../../entities/effects/activeEffects";
 import { updateProjectiles } from "../../../entities/skills/updateProjectiles";
 import { tickSkillEffects } from "../../../entities/skills/skillEffects";
+
 
 // Loop principal de atualização (não é o de desenho, esse fica no
 // ScreenGame): movimento do player, IA dos inimigos, limpeza de mortos e
@@ -120,6 +120,7 @@ export function useGameLoop({
   const debugEffectLastAtRef = useRef(0);
   const lastEffectsSyncAtRef = useRef(0);
   const lastMetersSyncAtRef = useRef(0);
+  const passiveStateRef = useRef<PlayerPassiveState>(createPlayerPassiveState());
 
   useEffect(() => {
     const ctx: GameLoopArgs = {
@@ -179,6 +180,7 @@ export function useGameLoop({
       debugEffectLastAtRef,
       lastEffectsSyncAtRef,
       lastMetersSyncAtRef,
+      passiveStateRef,
       lastNearbyPickupIdRef,
       lastNearNpcIdRef,
       lastNearNodeIdRef,
@@ -230,6 +232,18 @@ export function useGameLoop({
           dtMs,
           stats,
         });
+
+        // Passivas do player vindas dos monstros (parte 10): Regeneração,
+        // Divisão e a espera da Reconstrução.
+        tickPlayerPassives(ctx, throttles, { timestamp, dtMs, stats });
+
+        // Astúcia do player (parte 10): chance de esquivar golpe físico direto
+        // de inimigo; cada esquiva rende XP à passiva.
+        const dodgeChance = getPassiveBonuses(skillsRef.current).dodgeChance;
+        const playerDodge =
+          dodgeChance > 0
+            ? { chance: dodgeChance, onDodge: () => onPassiveTrigger("dodge", 1) }
+            : undefined;
 
         // Fúria (núcleo de goblin) só afeta o COMBATE (dano e velocidade
         // de ataque) — hpMax acima já usou `stats` sem o bônus de
@@ -353,6 +367,7 @@ export function useGameLoop({
             hudRef.current,
             pickupsRef.current,
             getLifestealPct(effectsRef.current),
+            skillEffectsRef.current,
           );
           skillZonesRef.current = zoneResult.zones;
           if (zoneResult.xpGained > 0) onXpGained(zoneResult.xpGained);
@@ -360,6 +375,19 @@ export function useGameLoop({
             onSkillHits(zoneResult.skillHits);
           reportKills(ctx, zoneResult.killedRaces, zoneResult.killedTiers);
         }
+
+        // Sangramento nos inimigos (Combate do player, parte 10): 1 tick por
+        // segundo, ignora defesa, morte pelo caminho de sempre.
+        const bleed = updateEnemyBleeding(
+          enemiesRef.current,
+          dtMs,
+          damageNumbersRef.current,
+          hudRef.current,
+          pickupsRef.current,
+          getLifestealPct(effectsRef.current),
+        );
+        if (bleed.xpGained > 0) onXpGained(bleed.xpGained);
+        reportKills(ctx, bleed.killedRaces, bleed.killedTiers);
 
         // Efeitos visuais de habilidade corpo a corpo (v0.6) — só avança o
         // relógio e descarta os que já acabaram.
@@ -389,6 +417,7 @@ export function useGameLoop({
           projectilesRef.current,
           skillEffectsRef.current,
           applyMonsterEffect,
+          playerDodge,
         );
 
         if (hudRef.current.hp < hpBeforeCombat)

@@ -7,29 +7,32 @@ import type { SkillDefinition } from "../../skillTypes";
 // com duração de 3 s). Recarga de 7 s. Sugestão do doc "Sistema de Combate"
 // (ele ainda confirma).
 //
-// SÓ de monstro (monsterOnly), sem livro. Dano em % do dano do monstro
-// (monsterDamagePercent); como as outras habilidades de monstro, ignora a
-// defesa do player. A arte do osso não existe: o projétil usa o sprite de
-// perfuração (placeholder).
+// O PLAYER também aprende (livro_osso_arremessado, parte 10): 130% de (dano do
+// jogador + dano da arma), e o inimigo atingido fica cego por 3 s (visão de
+// perseguição reduzida). Exige arma penetrante, como a Perfuração. O MONSTRO
+// usa o mesmo registro com monsterDamagePercent e escurece a tela do player.
+// Sem lugar no jogo ainda (sem recompensa).
 export const OSSO_ARREMESSADO: SkillDefinition = {
   id: "osso_arremessado",
   name: "Osso Arremessado",
   category: "penetrante",
   description: "Atira um osso afiado que fere e escurece a visão de quem for atingido.",
   damage: 0, // dano real é monsterDamagePercent
-  monsterOnly: true,
-  monsterDamagePercent: 130,
-  appliesPlayerEffectOnLastHit: "trevas", // no projétil: aplicado quando o osso ACERTA
+  damagePercent: 130, // player
+  monsterDamagePercent: 130, // monstro
+  appliesPlayerEffectOnLastHit: "trevas", // monstro: no projétil, aplicado quando o osso ACERTA o player
+  blindsEnemyMs: 3000, // player: o inimigo atingido fica cego
+  exhaustionGain: 20, // soma ao medidor de Exaustão (provisório)
   cooldownMs: 7000,
   requiredLevel: 1,
   color: "#e2e8f0",
-  spriteKey: "fx_penetrante",
-  impactSpriteKey: "fx_penetrante",
-  iconSrc: "/assets/skills/icons/perfuracao.png",
+  spriteKey: "fx_osso",
+  impactSpriteKey: "fx_impacto_osso",
+  iconSrc: "/assets/skills/icons/osso_arremessado.png",
   range: "longo",
   rangeDistance: 6, // provisório
   projectileSpeed: 5,
   element: "trevas",
   rarity: "comum",
-  compatibleClasses: [], // ninguém aprende
+  compatibleClasses: ["guerreiro"],
 };

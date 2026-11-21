@@ -47,8 +47,13 @@ export function hitEnemyWithSkill(
   ctx: SkillHitContext,
   stunMs = 0,
   pauseRegenMs = 0, // pausa a Regeneração do monstro (Impacto, ver enemyPassives.ts)
+  // ignoreDefense: dano direto que não desconta a defesa (sangramento do
+  // inimigo, combat/enemyBleed.ts).
+  options: { ignoreDefense?: boolean } = {},
 ): number {
-  const damage = Math.max(1, Math.round(rawDamage - enemy.defense));
+  const damage = options.ignoreDefense
+    ? Math.max(1, Math.round(rawDamage))
+    : Math.max(1, Math.round(rawDamage - enemy.defense));
   const hpBefore = enemy.hp;
   if (isCrit) playCrit(enemy.race);
   enemy.hp = Math.max(0, enemy.hp - damage);

@@ -1,3 +1,4 @@
+import { tryPlayerDodge, type PlayerDodge } from "./enemyPassives";
 import type { AttackState, DamageNumber, HudState, Position } from "../../types/game";
 import type { Enemy } from "./enemyTypes";
 import type { SkillDefinition } from "../skills/skillTypes";
@@ -46,6 +47,7 @@ export function updateEnemySkillAI(
   // Aplica um efeito de status no PLAYER (ex: "sangramento" do Combate) — quem
   // chama (useGameLoop) é dono da lista de efeitos. Omitido = o efeito não sai.
   applyPlayerEffect?: (effectId: string) => void,
+  dodge?: PlayerDodge, // passiva Astúcia do player (parte 10)
 ): void {
   // Golpes em SEQUÊNCIA em andamento (Combate): conta o intervalo e dá o
   // próximo; o último aplica o efeito da habilidade (sangramento).
@@ -65,7 +67,7 @@ export function updateEnemySkillAI(
     // alcance nos cortes seguintes; fora disso o corte passa em branco.
     const reach = comboDef.rangeDistance * TILE_SIZE * 1.3;
     if (distSq(enemy.x, enemy.y, player.x, player.y) <= reach * reach) {
-      hitPlayerWithSkill(comboDef, enemy, player, hud, attackRef, damageNumbers, skillEffects, isLast ? applyPlayerEffect : undefined);
+      hitPlayerWithSkill(comboDef, enemy, player, hud, attackRef, damageNumbers, skillEffects, isLast ? applyPlayerEffect : undefined, dodge);
     }
     if (isLast) enemy.skillCombo = undefined;
     else combo.timerMs = comboDef.comboIntervalMs ?? 250;
@@ -82,7 +84,7 @@ export function updateEnemySkillAI(
     enemy.skillCooldowns[skillId] = now;
 
     const def = getSkillDefinition(skillId);
-    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles, skillEffects, applyPlayerEffect);
+    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles, skillEffects, applyPlayerEffect, dodge);
     return;
   }
 
@@ -115,7 +117,11 @@ function hitPlayerWithSkill(
   damageNumbers: DamageNumber[],
   skillEffects: SkillEffectInstance[],
   applyPlayerEffect?: (effectId: string) => void,
+  dodge?: PlayerDodge, // Astúcia do player: esquivou deste golpe (curto alcance = físico direto)
 ): void {
+  // Esquivou: sem dano, sem efeito visual nem efeito de status deste golpe.
+  if (tryPlayerDodge(dodge, player, damageNumbers)) return;
+
   const damage =
     def.monsterDamagePercent !== undefined
       ? Math.max(1, Math.round((enemy.damage * def.monsterDamagePercent) / 100))
@@ -151,6 +157,7 @@ function fireMonsterSkill(
   projectiles: Projectile[],
   skillEffects: SkillEffectInstance[],
   applyPlayerEffect?: (effectId: string) => void,
+  dodge?: PlayerDodge,
 ): void {
   if (def.range === "curto") {
     const rangePx = def.rangeDistance * TILE_SIZE;
@@ -159,7 +166,7 @@ function fireMonsterSkill(
     const hits = def.comboHits ?? 1;
     // 1º golpe agora; os outros vêm de updateEnemySkillAI a cada comboIntervalMs
     // (o último aplica o efeito). Habilidade de golpe único aplica já.
-    hitPlayerWithSkill(def, enemy, player, hud, attackRef, damageNumbers, skillEffects, hits <= 1 ? applyPlayerEffect : undefined);
+    hitPlayerWithSkill(def, enemy, player, hud, attackRef, damageNumbers, skillEffects, hits <= 1 ? applyPlayerEffect : undefined, dodge);
     if (hits > 1)
       enemy.skillCombo = { skillId: def.id, hitsLeft: hits - 1, timerMs: def.comboIntervalMs ?? 250 };
     return;

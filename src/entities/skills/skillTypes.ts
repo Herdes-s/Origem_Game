@@ -114,6 +114,11 @@ export type SkillDefinition = {
     durationMs: number;
     tickMs: number;
     visionMultiplier?: number;
+    // O orbe que VOA do player até o ponto antes de a zona abrir (v0.6, parte
+    // 10): chave de SKILL_SPRITES (kind "projectile") e a velocidade em px por
+    // ms. Sem isso a zona abre na hora, sem lançamento.
+    orbSpriteKey?: string;
+    orbSpeed?: number;
   };
   // Medidor de elemento (v0.6, parte 5) — quanto ESTA habilidade soma ao
   // medidor do `element` dela a cada uso (Bola de Água = 15). Junto com o
@@ -142,6 +147,15 @@ export type SkillDefinition = {
   // comboIntervalMs. appliesPlayerEffectOnLastHit: id do efeito que o ÚLTIMO
   // golpe aplica no player (sangramento).
   monsterOnly?: boolean;
+  // VERSÃO DO PLAYER das habilidades de monstro (parte 10) — o player aprende
+  // por livro e usa com a fórmula dele (damagePercent). Combate: SANGRAMENTO NO
+  // INIMIGO — o último golpe de cada alvo o faz perder pctPerSecond% da vida
+  // MÁXIMA dele por segundo durante durationMs (ignora defesa; ver
+  // combat/enemyBleed.ts).
+  appliesEnemyBleedOnLastHit?: { pctPerSecond: number; durationMs: number };
+  // Osso Arremessado: o inimigo ATINGIDO fica "cego" por esse tempo em ms
+  // (visão de perseguição reduzida, o mesmo efeito que a Área de Trevas dá).
+  blindsEnemyMs?: number;
   monsterDamagePercent?: number;
   comboHits?: number;
   comboIntervalMs?: number;
@@ -168,11 +182,12 @@ export type SkillDefinition = {
 // então cada uma declara o que conta como uso. Quem dispara cada evento:
 //  - "crit": ataque normal do player que deu crítico num inimigo
 //  - "kill": inimigo derrotado (pelo ataque ou por habilidade)
+//  - "dodge": o player esquivou de um golpe físico de inimigo (Astúcia, parte 10)
 //  - "damage_taken": o player levou dano de inimigo (contato, projétil ou
 //    habilidade) — no máximo 1 vez por frame; dano de efeito (queimadura)
 //    não conta
 // Evento novo = um valor aqui + quem dispara (ver passiveXp.ts).
-export type PassiveXpTrigger = "crit" | "kill" | "damage_taken";
+export type PassiveXpTrigger = "crit" | "kill" | "damage_taken" | "dodge";
 
 // Config de uma PASSIVA: bônus POR NÍVEL + o que a faz ganhar XP. Cada
 // campo de bônus novo precisa de uma linha em passiveBonuses.ts
@@ -187,4 +202,20 @@ export type SkillPassiveBonus = {
   // Idem pro multiplicador de dano crítico: 0.02 = +2% do multiplicador
   // base por nível (1.5 → 1.53 no nível 1).
   critDamagePerLevel?: number;
+  // PASSIVAS DO PLAYER vindas dos monstros (parte 10) — valores ABSOLUTOS (não
+  // por nível); o nível só rende XP/ponto por enquanto. Ver passiveBonuses.ts e
+  // gameLoopSteps.ts → tickPlayerPassives.
+  // Regeneração: cura % da vida máxima por segundo (2 = 2%/s); pausa enquanto
+  // houver queimadura.
+  regenPctPerSecond?: number;
+  // Astúcia: chance (0.15 = 15%) de esquivar de golpe FÍSICO DIRETO de inimigo
+  // (contato e habilidade de corpo a corpo; projétil e magia não).
+  dodgeChance?: number;
+  // Divisão: ao cair a esta fração da vida (0.5 = 50%) entra o efeito
+  // "dividido" (uma vez por combate).
+  splitBelowHpFraction?: number;
+  // Reconstrução: ao morrer, em vez disso fica reviveDelayMs imóvel e
+  // invulnerável e volta com reviveHpFraction da vida máxima (uma vez por vida).
+  reviveHpFraction?: number;
+  reviveDelayMs?: number;
 };

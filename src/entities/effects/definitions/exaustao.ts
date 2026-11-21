@@ -11,6 +11,7 @@ export const EXAUSTAO: EffectDefinition = {
   id: "exaustao",
   name: "Exaustão",
   description: "Seu corpo passou do limite: força e agilidade caem 10%.",
+  iconSrc: "/assets/effects/icons/exaustao.png",
   polarity: "negative",
   color: "#94a3b8",
   levels: [{ durationMs: 0, attributeMultipliers: { for: 0.9, des: 0.9 } }],

@@ -1,3 +1,4 @@
+import { renderPlayerEffects } from "./render/renderPlayerEffects";
 import type { ActiveEffect } from "../../entities/effects/effectTypes";
 import { renderSkillZones } from "./render/renderSkillZones";
 import { getVisionMultiplier } from "../../entities/effects/activeEffects";
@@ -106,6 +107,9 @@ type Props = {
   // Efeitos ativos: só pra ler a VISÃO (Clareza amplia, Cegueira encolhe o
   // raio de luz que o player carrega em mapa escuro).
   effectsRef: React.RefObject<ActiveEffect[]>;
+  // Ids dos efeitos ATIVOS agora (status do player + os do núcleo, sem os
+  // pausados) pra desenhar os sprites por cima do personagem (parte 10).
+  overlayEffectIdsRef: React.RefObject<string[]>;
   // Efeitos visuais de habilidade corpo a corpo tocando agora (v0.6, ver
   // skillEffects.ts) — mutados pelo game loop, só desenhados aqui.
   skillEffectsRef: React.RefObject<SkillEffectInstance[]>;
@@ -144,6 +148,7 @@ function ScreenGame({
   projectilesRef,
   skillZonesRef,
   effectsRef,
+  overlayEffectIdsRef,
   skillEffectsRef,
   onCanvasTap,
   isVerifiedAdventurerRef,
@@ -451,6 +456,20 @@ function ScreenGame({
             flashCtxRef.current,
           ),
       });
+      // Efeitos de status por cima do personagem (queimadura, sangramento...),
+      // mesma profundidade do player.
+      ySortables.push({
+        sortY: pos.y + 0.01,
+        draw: () =>
+          renderPlayerEffects(
+            ctx,
+            pos,
+            camX,
+            camY,
+            overlayEffectIdsRef.current,
+            spritesRef.current,
+          ),
+      });
 
       ySortables.sort((a, b) => a.sortY - b.sortY);
       for (const s of ySortables) s.draw();
@@ -477,7 +496,15 @@ function ScreenGame({
         viewW,
         viewH,
       );
-      renderSkillZones(ctx, skillZonesRef.current, camX, camY, viewW, viewH);
+      renderSkillZones(
+        ctx,
+        skillZonesRef.current,
+        camX,
+        camY,
+        viewW,
+        viewH,
+        spritesRef.current,
+      );
       renderProjectiles(
         ctx,
         projectilesRef.current,
@@ -685,6 +712,7 @@ function ScreenGame({
     projectilesRef,
     skillZonesRef,
     effectsRef,
+    overlayEffectIdsRef,
     skillEffectsRef,
     onCanvasTap,
     lightCanvasRef,

@@ -9,6 +9,7 @@ export const SANGRAMENTO: EffectDefinition = {
   id: "sangramento",
   name: "Sangramento",
   description: "Você está sangrando: perde 1% da vida máxima por segundo.",
+  iconSrc: "/assets/effects/icons/sangramento.png",
   polarity: "negative",
   color: "#b91c1c",
   levels: [{ durationMs: 3000, damageMaxHpPctPerSecond: 1 }],

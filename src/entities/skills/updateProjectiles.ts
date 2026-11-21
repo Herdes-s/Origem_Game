@@ -114,6 +114,12 @@ export function updateProjectiles(
       const isCrit = p.isCrit ?? false;
       if (isCrit) critHits++;
       xpGained += hitEnemyWithSkill(enemy, p.damage, isCrit, hitCtx, p.stunMs);
+      // Osso Arremessado do player (parte 10): o inimigo atingido (e vivo) fica
+      // cego — visão de perseguição reduzida, o mesmo efeito da Área de Trevas.
+      if (p.blindEnemyMs && enemy.hp > 0) {
+        enemy.blindedMs = p.blindEnemyMs;
+        enemy.blindVisionMultiplier = 0.4;
+      }
     }
   };
 

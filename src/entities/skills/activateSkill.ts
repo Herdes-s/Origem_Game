@@ -329,8 +329,21 @@ export function activateSkill(
       color: def.color,
       visionMultiplier: def.zone.visionMultiplier ?? 1,
       xpGiven: false,
+      // A escuridão é LANÇADA: o orbe voa do player até o ponto (distância /
+      // velocidade) e só então a zona abre. Sem orbe, abre na hora.
+      originX: pos.x,
+      originY: pos.y,
+      delayMs: def.zone.orbSpriteKey
+        ? Math.hypot(zoneX - pos.x, zoneY - pos.y) / (def.zone.orbSpeed ?? 0.5)
+        : 0,
+      totalDelayMs: def.zone.orbSpriteKey
+        ? Math.hypot(zoneX - pos.x, zoneY - pos.y) / (def.zone.orbSpeed ?? 0.5)
+        : 0,
+      orbSpriteKey: def.zone.orbSpriteKey,
+      landSpriteKey: def.spriteKey ?? "",
     });
-    spawnSkillEffect(skillEffects, def.spriteKey, zoneX, zoneY, 0); // clarão ao abrir
+    // Sem orbe o clarão sai já; com orbe sai ao pousar (updateSkillZones).
+    if (!def.zone.orbSpriteKey) spawnSkillEffect(skillEffects, def.spriteKey, zoneX, zoneY, 0);
     cooldowns[skillId] = now;
     spendMana();
     return {
@@ -376,6 +389,7 @@ export function activateSkill(
         ? def.explosionRadius * TILE_SIZE
         : undefined,
     stunMs: def.stunMs,
+    blindEnemyMs: def.blindsEnemyMs,
     owner: "player",
   };
   projectiles.push(projectile);

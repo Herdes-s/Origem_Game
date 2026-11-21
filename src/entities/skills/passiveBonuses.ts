@@ -31,13 +31,34 @@ export function getEquippedPassives(skills: PlayerSkills): EquippedPassive[] {
 export type PassiveBonuses = {
   critChancePct: number;
   critDamagePct: number;
+  // Passivas vindas dos monstros (parte 10) — valores absolutos, ver
+  // SkillDefinition.passive. 0 = nenhuma equipada.
+  regenPctPerSecond: number; // soma
+  dodgeChance: number; // soma, teto de 60%
+  splitBelowHpFraction: number; // maior entre as equipadas
+  reviveHpFraction: number; // maior
+  reviveDelayMs: number; // maior
 };
 
 export function getPassiveBonuses(skills: PlayerSkills): PassiveBonuses {
-  const total: PassiveBonuses = { critChancePct: 0, critDamagePct: 0 };
+  const total: PassiveBonuses = {
+    critChancePct: 0,
+    critDamagePct: 0,
+    regenPctPerSecond: 0,
+    dodgeChance: 0,
+    splitBelowHpFraction: 0,
+    reviveHpFraction: 0,
+    reviveDelayMs: 0,
+  };
   for (const { level, def } of getEquippedPassives(skills)) {
-    total.critChancePct += (def.passive?.critChancePerLevel ?? 0) * level;
-    total.critDamagePct += (def.passive?.critDamagePerLevel ?? 0) * level;
+    const p = def.passive;
+    total.critChancePct += (p?.critChancePerLevel ?? 0) * level;
+    total.critDamagePct += (p?.critDamagePerLevel ?? 0) * level;
+    total.regenPctPerSecond += p?.regenPctPerSecond ?? 0;
+    total.dodgeChance = Math.min(0.6, total.dodgeChance + (p?.dodgeChance ?? 0));
+    total.splitBelowHpFraction = Math.max(total.splitBelowHpFraction, p?.splitBelowHpFraction ?? 0);
+    total.reviveHpFraction = Math.max(total.reviveHpFraction, p?.reviveHpFraction ?? 0);
+    total.reviveDelayMs = Math.max(total.reviveDelayMs, p?.reviveDelayMs ?? 0);
   }
   return total;
 }
@@ -70,5 +91,14 @@ export function describePassiveBonus(
   const damage = (def.passive?.critDamagePerLevel ?? 0) * level;
   if (chance > 0) parts.push(`+${pct(chance)}% da chance de crítico base`);
   if (damage > 0) parts.push(`+${pct(damage)}% do dano crítico base`);
+  const p = def.passive;
+  if (p?.regenPctPerSecond)
+    parts.push(`cura ${p.regenPctPerSecond}% da vida máxima por segundo (pausa se queimar)`);
+  if (p?.dodgeChance)
+    parts.push(`${pct(p.dodgeChance)}% de esquivar golpes físicos diretos`);
+  if (p?.splitBelowHpFraction)
+    parts.push(`com ${pct(p.splitBelowHpFraction)}% de vida você se divide: +20% de dano por 8 s`);
+  if (p?.reviveHpFraction)
+    parts.push(`ao morrer, volta com ${pct(p.reviveHpFraction)}% da vida após ${(p.reviveDelayMs ?? 0) / 1000} s (1 vez por vida)`);
   return parts.join(" · ");
 }

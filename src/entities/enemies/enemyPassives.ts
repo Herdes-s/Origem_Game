@@ -58,6 +58,35 @@ export function tryDodge(enemy: Enemy, damageNumbers: DamageNumber[]): boolean {
   return true;
 }
 
+// ── ASTÚCIA DO PLAYER (parte 10) ─────────────────────────────────────────
+// A passiva Astúcia do PLAYER esquiva de golpe físico direto de inimigo (o
+// toque e as habilidades de corpo a corpo dele). `dodge` vem do loop (chance e
+// o aviso pro XP da passiva); undefined = o player não tem a passiva. Devolve
+// true se esquivou (quem chama NÃO dá o dano nem aplica efeitos).
+export type PlayerDodge = { chance: number; onDodge: () => void };
+
+export function tryPlayerDodge(
+  dodge: PlayerDodge | undefined,
+  player: { x: number; y: number },
+  damageNumbers: DamageNumber[],
+): boolean {
+  if (!dodge || Math.random() >= dodge.chance) return false;
+  dodge.onDodge();
+  damageNumbers.push({
+    id: nextDamageNumberId(),
+    x: player.x,
+    y: player.y - 30,
+    value: 0,
+    timer: 40,
+    maxTimer: 40,
+    isCrit: false,
+    taken: true,
+    text: "Desviou!",
+    color: "#93c5fd",
+  });
+  return true;
+}
+
 // ── RECONSTRUÇÃO (Esqueleto, parte 9c) ───────────────────────────────────
 // Ao MORRER, revive UMA ÚNICA VEZ com 25% da vida máxima depois de 3 s. A
 // primeira "morte" não conta como abate: sem XP, pontuação, drop nem missão de

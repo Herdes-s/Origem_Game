@@ -12,7 +12,7 @@ import { nextDamageNumberId } from "../combat/damageNumberId";
 import { playHurt } from "../audio/soundEngine";
 import { applyKnockback, computeIncomingKnockback } from "../combat/knockback";
 import { tickStun } from "../combat/stun";
-import { reviveEnemy, updateEnemyPassives } from "./enemyPassives";
+import { reviveEnemy, tryPlayerDodge, updateEnemyPassives, type PlayerDodge } from "./enemyPassives";
 import { wouldCollide, isWaterAt, WATER_SPEED_MULTIPLIER } from "../../utils/collision";
 import { ESQUELETO_FRAME_SPEED } from "./esqueleto/esqueletoSprite";
 import { markCombatAction, type CombatState } from "../combat/combatState";
@@ -179,6 +179,7 @@ function tryDamagePlayer(
   damageNumbers: DamageNumber[],
   combatState: CombatState, // ver entities/combat/combatState.ts — sistema de núcleos (v0.5)
   dt: number,
+  dodge?: PlayerDodge, // passiva Astúcia do player (parte 10)
 ) {
   if (enemy.damageCooldownTimer > 0) {
     enemy.damageCooldownTimer -= dt;
@@ -186,6 +187,11 @@ function tryDamagePlayer(
   }
 
   if (dist(enemy.x, enemy.y, player.x, player.y) <= enemy.contactRadius) {
+    // Astúcia do player (parte 10): esquivou do toque — sem dano, sem empurrão.
+    if (tryPlayerDodge(dodge, player, damageNumbers)) {
+      enemy.damageCooldownTimer = enemy.damageCooldown;
+      return;
+    }
     // Crítico do inimigo (vem da Precisão dele) + defesa do player (RES)
     // reduzindo o dano recebido, com piso de 1 — nunca zera de todo
     const isCrit = Math.random() < enemy.critChance;
@@ -247,6 +253,7 @@ export function updateEnemies(
   projectiles: Projectile[], // v0.6 parte 11 — só usado por tier com loadout de habilidade (ver enemySkillAI.ts)
   skillEffects: SkillEffectInstance[], // efeito visual de habilidade corpo a corpo do monstro (v0.6)
   applyPlayerEffect?: (effectId: string) => void, // efeito de status que habilidade de monstro aplica no player (parte 9b: sangramento do Combate)
+  dodge?: PlayerDodge, // passiva Astúcia do player (parte 10): esquiva golpe físico direto
 ) {
   const dtMs = dt * REFERENCE_FRAME_MS;
   const now = performance.now();
@@ -316,10 +323,11 @@ export function updateEnemies(
         damageNumbers,
         combatState,
         dt,
+        dodge,
       );
       const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
       if (skillIds && skillIds.length > 0) {
-        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect);
+        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect, dodge);
       }
       continue;
     }
@@ -365,6 +373,7 @@ export function updateEnemies(
       damageNumbers,
       combatState,
       dt,
+      dodge,
     );
     const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
     if (skillIds && skillIds.length > 0) {

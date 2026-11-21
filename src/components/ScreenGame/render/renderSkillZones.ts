@@ -1,4 +1,5 @@
 import type { SkillZone } from "../../../entities/skills/skillZone";
+import { SKILL_SPRITES } from "../../../entities/skills/skillSprites";
 
 // Zona de habilidade no chão (v0.6, parte 8 — hoje a Área de Trevas, ver
 // skills/skillZone.ts): disco escuro com borda tracejada que gira devagar e
@@ -12,11 +13,40 @@ export function renderSkillZones(
   camY: number,
   viewW: number,
   viewH: number,
+  sprites: Map<string, HTMLImageElement>,
 ) {
   if (zones.length === 0) return;
   const now = performance.now();
 
   for (const zone of zones) {
+    // Orbe ainda voando (parte 10): desenha o sprite entre a origem e o centro.
+    if (zone.delayMs > 0) {
+      const t = 1 - zone.delayMs / Math.max(1, zone.totalDelayMs);
+      const ox = zone.originX + (zone.x - zone.originX) * t - camX;
+      const oy = zone.originY + (zone.y - zone.originY) * t - camY;
+      const cfg = zone.orbSpriteKey ? SKILL_SPRITES[zone.orbSpriteKey] : undefined;
+      const img = zone.orbSpriteKey ? sprites.get(zone.orbSpriteKey) : undefined;
+      ctx.save();
+      ctx.translate(ox, oy);
+      if (cfg && img) {
+        ctx.imageSmoothingEnabled = false;
+        if (cfg.rotate) ctx.rotate(Math.atan2(zone.y - zone.originY, zone.x - zone.originX));
+        const frame = Math.floor(now / cfg.frameMs) % cfg.frames;
+        ctx.drawImage(
+          img,
+          frame * cfg.frameSize, 0, cfg.frameSize, cfg.frameSize,
+          -cfg.drawSize / 2, -cfg.drawSize / 2, cfg.drawSize, cfg.drawSize,
+        );
+      } else {
+        ctx.fillStyle = zone.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      continue;
+    }
+
     const x = zone.x - camX;
     const y = zone.y - camY;
     const r = zone.radiusPx;

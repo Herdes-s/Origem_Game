@@ -6,6 +6,7 @@ import { FRAQUEZA } from "./definitions/fraqueza";
 import { CEGUEIRA } from "./definitions/cegueira";
 import { TREVAS } from "./definitions/trevas";
 import { EXAUSTAO } from "./definitions/exaustao";
+import { DIVIDIDO } from "./definitions/dividido";
 import { SANGRAMENTO } from "./definitions/sangramento";
 import { RENOVACAO } from "./definitions/renovacao";
 import { IMPETO } from "./definitions/impeto";
@@ -25,6 +26,7 @@ export const EFFECTS: Record<string, EffectDefinition> = {
   [CEGUEIRA.id]: CEGUEIRA,
   [TREVAS.id]: TREVAS,
   [EXAUSTAO.id]: EXAUSTAO,
+  [DIVIDIDO.id]: DIVIDIDO,
   [SANGRAMENTO.id]: SANGRAMENTO,
   [RENOVACAO.id]: RENOVACAO,
   [IMPETO.id]: IMPETO,

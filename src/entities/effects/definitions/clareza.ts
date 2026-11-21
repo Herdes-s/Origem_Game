@@ -7,6 +7,7 @@ export const CLAREZA: EffectDefinition = {
   id: "clareza",
   name: "Clareza",
   description: "Revela inimigos escondidos e amplia sua visão por 4 segundos.",
+  iconSrc: "/assets/effects/icons/clareza.png",
   polarity: "positive",
   color: "#fde047",
   levels: [{ durationMs: 4000, visionMultiplier: 1.5 }],

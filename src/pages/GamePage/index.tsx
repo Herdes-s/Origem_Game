@@ -428,6 +428,7 @@ function GamePage() {
   // disparo, avançadas no game loop, desenhadas no ScreenGame e limpas ao
   // trocar de mapa ou morrer.
   const skillZonesRef = useRef<SkillZone[]>([]);
+  const overlayEffectIdsRef = useRef<string[]>([]);
   // Itens largados no mundo (drop de inimigo, descarte do inventário) —
   // GLOBAL, todos os mapas numa lista só (cada drop sabe o seu mapId), e vai
   // pro SAVE: trocar de mapa ou morrer não apaga, só o tempo (30 min de jogo,
@@ -1044,6 +1045,14 @@ function GamePage() {
   const ringEffects = nucleoEffect ? [nucleoEffect, ...effects] : effects;
   // Passivas equipadas — bolinhas fixas do anel (ver passiveBonuses.ts).
   const equippedPassives = getEquippedPassives(skills);
+  // Sprites por cima do personagem (parte 10): os efeitos que estão valendo agora.
+  const nucleoEffectId = nucleoEffect?.effectId;
+  const nucleoEffectPaused = nucleoEffect?.paused;
+  useEffect(() => {
+    const ids = effects.filter((e) => !e.paused).map((e) => e.effectId);
+    if (nucleoEffectId && !nucleoEffectPaused) ids.unshift(nucleoEffectId);
+    overlayEffectIdsRef.current = ids;
+  }, [effects, nucleoEffectId, nucleoEffectPaused]);
   // Algum efeito negativo no nível máximo → habilidades ativas travadas.
 
   return (
@@ -1068,6 +1077,7 @@ function GamePage() {
         projectilesRef={projectilesRef}
         skillZonesRef={skillZonesRef}
         effectsRef={effectsRef}
+        overlayEffectIdsRef={overlayEffectIdsRef}
         skillEffectsRef={skillEffectsRef}
         onCanvasTap={handleCanvasTap}
         isVerifiedAdventurerRef={isVerifiedAdventurerRef}

@@ -8,6 +8,7 @@ import {
   type SkillHitContext,
 } from "../combat/skillHit";
 import { SKILL_XP_MAX_TARGETS } from "./skillProgression";
+import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
 // ZONA DE HABILIDADE (v0.6, parte 8 do sistema de combate) — área no chão
 // que dá dano em INTERVALOS a quem estiver dentro (hoje só a Área de Trevas,
@@ -29,6 +30,15 @@ export type SkillZone = {
   color: string;
   visionMultiplier: number; // multiplicador da visão dos inimigos dentro (0.4 = 40%)
   xpGiven: boolean; // o XP da habilidade sai UMA vez, no 1º tick que acerta alguém
+  // LANÇAMENTO (parte 10): enquanto delayMs > 0 o orbe ainda está voando de
+  // (originX, originY) até o centro — a zona não dá dano, não cega e o relógio
+  // dela não anda. Quando zera, abre com o clarão `landSpriteKey`.
+  originX: number;
+  originY: number;
+  delayMs: number;
+  totalDelayMs: number;
+  orbSpriteKey?: string;
+  landSpriteKey: string;
 };
 
 let zoneId = 0;
@@ -60,6 +70,7 @@ export function updateSkillZones(
   hud: HudState,
   pickups: ItemPickup[],
   lifestealPct: number,
+  skillEffects: SkillEffectInstance[], // clarão ao a zona abrir
 ): ZoneUpdateResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -79,6 +90,17 @@ export function updateSkillZones(
   const next: SkillZone[] = [];
 
   for (const zone of zones) {
+    // Orbe ainda voando: só conta o tempo de voo; ao pousar, o clarão.
+    if (zone.delayMs > 0) {
+      zone.delayMs -= dtMs;
+      if (zone.delayMs <= 0) {
+        zone.delayMs = 0;
+        spawnSkillEffect(skillEffects, zone.landSpriteKey, zone.x, zone.y, 0);
+      }
+      next.push(zone);
+      continue;
+    }
+
     const inside = (enemy: Enemy) =>
       enemy.hp > 0 &&
       Math.hypot(enemy.x - zone.x, enemy.y - zone.y) -
