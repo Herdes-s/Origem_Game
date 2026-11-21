@@ -30,6 +30,12 @@ export const TILE = {
   DEAD_DIRT: 22,
   DEAD_GRASS: 23,
   SOLID_DEAD_DIRT: 24,
+  CHAPEL_FLOOR: 25,
+  CHAPEL_FLOOR_CORRUPT: 26,
+  CHAPEL_MOSAIC: 27,
+  CHAPEL_WALL: 28,
+  CHAPEL_RUBBLE: 29,
+  CHAPEL_FLOOR_SOLID: 30,
 } as const;
 
 export type TileDefinition = {
@@ -220,6 +226,48 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#514638",
     textureSrc: "/assets/tiles/dead_dirt.png",
     solid: true,
+  },
+  [TILE.CHAPEL_FLOOR]: {
+    id: TILE.CHAPEL_FLOOR,
+    name: "Piso da Capela",
+    color: "#a28b70",
+    textureSrc: "/assets/tiles/chapel/chapel_floor.png",
+    solid: false,
+  },
+  [TILE.CHAPEL_FLOOR_SOLID]: {
+    id: TILE.CHAPEL_FLOOR_SOLID,
+    name: "Piso da Capela",
+    color: "#a28b70",
+    textureSrc: "/assets/tiles/chapel/chapel_floor.png",
+    solid: true,
+  },
+  [TILE.CHAPEL_FLOOR_CORRUPT]: {
+    id: TILE.CHAPEL_FLOOR_CORRUPT,
+    name: "Piso corrompido",
+    color: "#463044",
+    textureSrc: "/assets/tiles/chapel/chapel_floor_corrupt.png",
+    solid: true,
+  },
+  [TILE.CHAPEL_MOSAIC]: {
+    id: TILE.CHAPEL_MOSAIC,
+    name: "Mosaico da capela",
+    color: "#8f795f",
+    textureSrc: "/assets/tiles/chapel/chapel_mosaic.png",
+    solid: false,
+  },
+  [TILE.CHAPEL_WALL]: {
+    id: TILE.CHAPEL_WALL,
+    name: "Parede da capela",
+    color: "#756451",
+    textureSrc: "/assets/tiles/chapel/chapel_wall.png",
+    solid: true,
+  },
+  [TILE.CHAPEL_RUBBLE]: {
+    id: TILE.CHAPEL_RUBBLE,
+    name: "Entulho da capela",
+    color: "#63564c",
+    textureSrc: "/assets/tiles/chapel/chapel_rubble.png",
+    solid: false,
   },
 };
 

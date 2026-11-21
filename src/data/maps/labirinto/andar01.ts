@@ -115,8 +115,8 @@ export const TORRE: MapDefinition = {
       tx: 2,
       ty: 14,
       targetMapId: "labirinto_a1_sala05",
-      targetTx: 1,
-      targetTy: 18,
+      targetTx: 12,
+      targetTy: 20,
       visual: { kind: "mob", facing: "left", tileX: 1, tileY: 12, size: 3 },
     },
 
