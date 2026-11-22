@@ -36,6 +36,7 @@ export const TILE = {
   CHAPEL_WALL: 28,
   CHAPEL_RUBBLE: 29,
   CHAPEL_FLOOR_SOLID: 30,
+  LIBRARY_SHELF: 31,
 } as const;
 
 export type TileDefinition = {
@@ -268,6 +269,13 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#63564c",
     textureSrc: "/assets/tiles/chapel/chapel_rubble.png",
     solid: false,
+  },
+  [TILE.LIBRARY_SHELF]: {
+    id: TILE.LIBRARY_SHELF,
+    name: "Estante da biblioteca",
+    color: "#70472f",
+    textureSrc: "/assets/tiles/library_shelf.png",
+    solid: true,
   },
 };
 
