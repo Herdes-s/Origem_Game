@@ -11,6 +11,7 @@ import {
 import { TILE_SIZE } from "../../data/map";
 import { tryDodge } from "../enemies/enemyPassives";
 import { applyEnemyBleed } from "../combat/enemyBleed";
+import { alertEnemyToPlayer } from "../enemies/enemyAggro";
 import type { SkillDefinition } from "./skillTypes";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
@@ -142,7 +143,10 @@ export function castSkill(
   let hits = 0;
 
   for (const target of targets) {
-    if (physical && tryDodge(target, damageNumbers)) continue;
+    if (physical && tryDodge(target, damageNumbers)) {
+      alertEnemyToPlayer(target); // esquivou, mas percebeu de onde veio o golpe
+      continue;
+    }
     hits++;
     // Golpes em SEQUÊNCIA (Combate do player, parte 10): `comboHits` golpes no
     // mesmo alvo, cada um com o próprio crítico e a própria defesa; o último

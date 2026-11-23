@@ -93,7 +93,7 @@ function StatusPanel({
       key: "for",
       label: "Força (FOR)",
       value: attributes.primary.for,
-      detail: `${Math.round(stats.damage)} de dano do jogador (soma ao dano da arma) · ${stats.knockbackForce.toFixed(1)} de knockback · ${computeCarryCapacity(attributes.primary.for).toFixed(1)} de carga máxima`,
+      detail: `${Math.round(stats.damage)} de dano FÍSICO do jogador (FOR × 1,5, soma ao dano da arma) · ${stats.knockbackForce.toFixed(1)} de knockback · ${computeCarryCapacity(attributes.primary.for).toFixed(1)} de carga máxima`,
     },
     {
       key: "des",
@@ -131,7 +131,7 @@ function StatusPanel({
       key: "int",
       label: "Inteligência (INT)",
       value: attributes.magic.int,
-      detail: `+${Math.round((stats.magicDamageMultiplier - 1) * 100)}% de dano mágico (habilidades de magia e cajado)`,
+      detail: `${stats.magicDamage.toFixed(1)} de dano MÁGICO do jogador (INT × 1,5, soma ao dano do cajado nas magias e no tiro do cajado)`,
     },
   ];
 
@@ -229,9 +229,9 @@ function StatusPanel({
     },
     {
       key: "magic",
-      label: "Dano de magia",
-      value: `+${Math.round((total.base.magicDamageMultiplier - 1) * 100)}%`,
-      detail: "INT",
+      label: "Dano mágico",
+      value: total.base.magicDamage.toFixed(1),
+      detail: "INT × 1,5 (contador separado do dano físico, FOR × 1,5)",
     },
     {
       key: "effects",

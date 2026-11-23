@@ -6,7 +6,7 @@ import { WEAPON_STATS, weaponReachPx } from "./weaponStats";
 // golpe corpo a corpo, o ataque normal solta uma pequena bola de energia
 // em linha reta (mesmo sistema de projétil das habilidades, ver
 // updateProjectiles.ts) com DANO MÁGICO: (dano do jogador + dano do cajado)
-// × INT (magicDamageMultiplier), sofre fraqueza, ganha a fúria do núcleo e
+// (o dano do jogador aqui é o MÁGICO, INT × 1,5, não o físico), sofre fraqueza, ganha a fúria do núcleo e
 // pode critar. Usa a animação de soco por enquanto (o cajado não tem sprite
 // de ataque próprio) e o intervalo de ataque do cajado (weaponStats.ts).
 // Tabela por itemId (mesmo padrão de WEAPON_STATS): cajado novo = uma

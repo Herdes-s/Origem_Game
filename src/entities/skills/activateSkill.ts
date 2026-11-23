@@ -189,7 +189,11 @@ export function activateSkill(
   classLevel: number,
   equippedWeaponCategory: WeaponCategory,
   effects: ActiveEffect[],
-  magicDamageMultiplier: number, // INT — só escala habilidade de categoria "magia" (ver combat/magicFormulas.ts)
+  // Base do dano MÁGICO: dano mágico do jogador (INT × 1,5) + dano do cajado na
+  // mão (0 sem cajado) — usada pelas habilidades de categoria "magia". A base
+  // FÍSICA (damageBase, logo abaixo) é a das demais. Dois contadores separados,
+  // ver combat/magicFormulas.ts.
+  magicDamageBase: number,
   // Dano do JOGADOR + dano da ARMA na mão (FOR × 1,5 + dano da arma, punhos
   // se vazia) — a base da fórmula do doc: dano da habilidade = base × % da
   // habilidade (SkillDefinition.damagePercent). Calculado por quem chama
@@ -233,21 +237,21 @@ export function activateSkill(
       ? { element: def.element, meterGain: def.meterGain }
       : null;
 
-  // INT (v0.6): dano de MAGIA escala com o atributo; física não.
-  const intMultiplier = def.category === "magia" ? magicDamageMultiplier : 1;
+  // Dois tipos de dano (v0.6): habilidade de MAGIA parte do dano mágico (INT),
+  // as demais do físico (FOR). Cada um já inclui o dano da arma certa.
+  const skillDamageBase = def.category === "magia" ? magicDamageBase : damageBase;
   // Fraqueza (e qualquer efeito com damageMultiplier) reduz o dano das
   // habilidades também, não só do ataque normal.
   // Habilidade nova: (jogador + arma) × %. Sem damagePercent (legada) cai no
   // dano fixo de sempre.
   const baseDamage =
     def.damagePercent !== undefined
-      ? damageBase * (def.damagePercent / 100)
+      ? skillDamageBase * (def.damagePercent / 100)
       : def.damage;
   const poweredDamage = Math.round(
     baseDamage *
       getSkillLevelBonuses(def, level).damageMultiplier *
       powerMultiplier *
-      intMultiplier *
       getDamageMultiplier(effects),
   );
 

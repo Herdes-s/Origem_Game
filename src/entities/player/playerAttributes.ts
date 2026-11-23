@@ -14,7 +14,7 @@ import {
 import {
   computeEffectDamageReduction,
   computeEffectMultiplier,
-  computeMagicDamageMultiplier,
+  computeMagicDamage,
   computeManaMax,
   computeManaRegen,
 } from "../combat/magicFormulas";
@@ -55,12 +55,12 @@ export const DEFAULT_ATTRIBUTES: PlayerAttributes = {
 };
 
 // Stats de combate compartilhados + os derivados dos atributos mágicos
-// (v0.6): mana máxima (MANA), multiplicador de dano de magia (INT) e
+// (v0.6): mana máxima (MANA), dano mágico (INT × 1,5) e
 // redução de dano de efeito negativo (ESP) — ver combat/magicFormulas.ts.
 export type DerivedPlayerStats = DerivedCombatStats & {
   manaMax: number;
   manaRegenPerSecond: number; // regeneração de mana por segundo (MANA)
-  magicDamageMultiplier: number;
+  magicDamage: number; // DANO MÁGICO do jogador (INT × 1,5), contador separado do dano físico (damage, de FOR)
   effectDamageReduction: number; // "% a menos" de dano e duração dos efeitos negativos (ESP) — só pra exibir
   effectMultiplier: number; // o quanto sobra do dano/duração dos efeitos negativos (1 / (1 + 0.05 × ESP)) — é este que o jogo aplica
 };
@@ -85,7 +85,7 @@ export function computeDerivedStats(
     ),
     manaMax: computeManaMax(attributes.magic.mana),
     manaRegenPerSecond: computeManaRegen(attributes.magic.mana),
-    magicDamageMultiplier: computeMagicDamageMultiplier(attributes.magic.int),
+    magicDamage: computeMagicDamage(attributes.magic.int),
     effectDamageReduction: computeEffectDamageReduction(
       attributes.magic.espirito,
     ),

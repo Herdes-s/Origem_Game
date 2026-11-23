@@ -391,8 +391,8 @@ export function spawnStaffShot(
   const baseMagicDamage = Math.max(
     1,
     Math.round(
-      (stats.damage + staffAttack.damage) *
-        stats.magicDamageMultiplier *
+      // dano MÁGICO (INT × 1,5) + dano do cajado; o dano físico (FOR) não entra
+      (stats.magicDamage + staffAttack.damage) *
         getDamageMultiplier(effectsRef.current) *
         (furia?.damageMultiplier ?? 1),
     ),

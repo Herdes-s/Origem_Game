@@ -1,6 +1,7 @@
 import { resolveEnemyKill } from "../combat/resolveEnemyKill";
 import { applyLifesteal } from "../combat/lifesteal";
 import { tryDodge } from "../enemies/enemyPassives";
+import { alertEnemyToPlayer } from "../enemies/enemyAggro";
 import type {
   GameKeys,
   Position,
@@ -297,6 +298,7 @@ export function updatePlayerMovement(
         // swing.
         if (tryDodge(enemy, damageNumbers)) {
           attack.hitEnemyIds?.add(enemy.id);
+          alertEnemyToPlayer(enemy); // esquivou, mas percebeu de onde veio o golpe
           continue;
         }
         // Rolagem de crítico — chance vem da Precisão (atributo secundário)
@@ -314,7 +316,9 @@ export function updatePlayerMovement(
           playHit(enemy.race);
         }
 
-        // Causa dano
+        // Causa dano — e o inimigo descobre onde o player está e vai atrás
+        // (parte 11, enemies/enemyAggro.ts)
+        alertEnemyToPlayer(enemy);
         applyLifesteal(hud, Math.min(dmg, enemy.hp), lifestealPct); // dano que de fato tirou
         enemy.hp = Math.max(0, enemy.hp - dmg);
         markCombatAction(combatState, performance.now());

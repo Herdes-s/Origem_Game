@@ -12,10 +12,15 @@ export const MAGIC_SCALING = {
   manaRegenBase: 1.2,
   manaRegenPerPoint: 0.05,
 
-  // INT → dano mágico (habilidades de categoria "magia" e o ataque básico do
-  // cajado): multiplica o dano base. +4% por ponto — INT 5 = ×1.20, INT 10 =
-  // ×1.40, INT 20 = ×1.80 (README de atributos).
-  magicDamagePerInt: 0.04,
+  // INT → DANO MÁGICO, um contador SEPARADO do dano físico (FOR): cada ponto de
+  // INT soma 1,5 ao dano mágico, o MESMO coeficiente que cada ponto de FOR dá
+  // ao dano físico (FOR × 1,5, ver attributeFormulas.ts) — então a mesma
+  // quantidade de pontos rende o mesmo dano de atributo nos dois lados
+  // (5 pontos = 7,5, 10 = 15, 20 = 30). O dano mágico vale nas habilidades de
+  // categoria "magia" e no tiro do cajado e se soma ao dano do CAJADO (o físico
+  // se soma ao da arma); o físico não entra na magia nem o mágico na luta
+  // física. Antes a INT era um multiplicador (+4% por ponto) sobre o dano físico.
+  magicDamagePerInt: 1.5,
 
   // ESP → enfraquece os efeitos NEGATIVOS: o DANO e a DURAÇÃO de todos eles
   // (queimadura, desidratação, cansaço, fraqueza e as telas escuras/ofuscadas)
@@ -34,8 +39,9 @@ export function computeManaRegen(mana: number): number {
   );
 }
 
-export function computeMagicDamageMultiplier(int: number): number {
-  return 1 + int * MAGIC_SCALING.magicDamagePerInt;
+// Dano mágico do jogador (o "FOR × 1,5" da magia): INT × 1,5.
+export function computeMagicDamage(int: number): number {
+  return int * MAGIC_SCALING.magicDamagePerInt;
 }
 
 // Multiplicador aplicado ao DANO e à DURAÇÃO de cada efeito NEGATIVO

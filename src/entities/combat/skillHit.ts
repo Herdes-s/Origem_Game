@@ -8,6 +8,7 @@ import { nextDamageNumberId } from "./damageNumberId";
 import { applyLifesteal } from "./lifesteal";
 import { resolveEnemyKill } from "./resolveEnemyKill";
 import { applyStun } from "./stun";
+import { alertEnemyToPlayer } from "../enemies/enemyAggro";
 import { pauseEnemyRegen } from "../enemies/enemyPassives";
 
 const DAMAGE_NUMBER_LIFETIME = 50; // mesmo valor do ataque normal (playerMovement.ts)
@@ -49,7 +50,7 @@ export function hitEnemyWithSkill(
   pauseRegenMs = 0, // pausa a Regeneração do monstro (Impacto, ver enemyPassives.ts)
   // ignoreDefense: dano direto que não desconta a defesa (sangramento do
   // inimigo, combat/enemyBleed.ts).
-  options: { ignoreDefense?: boolean } = {},
+  options: { ignoreDefense?: boolean; noAlert?: boolean } = {},
 ): number {
   const damage = options.ignoreDefense
     ? Math.max(1, Math.round(rawDamage))
@@ -58,6 +59,9 @@ export function hitEnemyWithSkill(
   if (isCrit) playCrit(enemy.race);
   enemy.hp = Math.max(0, enemy.hp - damage);
   enemy.hitFlashTimer = PLAYER_CONFIG.hitFlashDuration;
+  // Acertou: o inimigo descobre onde o player está e vai atrás (dano contínuo
+  // e ticks de zona passam noAlert). Ver enemies/enemyAggro.ts.
+  if (!options.noAlert) alertEnemyToPlayer(enemy);
   if (ctx.lifestealPct) {
     // dano que de fato tirou (sem o excesso do golpe que matou)
     applyLifesteal(ctx.hud, Math.min(damage, hpBefore), ctx.lifestealPct);

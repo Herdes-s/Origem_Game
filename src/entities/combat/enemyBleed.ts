@@ -66,6 +66,7 @@ export function updateEnemyBleeding(
       );
       xpGained += hitEnemyWithSkill(enemy, damage, false, ctx, 0, 0, {
         ignoreDefense: true,
+        noAlert: true, // sangramento não revela onde o player está
       });
     }
   }

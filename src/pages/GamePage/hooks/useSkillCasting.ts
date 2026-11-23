@@ -2,6 +2,7 @@
 // (telegraph), mira de longo alcance, fireSkill/beginSkill, atalhos 1..6 e a
 // tecla de debug dos livros. Os refs (projéteis, cooldowns, cast) são lidos
 // pelo game loop e pelo canvas a 60fps.
+import { getStaffAttack } from "../../../entities/items/staff";
 import type { SkillZone } from "../../../entities/skills/skillZone";
 import { useCallback, useEffect, useRef, useState, type RefObject, type Dispatch, type SetStateAction } from "react";
 import { getKillWeapon, type KillWeapon } from "../../../entities/items/staff";
@@ -169,8 +170,10 @@ export function useSkillCasting({
         classProgressRef.current.level,
         equippedWeaponCategory,
         effectsRef.current,
-        castStats.magicDamageMultiplier,
-        // base da fórmula: dano do jogador (FOR) + dano da arma na mão
+        // base MÁGICA: dano mágico (INT × 1,5) + dano do cajado, se for ele na mão
+        castStats.magicDamage +
+          (getStaffAttack(equipmentRef.current.handRight?.itemId)?.damage ?? 0),
+        // base FÍSICA da fórmula: dano do jogador (FOR) + dano da arma na mão
         castStats.damage +
           getWeaponStats(equipmentRef.current.handRight?.itemId).damage,
         skillCooldownsRef.current,

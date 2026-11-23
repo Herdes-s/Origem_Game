@@ -123,7 +123,10 @@ export function updateSkillZones(
       for (const enemy of enemies) {
         if (!inside(enemy)) continue;
         targets++;
-        xpGained += hitEnemyWithSkill(enemy, zone.damage, false, ctx);
+        // tick de zona não alerta: os da zona estão cegos de qualquer jeito
+        xpGained += hitEnemyWithSkill(enemy, zone.damage, false, ctx, 0, 0, {
+          noAlert: true,
+        });
       }
       if (targets > 0 && !zone.xpGiven) {
         zone.xpGiven = true;

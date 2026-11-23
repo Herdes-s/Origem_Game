@@ -337,12 +337,18 @@ export function updateEnemies(
     // Cegueira (Área de Trevas): a visão encolhe enquanto o inimigo estiver na
     // zona (e um instante depois de sair).
     let visionRadius = enemy.visionRadius;
-    if (enemy.blindedMs && enemy.blindedMs > 0) {
-      enemy.blindedMs -= dtMs;
+    const blinded = !!enemy.blindedMs && enemy.blindedMs > 0;
+    if (blinded) {
+      enemy.blindedMs = (enemy.blindedMs ?? 0) - dtMs;
       visionRadius *= enemy.blindVisionMultiplier ?? 1;
     }
 
-    if (d <= visionRadius) {
+    // Alerta por dano (parte 11): levou um golpe do player, sabe onde ele está e
+    // vai atrás mesmo fora da visão; cego não localiza (ver enemyAggro.ts).
+    if (enemy.alertedMs && enemy.alertedMs > 0) enemy.alertedMs -= dtMs;
+    const alerted = !blinded && (enemy.alertedMs ?? 0) > 0;
+
+    if (d <= visionRadius || alerted) {
       enemy.behavior = "chase";
     } else {
       enemy.behavior = enemy.baseBehavior;

@@ -119,6 +119,7 @@ export function updateProjectiles(
       if (p.blindEnemyMs && enemy.hp > 0) {
         enemy.blindedMs = p.blindEnemyMs;
         enemy.blindVisionMultiplier = 0.4;
+        enemy.alertedMs = 0; // cego não localiza o player (a cegueira vence o alerta)
       }
     }
   };

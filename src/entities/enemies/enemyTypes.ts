@@ -164,6 +164,10 @@ export type Enemy = {
   // livre. Ver entities/combat/stun.ts. Opcional: a fábrica não precisa
   // preencher.
   stunMs?: number;
+  // Alerta por dano (parte 11, ver enemyAggro.ts): ms restantes em que o inimigo
+  // sabe onde o player está e o persegue mesmo fora da visão. Renovado a cada
+  // acerto direto do player.
+  alertedMs?: number;
   // Cegueira (v0.6, parte 8) — enquanto blindedMs > 0 o raio de visão do
   // inimigo vale visionRadius × blindVisionMultiplier (Área de Trevas, ver
   // skills/skillZone.ts). Quem põe renova todo frame dentro da zona.
