@@ -4,6 +4,11 @@
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
+  // Largura cheia da coluna (a mesma do PlayerHud). Sem isso o botão encolhia
+  // até o tamanho das bolinhas, e como as barras de medidor usam width: 100%,
+  // elas ficavam do tamanho das bolinhas — ou sumiam (0 px) quando não havia
+  // passiva nem efeito.
+  width: 100%;
   max-width: 190px;
 
   padding: 0;
