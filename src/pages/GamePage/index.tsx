@@ -280,6 +280,8 @@ function GamePage() {
     setElementMeters,
     elementMetersRef,
     handleMetersSync,
+    affinity,
+    affinityRef,
     nucleoActive,
     skillsRef,
     classProgressRef,
@@ -715,6 +717,7 @@ function GamePage() {
     classProgressRef,
     effectsRef,
     elementMetersRef,
+    affinityRef,
     nucleoBonusGrantedRef,
     discoveriesRef,
     hasAchievementBook,
@@ -1214,6 +1217,8 @@ function GamePage() {
         handRightItemId={equipment.handRight?.itemId ?? null}
         furia={nucleoActive ? getNucleoFuria(equipment.nucleo) : null}
         effects={effects}
+        classId={identity.classe}
+        affinity={affinity}
         onAllocate={handleAllocate}
       />
       <SkillBookPanel

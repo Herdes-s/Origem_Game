@@ -1,6 +1,7 @@
 import type { EnemyTierConfig } from "./enemyTypes";
 import type { AttributeWeights } from "./enemyLeveling";
 import type { EnemyRace } from "../../data/maps/types";
+import type { SkillElement } from "../skills/skillTypes";
 import { SLIME_ATTRIBUTE_WEIGHTS, SLIME_TIERS } from "./slime/slime";
 import { GOBLIN_ATTRIBUTE_WEIGHTS, GOBLIN_TIERS } from "./goblin/goblin";
 import { ESQUELETO_ATTRIBUTE_WEIGHTS, ESQUELETO_TIERS } from "./esqueleto/esqueleto";
@@ -26,4 +27,18 @@ export const RACE_ATTRIBUTE_WEIGHTS: Record<EnemyRace, AttributeWeights> = {
 
 export function getTierConfig(race: EnemyRace, tier: string): EnemyTierConfig | undefined {
   return RACE_TIERS[race]?.[tier];
+}
+
+// Elemento FIXO de cada raça (v0.6, parte 13 — doc "Decisões Confirmadas"): é
+// o que faz o ciclo de elementos funcionar (parte 16). Vale pra todos os tiers
+// da raça (comum, herói e chefão). Trevas fica fora do ciclo dos 4 primários.
+// Por enquanto só guarda o dado — ainda não muda dano nem aparece no jogo.
+export const RACE_ELEMENTS: Record<EnemyRace, SkillElement> = {
+  slime: "agua",
+  goblin: "terra",
+  esqueleto: "trevas",
+};
+
+export function getEnemyElement(race: EnemyRace): SkillElement {
+  return RACE_ELEMENTS[race];
 }

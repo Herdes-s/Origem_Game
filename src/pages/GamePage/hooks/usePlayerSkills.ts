@@ -13,6 +13,7 @@ import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import type { Meters } from "../../../entities/effects/elementMeter";
 import { DEFAULT_CLASS_PROGRESS, type ClassProgress } from "../../../entities/player/classProgress";
 import { type PlayerIdentity } from "../../../entities/player/playerIdentity";
+import { resolveDrawnAffinity, type ElementAffinity } from "../../../entities/affinity/affinity";
 import type { SaveData } from "../../../entities/save/saveGame";
 
 export function usePlayerSkills({
@@ -53,6 +54,15 @@ export function usePlayerSkills({
     classProgressRef.current = classProgress;
   }, [classProgress]);
 
+  // Afinidade SORTEADA com os elementos primários (v0.6, parte 13 — ver
+  // entities/affinity/affinity.ts). null = ainda não sorteou (Aventureiro). O
+  // que VALE agora depende da classe (getEffectiveAffinity), por isso o
+  // sorteio fica guardado separado e nunca é sobrescrito.
+  const [affinity, setAffinity] = useState<ElementAffinity | null>(
+    savedGame?.affinity ?? null,
+  );
+  const affinityRef = useRef<ElementAffinity | null>(affinity);
+
   // Troca de classe (v0.6, parte 10) — perde a classe atual, zera
   // level/XP/pontos de habilidade DA CLASSE (não do personagem).
   // Habilidades já aprendidas continuam, só o quanto rendem muda (ver
@@ -61,6 +71,16 @@ export function usePlayerSkills({
     setIdentity((prev) => ({ ...prev, classe: classId }));
     setClassProgress(DEFAULT_CLASS_PROGRESS);
     classProgressRef.current = DEFAULT_CLASS_PROGRESS;
+
+    // Afinidade (parte 13): sorteia UMA vez, na primeira troca pra uma classe
+    // de verdade. Já tem sorteio ou virou Aventureiro = não muda nada. Lê o
+    // ref (e não um updater do setState) porque o sorteio usa Math.random e
+    // um updater pode rodar duas vezes.
+    const nextAffinity = resolveDrawnAffinity(classId, affinityRef.current);
+    if (nextAffinity !== affinityRef.current) {
+      affinityRef.current = nextAffinity;
+      setAffinity(nextAffinity);
+    }
   };
 
   // Efeitos de status ativos no player (v0.6, parte 7 — ver
@@ -198,6 +218,8 @@ export function usePlayerSkills({
     setElementMeters,
     elementMetersRef,
     handleMetersSync,
+    affinity,
+    affinityRef,
     nucleoActive,
     skillsRef,
     classProgressRef,

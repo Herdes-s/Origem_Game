@@ -18,6 +18,8 @@ import type { ClassProgress } from "../player/classProgress";
 import type { ActiveEffect } from "../effects/effectTypes";
 import { migrateSaveSkillIds } from "./migrateSkillIds";
 import type { Meters } from "../effects/elementMeter";
+import type { ElementAffinity } from "../affinity/affinity";
+import { migrateSaveAffinity } from "./migrateAffinity";
 
 const SAVE_KEY = "origem-save-v1";
 
@@ -113,6 +115,10 @@ export type SaveData = {
   // Medidores de elemento (v0.6, parte 5 — ver effects/elementMeter.ts).
   // Opcional: save antigo não tem (começa tudo zerado).
   elementMeters?: Meters;
+  // Afinidade SORTEADA com os 4 elementos primários (v0.6, parte 13 — ver
+  // entities/affinity/affinity.ts). Sorteia UMA vez, na primeira troca para uma
+  // classe de verdade, e nunca muda. Ausente = ainda não sorteou (Aventureiro).
+  affinity?: ElementAffinity;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)
@@ -146,7 +152,9 @@ export function loadGame(): SaveData | null {
     }
 
     // ids de habilidade antigos (de teste) viram os atuais — ver migrateSkillIds.ts
-    return migrateSaveSkillIds(parsed as SaveData);
+    // afinidade: valida e sorteia pra save antigo que já está numa classe —
+    // ver migrateAffinity.ts
+    return migrateSaveAffinity(migrateSaveSkillIds(parsed as SaveData));
   } catch {
     return null;
   }

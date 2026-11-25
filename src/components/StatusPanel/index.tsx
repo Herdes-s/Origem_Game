@@ -15,6 +15,17 @@ import {
   computeSpeedMultiplier,
   computeKnockbackMultiplier,
 } from "../../entities/items/weight";
+import {
+  ADVENTURER_CLASS_ID,
+  AFFINITY_LABEL,
+  AFFINITY_USE_THRESHOLD,
+  PRIMARY_ELEMENTS,
+  canUseElement,
+  getEffectiveAffinity,
+  getMainElement,
+  type ElementAffinity,
+} from "../../entities/affinity/affinity";
+import { METER_COLOR } from "../../entities/effects/elementMeter";
 import styles from "./StatusPanel.module.scss";
 
 type Props = {
@@ -31,10 +42,14 @@ type Props = {
   handRightItemId: string | null;
   furia: FuriaMultipliers | null;
   effects: ActiveEffect[];
+  // Aba "Afinidade" (parte 13): classe atual + afinidade SORTEADA guardada (null
+  // = ainda não sorteou). O que vale agora sai de getEffectiveAffinity.
+  classId: string;
+  affinity: ElementAffinity | null;
   onAllocate: (key: AllocatableAttributeKey) => void;
 };
 
-type Tab = "primary" | "secondary" | "total";
+type Tab = "primary" | "secondary" | "total" | "affinity";
 
 type AttributeRow = {
   key: AllocatableAttributeKey;
@@ -58,6 +73,8 @@ function StatusPanel({
   handRightItemId,
   furia,
   effects,
+  classId,
+  affinity,
   onAllocate,
 }: Props) {
   const [tab, setTab] = useState<Tab>("primary");
@@ -74,6 +91,9 @@ function StatusPanel({
   };
 
   if (!open) return null;
+
+  // Afinidade que vale agora (Aventureiro = 25% em cada; outra classe = sorteio).
+  const affinityNow = getEffectiveAffinity(classId, affinity);
 
   // Ficha total: mesma conta do combate (ver entities/player/totalStats.ts).
   // `stats` = base (atributos + passivas), que as outras abas usam; `total`
@@ -317,6 +337,13 @@ function StatusPanel({
             >
               Total
             </button>
+            <button
+              className={tab === "affinity" ? styles.tab_active : styles.tab}
+              onClick={(e) => clickAndBlur(e, () => setTab("affinity"))}
+              type="button"
+            >
+              Afinidade
+            </button>
           </div>
 
           {tab === "primary" && (
@@ -391,6 +418,57 @@ function StatusPanel({
                 </li>
               ))}
             </ul>
+          )}
+
+          {tab === "affinity" && (
+            <>
+              <p className={styles.affinity_note}>
+                {classId === ADVENTURER_CLASS_ID
+                  ? affinity
+                    ? "Aventureiro: 25% em cada elemento. Seu sorteio fica guardado e volta quando você assumir outra classe."
+                    : "Aventureiro: 25% em cada elemento. O sorteio acontece uma vez, quando você assumir uma classe, e depois nunca muda."
+                  : "Afinidade sorteada ao assumir sua primeira classe. Não muda ao trocar de classe."}{" "}
+                Só dá pra usar elementos com mais de {AFFINITY_USE_THRESHOLD}%.
+              </p>
+              {affinityNow ? (
+                <ul className={styles.stat_list}>
+                  {PRIMARY_ELEMENTS.map((element) => {
+                    const value = affinityNow[element];
+                    const usable = canUseElement(affinityNow, element);
+                    const isMain =
+                      classId !== ADVENTURER_CLASS_ID &&
+                      element === getMainElement(affinityNow);
+                    return (
+                      <li key={element}>
+                        <span>
+                          {AFFINITY_LABEL[element]}
+                          {isMain ? " (principal)" : ""}
+                        </span>
+                        <strong>{value}%</strong>
+                        <div className={styles.affinity_bar}>
+                          <div
+                            className={styles.affinity_fill}
+                            style={{
+                              width: `${Math.min(100, value)}%`,
+                              background: METER_COLOR[element],
+                            }}
+                          />
+                        </div>
+                        <small>
+                          {usable
+                            ? "Disponível pra usar"
+                            : `Indisponível (precisa de mais de ${AFFINITY_USE_THRESHOLD}%)`}
+                        </small>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className={styles.affinity_note}>
+                  Afinidade ainda não sorteada.
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>
