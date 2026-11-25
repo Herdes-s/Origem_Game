@@ -346,6 +346,7 @@ export function useGameLoop({
             skillEffectsRef.current,
             getLifestealPct(effectsRef.current),
             applyMonsterEffect,
+            stats.defense * getDefenseMultiplier(effectsRef.current),
           );
           projectilesRef.current = projResult.projectiles;
           if (projResult.xpGained > 0) onXpGained(projResult.xpGained);

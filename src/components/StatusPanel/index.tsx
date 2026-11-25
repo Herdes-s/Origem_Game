@@ -137,12 +137,28 @@ function StatusPanel({
 
   const fmt = (n: number) => String(Number(n.toFixed(2)));
   const combat = total.combat;
-  const damageParts = [`${Math.round(total.base.damage)} do jogador (FOR)`];
-  damageParts.push(`+${total.weaponDamage} da arma`);
-  if (total.furia)
+  // Os DOIS danos totais, cada um com o seu contador: físico (FOR × 1,5 + arma)
+  // e mágico (INT × 1,5 + cajado). Mesma fúria e mesmos efeitos nos dois.
+  const damageParts = [`${fmt(total.base.damage)} do jogador (FOR × 1,5)`];
+  damageParts.push(
+    total.holdingStaff
+      ? "+0 de arma (o cajado é da magia)"
+      : `+${total.weaponDamage} da arma`,
+  );
+  const magicParts = [`${fmt(total.base.magicDamage)} do jogador (INT × 1,5)`];
+  magicParts.push(
+    total.holdingStaff
+      ? `+${fmt(total.magicDamageTotal / (total.furia?.damageMultiplier ?? 1) / total.effectsDamageMultiplier - total.base.magicDamage)} do cajado`
+      : "+0 sem cajado na mão",
+  );
+  if (total.furia) {
     damageParts.push(`× ${fmt(total.furia.damageMultiplier)} de fúria`);
-  if (total.effectsDamageMultiplier !== 1)
-    damageParts.push(`× ${fmt(total.effectsDamageMultiplier)} de fraqueza`);
+    magicParts.push(`× ${fmt(total.furia.damageMultiplier)} de fúria`);
+  }
+  if (total.effectsDamageMultiplier !== 1) {
+    damageParts.push(`× ${fmt(total.effectsDamageMultiplier)} de efeitos`);
+    magicParts.push(`× ${fmt(total.effectsDamageMultiplier)} de efeitos`);
+  }
   const cooldownParts = [
     `${Math.round(total.weaponCooldown)} frames base (arma + DES)`,
   ];
@@ -187,8 +203,8 @@ function StatusPanel({
     },
     {
       key: "damage",
-      label: "Dano",
-      value: String(Math.round(combat.damage)),
+      label: "Dano físico (total)",
+      value: fmt(total.physicalDamageTotal),
       detail: damageParts.join(" "),
     },
     {
@@ -229,9 +245,9 @@ function StatusPanel({
     },
     {
       key: "magic",
-      label: "Dano mágico",
-      value: total.base.magicDamage.toFixed(1),
-      detail: "INT × 1,5 (contador separado do dano físico, FOR × 1,5)",
+      label: "Dano mágico (total)",
+      value: fmt(total.magicDamageTotal),
+      detail: magicParts.join(" "),
     },
     {
       key: "effects",

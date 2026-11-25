@@ -3,7 +3,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap");
 
 .home_page {
-  background: radial-gradient(circle, var(--bg-primary), var(--bg-secondary));
+  // Capa do jogo (public/assets/capa.webp, a foto do protagonista diante da torre):
+  // por baixo um véu escuro pra o título e os botões continuarem legíveis; se a
+  // imagem não carregar, o degradê antigo aparece.
+  background:
+    linear-gradient(rgba(6, 12, 30, 0.35), rgba(6, 12, 30, 0.78)),
+    url("/assets/capa.webp") center center / cover no-repeat,
+    radial-gradient(circle, var(--bg-primary), var(--bg-secondary));
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -45,7 +51,8 @@
     font-size: 1.25rem;
     font-family: "Rajdhani", sans-serif;
     font-weight: 500;
-    color: #5a7a99;
+    color: #cfe3ff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
     letter-spacing: 3px;
 
     margin-bottom: 2rem;

@@ -48,6 +48,7 @@ export function updateEnemySkillAI(
   // chama (useGameLoop) é dono da lista de efeitos. Omitido = o efeito não sai.
   applyPlayerEffect?: (effectId: string) => void,
   dodge?: PlayerDodge, // passiva Astúcia do player (parte 10)
+  defense = 0, // defesa do player (parte 12)
 ): void {
   // Golpes em SEQUÊNCIA em andamento (Combate): conta o intervalo e dá o
   // próximo; o último aplica o efeito da habilidade (sangramento).
@@ -67,7 +68,7 @@ export function updateEnemySkillAI(
     // alcance nos cortes seguintes; fora disso o corte passa em branco.
     const reach = comboDef.rangeDistance * TILE_SIZE * 1.3;
     if (distSq(enemy.x, enemy.y, player.x, player.y) <= reach * reach) {
-      hitPlayerWithSkill(comboDef, enemy, player, hud, attackRef, damageNumbers, skillEffects, isLast ? applyPlayerEffect : undefined, dodge);
+      hitPlayerWithSkill(comboDef, enemy, player, hud, attackRef, damageNumbers, skillEffects, isLast ? applyPlayerEffect : undefined, dodge, defense);
     }
     if (isLast) enemy.skillCombo = undefined;
     else combo.timerMs = comboDef.comboIntervalMs ?? 250;
@@ -84,7 +85,7 @@ export function updateEnemySkillAI(
     enemy.skillCooldowns[skillId] = now;
 
     const def = getSkillDefinition(skillId);
-    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles, skillEffects, applyPlayerEffect, dodge);
+    if (def) fireMonsterSkill(def, enemy, player, hud, attackRef, damageNumbers, projectiles, skillEffects, applyPlayerEffect, dodge, defense);
     return;
   }
 
@@ -103,6 +104,22 @@ export function updateEnemySkillAI(
   }
 }
 
+// Dano BRUTO de um golpe de habilidade de monstro, JÁ com o crítico dele (parte
+// 12): % do dano do próprio monstro (ou o dano fixo da habilidade) e a chance e
+// o multiplicador de crítico que vêm da Precisão dele — os mesmos do toque
+// (tryDamagePlayer em enemyAI.ts). A DEFESA do player ainda não foi descontada.
+function rollMonsterSkillDamage(
+  def: SkillDefinition,
+  enemy: Enemy,
+): { damage: number; isCrit: boolean } {
+  const base =
+    def.monsterDamagePercent !== undefined
+      ? Math.max(1, Math.round((enemy.damage * def.monsterDamagePercent) / 100))
+      : def.damage;
+  const isCrit = Math.random() < enemy.critChance;
+  return { damage: isCrit ? base * enemy.critDamageMultiplier : base, isCrit };
+}
+
 // UM golpe de habilidade de monstro de curto alcance no player: dano (% do dano
 // do monstro quando a habilidade define monsterDamagePercent, senão o dano
 // fixo de sempre), efeito visual, som, flash e número de dano; `effectId`, se
@@ -118,14 +135,15 @@ function hitPlayerWithSkill(
   skillEffects: SkillEffectInstance[],
   applyPlayerEffect?: (effectId: string) => void,
   dodge?: PlayerDodge, // Astúcia do player: esquivou deste golpe (curto alcance = físico direto)
+  defense = 0, // defesa (RES) do player: desconta do dano, piso de 1, como no toque
 ): void {
   // Esquivou: sem dano, sem efeito visual nem efeito de status deste golpe.
   if (tryPlayerDodge(dodge, player, damageNumbers)) return;
 
-  const damage =
-    def.monsterDamagePercent !== undefined
-      ? Math.max(1, Math.round((enemy.damage * def.monsterDamagePercent) / 100))
-      : def.damage;
+  // Crítico do monstro e defesa do player valem nas habilidades como no toque
+  // (parte 12): defesa vale pra dano físico E mágico, é uma só.
+  const roll = rollMonsterSkillDamage(def, enemy);
+  const damage = Math.max(1, Math.round(roll.damage - defense));
 
   spawnSkillEffect(skillEffects, def.spriteKey, player.x, player.y - 8, Math.atan2(player.y - enemy.y, player.x - enemy.x));
   hud.hp = Math.max(0, hud.hp - damage);
@@ -139,7 +157,7 @@ function hitPlayerWithSkill(
     value: damage,
     timer: DAMAGE_NUMBER_LIFETIME,
     maxTimer: DAMAGE_NUMBER_LIFETIME,
-    isCrit: false,
+    isCrit: roll.isCrit,
     taken: true,
   });
 
@@ -158,6 +176,7 @@ function fireMonsterSkill(
   skillEffects: SkillEffectInstance[],
   applyPlayerEffect?: (effectId: string) => void,
   dodge?: PlayerDodge,
+  defense = 0,
 ): void {
   if (def.range === "curto") {
     const rangePx = def.rangeDistance * TILE_SIZE;
@@ -166,7 +185,7 @@ function fireMonsterSkill(
     const hits = def.comboHits ?? 1;
     // 1º golpe agora; os outros vêm de updateEnemySkillAI a cada comboIntervalMs
     // (o último aplica o efeito). Habilidade de golpe único aplica já.
-    hitPlayerWithSkill(def, enemy, player, hud, attackRef, damageNumbers, skillEffects, hits <= 1 ? applyPlayerEffect : undefined, dodge);
+    hitPlayerWithSkill(def, enemy, player, hud, attackRef, damageNumbers, skillEffects, hits <= 1 ? applyPlayerEffect : undefined, dodge, defense);
     if (hits > 1)
       enemy.skillCombo = { skillId: def.id, hitsLeft: hits - 1, timerMs: def.comboIntervalMs ?? 250 };
     return;
@@ -176,6 +195,7 @@ function fireMonsterSkill(
   const dy = player.y - enemy.y;
   const dist = Math.hypot(dx, dy) || 1;
 
+  const monsterShot = rollMonsterSkillDamage(def, enemy);
   projectiles.push({
     id: nextProjectileId(),
     skillId: def.id,
@@ -186,10 +206,8 @@ function fireMonsterSkill(
     speed: def.projectileSpeed ?? 6,
     maxDistance: def.rangeDistance * TILE_SIZE,
     traveledDistance: 0,
-    damage:
-      def.monsterDamagePercent !== undefined
-        ? Math.max(1, Math.round((enemy.damage * def.monsterDamagePercent) / 100))
-        : def.damage,
+    damage: monsterShot.damage, // já com o crítico; a defesa do player desconta no impacto (updateProjectiles)
+    isCrit: monsterShot.isCrit,
     appliesPlayerEffect: def.appliesPlayerEffectOnLastHit,
     color: def.color,
     spriteKey: def.spriteKey,

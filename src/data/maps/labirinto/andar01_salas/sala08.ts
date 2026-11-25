@@ -31,7 +31,7 @@ export const LABIRINTO_A1_SALA08: MapDefinition = {
     [17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17]
   ],
   wanderSpawns: [
-    { race: "esqueleto", tier: "esqueleto", count: 2, levelRange: { min: 7, max: 12 } }
+    { race: "esqueleto", tier: "esqueleto", count: 10, levelRange: { min: 25, max: 30 } }
   ],
   patrolSpawns: [],
   buildings: [

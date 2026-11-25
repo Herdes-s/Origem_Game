@@ -63,6 +63,7 @@ export function updateProjectiles(
   skillEffects: SkillEffectInstance[],
   lifestealPct = 0, // Sombra ativa no player (combat/lifesteal.ts)
   applyPlayerEffect?: (effectId: string) => void, // efeito que projétil de MONSTRO aplica no player ao acertar (parte 9c)
+  playerDefense = 0, // defesa (RES) do player: desconta do projétil de monstro, piso de 1 (parte 12)
 ): ProjectileUpdateResult {
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
@@ -144,16 +145,19 @@ export function updateProjectiles(
       const dx = playerPos.x - nx;
       const dy = playerPos.y - ny;
       if (dx * dx + dy * dy <= PROJECTILE_HIT_RADIUS * PROJECTILE_HIT_RADIUS) {
-        hud.hp = Math.max(0, hud.hp - p.damage);
+        // Defesa do player (uma só, vale pra físico e mágico) desconta o dano
+        // do projétil de monstro, piso de 1, como no toque.
+        const taken = Math.max(1, Math.round(p.damage - playerDefense));
+        hud.hp = Math.max(0, hud.hp - taken);
         playHurt();
         damageNumbers.push({
           id: nextDamageNumberId(),
           x: playerPos.x + (Math.random() * 10 - 5),
           y: playerPos.y - 20,
-          value: p.damage,
+          value: taken,
           timer: DAMAGE_NUMBER_LIFETIME,
           maxTimer: DAMAGE_NUMBER_LIFETIME,
-          isCrit: false,
+          isCrit: p.isCrit ?? false,
           taken: true,
         });
         if (p.appliesPlayerEffect) applyPlayerEffect?.(p.appliesPlayerEffect);

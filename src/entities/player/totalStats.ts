@@ -1,3 +1,4 @@
+import { getStaffAttack } from "../items/staff";
 import type { PlayerAttributes, DerivedPlayerStats } from "./playerAttributes";
 import { computeDerivedStats } from "./playerAttributes";
 import type { PlayerSkills } from "./playerSkills";
@@ -9,8 +10,14 @@ import {
   getSpeedMultiplier,
 } from "../effects/activeEffects";
 import { applyPassiveBonuses } from "../skills/passiveBonuses";
-import { MIN_ATTACK_COOLDOWN, SCALING } from "../combat/attributeFormulas";
-import { getWeaponStats, weaponIntervalFrames } from "../items/weaponStats";
+import {
+  MIN_ATTACK_COOLDOWN,
+  SCALING,
+} from "../combat/attributeFormulas";
+import {
+  getWeaponStats,
+  weaponIntervalFrames,
+} from "../items/weaponStats";
 import type { FuriaMultipliers } from "../items/nucleo";
 
 // FICHA TOTAL do player (v0.6) — UM lugar só que sabe somar todas as
@@ -100,6 +107,14 @@ export type TotalStats = {
   base: DerivedPlayerStats; // atributos + passivas
   combat: DerivedPlayerStats; // base + arma + fúria — o que o combate usa
   weaponDamage: number; // dano da arma na mão (punhos se vazia), já somado em combat.damage
+  // DANO TOTAL de cada tipo (parte 12), o que cada golpe leva de base ANTES do
+  // % da habilidade, crítico e defesa do inimigo: físico = FOR × 1,5 + dano da
+  // arma de corpo a corpo (cajado na mão: sem arma, o cajado é da magia);
+  // mágico = INT × 1,5 + dano do cajado (0 sem cajado). Os dois já com a fúria
+  // do núcleo e os efeitos (fraqueza, ímpeto, dividido).
+  physicalDamageTotal: number;
+  magicDamageTotal: number;
+  holdingStaff: boolean; // cajado na mão direita
   weaponCooldown: number; // frames entre ataques com a arma atual e o DES, antes da fúria
   furia: FuriaMultipliers | null;
   passiveCritChance: number; // quanto de chance de crítico as passivas ADICIONARAM (pontos, ex 0.005)
@@ -127,6 +142,7 @@ export function computeTotalStats(rawSrc: TotalStatsSources): TotalStats {
     src.attributes.primary.des,
     effectsDamageMultiplier,
   );
+  const staff = getStaffAttack(src.handRightItemId);
   const effectsSpeedMultiplier = getSpeedMultiplier(src.effects);
   // Firmeza (e qualquer efeito com defenseMultiplier) soma na DEFESA total.
   const effectsDefenseMultiplier = getDefenseMultiplier(src.effects);
@@ -134,10 +150,16 @@ export function computeTotalStats(rawSrc: TotalStatsSources): TotalStats {
     base,
     combat: { ...combat, defense: combat.defense * effectsDefenseMultiplier },
     weaponDamage: getWeaponStats(src.handRightItemId).damage,
-    weaponCooldown: computeAttackCooldown(
-      src.handRightItemId,
-      src.attributes.primary.des,
-    ),
+    physicalDamageTotal:
+      (base.damage + (staff ? 0 : getWeaponStats(src.handRightItemId).damage)) *
+      (src.furia?.damageMultiplier ?? 1) *
+      effectsDamageMultiplier,
+    magicDamageTotal:
+      (base.magicDamage + (staff?.damage ?? 0)) *
+      (src.furia?.damageMultiplier ?? 1) *
+      effectsDamageMultiplier,
+    holdingStaff: staff !== null,
+    weaponCooldown: computeAttackCooldown(src.handRightItemId, src.attributes.primary.des),
     furia: src.furia,
     passiveCritChance: base.critChance - rawStats.critChance,
     passiveCritDamage:

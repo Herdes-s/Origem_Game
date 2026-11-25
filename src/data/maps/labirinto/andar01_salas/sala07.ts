@@ -37,7 +37,7 @@ export const LABIRINTO_A1_SALA07: MapDefinition = {
     [1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
-  wanderSpawns: [],
+  wanderSpawns: [{ race: "esqueleto", tier: "esqueleto", count: 5, levelRange: { min: 25, max: 30 } }],
   patrolSpawns: [],
   buildings: [
     // Retratos cronológicos: fundação, expansão, reinado da rainha, queda e sucessão.

@@ -327,7 +327,7 @@ export function updateEnemies(
       );
       const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
       if (skillIds && skillIds.length > 0) {
-        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect, dodge);
+        updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect, dodge, defense);
       }
       continue;
     }
@@ -383,7 +383,7 @@ export function updateEnemies(
     );
     const skillIds = getTierConfig(enemy.race, enemy.tier)?.skills;
     if (skillIds && skillIds.length > 0) {
-      updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect);
+      updateEnemySkillAI(enemy, skillIds, player, hud, attackRef, damageNumbers, projectiles, dtMs, now, skillEffects, applyPlayerEffect, dodge, defense);
     }
     updateAnimation(enemy, dt);
   }
