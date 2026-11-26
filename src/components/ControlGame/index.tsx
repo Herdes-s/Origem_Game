@@ -5,6 +5,8 @@ import { getSkillDefinition } from "../../entities/skills/skillRegistry";
 import { SKILL_RARITY_COLOR } from "../../entities/skills/skillRarity";
 import { getEffectiveCooldownMs } from "../../entities/skills/skillProgression";
 import SkillCooldownShade from "../SkillCooldownShade";
+import { AFFINITY_LABEL, type PrimaryElement } from "../../entities/affinity/affinity";
+import { METER_COLOR } from "../../entities/effects/elementMeter";
 import Joystick from "../Joystick";
 import styles from "./ControlGame.module.scss";
 
@@ -18,9 +20,17 @@ type Props = {
   onActivate: (skillId: string) => void;
   // Cooldowns por habilidade (ver SkillCooldownShade) — pra sombra no botão.
   cooldownsRef: React.RefObject<Record<string, number>>;
+  // Seletor de elemento (parte 14): elemento em uso e a troca (tecla B no PC).
+  activeElement: PrimaryElement;
+  onCycleElement: () => void;
 };
 
 const ATTACK_KEY = " ";
+
+// Posição do botão do seletor de elemento, no mesmo esquema do SKILL_POS ([dx, up]
+// a partir do centro do botão de ataque): à esquerda e um pouco ABAIXO do ataque,
+// onde não bate com os slots 1-6 do leque.
+const ELEMENT_BTN_POS: [number, number] = [-108, -36];
 
 // Posição de cada botão de habilidade (slot 1..6) em PX relativos ao
 // CENTRO do botão de ataque: [dx, up] — dx negativo = pra esquerda, up
@@ -45,6 +55,8 @@ function ControlGame({
   aimingSkillId,
   onActivate,
   cooldownsRef,
+  activeElement,
+  onCycleElement,
 }: Props) {
   const handlePress = (key: string) => {
     keysRef.current[key] = true;
@@ -122,6 +134,30 @@ function ControlGame({
             </button>
           );
         })}
+        {/* Seletor de elemento: cada toque passa pro próximo elemento com mais
+            de 10% de afinidade. Troca instantânea, sem recarga. */}
+        <button
+          type="button"
+          className={styles.skill_btn}
+          style={
+            {
+              "--dx": `${ELEMENT_BTN_POS[0]}px`,
+              "--up": `${ELEMENT_BTN_POS[1]}px`,
+              borderColor: METER_COLOR[activeElement],
+              boxShadow: `0 0 8px ${METER_COLOR[activeElement]}99`,
+            } as React.CSSProperties
+          }
+          onPointerDown={onCycleElement}
+          onContextMenu={preventContextMenu}
+          title={`Elemento: ${AFFINITY_LABEL[activeElement]} (B)`}
+        >
+          <img
+            src={`/assets/skills/icons/elemento_${activeElement}.png`}
+            alt={AFFINITY_LABEL[activeElement]}
+            className={styles.skill_icon_img}
+          />
+          <span className={styles.skill_hotkey}>B</span>
+        </button>
         <button
           className={styles.attack_btn}
           onPointerDown={() => handlePress(ATTACK_KEY)}

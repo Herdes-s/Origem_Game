@@ -10,12 +10,17 @@ import type { SaveData } from "./saveGame";
 //
 // A Rajada de Teste (rara, luz) virou a Bola de Luz na parte 8 do sistema de
 // combate, junto com o livro dela (livro_rajada_de_teste → livro_bola_de_luz).
+//
+// A Bola de Água virou a Bola Elemental na parte 14 (o elemento agora muda
+// conforme o escolhido pelo jogador): o progresso (nível, XP), o slot e o livro
+// (livro_bola_de_agua → livro_bola_elemental) passam pra nova.
 export const SKILL_ID_MIGRATION: Record<string, string> = {
   rajada_de_teste: "bola_de_luz",
   golpe_de_teste: "corte",
   soco_de_teste: "impacto",
   perfuracao_de_teste: "perfuracao",
-  bola_de_teste: "bola_de_agua",
+  bola_de_teste: "bola_elemental",
+  bola_de_agua: "bola_elemental",
 };
 
 const BOOK_PREFIX = "livro_"; // ver items/definitions/livros.ts → bookIdForSkill

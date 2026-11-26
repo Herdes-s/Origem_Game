@@ -24,6 +24,7 @@ import {
   isWrongClassForSkill,
 } from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
+import { METER_COLOR } from "../effects/elementMeter";
 import { DIRECTION_VECTORS } from "../combat/directionVector";
 import { nextProjectileId, type Projectile } from "./projectile";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
@@ -209,6 +210,9 @@ export function activateSkill(
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
   crit: CritStats = NO_CRIT, // stats de crítico do player JÁ com as passivas (computeBaseStats)
+  // Elemento que o jogador está usando (seletor, parte 14) — só conta pra
+  // habilidade com `elementFollowsPlayer` (Bola Elemental).
+  playerElement: SkillElement | null = null,
 ): ActivateSkillResult {
   const usable = checkSkillUsable(
     skillId,
@@ -228,13 +232,29 @@ export function activateSkill(
     hud.mana = Math.max(0, hud.mana - manaCost);
   };
 
+  // Elemento do JOGADOR (parte 14): habilidade comum com `elementFollowsPlayer`
+  // usa o elemento escolhido no seletor, e com ele o sprite, a cor, o efeito
+  // positivo e o medidor. As demais (inclusive as raras) seguem com o elemento
+  // fixo da definição. `effDef` é a definição JÁ resolvida pro elemento de agora.
+  let effDef: SkillDefinition = def;
+  if (def.elementFollowsPlayer && playerElement) {
+    const sprites = def.elementSprites?.[playerElement];
+    effDef = {
+      ...def,
+      element: playerElement,
+      color: METER_COLOR[playerElement],
+      spriteKey: sprites?.spriteKey ?? def.spriteKey,
+      impactSpriteKey: sprites?.impactSpriteKey ?? def.impactSpriteKey,
+    };
+  }
+
   // Elemento (parte 5): USAR a habilidade soma `meterGain` ao medidor do
   // elemento e aplica o efeito positivo dele — não depende de acertar
   // ninguém (o longo alcance pode errar o alvo). Substitui o backfire por
   // nível baixo.
   const elementUse =
-    def.element && def.meterGain !== undefined
-      ? { element: def.element, meterGain: def.meterGain }
+    effDef.element && effDef.meterGain !== undefined
+      ? { element: effDef.element, meterGain: effDef.meterGain }
       : null;
 
   // Dois tipos de dano (v0.6): habilidade de MAGIA parte do dano mágico (INT),
@@ -278,7 +298,7 @@ export function activateSkill(
       }
     }
     const result = castSkill(
-      { ...def, damage: poweredDamage },
+      { ...effDef, damage: poweredDamage },
       pos,
       facing,
       enemies,
@@ -385,9 +405,9 @@ export function activateSkill(
     traveledDistance: 0,
     damage: shot.damage,
     isCrit: shot.isCrit,
-    color: def.color,
-    spriteKey: def.spriteKey,
-    impactSpriteKey: def.impactSpriteKey,
+    color: effDef.color,
+    spriteKey: effDef.spriteKey,
+    impactSpriteKey: effDef.impactSpriteKey,
     explosionRadiusPx:
       def.explosionRadius !== undefined
         ? def.explosionRadius * TILE_SIZE

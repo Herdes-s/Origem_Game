@@ -73,6 +73,18 @@ export type SkillDefinition = {
   projectileSpeed?: number;
   // Elemento (v0.6, parte 9) — opcional, ver SkillElement acima.
   element?: SkillElement;
+  // Elemento do JOGADOR (v0.6, parte 14): habilidade COMUM cujo elemento muda
+  // conforme o elemento que o jogador escolheu no seletor (Bola Elemental; nas
+  // próximas partes as habilidades do Guerreiro). `element` vira só o padrão
+  // (quando nada foi escolhido). As RARAS (Bola de Luz, Área de Trevas) NÃO usam
+  // isto: o elemento delas é fixo.
+  elementFollowsPlayer?: boolean;
+  // Sprites por elemento (só com elementFollowsPlayer): o projétil/golpe e a
+  // explosão no impacto de cada elemento. Falta o elemento = cai em
+  // spriteKey/impactSpriteKey.
+  elementSprites?: Partial<
+    Record<SkillElement, { spriteKey: string; impactSpriteKey?: string }>
+  >;
   // Mana gasta ao usar (v0.6) — omitido = 0 (habilidade física não gasta).
   // Classe errada DOBRA o custo (ver activateSkill.ts). Só vale pro
   // player: monstro usando a habilidade só respeita cooldown.

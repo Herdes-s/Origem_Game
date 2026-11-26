@@ -32,7 +32,7 @@ export type ClassChangeMissionDef = {
   // Habilidade comum entregue ao completar (já aprendida, sem livro nem
   // ponto) — SÓ na PRIMEIRA vez que o player vira essa classe (ver
   // grantClassRewardSkill e SaveData.classRewardsClaimed). Hoje: Corte
-  // pro Guerreiro e Bola de Água pro Mago. Sem isso (aventureiro) só troca a classe.
+  // pro Guerreiro e Bola Elemental pro Mago. Sem isso (aventureiro) só troca a classe.
   rewardSkillId?: string;
 };
 
@@ -44,7 +44,7 @@ export const CLASS_CHANGE_MISSIONS: Record<string, ClassChangeMissionDef> = {
     description: "Derrote 20 inimigos com um cajado na mão.",
     issuerNpcId: "recepcionista_guilda",
     objective: { type: "kills", count: 20, weaponRule: "staff" },
-    rewardSkillId: "bola_de_agua",
+    rewardSkillId: "bola_elemental",
   },
   guerreiro: {
     id: "troca_classe_guerreiro",

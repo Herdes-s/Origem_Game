@@ -19,7 +19,101 @@ export type SkillSpriteConfig = {
   kind: "effect" | "projectile";
 };
 
+// Tiro BÁSICO do cajado por elemento (parte 14): reaproveita a arte do projétil
+// da Bola Elemental (fx_magia_<elemento>) menor, e a explosão curta é a mesma
+// da Bola Elemental menor. Só o sprite muda com o elemento escolhido — o tiro
+// não aplica efeito nem mexe em medidor.
+function staffShotSprite(element: string): SkillSpriteConfig {
+  return {
+    src: `/assets/skills/fx_magia_${element}.png`,
+    frames: 4,
+    frameSize: 64,
+    frameMs: 80,
+    drawSize: 40,
+    rotate: true,
+    kind: "projectile",
+  };
+}
+function staffImpactSprite(element: string): SkillSpriteConfig {
+  return {
+    src: `/assets/skills/fx_explosao_${element}.png`,
+    frames: 6,
+    frameSize: 96,
+    frameMs: 45,
+    drawSize: 52,
+    rotate: false,
+    kind: "effect",
+  };
+}
+
 export const SKILL_SPRITES: Record<string, SkillSpriteConfig> = {
+  // BOLA ELEMENTAL (parte 14): projétil e explosão dos outros 3 elementos (a
+  // Água é a fx_magia_agua / fx_explosao_agua de sempre). Arte gerada por
+  // tools/gerar_sprites_elementos.py — pra trocar por arte sua, salve um PNG com
+  // o mesmo nome e o mesmo layout (tira de 4 frames de 64 px / 6 de 96 px).
+  fx_magia_fogo: {
+    src: "/assets/skills/fx_magia_fogo.png",
+    frames: 4,
+    frameSize: 64,
+    frameMs: 80,
+    drawSize: 64,
+    rotate: true,
+    kind: "projectile",
+  },
+  fx_magia_terra: {
+    src: "/assets/skills/fx_magia_terra.png",
+    frames: 4,
+    frameSize: 64,
+    frameMs: 90,
+    drawSize: 64,
+    rotate: true,
+    kind: "projectile",
+  },
+  fx_magia_vento: {
+    src: "/assets/skills/fx_magia_vento.png",
+    frames: 4,
+    frameSize: 64,
+    frameMs: 70,
+    drawSize: 64,
+    rotate: true,
+    kind: "projectile",
+  },
+  fx_explosao_fogo: {
+    src: "/assets/skills/fx_explosao_fogo.png",
+    frames: 6,
+    frameSize: 96,
+    frameMs: 50,
+    drawSize: 88,
+    rotate: false,
+    kind: "effect",
+  },
+  fx_explosao_terra: {
+    src: "/assets/skills/fx_explosao_terra.png",
+    frames: 6,
+    frameSize: 96,
+    frameMs: 55,
+    drawSize: 88,
+    rotate: false,
+    kind: "effect",
+  },
+  fx_explosao_vento: {
+    src: "/assets/skills/fx_explosao_vento.png",
+    frames: 6,
+    frameSize: 96,
+    frameMs: 50,
+    drawSize: 88,
+    rotate: false,
+    kind: "effect",
+  },
+  // TIRO BÁSICO do cajado, um por elemento (ver staffShotSprite acima).
+  fx_energia_cajado_fogo: staffShotSprite("fogo"),
+  fx_energia_cajado_agua: staffShotSprite("agua"),
+  fx_energia_cajado_terra: staffShotSprite("terra"),
+  fx_energia_cajado_vento: staffShotSprite("vento"),
+  fx_explosao_cajado_fogo: staffImpactSprite("fogo"),
+  fx_explosao_cajado_agua: staffImpactSprite("agua"),
+  fx_explosao_cajado_terra: staffImpactSprite("terra"),
+  fx_explosao_cajado_vento: staffImpactSprite("vento"),
   fx_corte: {
     src: "/assets/skills/fx_corte.png",
     frames: 6,

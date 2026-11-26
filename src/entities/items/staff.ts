@@ -1,6 +1,8 @@
 import { TILE_SIZE } from "../../data/map";
 import { getItemDefinition } from "./itemRegistry";
 import { WEAPON_STATS, weaponReachPx } from "./weaponStats";
+import { METER_COLOR } from "../effects/elementMeter";
+import type { PrimaryElement } from "../affinity/affinity";
 
 // ATAQUE BÁSICO DE CAJADO (v0.6) — arma de categoria "magia": em vez do
 // golpe corpo a corpo, o ataque normal solta uma pequena bola de energia
@@ -37,6 +39,18 @@ export function getStaffAttack(
 ): StaffAttackConfig | null {
   if (!itemId) return null;
   return STAFF_ATTACK[itemId] ?? null;
+}
+
+// Sprites do tiro pro elemento escolhido (parte 14): SÓ o visual muda — o tiro
+// básico não aplica efeito do elemento nem sobe medidor. Chaves em skillSprites.ts.
+export function getStaffShotLook(
+  element: PrimaryElement,
+): { spriteKey: string; impactSpriteKey: string; color: string } {
+  return {
+    spriteKey: `fx_energia_cajado_${element}`,
+    impactSpriteKey: `fx_explosao_cajado_${element}`,
+    color: METER_COLOR[element],
+  };
 }
 
 export function staffRangePx(config: StaffAttackConfig): number {

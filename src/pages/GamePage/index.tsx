@@ -36,6 +36,8 @@ import {
 } from "../../entities/player/playerAttributes";
 import { countUnlockedActiveSlots } from "../../entities/player/playerSkills";
 import { nextDamageNumberId } from "../../entities/combat/damageNumberId";
+import { AFFINITY_LABEL } from "../../entities/affinity/affinity";
+import { METER_COLOR } from "../../entities/effects/elementMeter";
 import {
   DEFAULT_PROGRESS,
   gainXp,
@@ -282,6 +284,10 @@ function GamePage() {
     handleMetersSync,
     affinity,
     affinityRef,
+    activeElement,
+    activeElementRef,
+    selectedElementRef,
+    handleCycleElement,
     nucleoActive,
     skillsRef,
     classProgressRef,
@@ -718,6 +724,7 @@ function GamePage() {
     effectsRef,
     elementMetersRef,
     affinityRef,
+    selectedElementRef,
     nucleoBonusGrantedRef,
     discoveriesRef,
     hasAchievementBook,
@@ -797,6 +804,26 @@ function GamePage() {
     [handlePassiveTrigger, setClassMission],
   );
 
+  // Troca de elemento (botão ou tecla B, parte 14): além de trocar, mostra o
+  // nome do novo elemento em cima do player. Sem trocar (só um elemento usável)
+  // não faz nada.
+  const handleCycleElementWithPopup = () => {
+    const next = handleCycleElement();
+    if (!next) return;
+    damageNumbersRef.current.push({
+      id: nextDamageNumberId(),
+      x: posRef.current.x,
+      y: posRef.current.y - 30,
+      value: 0,
+      timer: 50,
+      maxTimer: 50,
+      isCrit: false,
+      taken: true,
+      text: AFFINITY_LABEL[next],
+      color: METER_COLOR[next],
+    });
+  };
+
   const {
     aimingSkillId,
     projectilesRef,
@@ -830,6 +857,8 @@ function GamePage() {
     setEffects,
     elementMetersRef,
     setElementMeters,
+    activeElementRef,
+    onCycleElement: handleCycleElementWithPopup,
     handleXpGained,
     handlePassiveTrigger,
     handleEnemyKilled,
@@ -942,6 +971,7 @@ function GamePage() {
     onEffectsSync: handleEffectsSync,
     onSkillHits: handleSkillHits,
     elementMetersRef,
+    activeElementRef,
     onMetersSync: handleMetersSync,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoActiveSync: handleNucleoActiveSync,
@@ -1094,6 +1124,8 @@ function GamePage() {
         aimingSkillId={aimingSkillId}
         onActivate={handleActivateSkill}
         cooldownsRef={skillCooldownsRef}
+        activeElement={activeElement}
+        onCycleElement={handleCycleElementWithPopup}
       />
       <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />

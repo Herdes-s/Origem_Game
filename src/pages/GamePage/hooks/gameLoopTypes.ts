@@ -20,6 +20,7 @@ import { type CombatState } from "../../../entities/combat/combatState";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
 import type { Meters } from "../../../entities/effects/elementMeter";
+import type { PrimaryElement } from "../../../entities/affinity/affinity";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { type SkillEffectInstance } from "../../../entities/skills/skillEffects";
 import type { Projectile } from "../../../entities/skills/projectile";
@@ -85,6 +86,9 @@ export type GameLoopArgs = {
   // o loop faz o decaimento a 60fps direto na ref; onMetersSync só avisa a
   // UI (barras) de tempos em tempos e quando algo muda de faixa.
   elementMetersRef: React.RefObject<Meters>;
+  // Elemento que o jogador está usando (seletor, parte 14) — o tiro do cajado lê
+  // pra trocar o sprite.
+  activeElementRef: React.RefObject<PrimaryElement>;
   onMetersSync: (meters: Meters) => void;
   onNucleoChargeSync: (equipment: EquipmentState) => void;
   // O núcleo "ligou/desligou" (em combate = ativo). Só chamada quando MUDA

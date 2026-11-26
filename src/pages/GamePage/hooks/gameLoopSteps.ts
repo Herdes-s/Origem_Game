@@ -11,7 +11,7 @@ import { computeBaseStats } from "../../../entities/player/totalStats";
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { tickLightItem } from "../../../entities/items/lightStone";
 import { rollCrit } from "../../../entities/combat/critRoll";
-import { getKillWeapon, getStaffAttack, staffRangePx } from "../../../entities/items/staff";
+import { getKillWeapon, getStaffAttack, getStaffShotLook, staffRangePx } from "../../../entities/items/staff";
 import { nextProjectileId } from "../../../entities/skills/projectile";
 import { computeAmbientDarkness, computeGameTime } from "../../../entities/time/gameTime";
 import { playPlayerDeath } from "../../../entities/audio/soundEngine";
@@ -383,7 +383,10 @@ export function spawnStaffShot(
     posRef,
     projectilesRef,
     effectsRef,
+    activeElementRef,
   } = ctx;
+  // Elemento escolhido (parte 14): troca só o visual do tiro.
+  const look = getStaffShotLook(activeElementRef.current);
 
   const dirX =
     staffShot === "right" ? 1 : staffShot === "left" ? -1 : 0;
@@ -415,9 +418,9 @@ export function spawnStaffShot(
     traveledDistance: 0,
     damage: shot.damage,
     isCrit: shot.isCrit,
-    color: staffAttack.color,
-    spriteKey: staffAttack.spriteKey,
-    impactSpriteKey: staffAttack.impactSpriteKey,
+    color: look.color,
+    spriteKey: look.spriteKey,
+    impactSpriteKey: look.impactSpriteKey,
     owner: "player",
   });
         

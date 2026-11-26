@@ -18,7 +18,7 @@ import type { ClassProgress } from "../player/classProgress";
 import type { ActiveEffect } from "../effects/effectTypes";
 import { migrateSaveSkillIds } from "./migrateSkillIds";
 import type { Meters } from "../effects/elementMeter";
-import type { ElementAffinity } from "../affinity/affinity";
+import type { ElementAffinity, PrimaryElement } from "../affinity/affinity";
 import { migrateSaveAffinity } from "./migrateAffinity";
 
 const SAVE_KEY = "origem-save-v1";
@@ -119,6 +119,9 @@ export type SaveData = {
   // entities/affinity/affinity.ts). Sorteia UMA vez, na primeira troca para uma
   // classe de verdade, e nunca muda. Ausente = ainda não sorteou (Aventureiro).
   affinity?: ElementAffinity;
+  // Elemento que o jogador escolheu no seletor (parte 14). Ausente = nunca
+  // escolheu (vale o padrão: elemento principal, ou Água no Aventureiro).
+  selectedElement?: PrimaryElement;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

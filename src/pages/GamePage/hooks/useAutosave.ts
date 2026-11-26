@@ -8,7 +8,7 @@ import type { HudState } from "../../../types/game";
 import { type PlayerAttributes } from "../../../entities/player/playerAttributes";
 import { type PlayerSkills } from "../../../entities/player/playerSkills";
 import type { Meters } from "../../../entities/effects/elementMeter";
-import type { ElementAffinity } from "../../../entities/affinity/affinity";
+import type { ElementAffinity, PrimaryElement } from "../../../entities/affinity/affinity";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { type PlayerProgress } from "../../../entities/player/playerProgress";
 import { type ClassProgress } from "../../../entities/player/classProgress";
@@ -40,6 +40,7 @@ export function useAutosave({
   effectsRef,
   elementMetersRef,
   affinityRef,
+  selectedElementRef,
   nucleoBonusGrantedRef,
   discoveriesRef,
   hasAchievementBook,
@@ -77,6 +78,7 @@ export function useAutosave({
   effectsRef: RefObject<ActiveEffect[]>;
   elementMetersRef: RefObject<Meters>;
   affinityRef: RefObject<ElementAffinity | null>;
+  selectedElementRef: RefObject<PrimaryElement | null>;
   nucleoBonusGrantedRef: RefObject<Record<string, boolean>>;
   discoveriesRef: RefObject<DiscoveryState>;
   hasAchievementBook: boolean;
@@ -126,6 +128,7 @@ export function useAutosave({
       elementMeters: elementMetersRef.current,
       // só entra no save depois do sorteio (Aventureiro ainda sem sorteio = ausente)
       ...(affinityRef.current ? { affinity: affinityRef.current } : {}),
+      ...(selectedElementRef.current ? { selectedElement: selectedElementRef.current } : {}),
       nucleoBonusGranted: nucleoBonusGrantedRef.current,
       discoveries: discoveriesRef.current,
       hasAchievementBook,
@@ -160,6 +163,7 @@ export function useAutosave({
       effectsRef,
       elementMetersRef,
       affinityRef,
+      selectedElementRef,
       skillsRef,
       chestLootVersionsRef,
       chestsRef,

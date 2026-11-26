@@ -13,7 +13,15 @@ import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import type { Meters } from "../../../entities/effects/elementMeter";
 import { DEFAULT_CLASS_PROGRESS, type ClassProgress } from "../../../entities/player/classProgress";
 import { type PlayerIdentity } from "../../../entities/player/playerIdentity";
-import { resolveDrawnAffinity, type ElementAffinity } from "../../../entities/affinity/affinity";
+import {
+  getEffectiveAffinity,
+  nextUsableElement,
+  resolveActiveElement,
+  resolveDrawnAffinity,
+  sanitizeSelectedElement,
+  type ElementAffinity,
+  type PrimaryElement,
+} from "../../../entities/affinity/affinity";
 import type { SaveData } from "../../../entities/save/saveGame";
 
 export function usePlayerSkills({
@@ -63,6 +71,43 @@ export function usePlayerSkills({
   );
   const affinityRef = useRef<ElementAffinity | null>(affinity);
 
+  // Elemento escolhido no seletor (parte 14). null = nunca escolheu: vale o
+  // padrão (elemento principal, ou Água no Aventureiro). `activeElement` é o que
+  // vale DE VERDADE agora (escolha inválida cai no padrão — ver
+  // resolveActiveElement) e `activeElementRef` é o espelho lido a 60fps (tiro do
+  // cajado, habilidades).
+  const [selectedElement, setSelectedElement] = useState<PrimaryElement | null>(
+    () => sanitizeSelectedElement(savedGame?.selectedElement),
+  );
+  const selectedElementRef = useRef<PrimaryElement | null>(selectedElement);
+  const activeElement = resolveActiveElement(
+    identity.classe,
+    affinity,
+    selectedElement,
+  );
+  const activeElementRef = useRef<PrimaryElement>(activeElement);
+  useEffect(() => {
+    activeElementRef.current = activeElement;
+  }, [activeElement]);
+
+  // Botão / tecla B do seletor: próximo elemento com mais de 10% de afinidade.
+  // Devolve o novo elemento, ou null se não mudou (só um elemento usável).
+  const handleCycleElement = (): PrimaryElement | null => {
+    const effective = getEffectiveAffinity(identity.classe, affinityRef.current);
+    if (!effective) return null;
+    const current = resolveActiveElement(
+      identity.classe,
+      affinityRef.current,
+      selectedElementRef.current,
+    );
+    const next = nextUsableElement(effective, current);
+    if (next === current) return null;
+    selectedElementRef.current = next;
+    activeElementRef.current = next;
+    setSelectedElement(next);
+    return next;
+  };
+
   // Troca de classe (v0.6, parte 10) — perde a classe atual, zera
   // level/XP/pontos de habilidade DA CLASSE (não do personagem).
   // Habilidades já aprendidas continuam, só o quanto rendem muda (ver
@@ -80,6 +125,10 @@ export function usePlayerSkills({
     if (nextAffinity !== affinityRef.current) {
       affinityRef.current = nextAffinity;
       setAffinity(nextAffinity);
+      // Sorteio novo: a escolha antiga não vale mais, volta pro padrão (o
+      // elemento principal sorteado).
+      selectedElementRef.current = null;
+      setSelectedElement(null);
     }
   };
 
@@ -220,6 +269,10 @@ export function usePlayerSkills({
     handleMetersSync,
     affinity,
     affinityRef,
+    activeElement,
+    activeElementRef,
+    selectedElementRef,
+    handleCycleElement,
     nucleoActive,
     skillsRef,
     classProgressRef,

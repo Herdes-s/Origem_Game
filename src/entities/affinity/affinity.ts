@@ -112,6 +112,52 @@ export function getMainElement(affinity: ElementAffinity): PrimaryElement {
   );
 }
 
+// ELEMENTO ATIVO (parte 14): o elemento que o jogador está usando AGORA (Bola
+// Elemental, sprite do tiro básico, e nas próximas partes as habilidades do
+// Guerreiro e a flecha mágica). `selected` é a escolha dele no seletor (null =
+// nunca escolheu, usa o padrão). Só vale elemento com MAIS de 10% de afinidade;
+// escolha que ficou inválida (trocou de classe, novo sorteio) cai no padrão:
+// elemento PRINCIPAL nas classes de verdade, Água no Aventureiro (25% em cada,
+// sem principal — Água porque era o elemento fixo da antiga Bola de Água).
+export const DEFAULT_ADVENTURER_ELEMENT: PrimaryElement = "agua";
+
+export function resolveActiveElement(
+  classId: string,
+  drawn: ElementAffinity | null,
+  selected: PrimaryElement | null,
+): PrimaryElement {
+  const affinity = getEffectiveAffinity(classId, drawn);
+  if (!affinity) return DEFAULT_ADVENTURER_ELEMENT;
+  if (selected && canUseElement(affinity, selected)) return selected;
+  return classId === ADVENTURER_CLASS_ID
+    ? DEFAULT_ADVENTURER_ELEMENT
+    : getMainElement(affinity);
+}
+
+// Próximo elemento USÁVEL depois de `current`, na ordem fogo → água → terra →
+// vento (dá a volta). Só um usável = devolve o mesmo.
+export function nextUsableElement(
+  affinity: ElementAffinity,
+  current: PrimaryElement,
+): PrimaryElement {
+  const usable = getUsableElements(affinity);
+  if (usable.length === 0) return current;
+  const from = PRIMARY_ELEMENTS.indexOf(current);
+  for (let step = 1; step <= PRIMARY_ELEMENTS.length; step++) {
+    const candidate = PRIMARY_ELEMENTS[(from + step) % PRIMARY_ELEMENTS.length];
+    if (usable.includes(candidate)) return candidate;
+  }
+  return current;
+}
+
+// Valida o elemento escolhido que veio do save.
+export function sanitizeSelectedElement(value: unknown): PrimaryElement | null {
+  return typeof value === "string" &&
+    (PRIMARY_ELEMENTS as string[]).includes(value)
+    ? (value as PrimaryElement)
+    : null;
+}
+
 // Decide o sorteio ao trocar de classe: já tem um guardado → mantém; virou
 // Aventureiro → não sorteia; virou classe de verdade sem sorteio → sorteia.
 export function resolveDrawnAffinity(

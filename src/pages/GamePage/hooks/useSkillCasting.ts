@@ -9,6 +9,7 @@ import { getKillWeapon, type KillWeapon } from "../../../entities/items/staff";
 import { computeBaseStats } from "../../../entities/player/totalStats";
 import { getWeaponStats } from "../../../entities/items/weaponStats";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
+import type { PrimaryElement } from "../../../entities/affinity/affinity";
 import { applyElementUse, applyExhaustionUse, type Meters } from "../../../entities/effects/elementMeter";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
@@ -62,6 +63,8 @@ export function useSkillCasting({
   skillZonesRef,
   elementMetersRef,
   setElementMeters,
+  activeElementRef,
+  onCycleElement,
   handleXpGained,
   handlePassiveTrigger,
   handleEnemyKilled,
@@ -92,6 +95,9 @@ export function useSkillCasting({
   setSkills: Dispatch<SetStateAction<PlayerSkills>>;
   setEffects: Dispatch<SetStateAction<ActiveEffect[]>>;
   setElementMeters: Dispatch<SetStateAction<Meters>>;
+  // Elemento que o jogador está usando (seletor, parte 14) e a troca dele (tecla B).
+  activeElementRef: RefObject<PrimaryElement>;
+  onCycleElement: () => void;
   handleXpGained: (amount: number) => void;
   handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
   handleEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
@@ -189,6 +195,7 @@ export function useSkillCasting({
           chance: castStats.critChance,
           multiplier: castStats.critDamageMultiplier,
         },
+        activeElementRef.current,
       );
       if (!result.fired) return;
       if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);
@@ -303,7 +310,7 @@ export function useSkillCasting({
         if (count) handleTierKilled(tier);
       }
     },
-    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
+    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, activeElementRef, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
   );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
@@ -486,6 +493,32 @@ export function useSkillCasting({
     window.addEventListener("keydown", handleSkillHotkey);
     return () => window.removeEventListener("keydown", handleSkillHotkey);
   }, [classProgressRef, skillsRef]);
+
+  // Atalho B (parte 14): troca o elemento (próximo com mais de 10% de
+  // afinidade). Mesmas regras do 1..6: não dispara com painel/diálogo/loja aberto
+  // nem com o foco num campo de texto.
+  const onCycleElementRef = useRef(onCycleElement);
+  useEffect(() => {
+    onCycleElementRef.current = onCycleElement;
+  });
+  useEffect(() => {
+    const handleElementHotkey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "b") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      )
+        return;
+      if (skillHotkeyBlockedRef.current) return;
+      onCycleElementRef.current();
+    };
+    window.addEventListener("keydown", handleElementHotkey);
+    return () => window.removeEventListener("keydown", handleElementHotkey);
+  }, []);
 
   // Toque no CENÁRIO (canvas do jogo) — só faz algo se tinha uma
   // habilidade de longo alcance armada esperando mira; do contrário é
