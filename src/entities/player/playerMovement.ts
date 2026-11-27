@@ -235,15 +235,34 @@ export function updatePlayerMovement(
     // alcance do tiro) e a animação é só visual (skillAnimFrames), igual à
     // das habilidades.
     attack.cooldown = stats.attackCooldown;
-    attack.skillAnimFrames = PLAYER_CONFIG.attackDuration;
-    const targetDirection = findAutoTargetDirection(
-      pos,
-      enemies,
-      staffRangePx(staffAttack),
-    );
-    if (targetDirection) dirRef.current = targetDirection;
-    staffShot = (targetDirection ?? dirRef.current) as Direction;
-    markCombatAction(combatState, performance.now());
+    if (hud.mana < staffAttack.manaCost) {
+      // Parte 15: o tiro gasta mana. Sem o suficiente ele NÃO sai (sem animação,
+      // sem projétil, sem entrar em combate) e avisa na tela; o aviso repete no
+      // ritmo do ataque (o cooldown acima), não a cada frame.
+      damageNumbers.push({
+        id: nextDamageNumberId(),
+        x: pos.x,
+        y: pos.y - 30,
+        value: 0,
+        timer: 45,
+        maxTimer: 45,
+        isCrit: false,
+        taken: true,
+        text: "Sem mana!",
+        color: "#60a5fa",
+      });
+    } else {
+      hud.mana -= staffAttack.manaCost;
+      attack.skillAnimFrames = PLAYER_CONFIG.attackDuration;
+      const targetDirection = findAutoTargetDirection(
+        pos,
+        enemies,
+        staffRangePx(staffAttack),
+      );
+      if (targetDirection) dirRef.current = targetDirection;
+      staffShot = (targetDirection ?? dirRef.current) as Direction;
+      markCombatAction(combatState, performance.now());
+    }
   } else if (
     !inWater &&
     (keys[" "] || keys["x"]) &&

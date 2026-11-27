@@ -16,6 +16,10 @@ import type { PrimaryElement } from "../affinity/affinity";
 // (números do documento de combate); aqui ficam só os do projétil.
 export type StaffAttackConfig = {
   damage: number; // dano do CAJADO (vem de weaponStats.ts), somado ao dano do jogador antes de INT/fraqueza/fúria
+  // Mana gasta por tiro (parte 15 — doc "Sistema de Combate: Decisões
+  // Confirmadas": "toda magia gasta mana, inclusive o ataque básico do Mago").
+  // Sem mana suficiente o tiro não sai. Valor provisório, a confirmar nos testes.
+  manaCost: number;
   projectileSpeed: number; // px por frame de referência
   rangeTiles: number; // alcance máximo, em tiles
   color: string; // cor do projétil quando o sprite não carrega
@@ -26,6 +30,7 @@ export type StaffAttackConfig = {
 export const STAFF_ATTACK: Record<string, StaffAttackConfig> = {
   cajado: {
     damage: WEAPON_STATS.cajado.damage,
+    manaCost: 2, // 1 tiro a cada 0,8 s = 2,5 mana/s (a regeneração inicial é 1,5/s)
     projectileSpeed: 7,
     rangeTiles: weaponReachPx(WEAPON_STATS.cajado) / TILE_SIZE,
     color: "#c4b5fd",
