@@ -157,14 +157,19 @@ export type ElementUseResult = {
 // (renova os 4 s) e soma `meterGain` ao medidor; se isso sobrecarregou, o
 // efeito negativo entra. Tudo numa conta só, pra quem dispara a habilidade
 // (useSkillCasting.ts) só guardar o resultado.
+//
+// `strength` (parte 14b, 0 a 1): força do efeito positivo (elemento secundário
+// é mais fraco — ver affinity.ts). O `meterGain` já vem COM a redução por
+// afinidade (quem chama é a activateSkill). Padrão 1 = força cheia.
 export function applyElementUse(
   effects: ActiveEffect[],
   meters: Meters,
   element: SkillElement,
   meterGain: number,
+  strength: number = 1,
 ): ElementUseResult {
   const { positive, negative } = ELEMENT_EFFECTS[element];
-  const withPositive = applyEffect(effects, positive).effects;
+  const withPositive = applyEffect(effects, positive, 1, strength).effects;
   const added = addToMeter(meters, element, meterGain);
   return {
     effects: syncOverloadEffects(withPositive, added.meters),

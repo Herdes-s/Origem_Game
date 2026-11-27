@@ -134,6 +134,44 @@ export function resolveActiveElement(
     : getMainElement(affinity);
 }
 
+// FORÇA DO ELEMENTO (parte 14b): o elemento usado vale em proporção à afinidade
+// dele em relação ao PRINCIPAL. Principal = força cheia (1,0); secundário, mais
+// fraco (25% ÷ 60% = ~0,42). No Aventureiro os 4 empatam (25% cada) e todos têm
+// força 1,0. A força escala (1) o efeito positivo do elemento e (2) o dano da
+// habilidade — esse com um piso, ver elementDamageMultiplier.
+export type ElementPower = { force: number; affinityPct: number };
+
+// Elemento em uso + o quanto ele vale: o que quem dispara a habilidade precisa.
+export type PlayerElement = ElementPower & { element: PrimaryElement };
+
+export function computeElementPower(
+  classId: string,
+  drawn: ElementAffinity | null,
+  element: PrimaryElement,
+): ElementPower {
+  const affinity = getEffectiveAffinity(classId, drawn);
+  if (!affinity) return { force: 1, affinityPct: 0 };
+  const main = affinity[getMainElement(affinity)];
+  const pct = affinity[element];
+  const force = main > 0 ? Math.min(1, Math.max(0, pct / main)) : 1;
+  return { force, affinityPct: pct };
+}
+
+// Dano da habilidade elementar = dano × (0,5 + 0,5 × força): o elemento mais
+// fraco ainda causa pelo menos metade (decisão dele, 26/11).
+export const ELEMENT_DAMAGE_FLOOR = 0.5;
+export function elementDamageMultiplier(force: number): number {
+  return ELEMENT_DAMAGE_FLOOR + (1 - ELEMENT_DAMAGE_FLOOR) * force;
+}
+
+// Acúmulo no medidor de excesso = ganho × (1 − afinidade × 0,5), com a afinidade
+// ABSOLUTA do elemento (60% → ×0,7; 25% do Aventureiro → ×0,875; 0% → ×1).
+export const ELEMENT_METER_REDUCTION_MAX = 0.5;
+export function elementMeterMultiplier(affinityPct: number): number {
+  const pct = Math.min(100, Math.max(0, affinityPct));
+  return 1 - (pct / 100) * ELEMENT_METER_REDUCTION_MAX;
+}
+
 // Próximo elemento USÁVEL depois de `current`, na ordem fogo → água → terra →
 // vento (dá a volta). Só um usável = devolve o mesmo.
 export function nextUsableElement(

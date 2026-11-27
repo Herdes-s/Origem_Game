@@ -59,6 +59,12 @@ export type ActiveEffect = {
   effectId: string;
   level: number;
   remainingMs: number;
+  // v0.6, parte 14b — FORÇA do efeito positivo de elemento (0 a 1): o elemento
+  // secundário vale menos que o principal (ver affinity.ts, computeElementPower).
+  // Escala só o BÔNUS do efeito (1 + (valor − 1) × força; a cura vezes a força).
+  // Ausente = 1 (força cheia), que é o caso de todo efeito que não vem de
+  // elemento do player.
+  strength?: number;
   // v0.6, parte 5 — efeito SUSTENTADO: sem relógio, não expira sozinho; quem
   // o põe e o tira é o medidor de elemento (efeito negativo de excesso,
   // enquanto o medidor está sobrecarregado — ver elementMeter.ts). O

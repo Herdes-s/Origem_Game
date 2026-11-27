@@ -22,6 +22,9 @@ export function applyEffect(
   effects: ActiveEffect[],
   effectId: string,
   durationMultiplier: number = 1,
+  // Força do efeito (0 a 1, parte 14b) — só o positivo de elemento usa; ver
+  // ActiveEffect.strength. 1 = cheia (não é gravada).
+  strength: number = 1,
 ): ApplyEffectResult {
   const def = getEffectDefinition(effectId);
   if (!def) return { effects, applied: null };
@@ -34,7 +37,12 @@ export function applyEffect(
       ? Math.max(1, Math.round(levelDurationMs * durationMultiplier))
       : levelDurationMs;
 
-  const next: ActiveEffect = { effectId, level, remainingMs };
+  const next: ActiveEffect = {
+    effectId,
+    level,
+    remainingMs,
+    ...(strength < 1 ? { strength } : {}),
+  };
   const rest = effects.filter((e) => e.effectId !== effectId);
 
   return { effects: [...rest, next], applied: { name: def.name, level } };
@@ -79,7 +87,11 @@ export function tickEffects(
       ((dps * dtMs) / 1000) *
       (def.polarity === "negative" ? damageMultiplier : 1);
     heal +=
-      (hpMax * ((levelConfig?.healMaxHpPctPerSecond ?? 0) / 100) * dtMs) / 1000;
+      (hpMax *
+        ((levelConfig?.healMaxHpPctPerSecond ?? 0) / 100) *
+        (effect.strength ?? 1) *
+        dtMs) /
+      1000;
 
     // Sustentado (excesso de medidor): sem relógio, quem tira é o medidor.
     if (effect.sustained) {
@@ -98,6 +110,13 @@ export function tickEffects(
   return { effects: next, damage, expired, heal };
 }
 
+// Bônus de um multiplicador escalado pela FORÇA do efeito (parte 14b): 1,1 com
+// força 0,5 vira 1,05. Sem `strength` (a maioria) devolve o multiplicador como é.
+function scaleBonus(multiplier: number, effect: ActiveEffect): number {
+  const strength = effect.strength ?? 1;
+  return strength === 1 ? multiplier : 1 + (multiplier - 1) * strength;
+}
+
 // Produto de TODOS os `speedMultiplier` ativos (vários efeitos de
 // lentidão ao mesmo tempo acumulam) — 1 = sem penalidade nenhuma.
 export function getSpeedMultiplier(effects: ActiveEffect[]): number {
@@ -105,7 +124,7 @@ export function getSpeedMultiplier(effects: ActiveEffect[]): number {
   for (const effect of effects) {
     const def = getEffectDefinition(effect.effectId);
     const m = def?.levels[effect.level - 1]?.speedMultiplier;
-    if (m !== undefined) multiplier *= m;
+    if (m !== undefined) multiplier *= scaleBonus(m, effect);
   }
   return multiplier;
 }
@@ -119,7 +138,7 @@ export function getDamageMultiplier(effects: ActiveEffect[]): number {
   for (const effect of effects) {
     const def = getEffectDefinition(effect.effectId);
     const m = def?.levels[effect.level - 1]?.damageMultiplier;
-    if (m !== undefined) multiplier *= m;
+    if (m !== undefined) multiplier *= scaleBonus(m, effect);
   }
   return multiplier;
 }
@@ -131,7 +150,7 @@ export function getDefenseMultiplier(effects: ActiveEffect[]): number {
   for (const effect of effects) {
     const def = getEffectDefinition(effect.effectId);
     const m = def?.levels[effect.level - 1]?.defenseMultiplier;
-    if (m !== undefined) multiplier *= m;
+    if (m !== undefined) multiplier *= scaleBonus(m, effect);
   }
   return multiplier;
 }
@@ -190,9 +209,25 @@ export function applyEffectAttributes(
 
 // Texto curto do que o efeito faz NO NÍVEL em que está (painel de efeitos)
 // — vazio se o nível não tem número pra mostrar (overlays só visuais).
-export function describeEffectLevel(effectId: string, level: number): string {
-  const config = getEffectDefinition(effectId)?.levels[level - 1];
-  if (!config) return "";
+export function describeEffectLevel(
+  effectId: string,
+  level: number,
+  strength: number = 1, // força do efeito (parte 14b): escala os números do bônus
+): string {
+  const base = getEffectDefinition(effectId)?.levels[level - 1];
+  if (!base) return "";
+  const scale = (m: number | undefined) =>
+    m === undefined ? undefined : 1 + (m - 1) * strength;
+  const config = {
+    ...base,
+    speedMultiplier: scale(base.speedMultiplier),
+    damageMultiplier: scale(base.damageMultiplier),
+    defenseMultiplier: scale(base.defenseMultiplier),
+    healMaxHpPctPerSecond:
+      base.healMaxHpPctPerSecond === undefined
+        ? undefined
+        : Math.round(base.healMaxHpPctPerSecond * strength * 100) / 100,
+  };
   const parts: string[] = [];
   if (config.damagePerSecond !== undefined)
     parts.push(`${config.damagePerSecond} de dano por segundo`);
@@ -216,6 +251,7 @@ export function describeEffectLevel(effectId: string, level: number): string {
     parts.push(`visão ${signedPercent(config.visionMultiplier)}`);
   if (config.healMaxHpPctPerSecond !== undefined)
     parts.push(`cura ${config.healMaxHpPctPerSecond}% da vida máxima por segundo`);
+  if (strength < 1) parts.push(`força do elemento ${Math.round(strength * 100)}%`);
   return parts.join(" · ");
 }
 

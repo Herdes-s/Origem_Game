@@ -125,9 +125,9 @@ function EffectDetailPanel({
                     </p>
                     <p className={styles.description}>{def.description}</p>
                     {effect.paused === undefined &&
-                      describeEffectLevel(effect.effectId, effect.level) && (
+                      describeEffectLevel(effect.effectId, effect.level, effect.strength) && (
                         <p className={styles.description}>
-                          {describeEffectLevel(effect.effectId, effect.level)}
+                          {describeEffectLevel(effect.effectId, effect.level, effect.strength)}
                         </p>
                       )}
                     <p className={styles.duration}>

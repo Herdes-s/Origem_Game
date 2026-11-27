@@ -14,12 +14,14 @@ import type { Meters } from "../../../entities/effects/elementMeter";
 import { DEFAULT_CLASS_PROGRESS, type ClassProgress } from "../../../entities/player/classProgress";
 import { type PlayerIdentity } from "../../../entities/player/playerIdentity";
 import {
+  computeElementPower,
   getEffectiveAffinity,
   nextUsableElement,
   resolveActiveElement,
   resolveDrawnAffinity,
   sanitizeSelectedElement,
   type ElementAffinity,
+  type PlayerElement,
   type PrimaryElement,
 } from "../../../entities/affinity/affinity";
 import type { SaveData } from "../../../entities/save/saveGame";
@@ -89,6 +91,20 @@ export function usePlayerSkills({
   useEffect(() => {
     activeElementRef.current = activeElement;
   }, [activeElement]);
+  // O elemento em uso + o quanto ele vale (força e afinidade, parte 14b) — o que
+  // o disparo das habilidades lê. Muda com a escolha, a classe e o sorteio.
+  const elementPower = computeElementPower(identity.classe, affinity, activeElement);
+  const activeElementUseRef = useRef<PlayerElement>({
+    element: activeElement,
+    ...elementPower,
+  });
+  useEffect(() => {
+    activeElementUseRef.current = {
+      element: activeElement,
+      force: elementPower.force,
+      affinityPct: elementPower.affinityPct,
+    };
+  }, [activeElement, elementPower.force, elementPower.affinityPct]);
 
   // Botão / tecla B do seletor: próximo elemento com mais de 10% de afinidade.
   // Devolve o novo elemento, ou null se não mudou (só um elemento usável).
@@ -104,6 +120,11 @@ export function usePlayerSkills({
     if (next === current) return null;
     selectedElementRef.current = next;
     activeElementRef.current = next;
+    // já no mesmo toque: o próximo disparo lê o elemento novo com a força dele
+    activeElementUseRef.current = {
+      element: next,
+      ...computeElementPower(identity.classe, affinityRef.current, next),
+    };
     setSelectedElement(next);
     return next;
   };
@@ -271,6 +292,7 @@ export function usePlayerSkills({
     affinityRef,
     activeElement,
     activeElementRef,
+    activeElementUseRef,
     selectedElementRef,
     handleCycleElement,
     nucleoActive,

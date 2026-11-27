@@ -9,7 +9,7 @@ import { getKillWeapon, type KillWeapon } from "../../../entities/items/staff";
 import { computeBaseStats } from "../../../entities/player/totalStats";
 import { getWeaponStats } from "../../../entities/items/weaponStats";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
-import type { PrimaryElement } from "../../../entities/affinity/affinity";
+import type { PlayerElement } from "../../../entities/affinity/affinity";
 import { applyElementUse, applyExhaustionUse, type Meters } from "../../../entities/effects/elementMeter";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
@@ -63,7 +63,7 @@ export function useSkillCasting({
   skillZonesRef,
   elementMetersRef,
   setElementMeters,
-  activeElementRef,
+  activeElementUseRef,
   onCycleElement,
   handleXpGained,
   handlePassiveTrigger,
@@ -96,7 +96,7 @@ export function useSkillCasting({
   setEffects: Dispatch<SetStateAction<ActiveEffect[]>>;
   setElementMeters: Dispatch<SetStateAction<Meters>>;
   // Elemento que o jogador está usando (seletor, parte 14) e a troca dele (tecla B).
-  activeElementRef: RefObject<PrimaryElement>;
+  activeElementUseRef: RefObject<PlayerElement>;
   onCycleElement: () => void;
   handleXpGained: (amount: number) => void;
   handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
@@ -195,7 +195,7 @@ export function useSkillCasting({
           chance: castStats.critChance,
           multiplier: castStats.critDamageMultiplier,
         },
-        activeElementRef.current,
+        activeElementUseRef.current,
       );
       if (!result.fired) return;
       if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);
@@ -249,6 +249,7 @@ export function useSkillCasting({
           elementMetersRef.current,
           result.elementUse.element,
           result.elementUse.meterGain,
+          result.elementUse.strength,
         );
         effectsRef.current = used.effects;
         elementMetersRef.current = used.meters;
@@ -310,7 +311,7 @@ export function useSkillCasting({
         if (count) handleTierKilled(tier);
       }
     },
-    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, activeElementRef, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
+    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, activeElementUseRef, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
   );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no

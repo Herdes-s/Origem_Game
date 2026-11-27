@@ -25,6 +25,11 @@ import {
 } from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
 import { METER_COLOR } from "../effects/elementMeter";
+import {
+  elementDamageMultiplier,
+  elementMeterMultiplier,
+  type PlayerElement,
+} from "../affinity/affinity";
 import { DIRECTION_VECTORS } from "../combat/directionVector";
 import { nextProjectileId, type Projectile } from "./projectile";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
@@ -66,7 +71,9 @@ export type ActivateSkillResult = {
   // elemento e ganho de medidor: quem chama aplica o efeito positivo do
   // elemento e soma `meterGain` ao medidor (applyElementUse em
   // effects/elementMeter.ts). null = habilidade sem elemento.
-  elementUse: { element: SkillElement; meterGain: number } | null;
+  // `meterGain` já vem com a redução por afinidade e `strength` (0 a 1) é a força
+  // do efeito positivo (parte 14b; 1 = cheia, o caso das habilidades de elemento fixo).
+  elementUse: { element: SkillElement; meterGain: number; strength: number } | null;
   // Exaustão (parte 7): quanto somar ao medidor de Exaustão (0 = nada). Quem
   // chama aplica com applyExhaustionUse (effects/elementMeter.ts).
   exhaustionGain: number;
@@ -210,9 +217,10 @@ export function activateSkill(
   pickups: ItemPickup[],
   skillEffects: SkillEffectInstance[],
   crit: CritStats = NO_CRIT, // stats de crítico do player JÁ com as passivas (computeBaseStats)
-  // Elemento que o jogador está usando (seletor, parte 14) — só conta pra
-  // habilidade com `elementFollowsPlayer` (Bola Elemental).
-  playerElement: SkillElement | null = null,
+  // Elemento que o jogador está usando (seletor, parte 14) e o quanto ele vale
+  // (força e afinidade, parte 14b) — só conta pra habilidade com
+  // `elementFollowsPlayer` (Bola Elemental, Corte, Perfuração, Impacto).
+  playerElement: PlayerElement | null = null,
 ): ActivateSkillResult {
   const usable = checkSkillUsable(
     skillId,
@@ -238,11 +246,11 @@ export function activateSkill(
   // fixo da definição. `effDef` é a definição JÁ resolvida pro elemento de agora.
   let effDef: SkillDefinition = def;
   if (def.elementFollowsPlayer && playerElement) {
-    const sprites = def.elementSprites?.[playerElement];
+    const sprites = def.elementSprites?.[playerElement.element];
     effDef = {
       ...def,
-      element: playerElement,
-      color: METER_COLOR[playerElement],
+      element: playerElement.element,
+      color: METER_COLOR[playerElement.element],
       spriteKey: sprites?.spriteKey ?? def.spriteKey,
       impactSpriteKey: sprites?.impactSpriteKey ?? def.impactSpriteKey,
     };
@@ -252,9 +260,22 @@ export function activateSkill(
   // elemento e aplica o efeito positivo dele — não depende de acertar
   // ninguém (o longo alcance pode errar o alvo). Substitui o backfire por
   // nível baixo.
+  // Habilidade que segue o jogador (parte 14b): a AFINIDADE entra aqui — o ganho
+  // do medidor cai com ela (elementMeterMultiplier) e o efeito positivo e o dano
+  // valem pela força do elemento (secundário mais fraco). Elemento fixo (raras,
+  // Osso): tudo cheio, como antes.
+  const followsPlayer = !!def.elementFollowsPlayer && playerElement !== null;
   const elementUse =
     effDef.element && effDef.meterGain !== undefined
-      ? { element: effDef.element, meterGain: effDef.meterGain }
+      ? {
+          element: effDef.element,
+          meterGain:
+            effDef.meterGain *
+            (followsPlayer && playerElement
+              ? elementMeterMultiplier(playerElement.affinityPct)
+              : 1),
+          strength: followsPlayer && playerElement ? playerElement.force : 1,
+        }
       : null;
 
   // Dois tipos de dano (v0.6): habilidade de MAGIA parte do dano mágico (INT),
@@ -272,7 +293,10 @@ export function activateSkill(
     baseDamage *
       getSkillLevelBonuses(def, level).damageMultiplier *
       powerMultiplier *
-      getDamageMultiplier(effects),
+      getDamageMultiplier(effects) *
+      (followsPlayer && playerElement
+        ? elementDamageMultiplier(playerElement.force)
+        : 1),
   );
 
   if (def.range === "curto") {

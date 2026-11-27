@@ -105,6 +105,25 @@ export const SKILL_SPRITES: Record<string, SkillSpriteConfig> = {
     rotate: false,
     kind: "effect",
   },
+  // GOLPES do Guerreiro por elemento (parte 14b): mesmo layout e tempo dos
+  // neutros (fx_corte, fx_penetrante, fx_impacto) — recoloridos por elemento,
+  // com partículas (tools/gerar_sprites_elementos.py).
+  ...Object.fromEntries(
+    (["fogo", "agua", "terra", "vento"] as const).flatMap((element) => [
+      [
+        `fx_corte_${element}`,
+        { src: `/assets/skills/fx_corte_${element}.png`, frames: 6, frameSize: 96, frameMs: 55, drawSize: 96, rotate: true, kind: "effect" },
+      ],
+      [
+        `fx_penetrante_${element}`,
+        { src: `/assets/skills/fx_penetrante_${element}.png`, frames: 6, frameSize: 96, frameMs: 50, drawSize: 96, rotate: true, kind: "effect" },
+      ],
+      [
+        `fx_impacto_${element}`,
+        { src: `/assets/skills/fx_impacto_${element}.png`, frames: 6, frameSize: 96, frameMs: 55, drawSize: 96, rotate: false, kind: "effect" },
+      ],
+    ]),
+  ) as Record<string, SkillSpriteConfig>,
   // TIRO BÁSICO do cajado, um por elemento (ver staffShotSprite acima).
   fx_energia_cajado_fogo: staffShotSprite("fogo"),
   fx_energia_cajado_agua: staffShotSprite("agua"),
