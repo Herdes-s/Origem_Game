@@ -25,6 +25,7 @@ import {
 } from "./getSkillPowerMultiplier";
 import { castSkill } from "./castSkill";
 import { METER_COLOR } from "../effects/elementMeter";
+import { ELEMENT_CONFLICT_MULTIPLIER } from "../combat/elementCycle";
 import {
   elementDamageMultiplier,
   elementMeterMultiplier,
@@ -296,6 +297,11 @@ export function activateSkill(
       getDamageMultiplier(effects) *
       (followsPlayer && playerElement
         ? elementDamageMultiplier(playerElement.force)
+        : 1) *
+      // Conflito de elementos (parte 16): equipamento de elemento oposto ao em
+      // uso corta o dano da habilidade elementar pela metade.
+      (followsPlayer && playerElement?.conflict
+        ? ELEMENT_CONFLICT_MULTIPLIER
         : 1),
   );
 
@@ -429,6 +435,7 @@ export function activateSkill(
     traveledDistance: 0,
     damage: shot.damage,
     isCrit: shot.isCrit,
+    element: effDef.element, // parte 16: o acerto entra no ciclo de elementos
     color: effDef.color,
     spriteKey: effDef.spriteKey,
     impactSpriteKey: effDef.impactSpriteKey,

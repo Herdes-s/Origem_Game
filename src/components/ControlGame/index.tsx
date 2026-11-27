@@ -23,6 +23,9 @@ type Props = {
   // Seletor de elemento (parte 14): elemento em uso e a troca (tecla B no PC).
   activeElement: PrimaryElement;
   onCycleElement: () => void;
+  // Conflito de elementos (parte 16): equipamento de elemento oposto ao em uso —
+  // o botão mostra um aviso (a habilidade elementar causa 50% do dano).
+  elementConflict: boolean;
 };
 
 const ATTACK_KEY = " ";
@@ -57,6 +60,7 @@ function ControlGame({
   cooldownsRef,
   activeElement,
   onCycleElement,
+  elementConflict,
 }: Props) {
   const handlePress = (key: string) => {
     keysRef.current[key] = true;
@@ -143,14 +147,21 @@ function ControlGame({
             {
               "--dx": `${ELEMENT_BTN_POS[0]}px`,
               "--up": `${ELEMENT_BTN_POS[1]}px`,
-              borderColor: METER_COLOR[activeElement],
-              boxShadow: `0 0 8px ${METER_COLOR[activeElement]}99`,
+              borderColor: elementConflict ? "#f59e0b" : METER_COLOR[activeElement],
+              boxShadow: elementConflict
+                ? "0 0 10px #f59e0bcc"
+                : `0 0 8px ${METER_COLOR[activeElement]}99`,
             } as React.CSSProperties
           }
           onPointerDown={onCycleElement}
           onContextMenu={preventContextMenu}
-          title={`Elemento: ${AFFINITY_LABEL[activeElement]} (B)`}
+          title={
+            elementConflict
+              ? `Elemento: ${AFFINITY_LABEL[activeElement]} (B) — CONFLITO com o equipamento: habilidades elementares causam 50% do dano`
+              : `Elemento: ${AFFINITY_LABEL[activeElement]} (B)`
+          }
         >
+          {elementConflict && <span className={styles.element_conflict}>!</span>}
           <img
             src={`/assets/skills/icons/elemento_${activeElement}.png`}
             alt={AFFINITY_LABEL[activeElement]}

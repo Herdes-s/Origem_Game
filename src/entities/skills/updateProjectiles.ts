@@ -1,3 +1,5 @@
+import { elementCycleMultiplier } from "../combat/elementCycle";
+import { getEnemyElement } from "../enemies/raceConfigs";
 import type { DamageNumber, HudState, Position } from "../../types/game";
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
@@ -114,7 +116,16 @@ export function updateProjectiles(
     for (const enemy of targets) {
       const isCrit = p.isCrit ?? false;
       if (isCrit) critHits++;
-      xpGained += hitEnemyWithSkill(enemy, p.damage, isCrit, hitCtx, p.stunMs);
+      // Ciclo de elementos (parte 16), por alvo: a explosão pode pegar
+      // inimigos de elementos diferentes (slime de água e goblin de terra).
+      const cycle = elementCycleMultiplier(p.element, getEnemyElement(enemy.race));
+      xpGained += hitEnemyWithSkill(
+        enemy,
+        Math.round(p.damage * cycle),
+        isCrit,
+        hitCtx,
+        p.stunMs,
+      );
       // Osso Arremessado do player (parte 10): o inimigo atingido (e vivo) fica
       // cego — visão de perseguição reduzida, o mesmo efeito da Área de Trevas.
       if (p.blindEnemyMs && enemy.hp > 0) {

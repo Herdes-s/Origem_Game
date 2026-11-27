@@ -10,6 +10,7 @@ import { computeBaseStats } from "../../../entities/player/totalStats";
 import { getWeaponStats } from "../../../entities/items/weaponStats";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
 import type { PlayerElement } from "../../../entities/affinity/affinity";
+import { getEquipmentConflict } from "../../../entities/combat/elementCycle";
 import { applyElementUse, applyExhaustionUse, type Meters } from "../../../entities/effects/elementMeter";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
@@ -166,6 +167,15 @@ export function useSkillCasting({
         effectsRef.current, // Exaustão (parte 7) tira FOR: o dano base da habilidade acompanha
       );
 
+      // Elemento em uso AGORA, com o conflito de equipamento (parte 16) olhando o
+      // que está equipado neste momento.
+      const elementNow = activeElementUseRef.current;
+      const playerElement: PlayerElement = {
+        ...elementNow,
+        conflict:
+          getEquipmentConflict(elementNow.element, equipmentRef.current) !== null,
+      };
+
       const result = activateSkill(
         skillId,
         aimAt,
@@ -195,7 +205,7 @@ export function useSkillCasting({
           chance: castStats.critChance,
           multiplier: castStats.critDamageMultiplier,
         },
-        activeElementUseRef.current,
+        playerElement,
       );
       if (!result.fired) return;
       if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);
@@ -240,6 +250,23 @@ export function useSkillCasting({
         setSkills((prev) =>
           gainSkillXp(prev, skillId, SKILL_XP_PER_USE * result.skillXpTargets),
         );
+      // Conflito de elementos (parte 16): aviso na tela quando o equipamento de
+      // elemento oposto cortou o dano da habilidade elementar (o corte em si
+      // acontece no activateSkill).
+      if (playerElement.conflict && skillDef?.elementFollowsPlayer) {
+        damageNumbersRef.current.push({
+          id: nextDamageNumberId(),
+          x: posRef.current.x,
+          y: posRef.current.y - 62,
+          value: 0,
+          timer: 70,
+          maxTimer: 70,
+          isCrit: false,
+          taken: true,
+          text: "Conflito de elementos! −50% de dano",
+          color: "#f59e0b",
+        });
+      }
       // Elemento (parte 5): usar a habilidade soma ao medidor do elemento e
       // aplica o efeito positivo dele; se o medidor chegou em 100, o efeito
       // negativo entra (applyElementUse faz a conta toda).

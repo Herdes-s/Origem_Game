@@ -37,6 +37,7 @@ import {
 import { countUnlockedActiveSlots } from "../../entities/player/playerSkills";
 import { nextDamageNumberId } from "../../entities/combat/damageNumberId";
 import { AFFINITY_LABEL } from "../../entities/affinity/affinity";
+import { getEquipmentConflict } from "../../entities/combat/elementCycle";
 import { METER_COLOR } from "../../entities/effects/elementMeter";
 import {
   DEFAULT_PROGRESS,
@@ -1127,6 +1128,7 @@ function GamePage() {
         cooldownsRef={skillCooldownsRef}
         activeElement={activeElement}
         onCycleElement={handleCycleElementWithPopup}
+        elementConflict={getEquipmentConflict(activeElement, equipment) !== null}
       />
       <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />

@@ -1,3 +1,5 @@
+import type { SkillElement } from "./skillTypes";
+
 // Projétil de habilidade de LONGO alcance (v0.6, parte 8) — sprite
 // simples (círculo colorido por enquanto) que viaja em linha reta a
 // partir de onde foi disparado até `maxDistance` ou até colidir com
@@ -13,6 +15,10 @@ export type Projectile = {
   maxDistance: number; // pixels
   traveledDistance: number; // pixels já percorridos
   damage: number;
+  // Elemento da habilidade que soltou o projétil (parte 16): na hora do acerto o
+  // dano entra no CICLO de elementos contra o elemento do inimigo (ver
+  // combat/elementCycle.ts). Ausente = sem elemento (tiro básico do cajado, projétil de monstro).
+  element?: SkillElement;
   color: string;
   spriteKey?: string; // v0.6 — ver skillSprites.ts (sem isso desenha círculo colorido)
   impactSpriteKey?: string; // v0.6 — explosão ao acertar (ver SkillDefinition.impactSpriteKey)

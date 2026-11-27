@@ -142,7 +142,12 @@ export function resolveActiveElement(
 export type ElementPower = { force: number; affinityPct: number };
 
 // Elemento em uso + o quanto ele vale: o que quem dispara a habilidade precisa.
-export type PlayerElement = ElementPower & { element: PrimaryElement };
+// `conflict` (parte 16): true se algum equipamento tem o elemento OPOSTO (ver
+// combat/elementCycle.ts) — quem dispara preenche na hora, com o equipamento de agora.
+export type PlayerElement = ElementPower & {
+  element: PrimaryElement;
+  conflict?: boolean;
+};
 
 export function computeElementPower(
   classId: string,

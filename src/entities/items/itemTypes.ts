@@ -1,3 +1,4 @@
+import type { PrimaryElement } from "../affinity/affinity";
 // Categorias de item — cobre o que já foi decidido pra v0.3. Nenhuma
 // lógica de inventário depende do valor específico da categoria, é só
 // classificação/exibição — adicionar uma nova é só mais uma entrada no
@@ -85,6 +86,12 @@ export type ItemDefinition = {
   // descobre (botão "Ler" no inventário; o livro é consumido). Ver
   // definitions/livros.ts e PlayerSkills.discovered.
   teachesSkillId?: string;
+  // Elemento do EQUIPAMENTO (v0.6, parte 16) — ex: espada de fogo. Equipado, ele
+  // entra em CONFLITO com o elemento oposto que o jogador usa (Fogo × Água, Terra
+  // × Vento): a habilidade elementar causa 50% do dano e a tela avisa (ver
+  // combat/elementCycle.ts). Só é a base do sistema: nenhum item tem elemento
+  // ainda (os bônus de afinidade por item entram depois).
+  element?: PrimaryElement;
 };
 
 export const INVENTORY_SIZE = 10;

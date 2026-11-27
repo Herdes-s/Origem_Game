@@ -3,6 +3,8 @@ import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
+import { elementCycleMultiplier } from "../combat/elementCycle";
+import { getEnemyElement } from "../enemies/raceConfigs";
 import {
   ENEMY_BODY_RADIUS,
   hitEnemyWithSkill,
@@ -156,7 +158,14 @@ export function castSkill(
     const baseAngle = Math.atan2(target.y - pos.y, target.x - pos.x);
     for (let i = 0; i < comboHits; i++) {
       if (target.hp <= 0) break; // morreu no meio da sequência
-      const { damage, isCrit } = rollCrit(skill.damage, crit);
+      // Ciclo de elementos (parte 16): o elemento do golpe contra o do alvo
+      // (fixo por raça) — +30% se vence, −30% se perde. Sem elemento, ou Luz e
+      // Trevas, vale 1.
+      const cycle = elementCycleMultiplier(
+        skill.element,
+        getEnemyElement(target.race),
+      );
+      const { damage, isCrit } = rollCrit(Math.round(skill.damage * cycle), crit);
       if (isCrit) critHits++;
       xpGained += hitEnemyWithSkill(
         target,
