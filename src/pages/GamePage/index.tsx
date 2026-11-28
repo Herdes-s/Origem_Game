@@ -15,6 +15,11 @@ import {
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import { advanceClassMissionKills } from "../../entities/quests/classChangeMission";
 import { type KillWeapon } from "../../entities/items/staff";
+import {
+  NO_BOW_HUD,
+  createBowCycle,
+  type BowHudState,
+} from "../../entities/items/bow";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
 import EffectScreenOverlay from "../../components/EffectScreenOverlay";
 import type {
@@ -379,6 +384,11 @@ function GamePage() {
   // resolveSavedPosition confere se a posição salva ainda cabe no mapa
   // (ver data/maps/index.ts) — se não couber, cai pro ponto de partida
   // em vez de deixar o player preso/sumido fora dos limites.
+  // ARCO (parte 18): ciclo de flechas (mutável, avança no loop; não vai pro save)
+  // e o que o PlayerHud mostra (flechas que restam e o progresso da recarga).
+  const bowCycleRef = useRef(createBowCycle());
+  const [bowHud, setBowHud] = useState<BowHudState>(NO_BOW_HUD);
+
   const posRef = useRef(resolveSavedPosition(savedGame?.position));
   const keysRef = useRef<GameKeys>({});
   // Ver comentário no useEffect de autosave (mais abaixo) pra por que
@@ -980,6 +990,8 @@ function GamePage() {
     onSkillHits: handleSkillHits,
     elementMetersRef,
     activeElementRef,
+    bowCycleRef,
+    onBowCycleSync: setBowHud,
     onMetersSync: handleMetersSync,
     onNucleoChargeSync: handleNucleoChargeSync,
     onNucleoActiveSync: handleNucleoActiveSync,
@@ -1157,6 +1169,7 @@ function GamePage() {
         hpMax={Math.round(hpDisplay.hpMax)}
         mana={hpDisplay.mana}
         manaMax={Math.round(hpDisplay.manaMax)}
+        bow={bowHud}
         onClick={() => setActivePanel("identity")}
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />

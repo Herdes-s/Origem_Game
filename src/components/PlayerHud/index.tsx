@@ -1,4 +1,5 @@
 import styles from "./PlayerHud.module.scss";
+import type { BowHudState } from "../../entities/items/bow";
 
 type Props = {
   name: string;
@@ -7,6 +8,8 @@ type Props = {
   hpMax: number;
   mana: number;
   manaMax: number;
+  // ARCO equipado (parte 18): ciclo de flechas. Ausente/equipped false = não mostra.
+  bow?: BowHudState;
   onClick: () => void;
 };
 
@@ -25,7 +28,7 @@ function hpFillClass(percent: number): string {
 // ao lado, barra de HP embaixo dos dois e a barra de MANA (v0.6) logo
 // abaixo do HP. Substitui a barra de HP que antes era desenhada no
 // canvas (ver renderHud.ts) — não desenhar as duas ao mesmo tempo.
-function PlayerHud({ name, level, hp, hpMax, mana, manaMax, onClick }: Props) {
+function PlayerHud({ name, level, hp, hpMax, mana, manaMax, bow, onClick }: Props) {
   const percent = hpMax > 0 ? Math.max(0, Math.min(1, hp / hpMax)) : 0;
   const manaPercent = manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : 0;
 
@@ -55,6 +58,35 @@ function PlayerHud({ name, level, hp, hpMax, mana, manaMax, onClick }: Props) {
         )}
         <span className={styles.bar_label}>{mana} / {manaMax}</span>
       </div>
+
+      {/* Ciclo de flechas do ARCO (parte 18): uma bolinha por flecha que resta;
+          na recarga vira uma barra de progresso. */}
+      {bow?.equipped && (
+        <div
+          className={styles.arrows}
+          title={
+            bow.reloadProgress !== null
+              ? "Recarregando as flechas"
+              : `${bow.arrowsLeft} de ${bow.arrowsPerCycle} flechas`
+          }
+        >
+          {bow.reloadProgress !== null ? (
+            <div className={styles.arrows_reload}>
+              <div
+                className={styles.arrows_reload_fill}
+                style={{ width: `${bow.reloadProgress * 100}%` }}
+              />
+            </div>
+          ) : (
+            Array.from({ length: bow.arrowsPerCycle }, (_, i) => (
+              <span
+                key={i}
+                className={i < bow.arrowsLeft ? styles.arrow_full : styles.arrow_empty}
+              />
+            ))
+          )}
+        </div>
+      )}
     </button>
   );
 }

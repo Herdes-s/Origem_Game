@@ -25,6 +25,13 @@ import { applyKnockback } from "../combat/knockback";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { markCombatAction, type CombatState } from "../combat/combatState";
 import { staffRangePx, type StaffAttackConfig } from "../items/staff";
+import {
+  bowRangePx,
+  isBowReloading,
+  spendArrow,
+  type BowAttackConfig,
+  type BowCycle,
+} from "../items/bow";
 
 // Frames que o número de dano fica visível
 const DAMAGE_NUMBER_LIFETIME = 50;
@@ -46,6 +53,9 @@ export type CombatFrameResult = {
   // Cajado equipado: o ataque normal NÃO golpeia, vira um tiro nesta direção
   // (quem chama cria o projétil, ver useGameLoop.ts). null = nenhum tiro.
   staffShot: Direction | null;
+  // ARCO equipado (parte 18): o ataque normal solta uma flecha nesta direção
+  // (quem chama cria o projétil). null = nenhuma flecha neste frame.
+  bowShot: Direction | null;
 };
 
 // ── HITBOX ────────────────────────────────────────────────────────────────────
@@ -172,10 +182,16 @@ export function updatePlayerMovement(
   staffAttack: StaffAttackConfig | null = null, // cajado na mão (ver entities/items/staff.ts): ataque vira tiro de energia
   meleeReachPx: number = PLAYER_CONFIG.hitboxW, // profundidade da hitbox do golpe = alcance da arma na mão (weaponStats.ts)
   lifestealPct = 0, // Sombra ativa (combat/lifesteal.ts): % do dano causado que volta como vida
+  // ARCO (parte 18): config do arco na mão, o ciclo de flechas (estado mutável do
+  // jogo) e a recarga em frames com a DES de agora (items/bow.ts).
+  bowAttack: BowAttackConfig | null = null,
+  bowCycle: BowCycle | null = null,
+  bowReloadFramesNow = 0,
 ): CombatFrameResult {
   let xpGained = 0;
   let critHits = 0;
   let staffShot: Direction | null = null;
+  let bowShot: Direction | null = null;
   const killedRaces: Partial<Record<EnemyRace, number>> = {};
   const killedTiers: Partial<Record<string, number>> = {};
 
@@ -261,6 +277,28 @@ export function updatePlayerMovement(
       );
       if (targetDirection) dirRef.current = targetDirection;
       staffShot = (targetDirection ?? dirRef.current) as Direction;
+      markCombatAction(combatState, performance.now());
+    }
+  } else if (bowAttack && bowCycle) {
+    // ARCO (parte 18): sem golpe corpo a corpo nem soco, nem recarregando — o
+    // ataque vira uma flecha por vez (intervalo = stats.attackCooldown, 0,7 s da
+    // arma menos o bônus de DES). Ao soltar a 5ª flecha começa a recarga e o
+    // ataque fica travado até ela acabar (o HUD mostra o progresso).
+    if (
+      !inWater &&
+      (keys[" "] || keys["x"]) &&
+      attack.cooldown <= 0 &&
+      !attack.active &&
+      !isBowReloading(bowCycle) &&
+      spendArrow(bowCycle, bowReloadFramesNow)
+    ) {
+      attack.cooldown = stats.attackCooldown;
+      attack.skillAnimFrames = PLAYER_CONFIG.attackDuration;
+      // Mesma mira teleguiada do cajado: vira pro inimigo mais perto dentro do
+      // alcance da flecha.
+      const targetDirection = findAutoTargetDirection(pos, enemies, bowRangePx());
+      if (targetDirection) dirRef.current = targetDirection;
+      bowShot = (targetDirection ?? dirRef.current) as Direction;
       markCombatAction(combatState, performance.now());
     }
   } else if (
@@ -402,5 +440,5 @@ export function updatePlayerMovement(
     dn.y -= 0.4 * dt;
   }
 
-  return { xpGained, killedRaces, killedTiers, critHits, staffShot };
+  return { xpGained, killedRaces, killedTiers, critHits, staffShot, bowShot };
 }

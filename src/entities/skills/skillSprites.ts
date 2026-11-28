@@ -124,6 +124,26 @@ export const SKILL_SPRITES: Record<string, SkillSpriteConfig> = {
       ],
     ]),
   ) as Record<string, SkillSpriteConfig>,
+  // FLECHA do arco (parte 18) e o impacto dela. Arte gerada por
+  // tools/gerar_arte_arco.py (a flecha aponta pra DIREITA; o jogo gira).
+  fx_flecha: {
+    src: "/assets/skills/fx_flecha.png",
+    frames: 4,
+    frameSize: 64,
+    frameMs: 80,
+    drawSize: 48,
+    rotate: true,
+    kind: "projectile",
+  },
+  fx_impacto_flecha: {
+    src: "/assets/skills/fx_impacto_flecha.png",
+    frames: 6,
+    frameSize: 96,
+    frameMs: 40,
+    drawSize: 44,
+    rotate: false,
+    kind: "effect",
+  },
   // TIRO BÁSICO do cajado, um por elemento (ver staffShotSprite acima).
   fx_energia_cajado_fogo: staffShotSprite("fogo"),
   fx_energia_cajado_agua: staffShotSprite("agua"),

@@ -12,6 +12,8 @@ import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { tickLightItem } from "../../../entities/items/lightStone";
 import { rollCrit } from "../../../entities/combat/critRoll";
 import { getKillWeapon, getStaffAttack, getStaffShotLook, staffRangePx } from "../../../entities/items/staff";
+import { bowRangePx, type BowAttackConfig } from "../../../entities/items/bow";
+import type { DerivedPlayerStats } from "../../../entities/player/playerAttributes";
 import { nextProjectileId } from "../../../entities/skills/projectile";
 import { computeAmbientDarkness, computeGameTime } from "../../../entities/time/gameTime";
 import { playPlayerDeath } from "../../../entities/audio/soundEngine";
@@ -424,6 +426,47 @@ export function spawnStaffShot(
     owner: "player",
   });
         
+}
+
+// FLECHA do arco (parte 18): projétil FÍSICO do player. Dano = dano do jogador
+// (FOR × 1,5) + dano do arco (18), que já vêm somados em `stats.damage`
+// (applyCombatModifiers, com fúria e fraqueza), e pode critar (Precisão). Anda em
+// linha reta na direção da mira, para no primeiro inimigo (alvo único, sem
+// explosão) e empurra pelo knockback de FOR. Sem elemento: a flecha mágica, com
+// elemento e mana, é a parte 19.
+export function spawnBowShot(
+  ctx: GameLoopArgs,
+  { bowShot, bowAttack, stats }: {
+    bowShot: NonNullable<ReturnType<typeof updatePlayerMovement>["bowShot"]>;
+    bowAttack: BowAttackConfig;
+    stats: DerivedPlayerStats;
+  },
+) {
+  const { posRef, projectilesRef } = ctx;
+  const dirX = bowShot === "right" ? 1 : bowShot === "left" ? -1 : 0;
+  const dirY = bowShot === "down" ? 1 : bowShot === "up" ? -1 : 0;
+  const shot = rollCrit(Math.max(1, Math.round(stats.damage)), {
+    chance: stats.critChance,
+    multiplier: stats.critDamageMultiplier,
+  });
+  projectilesRef.current.push({
+    id: nextProjectileId(),
+    skillId: "arco",
+    x: posRef.current.x,
+    y: posRef.current.y,
+    dirX,
+    dirY,
+    speed: bowAttack.projectileSpeed,
+    maxDistance: bowRangePx(),
+    traveledDistance: 0,
+    damage: shot.damage,
+    isCrit: shot.isCrit,
+    knockback: stats.knockbackForce,
+    color: bowAttack.color,
+    spriteKey: bowAttack.spriteKey,
+    impactSpriteKey: bowAttack.impactSpriteKey,
+    owner: "player",
+  });
 }
 
 export function reportKills(

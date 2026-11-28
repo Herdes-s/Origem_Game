@@ -35,6 +35,8 @@ export const WEAPON_STATS: Record<string, WeaponStats> = {
   machado: { damage: 32, intervalSeconds: 1.1, reachMeters: 2 },
   picareta: { damage: 26, intervalSeconds: 0.9, reachMeters: 2.5 },
   cajado: { damage: 18, intervalSeconds: 0.8, reachMeters: 15 },
+  // Parte 18: o ARCO dispara flechas (items/bow.ts). Números do doc.
+  arco: { damage: 18, intervalSeconds: 0.7, reachMeters: 12 },
 };
 
 export function getWeaponStats(itemId: string | null | undefined): WeaponStats {

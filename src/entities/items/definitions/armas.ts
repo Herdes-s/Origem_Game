@@ -27,4 +27,18 @@ export const ARMAS: Record<string, ItemDefinition> = {
     description: "Um cajado de madeira com uma pedra luminosa. O ataque básico dispara uma pequena bola de energia.",
     weaponCategory: "magia",
   },
+  // ARCO (v0.6, parte 18): categoria nova, PROJÉTIL. O ataque básico dispara
+  // flechas em ciclos de 5 tiros, seguidos de uma recarga em que não dá pra
+  // atacar; números e regras em entities/items/bow.ts. Feito na forja.
+  arco: {
+    id: "arco",
+    name: "Arco",
+    category: "arma",
+    weight: 3,
+    maxStack: 1,
+    color: "#a16207",
+    iconSrc: "/assets/items/arco.png",
+    description: "Um arco de madeira com corda de slime. O ataque básico dispara flechas, 5 por vez, e depois precisa recarregar.",
+    weaponCategory: "projetil",
+  },
 };

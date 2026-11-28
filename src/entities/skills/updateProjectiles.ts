@@ -126,6 +126,12 @@ export function updateProjectiles(
         hitCtx,
         p.stunMs,
       );
+      // Empurrão da flecha (parte 18): na direção em que ela voava, igual ao
+      // golpe corpo a corpo (que empurra pela força de FOR).
+      if (p.knockback && enemy.hp > 0) {
+        enemy.knockbackX = p.dirX * p.knockback;
+        enemy.knockbackY = p.dirY * p.knockback;
+      }
       // Osso Arremessado do player (parte 10): o inimigo atingido (e vivo) fica
       // cego — visão de perseguição reduzida, o mesmo efeito da Área de Trevas.
       if (p.blindEnemyMs && enemy.hp > 0) {

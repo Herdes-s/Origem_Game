@@ -94,4 +94,17 @@ export const RECIPES: Recipe[] = [
     ],
     craftMs: 10 * 60 * 1000,
   },
+  // ARCO (v0.6, parte 18): madeira, galhos e pedaço de slime como corda.
+  {
+    id: "arco",
+    shop: "forja",
+    resultItemId: "arco",
+    resultQuantity: 1,
+    ingredients: [
+      { itemId: "madeira", quantity: 3 },
+      { itemId: "galho", quantity: 2 },
+      { itemId: "pedaco_slime", quantity: 2 },
+    ],
+    craftMs: 8 * 60 * 1000,
+  },
 ];

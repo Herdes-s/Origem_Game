@@ -21,6 +21,7 @@ import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import type { PlayerProgress } from "../../../entities/player/playerProgress";
 import type { Meters } from "../../../entities/effects/elementMeter";
 import type { PrimaryElement } from "../../../entities/affinity/affinity";
+import type { BowCycle, BowHudState } from "../../../entities/items/bow";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { type SkillEffectInstance } from "../../../entities/skills/skillEffects";
 import type { Projectile } from "../../../entities/skills/projectile";
@@ -89,6 +90,10 @@ export type GameLoopArgs = {
   // Elemento que o jogador está usando (seletor, parte 14) — o tiro do cajado lê
   // pra trocar o sprite.
   activeElementRef: React.RefObject<PrimaryElement>;
+  // ARCO (parte 18): estado do ciclo de flechas (mutável, avança no loop) e o
+  // aviso pro HUD — só chama quando o que se vê muda (flechas, passo de 5% da recarga).
+  bowCycleRef: React.RefObject<BowCycle>;
+  onBowCycleSync: (state: BowHudState) => void;
   onMetersSync: (meters: Meters) => void;
   onNucleoChargeSync: (equipment: EquipmentState) => void;
   // O núcleo "ligou/desligou" (em combate = ativo). Só chamada quando MUDA

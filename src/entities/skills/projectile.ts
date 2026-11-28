@@ -33,6 +33,10 @@ export type Projectile = {
   blindEnemyMs?: number;
   explosionRadiusPx?: number;
   stunMs?: number;
+  // Parte 18 — só projétil do PLAYER: empurrão que o acerto dá no inimigo
+  // (mesma unidade do enemy.knockbackX/Y e do stats.knockbackForce, FOR). A
+  // FLECHA física usa; os demais não empurram.
+  knockback?: number;
   isCrit?: boolean; // v0.6 — o disparo foi crítico (dano já multiplicado ao criar o projétil; só muda o número/som do acerto)
   // Quem disparou (v0.6, parte 11) — decide contra quem colide:
   // "player" acerta inimigo (updateProjectiles.ts checa `enemies`),

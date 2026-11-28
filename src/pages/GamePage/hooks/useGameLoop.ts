@@ -6,6 +6,7 @@ import type { GameLoopArgs } from "./gameLoopTypes";
 import {
   reportKills,
   spawnStaffShot,
+  spawnBowShot,
   tickChannelsPortalAndDeath,
   tickPlayerStatus,
   tickPlayerPassives,
@@ -22,6 +23,15 @@ import {
 } from "../../../entities/player/totalStats";
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { getStaffAttack } from "../../../entities/items/staff";
+import {
+  NO_BOW_HUD,
+  bowHudKey,
+  bowReloadFrames,
+  createBowCycle,
+  getBowAttack,
+  tickBowCycle,
+  toBowHudState,
+} from "../../../entities/items/bow";
 import {
   getWeaponStats,
   weaponReachPx,
@@ -76,6 +86,8 @@ export function useGameLoop({
   onSkillHits,
   elementMetersRef,
   activeElementRef,
+  bowCycleRef,
+  onBowCycleSync,
   onMetersSync,
   onNucleoChargeSync,
   onNucleoActiveSync,
@@ -155,6 +167,8 @@ export function useGameLoop({
       onSkillHits,
       elementMetersRef,
       activeElementRef,
+      bowCycleRef,
+      onBowCycleSync,
       onMetersSync,
       onNucleoChargeSync,
       onNucleoActiveSync,
@@ -287,7 +301,20 @@ export function useGameLoop({
           equipmentRef.current.handRight?.itemId,
         );
 
-        const { xpGained, killedRaces, killedTiers, critHits, staffShot } =
+        // ARCO (parte 18): o ciclo de flechas avança todo frame com o arco na mão
+        // (termina a recarga, refaz o ciclo parado há 3 s); sem o arco ele fica
+        // cheio e parado. A recarga usa a DES de agora (-2% por ponto).
+        const bowAttack = getBowAttack(equipmentRef.current.handRight?.itemId);
+        const bowCycle = bowCycleRef.current;
+        if (bowAttack) {
+          tickBowCycle(bowCycle, dt, bowAttack.arrowsPerCycle);
+        } else if (bowCycle.arrowsLeft !== 5 || bowCycle.reloadFrames > 0) {
+          Object.assign(bowCycle, createBowCycle(), {
+            lastSyncKey: bowCycle.lastSyncKey,
+          });
+        }
+
+        const { xpGained, killedRaces, killedTiers, critHits, staffShot, bowShot } =
           updatePlayerMovement(
             posRef.current,
             keysRef.current,
@@ -306,7 +333,28 @@ export function useGameLoop({
               getWeaponStats(equipmentRef.current.handRight?.itemId),
             ),
             getLifestealPct(effectsRef.current),
+            bowAttack,
+            bowCycle,
+            bowAttack
+              ? bowReloadFrames(bowAttack, effAttributes.primary.des)
+              : 0,
           );
+
+        // Flecha do ARCO (parte 18): projétil físico — dano = FOR × 1,5 + 18 do
+        // arco (já em combatStats, com fúria e fraqueza), com knockback de FOR.
+        if (bowShot && bowAttack) {
+          spawnBowShot(ctx, { bowShot, bowAttack, stats: combatStats });
+        }
+
+        // HUD do ciclo: só reenvia quando muda o que se vê.
+        const bowHud = bowAttack
+          ? toBowHudState(bowCycle, bowAttack.arrowsPerCycle)
+          : NO_BOW_HUD;
+        const bowKey = bowHudKey(bowHud);
+        if (bowKey !== bowCycle.lastSyncKey) {
+          bowCycle.lastSyncKey = bowKey;
+          onBowCycleSync(bowHud);
+        }
 
         // Ataque básico do CAJADO: solta a bola de energia (projétil mágico,
         // mesmo sistema das habilidades de longo alcance). Dano = (dano do
@@ -497,6 +545,8 @@ export function useGameLoop({
     onSkillHits,
     elementMetersRef,
     activeElementRef,
+    bowCycleRef,
+    onBowCycleSync,
     onMetersSync,
     onNucleoChargeSync,
     onNucleoActiveSync,

@@ -23,7 +23,14 @@ export type ItemCategory =
 // "magia" = cajado (v0.6): o ataque básico vira projétil mágico (ver
 // entities/items/staff.ts) e as habilidades físicas ficam bloqueadas enquanto
 // ele estiver na mão — só habilidades de magia (que não exigem arma) saem.
-export type WeaponCategory = "cortante" | "impacto" | "penetrante" | "magia";
+export type WeaponCategory =
+  | "cortante"
+  | "impacto"
+  | "penetrante"
+  | "magia"
+  // Parte 18: o ARCO — o ataque básico dispara flechas em ciclos de 5 (items/bow.ts)
+  // e, assim como o cajado, as habilidades de outras categorias ficam bloqueadas.
+  | "projetil";
 
 // O que acontece ao CONSUMIR o item (botão "Usar" no inventário). Só
 // itens com esse campo preenchido mostram o botão — union type porque
