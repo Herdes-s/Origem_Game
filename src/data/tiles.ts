@@ -37,6 +37,7 @@ export const TILE = {
   CHAPEL_RUBBLE: 29,
   CHAPEL_FLOOR_SOLID: 30,
   LIBRARY_SHELF: 31,
+  MADEIRA_SOLID: 32,
 } as const;
 
 export type TileDefinition = {
@@ -164,6 +165,13 @@ export const TILE_DEFINITIONS: Record<number, TileDefinition> = {
     color: "#ff0000",
     textureSrc: "/assets/tiles/madeira.png",
     solid: false,
+  },
+  [TILE.MADEIRA_SOLID]: {
+    id: TILE.MADEIRA_SOLID,
+    name: "Madeira_solid",
+    color: "#ff0000",
+    textureSrc: "/assets/tiles/madeira.png",
+    solid: true,
   },
   [TILE.CAVE_FLOOR_WORN]: {
     id: TILE.CAVE_FLOOR_WORN,

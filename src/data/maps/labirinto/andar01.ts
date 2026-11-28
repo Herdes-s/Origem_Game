@@ -152,8 +152,8 @@ export const TORRE: MapDefinition = {
       tx: 42,
       ty: 20,
       targetMapId: "labirinto_a1_sala09",
-      targetTx: 1,
-      targetTy: 10,
+      targetTx: 15,
+      targetTy: 23,
       visual: { kind: "mob", facing: "right", tileX: 41, tileY: 18, size: 3 },
     },
     // sala 10 — entrada ativa
