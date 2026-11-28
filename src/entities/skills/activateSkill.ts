@@ -27,6 +27,15 @@ import { castSkill } from "./castSkill";
 import { METER_COLOR } from "../effects/elementMeter";
 import { ELEMENT_CONFLICT_MULTIPLIER } from "../combat/elementCycle";
 import {
+  DEFAULT_LIGHT_AXIS,
+  LIGHT_AXIS_MIN_TO_USE,
+  axisAffinity,
+  axisDamageMultiplier,
+  canUseAxisElement,
+  isAxisElement,
+  type AxisElement,
+} from "../affinity/lightAxis";
+import {
   elementDamageMultiplier,
   elementMeterMultiplier,
   type PlayerElement,
@@ -78,6 +87,9 @@ export type ActivateSkillResult = {
   // Exaustão (parte 7): quanto somar ao medidor de Exaustão (0 = nada). Quem
   // chama aplica com applyExhaustionUse (effects/elementMeter.ts).
   exhaustionGain: number;
+  // Eixo Luz/Trevas (parte 17): o lado pra onde o USO desloca o eixo (5 pontos) —
+  // preenchido só nas duas raras (usesLightAxis); quem chama atualiza o eixo.
+  axisShift: AxisElement | null;
 };
 
 const NOT_FIRED: ActivateSkillResult = {
@@ -89,6 +101,7 @@ const NOT_FIRED: ActivateSkillResult = {
   critHits: 0,
   elementUse: null,
   exhaustionGain: 0,
+  axisShift: null,
 };
 
 // Categoria da arma/ferramenta na mão direita AGORA — punho vazio conta
@@ -126,6 +139,9 @@ export function checkSkillUsable(
   now: number,
   hud: HudState,
   damageNumbers: DamageNumber[],
+  // Luz do eixo Luz/Trevas (parte 17, 0 a 100; padrão 50/50) — barra a habilidade
+  // rara que está abaixo de 30% de afinidade.
+  lightAxis: number = DEFAULT_LIGHT_AXIS,
 ): UsableSkill | null {
   const def = getSkillDefinition(skillId);
   if (!def) return null;
@@ -147,6 +163,26 @@ export function checkSkillUsable(
   // chegar aqui) vale nível 1.
   const level = skills.learned[skillId]?.level ?? 1;
   if (now - lastUsed < getEffectiveCooldownMs(def, level)) return null;
+
+  // Eixo Luz/Trevas (parte 17): a rara só sai com 30% ou mais de afinidade com o
+  // elemento dela. Nada é gasto; avisa na tela.
+  if (def.usesLightAxis && isAxisElement(def.element)) {
+    if (!canUseAxisElement(lightAxis, def.element)) {
+      damageNumbers.push({
+        id: nextDamageNumberId(),
+        x: pos.x,
+        y: pos.y - 30,
+        value: 0,
+        timer: 55,
+        maxTimer: 55,
+        isCrit: false,
+        taken: true,
+        text: `${def.element === "luz" ? "Luz" : "Trevas"} abaixo de ${LIGHT_AXIS_MIN_TO_USE}%!`,
+        color: def.element === "luz" ? "#facc15" : "#a78bfa",
+      });
+      return null;
+    }
+  }
 
   // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Sem mana
   // suficiente não faz nada e avisa na tela.
@@ -222,6 +258,7 @@ export function activateSkill(
   // (força e afinidade, parte 14b) — só conta pra habilidade com
   // `elementFollowsPlayer` (Bola Elemental, Corte, Perfuração, Impacto).
   playerElement: PlayerElement | null = null,
+  lightAxis: number = DEFAULT_LIGHT_AXIS, // parte 17: Luz do eixo Luz/Trevas (0 a 100)
 ): ActivateSkillResult {
   const usable = checkSkillUsable(
     skillId,
@@ -234,6 +271,7 @@ export function activateSkill(
     now,
     hud,
     damageNumbers,
+    lightAxis,
   );
   if (!usable) return NOT_FIRED;
   const { def, powerMultiplier, manaCost, level } = usable;
@@ -281,6 +319,13 @@ export function activateSkill(
 
   // Dois tipos de dano (v0.6): habilidade de MAGIA parte do dano mágico (INT),
   // as demais do físico (FOR). Cada um já inclui o dano da arma certa.
+  // Eixo Luz/Trevas (parte 17): só as duas raras. `axisElement` também diz pra
+  // onde o USO desloca o eixo (devolvido em axisShift).
+  const axisElement: AxisElement | null =
+    def.usesLightAxis && isAxisElement(def.element) ? def.element : null;
+  const axisMultiplier = axisElement
+    ? axisDamageMultiplier(axisAffinity(lightAxis, axisElement))
+    : 1;
   const skillDamageBase = def.category === "magia" ? magicDamageBase : damageBase;
   // Fraqueza (e qualquer efeito com damageMultiplier) reduz o dano das
   // habilidades também, não só do ataque normal.
@@ -302,7 +347,9 @@ export function activateSkill(
       // uso corta o dano da habilidade elementar pela metade.
       (followsPlayer && playerElement?.conflict
         ? ELEMENT_CONFLICT_MULTIPLIER
-        : 1),
+        : 1) *
+      // Eixo Luz/Trevas (parte 17): ×1,0 com 50% de afinidade até ×1,3 com 100%.
+      axisMultiplier,
   );
 
   if (def.range === "curto") {
@@ -351,6 +398,7 @@ export function activateSkill(
       critHits: result.critHits,
       elementUse,
       exhaustionGain: def.exhaustionGain ?? 0,
+      axisShift: axisElement,
     };
   }
 
@@ -409,6 +457,7 @@ export function activateSkill(
       critHits: 0,
       elementUse,
       exhaustionGain: def.exhaustionGain ?? 0,
+      axisShift: axisElement,
     };
   }
 
@@ -460,5 +509,6 @@ export function activateSkill(
     critHits: 0,
     elementUse,
     exhaustionGain: def.exhaustionGain ?? 0,
+    axisShift: axisElement,
   };
 }

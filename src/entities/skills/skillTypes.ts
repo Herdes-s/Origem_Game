@@ -85,6 +85,11 @@ export type SkillDefinition = {
   elementSprites?: Partial<
     Record<SkillElement, { spriteKey: string; impactSpriteKey?: string }>
   >;
+  // Eixo Luz/Trevas (v0.6, parte 17): as duas raras do Mago (Bola de Luz, Área de
+  // Trevas — `element` luz/trevas). Só saem com 30% ou mais de afinidade com o
+  // elemento, o dano vai de ×1,0 a ×1,3 conforme a afinidade e cada uso desloca
+  // o eixo 5 pontos pro lado dela (ver affinity/lightAxis.ts).
+  usesLightAxis?: boolean;
   // Mana gasta ao usar (v0.6) — omitido = 0 (habilidade física não gasta).
   // Classe errada DOBRA o custo (ver activateSkill.ts). Só vale pro
   // player: monstro usando a habilidade só respeita cooldown.

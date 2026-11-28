@@ -24,6 +24,7 @@ export const BOLA_DE_LUZ: SkillDefinition = {
   projectileSpeed: 7,
   explosionRadius: 1.5, // provisório, ajustar testando
   element: "luz",
+  usesLightAxis: true, // parte 17: precisa de 30% de Luz, dano ×1,0 a ×1,3 e cada uso desloca o eixo 5 pontos pra Luz
   meterGain: 25, // +25 no medidor de Luz (Cegueira em 100); aplica Clareza
   manaCost: 40,
   // Habilidade "grande": preparação mais longa (0,9 s), como a antiga Rajada.

@@ -14,6 +14,12 @@ import type { Meters } from "../../../entities/effects/elementMeter";
 import { DEFAULT_CLASS_PROGRESS, type ClassProgress } from "../../../entities/player/classProgress";
 import { type PlayerIdentity } from "../../../entities/player/playerIdentity";
 import {
+  DEFAULT_LIGHT_AXIS,
+  sanitizeLightAxis,
+  shiftAxis,
+  type AxisElement,
+} from "../../../entities/affinity/lightAxis";
+import {
   computeElementPower,
   getEffectiveAffinity,
   nextUsableElement,
@@ -105,6 +111,21 @@ export function usePlayerSkills({
       affinityPct: elementPower.affinityPct,
     };
   }, [activeElement, elementPower.force, elementPower.affinityPct]);
+
+  // Eixo Luz/Trevas (parte 17): a Luz (0 a 100, Trevas = 100 − Luz). Começa
+  // 50/50; usar a Bola de Luz / Área de Trevas desloca 5 pontos. Sem decaimento.
+  const [lightAxis, setLightAxis] = useState<number>(() =>
+    sanitizeLightAxis(savedGame?.lightAxis ?? DEFAULT_LIGHT_AXIS),
+  );
+  const lightAxisRef = useRef<number>(lightAxis);
+  // Devolve a Luz nova (pro aviso na tela). O ref é atualizado na hora: o
+  // próximo disparo já lê o eixo novo.
+  const handleAxisShift = (used: AxisElement): number => {
+    const next = shiftAxis(lightAxisRef.current, used);
+    lightAxisRef.current = next;
+    setLightAxis(next);
+    return next;
+  };
 
   // Botão / tecla B do seletor: próximo elemento com mais de 10% de afinidade.
   // Devolve o novo elemento, ou null se não mudou (só um elemento usável).
@@ -295,6 +316,9 @@ export function usePlayerSkills({
     activeElementUseRef,
     selectedElementRef,
     handleCycleElement,
+    lightAxis,
+    lightAxisRef,
+    handleAxisShift,
     nucleoActive,
     skillsRef,
     classProgressRef,

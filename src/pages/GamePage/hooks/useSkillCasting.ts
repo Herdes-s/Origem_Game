@@ -11,6 +11,7 @@ import { getWeaponStats } from "../../../entities/items/weaponStats";
 import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
 import type { PlayerElement } from "../../../entities/affinity/affinity";
 import { getEquipmentConflict } from "../../../entities/combat/elementCycle";
+import type { AxisElement } from "../../../entities/affinity/lightAxis";
 import { applyElementUse, applyExhaustionUse, type Meters } from "../../../entities/effects/elementMeter";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
@@ -66,6 +67,8 @@ export function useSkillCasting({
   setElementMeters,
   activeElementUseRef,
   onCycleElement,
+  lightAxisRef,
+  onAxisShift,
   handleXpGained,
   handlePassiveTrigger,
   handleEnemyKilled,
@@ -99,6 +102,9 @@ export function useSkillCasting({
   // Elemento que o jogador está usando (seletor, parte 14) e a troca dele (tecla B).
   activeElementUseRef: RefObject<PlayerElement>;
   onCycleElement: () => void;
+  // Eixo Luz/Trevas (parte 17): a Luz atual e o deslocamento ao usar uma rara.
+  lightAxisRef: RefObject<number>;
+  onAxisShift: (used: AxisElement) => number;
   handleXpGained: (amount: number) => void;
   handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
   handleEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
@@ -206,8 +212,27 @@ export function useSkillCasting({
           multiplier: castStats.critDamageMultiplier,
         },
         playerElement,
+        lightAxisRef.current,
       );
       if (!result.fired) return;
+
+      // Eixo Luz/Trevas (parte 17): usar a rara desloca o eixo 5 pontos pro lado
+      // dela; o aviso mostra como ficou (já com o novo valor).
+      if (result.axisShift) {
+        const luz = onAxisShift(result.axisShift);
+        damageNumbersRef.current.push({
+          id: nextDamageNumberId(),
+          x: posRef.current.x,
+          y: posRef.current.y - 46,
+          value: 0,
+          timer: 60,
+          maxTimer: 60,
+          isCrit: false,
+          taken: true,
+          text: `Luz ${luz}% · Trevas ${100 - luz}%`,
+          color: result.axisShift === "luz" ? "#facc15" : "#a78bfa",
+        });
+      }
       if (result.critHits > 0) handlePassiveTrigger("crit", result.critHits);
 
       // Animação de ataque da ferramenta equipada (ou o soco) ao usar a
@@ -338,7 +363,7 @@ export function useSkillCasting({
         if (count) handleTierKilled(tier);
       }
     },
-    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, activeElementUseRef, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
+    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, activeElementUseRef, lightAxisRef, onAxisShift, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
   );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
@@ -371,6 +396,7 @@ export function useSkillCasting({
         performance.now(),
         hudRef.current,
         damageNumbersRef.current,
+        lightAxisRef.current,
       );
       if (!usable) return;
 
@@ -392,7 +418,7 @@ export function useSkillCasting({
         totalMs,
       );
     },
-    [fireSkill, identity.classe, classProgressRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
+    [fireSkill, identity.classe, classProgressRef, lightAxisRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
   );
 
   // Fim da preparação (chamado pelo game loop) — só agora a habilidade sai

@@ -41,6 +41,7 @@ export function useAutosave({
   elementMetersRef,
   affinityRef,
   selectedElementRef,
+  lightAxisRef,
   nucleoBonusGrantedRef,
   discoveriesRef,
   hasAchievementBook,
@@ -79,6 +80,7 @@ export function useAutosave({
   elementMetersRef: RefObject<Meters>;
   affinityRef: RefObject<ElementAffinity | null>;
   selectedElementRef: RefObject<PrimaryElement | null>;
+  lightAxisRef: RefObject<number>;
   nucleoBonusGrantedRef: RefObject<Record<string, boolean>>;
   discoveriesRef: RefObject<DiscoveryState>;
   hasAchievementBook: boolean;
@@ -129,6 +131,8 @@ export function useAutosave({
       // só entra no save depois do sorteio (Aventureiro ainda sem sorteio = ausente)
       ...(affinityRef.current ? { affinity: affinityRef.current } : {}),
       ...(selectedElementRef.current ? { selectedElement: selectedElementRef.current } : {}),
+      // eixo Luz/Trevas (parte 17): só vai pro save fora do padrão 50/50
+      ...(lightAxisRef.current !== 50 ? { lightAxis: lightAxisRef.current } : {}),
       nucleoBonusGranted: nucleoBonusGrantedRef.current,
       discoveries: discoveriesRef.current,
       hasAchievementBook,
@@ -164,6 +168,7 @@ export function useAutosave({
       elementMetersRef,
       affinityRef,
       selectedElementRef,
+      lightAxisRef,
       skillsRef,
       chestLootVersionsRef,
       chestsRef,

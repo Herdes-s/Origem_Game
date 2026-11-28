@@ -290,6 +290,9 @@ function GamePage() {
     activeElementUseRef,
     selectedElementRef,
     handleCycleElement,
+    lightAxis,
+    lightAxisRef,
+    handleAxisShift,
     nucleoActive,
     skillsRef,
     classProgressRef,
@@ -727,6 +730,7 @@ function GamePage() {
     elementMetersRef,
     affinityRef,
     selectedElementRef,
+    lightAxisRef,
     nucleoBonusGrantedRef,
     discoveriesRef,
     hasAchievementBook,
@@ -861,6 +865,8 @@ function GamePage() {
     setElementMeters,
     activeElementUseRef,
     onCycleElement: handleCycleElementWithPopup,
+    lightAxisRef,
+    onAxisShift: handleAxisShift,
     handleXpGained,
     handlePassiveTrigger,
     handleEnemyKilled,
@@ -1128,7 +1134,9 @@ function GamePage() {
         cooldownsRef={skillCooldownsRef}
         activeElement={activeElement}
         onCycleElement={handleCycleElementWithPopup}
-        elementConflict={getEquipmentConflict(activeElement, equipment) !== null}
+        elementConflict={
+          getEquipmentConflict(activeElement, equipment) !== null
+        }
       />
       <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />
@@ -1254,6 +1262,7 @@ function GamePage() {
         effects={effects}
         classId={identity.classe}
         affinity={affinity}
+        lightAxis={lightAxis}
         onAllocate={handleAllocate}
       />
       <SkillBookPanel

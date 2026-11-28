@@ -36,6 +36,7 @@ export const AREA_DE_TREVAS: SkillDefinition = {
     orbSpeed: 0.55, // px por ms (6 tiles de alcance = ~0,7 s de voo)
   },
   element: "trevas",
+  usesLightAxis: true, // parte 17: precisa de 30% de Trevas, dano ×1,0 a ×1,3 e cada uso desloca o eixo 5 pontos pra Trevas
   meterGain: 25, // +25 no medidor de Trevas (tela escura em 100); aplica Sombra
   manaCost: 45,
   telegraphMs: 1000, // preparação de 1 s: é a maior

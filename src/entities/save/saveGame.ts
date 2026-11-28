@@ -122,6 +122,9 @@ export type SaveData = {
   // Elemento que o jogador escolheu no seletor (parte 14). Ausente = nunca
   // escolheu (vale o padrão: elemento principal, ou Água no Aventureiro).
   selectedElement?: PrimaryElement;
+  // Luz do eixo Luz/Trevas (0 a 100; Trevas = 100 − Luz), parte 17. Ausente =
+  // 50/50 (o padrão de todo jogador). Ver entities/affinity/lightAxis.ts.
+  lightAxis?: number;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

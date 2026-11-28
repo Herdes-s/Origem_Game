@@ -26,6 +26,13 @@ import {
   type ElementAffinity,
 } from "../../entities/affinity/affinity";
 import { METER_COLOR } from "../../entities/effects/elementMeter";
+import {
+  LIGHT_AXIS_MAX_BONUS,
+  LIGHT_AXIS_MIN_TO_USE,
+  axisAffinity,
+  axisDamageMultiplier,
+  canUseAxisElement,
+} from "../../entities/affinity/lightAxis";
 import styles from "./StatusPanel.module.scss";
 
 type Props = {
@@ -46,6 +53,8 @@ type Props = {
   // = ainda não sorteou). O que vale agora sai de getEffectiveAffinity.
   classId: string;
   affinity: ElementAffinity | null;
+  // Luz do eixo Luz/Trevas (parte 17, 0 a 100; Trevas = 100 − Luz).
+  lightAxis: number;
   onAllocate: (key: AllocatableAttributeKey) => void;
 };
 
@@ -75,6 +84,7 @@ function StatusPanel({
   effects,
   classId,
   affinity,
+  lightAxis,
   onAllocate,
 }: Props) {
   const [tab, setTab] = useState<Tab>("primary");
@@ -468,6 +478,42 @@ function StatusPanel({
                   Afinidade ainda não sorteada.
                 </p>
               )}
+
+              {/* Eixo Luz/Trevas (parte 17): fora do sorteio, todo jogador começa
+                  50/50 e a soma é sempre 100%. */}
+              <p className={styles.affinity_note}>
+                Eixo Luz/Trevas: cada uso da Bola de Luz ou da Área de Trevas
+                desloca 5 pontos pro lado dela. Só dá pra usá-las com pelo menos{" "}
+                {LIGHT_AXIS_MIN_TO_USE}%, e o dano vai de ×1,0 (50%) a ×
+                {(1 + LIGHT_AXIS_MAX_BONUS).toFixed(1).replace(".", ",")} (100%).
+              </p>
+              <ul className={styles.stat_list}>
+                {(["luz", "trevas"] as const).map((element) => {
+                  const value = axisAffinity(lightAxis, element);
+                  const usable = canUseAxisElement(lightAxis, element);
+                  const mult = axisDamageMultiplier(value);
+                  return (
+                    <li key={element}>
+                      <span>{element === "luz" ? "Luz" : "Trevas"}</span>
+                      <strong>{Math.round(value)}%</strong>
+                      <div className={styles.affinity_bar}>
+                        <div
+                          className={styles.affinity_fill}
+                          style={{
+                            width: `${Math.min(100, value)}%`,
+                            background: METER_COLOR[element],
+                          }}
+                        />
+                      </div>
+                      <small>
+                        {usable
+                          ? `Disponível pra usar · dano ×${mult.toFixed(2).replace(".", ",")}`
+                          : `Indisponível (precisa de ${LIGHT_AXIS_MIN_TO_USE}%)`}
+                      </small>
+                    </li>
+                  );
+                })}
+              </ul>
             </>
           )}
         </div>
