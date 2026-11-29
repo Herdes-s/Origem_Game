@@ -161,8 +161,8 @@ export const TORRE: MapDefinition = {
       tx: 42,
       ty: 14,
       targetMapId: "labirinto_a1_sala10",
-      targetTx: 1,
-      targetTy: 10,
+      targetTx: 15,
+      targetTy: 27,
       visual: { kind: "mob", facing: "right", tileX: 41, tileY: 12, size: 3 },
     },
     // sala 11 — portal do salão do trono / chefe
