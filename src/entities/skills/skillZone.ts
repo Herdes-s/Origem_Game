@@ -8,6 +8,9 @@ import {
   type SkillHitContext,
 } from "../combat/skillHit";
 import { SKILL_XP_MAX_TARGETS } from "./skillProgression";
+import type { SkillElement } from "./skillTypes";
+import { elementCycleMultiplier } from "../combat/elementCycle";
+import { getEnemyElement } from "../enemies/raceConfigs";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
 // ZONA DE HABILIDADE (v0.6, parte 8 do sistema de combate) — área no chão
@@ -28,6 +31,9 @@ export type SkillZone = {
   tickTimerMs: number; // falta pro próximo tick; começa em 0 = o 1º tick é na hora
   damage: number; // dano de CADA tick, já com poder da classe, INT, nível e efeitos (sem crítico)
   color: string;
+  // Elemento da habilidade que abriu a zona (parte 20b): cada tick entra no CICLO
+  // de elementos contra o elemento do inimigo (ver combat/elementCycle.ts).
+  element?: SkillElement;
   visionMultiplier: number; // multiplicador da visão dos inimigos dentro (0.4 = 40%)
   xpGiven: boolean; // o XP da habilidade sai UMA vez, no 1º tick que acerta alguém
   // LANÇAMENTO (parte 10): enquanto delayMs > 0 o orbe ainda está voando de
@@ -124,9 +130,19 @@ export function updateSkillZones(
         if (!inside(enemy)) continue;
         targets++;
         // tick de zona não alerta: os da zona estão cegos de qualquer jeito
-        xpGained += hitEnemyWithSkill(enemy, zone.damage, false, ctx, 0, 0, {
-          noAlert: true,
-        });
+        const cycle = elementCycleMultiplier(
+          zone.element,
+          getEnemyElement(enemy.race),
+        );
+        xpGained += hitEnemyWithSkill(
+          enemy,
+          Math.round(zone.damage * cycle),
+          false,
+          ctx,
+          0,
+          0,
+          { noAlert: true },
+        );
       }
       if (targets > 0 && !zone.xpGiven) {
         zone.xpGiven = true;

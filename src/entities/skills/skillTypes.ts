@@ -98,6 +98,13 @@ export type SkillDefinition = {
   // Crítico GARANTIDO no disparo (parte 20, Tiro Certeiro): o crítico é rolado
   // com 100% de chance (o multiplicador de dano crítico do jogador continua o dele).
   guaranteedCrit?: boolean;
+  // SALTO (parte 20b, Recuo): habilidade de movimento que leva o player pra TRÁS
+  // (oposto a onde ele olha) até `dashMeters` metros (1 m = 32 px, ver PX_PER_METER;
+  // 1 tile = 2 m), parando na primeira parede. Não precisa de alvo nem causa dano.
+  dashMeters?: number;
+  // Encurta a RECARGA das flechas em andamento do arco (parte 20b): ms tirados
+  // do que falta (se estiver recarregando).
+  reloadSkipMs?: number;
   // Mana gasta ao usar (v0.6) — omitido = 0 (habilidade física não gasta).
   // Classe errada DOBRA o custo (ver activateSkill.ts). Só vale pro
   // player: monstro usando a habilidade só respeita cooldown.

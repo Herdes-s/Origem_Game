@@ -144,6 +144,32 @@ export const SKILL_SPRITES: Record<string, SkillSpriteConfig> = {
     rotate: false,
     kind: "effect",
   },
+  // CHUVA DE FLECHAS e poeira do RECUO (parte 20b): 8 quadros de 125 ms (1 s, os
+  // 5 ticks da zona) e a poeira do salto; arte de tools/gerar_arte_arco.py.
+  fx_chuva_flechas: {
+    src: "/assets/skills/fx_chuva_flechas.png",
+    frames: 8,
+    frameSize: 96,
+    frameMs: 125,
+    drawSize: 100,
+    rotate: false,
+    kind: "effect",
+  },
+  ...Object.fromEntries(
+    (["fogo", "agua", "terra", "vento"] as const).map((element) => [
+      `fx_chuva_flechas_${element}`,
+      { src: `/assets/skills/fx_chuva_flechas_${element}.png`, frames: 8, frameSize: 96, frameMs: 125, drawSize: 100, rotate: false, kind: "effect" },
+    ]),
+  ) as Record<string, SkillSpriteConfig>,
+  fx_recuo: {
+    src: "/assets/skills/fx_recuo.png",
+    frames: 6,
+    frameSize: 96,
+    frameMs: 55,
+    drawSize: 70,
+    rotate: false,
+    kind: "effect",
+  },
   // FLECHA MÁGICA (parte 19): a flecha do arco com a cor e a aura do elemento
   // escolhido (só o visual; tools/gerar_arte_arco.py).
   ...Object.fromEntries(

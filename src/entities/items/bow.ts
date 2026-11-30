@@ -214,6 +214,23 @@ export function tickBowCycle(
   }
 }
 
+// Tira `frames` da recarga em andamento (Recuo, parte 20b: termina 1 s mais
+// cedo). Se acabar, o ciclo volta cheio. Sem recarga em andamento não faz nada.
+export function skipBowReload(
+  cycle: BowCycle,
+  frames: number,
+  arrowsPerCycle: number,
+): void {
+  if (cycle.reloadFrames <= 0) return;
+  cycle.reloadFrames -= frames;
+  if (cycle.reloadFrames <= 0) {
+    cycle.reloadFrames = 0;
+    cycle.reloadTotalFrames = 0;
+    cycle.arrowsLeft = arrowsPerCycle;
+    cycle.idleFrames = 0;
+  }
+}
+
 // Gasta uma flecha. false = não dá (recarregando). Ao gastar a última, começa a
 // recarga (com a duração da DES de agora).
 export function spendArrow(

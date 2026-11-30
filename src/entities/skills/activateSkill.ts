@@ -42,6 +42,8 @@ import {
   type PlayerElement,
 } from "../affinity/affinity";
 import { DIRECTION_VECTORS } from "../combat/directionVector";
+import { wouldCollide } from "../../utils/collision";
+import { PX_PER_METER } from "../items/weaponStats";
 import { nextProjectileId, type Projectile } from "./projectile";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 import type { SkillDefinition, SkillElement } from "./skillTypes";
@@ -91,6 +93,9 @@ export type ActivateSkillResult = {
   // Eixo Luz/Trevas (parte 17): o lado pra onde o USO desloca o eixo (5 pontos) —
   // preenchido só nas duas raras (usesLightAxis); quem chama atualiza o eixo.
   axisShift: AxisElement | null;
+  // Recuo (parte 20b): ms a tirar da recarga das flechas do arco (quem chama aplica
+  // em bow.ts, skipBowReload). Ausente/0 = nada.
+  reloadSkipMs?: number;
 };
 
 const NOT_FIRED: ActivateSkillResult = {
@@ -378,6 +383,60 @@ export function activateSkill(
       axisMultiplier,
   );
 
+  // SALTO (parte 20b, Recuo): leva o player pra TRÁS (oposto à direção em que ele
+  // olha) até `dashMeters` metros (6 m = 192 px), parando na primeira parede. Instantâneo: anda em
+  // passos de 4 px checando a colisão. Sem espaço nenhum (parede logo atrás) a
+  // habilidade NÃO sai e não gasta nada. Poeira na saída e na chegada.
+  if (def.dashMeters) {
+    const step = 4;
+    const maxPx = def.dashMeters * PX_PER_METER;
+    const back = DIRECTION_VECTORS[direction];
+    const fromX = pos.x;
+    const fromY = pos.y;
+    let moved = 0;
+    while (moved < maxPx) {
+      // o último passo é encurtado: o salto nunca passa dos `dashMeters` metros
+      const s = Math.min(step, maxPx - moved);
+      const nx = pos.x - back.x * s;
+      const ny = pos.y - back.y * s;
+      if (wouldCollide(nx, ny)) break;
+      pos.x = nx;
+      pos.y = ny;
+      moved += s;
+    }
+    if (moved < 8) {
+      damageNumbers.push({
+        id: nextDamageNumberId(),
+        x: pos.x,
+        y: pos.y - 30,
+        value: 0,
+        timer: 45,
+        maxTimer: 45,
+        isCrit: false,
+        taken: true,
+        text: "Sem espaço!",
+        color: "#e2e8f0",
+      });
+      return NOT_FIRED;
+    }
+    spawnSkillEffect(skillEffects, effDef.spriteKey, fromX, fromY, 0);
+    spawnSkillEffect(skillEffects, effDef.spriteKey, pos.x, pos.y, 0);
+    cooldowns[skillId] = now;
+    spendMana();
+    return {
+      fired: true,
+      xpGained: 0,
+      skillXpTargets: 1, // sem alvo: conta como 1 pro XP da habilidade
+      killedRaces: {},
+      killedTiers: {},
+      critHits: 0,
+      elementUse,
+      exhaustionGain,
+      axisShift: null,
+      reloadSkipMs: def.reloadSkipMs ?? 0,
+    };
+  }
+
   if (def.range === "curto") {
     // Arco e linha (areaShape) apontam pro inimigo MAIS PRÓXIMO no alcance —
     // mesmo critério do golpe de um alvo e do auto-alvo do ataque normal —,
@@ -454,7 +513,8 @@ export function activateSkill(
       tickMs: def.zone.tickMs,
       tickTimerMs: 0,
       damage: poweredDamage,
-      color: def.color,
+      color: effDef.color,
+      element: effDef.element, // parte 20b: cada tick entra no ciclo de elementos
       visionMultiplier: def.zone.visionMultiplier ?? 1,
       xpGiven: false,
       // A escuridão é LANÇADA: o orbe voa do player até o ponto (distância /
@@ -468,10 +528,10 @@ export function activateSkill(
         ? Math.hypot(zoneX - pos.x, zoneY - pos.y) / (def.zone.orbSpeed ?? 0.5)
         : 0,
       orbSpriteKey: def.zone.orbSpriteKey,
-      landSpriteKey: def.spriteKey ?? "",
+      landSpriteKey: effDef.spriteKey ?? "",
     });
     // Sem orbe o clarão sai já; com orbe sai ao pousar (updateSkillZones).
-    if (!def.zone.orbSpriteKey) spawnSkillEffect(skillEffects, def.spriteKey, zoneX, zoneY, 0);
+    if (!def.zone.orbSpriteKey) spawnSkillEffect(skillEffects, effDef.spriteKey, zoneX, zoneY, 0);
     cooldowns[skillId] = now;
     spendMana();
     return {

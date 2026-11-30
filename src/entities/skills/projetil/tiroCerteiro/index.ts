@@ -29,7 +29,7 @@ export const TIRO_CERTEIRO: SkillDefinition = {
   impactSpriteKey: "fx_impacto_flecha",
   iconSrc: "/assets/skills/icons/tiro_certeiro.png",
   range: "longo",
-  rangeDistance: 12, // o mesmo alcance do arco (12 m)
+  rangeDistance: 6, // em TILES: 6 tiles = 12 m = 384 px, o mesmo alcance do arco
   projectileSpeed: 10, // mais rápido que a flecha comum (7)
   // sem explosionRadius: alvo único, para no primeiro inimigo
   guaranteedCrit: true,

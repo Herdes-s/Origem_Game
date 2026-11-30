@@ -12,7 +12,7 @@ import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
 import type { PlayerElement } from "../../../entities/affinity/affinity";
 import { getEquipmentConflict } from "../../../entities/combat/elementCycle";
 import type { AxisElement } from "../../../entities/affinity/lightAxis";
-import { getBowAttack, type BowCycle } from "../../../entities/items/bow";
+import { getBowAttack, skipBowReload, type BowCycle } from "../../../entities/items/bow";
 import { applyElementUse, applyExhaustionUse, type Meters } from "../../../entities/effects/elementMeter";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
@@ -226,6 +226,15 @@ export function useSkillCasting({
         bowCycleRef.current.arrowType,
       );
       if (!result.fired) return;
+
+      // Recuo (parte 20b): termina mais cedo a recarga das flechas em andamento.
+      if (result.reloadSkipMs) {
+        skipBowReload(
+          bowCycleRef.current,
+          (result.reloadSkipMs / 1000) * 60,
+          getBowAttack(equipmentRef.current.handRight?.itemId)?.arrowsPerCycle ?? 5,
+        );
+      }
 
       // Eixo Luz/Trevas (parte 17): usar a rara desloca o eixo 5 pontos pro lado
       // dela; o aviso mostra como ficou (já com o novo valor).
