@@ -12,6 +12,7 @@ import type { PassiveXpTrigger } from "../../../entities/skills/skillTypes";
 import type { PlayerElement } from "../../../entities/affinity/affinity";
 import { getEquipmentConflict } from "../../../entities/combat/elementCycle";
 import type { AxisElement } from "../../../entities/affinity/lightAxis";
+import { getBowAttack, type BowCycle } from "../../../entities/items/bow";
 import { applyElementUse, applyExhaustionUse, type Meters } from "../../../entities/effects/elementMeter";
 import type { AttackState, DamageNumber, Direction, GameKeys, HudState, Position } from "../../../types/game";
 import type { Enemy } from "../../../entities/enemies/enemyTypes";
@@ -70,6 +71,7 @@ export function useSkillCasting({
   lightAxisRef,
   onAxisShift,
   onToggleArrow,
+  bowCycleRef,
   handleXpGained,
   handlePassiveTrigger,
   handleEnemyKilled,
@@ -108,6 +110,8 @@ export function useSkillCasting({
   onAxisShift: (used: AxisElement) => number;
   // Troca o tipo de flecha do arco (tecla V, parte 19).
   onToggleArrow: () => void;
+  // Ciclo do arco (parte 20): o TIPO de flecha em uso é a build das habilidades do Arqueiro.
+  bowCycleRef: RefObject<BowCycle>;
   handleXpGained: (amount: number) => void;
   handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
   handleEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
@@ -196,8 +200,11 @@ export function useSkillCasting({
         equippedWeaponCategory,
         effectsRef.current,
         // base MÁGICA: dano mágico (INT × 1,5) + dano do cajado, se for ele na mão
+        // (ou do arco: a build mágica do Arqueiro, parte 20, usa o dano do arco)
         castStats.magicDamage +
-          (getStaffAttack(equipmentRef.current.handRight?.itemId)?.damage ?? 0),
+          (getStaffAttack(equipmentRef.current.handRight?.itemId)?.damage ??
+            getBowAttack(equipmentRef.current.handRight?.itemId)?.damage ??
+            0),
         // base FÍSICA da fórmula: dano do jogador (FOR) + dano da arma na mão
         castStats.damage +
           getWeaponStats(equipmentRef.current.handRight?.itemId).damage,
@@ -216,6 +223,7 @@ export function useSkillCasting({
         },
         playerElement,
         lightAxisRef.current,
+        bowCycleRef.current.arrowType,
       );
       if (!result.fired) return;
 
@@ -366,7 +374,7 @@ export function useSkillCasting({
         if (count) handleTierKilled(tier);
       }
     },
-    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, activeElementUseRef, lightAxisRef, onAxisShift, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
+    [handleXpGained, handleEnemyKilled, handlePassiveTrigger, identity.classe, activeElementUseRef, lightAxisRef, onAxisShift, bowCycleRef, classProgressRef, effectsRef, skillZonesRef, elementMetersRef, handleTierKilled, setEffects, setElementMeters, setSkills, skillsRef, attackRef, attributesRef, damageNumbersRef, directionRef, enemiesRef, equipmentRef, hudRef, pickupsRef, posRef],
   );
 
   // Começa a usar uma habilidade já "decidida" (curto alcance: toque no
@@ -400,6 +408,7 @@ export function useSkillCasting({
         hudRef.current,
         damageNumbersRef.current,
         lightAxisRef.current,
+        bowCycleRef.current.arrowType,
       );
       if (!usable) return;
 
@@ -421,7 +430,7 @@ export function useSkillCasting({
         totalMs,
       );
     },
-    [fireSkill, identity.classe, classProgressRef, lightAxisRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
+    [fireSkill, identity.classe, classProgressRef, lightAxisRef, bowCycleRef, skillsRef, damageNumbersRef, enemiesRef, equipmentRef, hudRef, posRef],
   );
 
   // Fim da preparação (chamado pelo game loop) — só agora a habilidade sai

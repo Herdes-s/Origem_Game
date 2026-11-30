@@ -904,6 +904,7 @@ function GamePage() {
     lightAxisRef,
     onAxisShift: handleAxisShift,
     onToggleArrow: handleToggleArrow,
+    bowCycleRef,
     handleXpGained,
     handlePassiveTrigger,
     handleEnemyKilled,

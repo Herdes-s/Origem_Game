@@ -12,6 +12,11 @@ export type SkillCategory =
   | "impacto"
   | "penetrante"
   | "magia"
+  // Parte 20: habilidades do ARQUEIRO. Exigem o ARCO equipado (como as de magia
+  // não exigem arma, as de projétil exigem o arco). A "build" é o tipo de flecha
+  // em uso no momento do disparo: FÍSICA gera Exaustão (como o Guerreiro, sem
+  // mana, dano de FOR); MÁGICA gasta mana, usa INT × 0,9 e leva o elemento do jogador.
+  | "projetil"
   | "passiva";
 
 // Ver campo `range` mais abaixo.
@@ -90,6 +95,9 @@ export type SkillDefinition = {
   // elemento, o dano vai de ×1,0 a ×1,3 conforme a afinidade e cada uso desloca
   // o eixo 5 pontos pro lado dela (ver affinity/lightAxis.ts).
   usesLightAxis?: boolean;
+  // Crítico GARANTIDO no disparo (parte 20, Tiro Certeiro): o crítico é rolado
+  // com 100% de chance (o multiplicador de dano crítico do jogador continua o dele).
+  guaranteedCrit?: boolean;
   // Mana gasta ao usar (v0.6) — omitido = 0 (habilidade física não gasta).
   // Classe errada DOBRA o custo (ver activateSkill.ts). Só vale pro
   // player: monstro usando a habilidade só respeita cooldown.

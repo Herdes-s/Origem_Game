@@ -18,12 +18,24 @@ export const CLASSES: Record<string, ClassDefinition> = {
   guerreiro: {
     id: "guerreiro",
     name: "Guerreiro",
-    description: "Especialista em combate físico — cortante, impacto e penetrante a 100% do poder.",
+    description:
+      "Especialista em combate físico — cortante, impacto e penetrante a 100% do poder. Atributos recomendados: Força, Constituição e Resistência.",
   },
   mago: {
     id: "mago",
     name: "Mago",
-    description: "Especialista em magia — habilidades de magia a 100% do poder.",
+    description:
+      "Especialista em magia — habilidades de magia a 100% do poder. Atributos recomendados: Inteligência, Mana e Espírito.",
+  },
+  // v0.6 parte 20 — o ARQUEIRO: ataca de longe com o arco, flechas rápidas em
+  // ciclos de 5 tiros (com recarga), foco em alvo único. A BUILD vem do tipo de
+  // flecha: física (Destreza + Força + Espírito) ou mágica (Destreza + Inteligência
+  // + Mana). Os atributos são só recomendação, qualquer um aceita pontos.
+  arqueiro: {
+    id: "arqueiro",
+    name: "Arqueiro",
+    description:
+      "Ataca de longe com o arco: flechas rápidas em ciclos de 5 tiros, foco em alvo único. Habilidades de projétil a 100% do poder. A Destreza o define. Build física: Destreza, Força e Espírito. Build mágica: Destreza, Inteligência e Mana.",
   },
 };
 

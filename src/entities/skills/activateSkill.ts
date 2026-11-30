@@ -26,6 +26,7 @@ import {
 import { castSkill } from "./castSkill";
 import { METER_COLOR } from "../effects/elementMeter";
 import { ELEMENT_CONFLICT_MULTIPLIER } from "../combat/elementCycle";
+import { MAGIC_ARROW_DAMAGE_FACTOR, type ArrowType } from "../items/bow";
 import {
   DEFAULT_LIGHT_AXIS,
   LIGHT_AXIS_MIN_TO_USE,
@@ -142,6 +143,9 @@ export function checkSkillUsable(
   // Luz do eixo Luz/Trevas (parte 17, 0 a 100; padrão 50/50) — barra a habilidade
   // rara que está abaixo de 30% de afinidade.
   lightAxis: number = DEFAULT_LIGHT_AXIS,
+  // Tipo de flecha em uso (parte 20) — só pesa pras habilidades "projetil": a build
+  // FÍSICA não gasta mana (gera Exaustão), a MÁGICA gasta.
+  archerArrow: ArrowType | null = null,
 ): UsableSkill | null {
   const def = getSkillDefinition(skillId);
   if (!def) return null;
@@ -187,7 +191,11 @@ export function checkSkillUsable(
   // Mana (v0.6) — classe errada DOBRA o custo (como decidido). Sem mana
   // suficiente não faz nada e avisa na tela.
   const wrongClass = isWrongClassForSkill(classId, def);
-  const manaCost = getEffectiveManaCost(def, level) * (wrongClass ? 2 : 1);
+  const physicalArcherBuild =
+    def.category === "projetil" && archerArrow !== "magica";
+  const manaCost = physicalArcherBuild
+    ? 0
+    : getEffectiveManaCost(def, level) * (wrongClass ? 2 : 1);
   if (hud.mana < manaCost) {
     damageNumbers.push({
       id: nextDamageNumberId(),
@@ -259,6 +267,8 @@ export function activateSkill(
   // `elementFollowsPlayer` (Bola Elemental, Corte, Perfuração, Impacto).
   playerElement: PlayerElement | null = null,
   lightAxis: number = DEFAULT_LIGHT_AXIS, // parte 17: Luz do eixo Luz/Trevas (0 a 100)
+  // Tipo de flecha em uso (parte 20): a BUILD das habilidades "projetil".
+  archerArrow: ArrowType = "fisica",
 ): ActivateSkillResult {
   const usable = checkSkillUsable(
     skillId,
@@ -272,6 +282,7 @@ export function activateSkill(
     hud,
     damageNumbers,
     lightAxis,
+    archerArrow,
   );
   if (!usable) return NOT_FIRED;
   const { def, powerMultiplier, manaCost, level } = usable;
@@ -283,8 +294,14 @@ export function activateSkill(
   // usa o elemento escolhido no seletor, e com ele o sprite, a cor, o efeito
   // positivo e o medidor. As demais (inclusive as raras) seguem com o elemento
   // fixo da definição. `effDef` é a definição JÁ resolvida pro elemento de agora.
+  // Build do Arqueiro (parte 20): habilidade "projetil" com a flecha MÁGICA leva o
+  // elemento do jogador, gasta mana e usa INT; com a FÍSICA gera Exaustão e não tem
+  // elemento (nem sprite elemental).
+  const archer = def.category === "projetil";
+  const magicBuild = archer && archerArrow === "magica";
+  const usesElement = !archer || magicBuild;
   let effDef: SkillDefinition = def;
-  if (def.elementFollowsPlayer && playerElement) {
+  if (def.elementFollowsPlayer && playerElement && usesElement) {
     const sprites = def.elementSprites?.[playerElement.element];
     effDef = {
       ...def,
@@ -303,7 +320,8 @@ export function activateSkill(
   // do medidor cai com ela (elementMeterMultiplier) e o efeito positivo e o dano
   // valem pela força do elemento (secundário mais fraco). Elemento fixo (raras,
   // Osso): tudo cheio, como antes.
-  const followsPlayer = !!def.elementFollowsPlayer && playerElement !== null;
+  const followsPlayer =
+    !!def.elementFollowsPlayer && playerElement !== null && usesElement;
   const elementUse =
     effDef.element && effDef.meterGain !== undefined
       ? {
@@ -326,7 +344,15 @@ export function activateSkill(
   const axisMultiplier = axisElement
     ? axisDamageMultiplier(axisAffinity(lightAxis, axisElement))
     : 1;
-  const skillDamageBase = def.category === "magia" ? magicDamageBase : damageBase;
+  // Arqueiro mágico: a fórmula do Mago com 10% a menos (o mesmo 0,9 da flecha mágica).
+  const skillDamageBase =
+    def.category === "magia"
+      ? magicDamageBase
+      : magicBuild
+        ? magicDamageBase * MAGIC_ARROW_DAMAGE_FACTOR
+        : damageBase;
+  // Exaustão só na build FÍSICA do Arqueiro (a mágica gasta mana e sobe o medidor do elemento).
+  const exhaustionGain = magicBuild ? 0 : (def.exhaustionGain ?? 0);
   // Fraqueza (e qualquer efeito com damageMultiplier) reduz o dano das
   // habilidades também, não só do ataque normal.
   // Habilidade nova: (jogador + arma) × %. Sem damagePercent (legada) cai no
@@ -397,7 +423,7 @@ export function activateSkill(
       killedTiers: result.killedTiers,
       critHits: result.critHits,
       elementUse,
-      exhaustionGain: def.exhaustionGain ?? 0,
+      exhaustionGain,
       axisShift: axisElement,
     };
   }
@@ -456,7 +482,7 @@ export function activateSkill(
       killedTiers: {},
       critHits: 0,
       elementUse,
-      exhaustionGain: def.exhaustionGain ?? 0,
+      exhaustionGain,
       axisShift: axisElement,
     };
   }
@@ -471,7 +497,11 @@ export function activateSkill(
 
   // Crítico rolado no DISPARO (o projétil carrega o dano já multiplicado e a
   // marca `isCrit` pro número/som do acerto).
-  const shot = rollCrit(poweredDamage, crit);
+  // Tiro Certeiro (parte 20): crítico garantido (100% de chance, mesmo dano crítico).
+  const shot = rollCrit(
+    poweredDamage,
+    def.guaranteedCrit ? { ...crit, chance: 1 } : crit,
+  );
   const projectile: Projectile = {
     id: nextProjectileId(),
     skillId: def.id,
@@ -508,7 +538,7 @@ export function activateSkill(
     killedTiers: {},
     critHits: 0,
     elementUse,
-    exhaustionGain: def.exhaustionGain ?? 0,
+    exhaustionGain,
     axisShift: axisElement,
   };
 }

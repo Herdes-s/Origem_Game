@@ -66,13 +66,15 @@ export function staffRangePx(config: StaffAttackConfig): number {
 // missões de troca de classe (entities/quests/classChangeMission.ts).
 // "staff" = arma de categoria "magia" (cajado); "other" = qualquer outra
 // coisa, inclusive punho vazio.
-export type KillWeapon = "staff" | "other";
+// Parte 20: "bow" = arco na mão (categoria "projetil") — a missão do Arqueiro.
+export type KillWeapon = "staff" | "bow" | "other";
 
 export function getKillWeapon(
   handRightItemId: string | null | undefined,
 ): KillWeapon {
   if (!handRightItemId) return "other";
-  return getItemDefinition(handRightItemId)?.weaponCategory === "magia"
-    ? "staff"
-    : "other";
+  const category = getItemDefinition(handRightItemId)?.weaponCategory;
+  if (category === "magia") return "staff";
+  if (category === "projetil") return "bow";
+  return "other";
 }

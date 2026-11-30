@@ -12,14 +12,15 @@ import { equipSkill, isSkillLearned, learnSkill } from "../player/playerSkills";
 //    momento da morte bate com `weaponRule`, seja o ataque básico ou uma
 //    habilidade (o que importa é o que está equipado):
 //      "staff": cajado na mão (arma de categoria "magia")
+//      "bow": arco na mão (arma de categoria "projetil", parte 20)
 //      "not_staff": qualquer outra coisa — machado, picareta, espada ou
-//      punho vazio; só o cajado NÃO conta
+//      punho vazio; o cajado e o arco NÃO contam
 //  - "board_deliveries": entregar missões do MURAL da guilda. É a versão
 //    curta da primeira missão da guilda (rank F) pra quem quer VOLTAR a
 //    aventureiro; só contam as entregas feitas DEPOIS de aceitar, e não
 //    repete diálogo de rank nem mexe no rank.
 export type ClassMissionObjective =
-  | { type: "kills"; count: number; weaponRule: "staff" | "not_staff" }
+  | { type: "kills"; count: number; weaponRule: "staff" | "bow" | "not_staff" }
   | { type: "board_deliveries"; count: number };
 
 export type ClassChangeMissionDef = {
@@ -51,10 +52,21 @@ export const CLASS_CHANGE_MISSIONS: Record<string, ClassChangeMissionDef> = {
     targetClassId: "guerreiro",
     title: "Caminho do Guerreiro",
     description:
-      "Derrote 30 inimigos com machado, picareta, espada ou punhos (o cajado não conta).",
+      "Derrote 30 inimigos com machado, picareta, espada ou punhos (o cajado e o arco não contam).",
     issuerNpcId: "recepcionista_guilda",
     objective: { type: "kills", count: 30, weaponRule: "not_staff" },
     rewardSkillId: "corte",
+  },
+  // v0.6 parte 20: o Arqueiro — derrotar 25 inimigos com o arco na mão; entrega o
+  // Tiro Certeiro (as outras duas habilidades dele ainda não são recompensa).
+  arqueiro: {
+    id: "troca_classe_arqueiro",
+    targetClassId: "arqueiro",
+    title: "Caminho do Arqueiro",
+    description: "Derrote 25 inimigos com um arco na mão.",
+    issuerNpcId: "recepcionista_guilda",
+    objective: { type: "kills", count: 25, weaponRule: "bow" },
+    rewardSkillId: "tiro_certeiro",
   },
   aventureiro: {
     id: "troca_classe_aventureiro",
@@ -92,10 +104,12 @@ export function startClassMission(
 }
 
 export function weaponMatchesRule(
-  rule: "staff" | "not_staff",
+  rule: "staff" | "bow" | "not_staff",
   weapon: KillWeapon,
 ): boolean {
-  return rule === "staff" ? weapon === "staff" : weapon === "other";
+  if (rule === "staff") return weapon === "staff";
+  if (rule === "bow") return weapon === "bow";
+  return weapon === "other"; // not_staff: nem cajado nem arco
 }
 
 export function isClassMissionComplete(state: ClassMissionState): boolean {
@@ -143,9 +157,11 @@ export function getMissionHint(def: ClassChangeMissionDef): string {
   if (def.objective.type === "board_deliveries") {
     return "Só contam entregas do mural feitas depois de aceitar; entregue à Recepcionista";
   }
-  return def.objective.weaponRule === "staff"
-    ? "Só contam abates com o cajado na mão"
-    : "Só contam abates com outra arma ou punho (cajado não conta)";
+  if (def.objective.weaponRule === "staff")
+    return "Só contam abates com o cajado na mão";
+  if (def.objective.weaponRule === "bow")
+    return "Só contam abates com o arco na mão";
+  return "Só contam abates com outra arma ou punho (cajado e arco não contam)";
 }
 
 // RECOMPENSA de habilidade da troca de classe — chega JÁ APRENDIDA (nível 1,
