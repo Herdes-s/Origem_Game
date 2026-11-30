@@ -26,8 +26,9 @@ import type { ItemPickup } from "../items/world/itemPickup";
 import { markCombatAction, type CombatState } from "../combat/combatState";
 import { staffRangePx, type StaffAttackConfig } from "../items/staff";
 import {
+  MAGIC_ARROW_MANA_COST,
   bowRangePx,
-  isBowReloading,
+  isBowBusy,
   spendArrow,
   type BowAttackConfig,
   type BowCycle,
@@ -289,17 +290,37 @@ export function updatePlayerMovement(
       (keys[" "] || keys["x"]) &&
       attack.cooldown <= 0 &&
       !attack.active &&
-      !isBowReloading(bowCycle) &&
-      spendArrow(bowCycle, bowReloadFramesNow)
+      // recarregando OU trocando de flecha (parte 19): não atira
+      !isBowBusy(bowCycle)
     ) {
-      attack.cooldown = stats.attackCooldown;
-      attack.skillAnimFrames = PLAYER_CONFIG.attackDuration;
-      // Mesma mira teleguiada do cajado: vira pro inimigo mais perto dentro do
-      // alcance da flecha.
-      const targetDirection = findAutoTargetDirection(pos, enemies, bowRangePx());
-      if (targetDirection) dirRef.current = targetDirection;
-      bowShot = (targetDirection ?? dirRef.current) as Direction;
-      markCombatAction(combatState, performance.now());
+      const magic = bowCycle.arrowType === "magica";
+      if (magic && hud.mana < MAGIC_ARROW_MANA_COST) {
+        // Flecha MÁGICA (parte 19): gasta mana; sem ela a flecha não sai (nem
+        // gasta flecha do ciclo) e avisa, no ritmo do ataque.
+        attack.cooldown = stats.attackCooldown;
+        damageNumbers.push({
+          id: nextDamageNumberId(),
+          x: pos.x,
+          y: pos.y - 30,
+          value: 0,
+          timer: 45,
+          maxTimer: 45,
+          isCrit: false,
+          taken: true,
+          text: "Sem mana!",
+          color: "#60a5fa",
+        });
+      } else if (spendArrow(bowCycle, bowReloadFramesNow)) {
+        if (magic) hud.mana -= MAGIC_ARROW_MANA_COST;
+        attack.cooldown = stats.attackCooldown;
+        attack.skillAnimFrames = PLAYER_CONFIG.attackDuration;
+        // Mesma mira teleguiada do cajado: vira pro inimigo mais perto dentro do
+        // alcance da flecha.
+        const targetDirection = findAutoTargetDirection(pos, enemies, bowRangePx());
+        if (targetDirection) dirRef.current = targetDirection;
+        bowShot = (targetDirection ?? dirRef.current) as Direction;
+        markCombatAction(combatState, performance.now());
+      }
     }
   } else if (
     !inWater &&

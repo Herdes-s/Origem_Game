@@ -26,6 +26,12 @@ type Props = {
   // Conflito de elementos (parte 16): equipamento de elemento oposto ao em uso —
   // o botão mostra um aviso (a habilidade elementar causa 50% do dano).
   elementConflict: boolean;
+  // Troca de flecha do ARCO (parte 19): o botão só aparece com o arco equipado
+  // (tecla V no PC).
+  bowEquipped: boolean;
+  arrowType: "fisica" | "magica";
+  arrowSwitching: boolean;
+  onToggleArrow: () => void;
 };
 
 const ATTACK_KEY = " ";
@@ -34,6 +40,8 @@ const ATTACK_KEY = " ";
 // a partir do centro do botão de ataque): à esquerda e um pouco ABAIXO do ataque,
 // onde não bate com os slots 1-6 do leque.
 const ELEMENT_BTN_POS: [number, number] = [-108, -36];
+// Botão de troca de flecha (parte 19): mais à esquerda, na mesma altura do seletor.
+const ARROW_BTN_POS: [number, number] = [-160, -36];
 
 // Posição de cada botão de habilidade (slot 1..6) em PX relativos ao
 // CENTRO do botão de ataque: [dx, up] — dx negativo = pra esquerda, up
@@ -61,6 +69,10 @@ function ControlGame({
   activeElement,
   onCycleElement,
   elementConflict,
+  bowEquipped,
+  arrowType,
+  arrowSwitching,
+  onToggleArrow,
 }: Props) {
   const handlePress = (key: string) => {
     keysRef.current[key] = true;
@@ -169,6 +181,36 @@ function ControlGame({
           />
           <span className={styles.skill_hotkey}>B</span>
         </button>
+        {/* Troca de flecha (parte 19): só com o arco equipado. Leva 1 s e é
+            cancelada se o jogador levar dano. */}
+        {bowEquipped && (
+          <button
+            type="button"
+            className={styles.skill_btn}
+            style={
+              {
+                "--dx": `${ARROW_BTN_POS[0]}px`,
+                "--up": `${ARROW_BTN_POS[1]}px`,
+                borderColor:
+                  arrowType === "magica" ? METER_COLOR[activeElement] : "#fcd34d",
+                boxShadow: `0 0 8px ${
+                  arrowType === "magica" ? METER_COLOR[activeElement] : "#fcd34d"
+                }99`,
+                opacity: arrowSwitching ? 0.55 : 1,
+              } as React.CSSProperties
+            }
+            onPointerDown={onToggleArrow}
+            onContextMenu={preventContextMenu}
+            title={`Flecha ${arrowType === "magica" ? "mágica" : "física"} (V) — toque pra trocar (1 s)`}
+          >
+            <img
+              src={`/assets/skills/icons/flecha_${arrowType === "magica" ? "magica" : "fisica"}.png`}
+              alt={arrowType === "magica" ? "Flecha mágica" : "Flecha física"}
+              className={styles.skill_icon_img}
+            />
+            <span className={styles.skill_hotkey}>V</span>
+          </button>
+        )}
         <button
           className={styles.attack_btn}
           onPointerDown={() => handlePress(ATTACK_KEY)}

@@ -65,12 +65,22 @@ function PlayerHud({ name, level, hp, hpMax, mana, manaMax, bow, onClick }: Prop
         <div
           className={styles.arrows}
           title={
-            bow.reloadProgress !== null
-              ? "Recarregando as flechas"
-              : `${bow.arrowsLeft} de ${bow.arrowsPerCycle} flechas`
+            bow.switchProgress !== null
+              ? "Trocando de flecha"
+              : bow.reloadProgress !== null
+                ? "Recarregando as flechas"
+                : `${bow.arrowsLeft} de ${bow.arrowsPerCycle} flechas (${bow.arrowType === "magica" ? "mágicas" : "físicas"})`
           }
         >
-          {bow.reloadProgress !== null ? (
+          {bow.switchProgress !== null ? (
+            // Troca de flecha (parte 19): barra azul de 1 s; o dano cancela
+            <div className={styles.arrows_reload}>
+              <div
+                className={styles.arrows_reload_fill}
+                style={{ width: `${bow.switchProgress * 100}%`, background: "#60a5fa" }}
+              />
+            </div>
+          ) : bow.reloadProgress !== null ? (
             <div className={styles.arrows_reload}>
               <div
                 className={styles.arrows_reload_fill}
@@ -82,6 +92,12 @@ function PlayerHud({ name, level, hp, hpMax, mana, manaMax, bow, onClick }: Prop
               <span
                 key={i}
                 className={i < bow.arrowsLeft ? styles.arrow_full : styles.arrow_empty}
+                // flecha mágica: a bolinha leva a cor do elemento
+                style={
+                  i < bow.arrowsLeft && bow.arrowType === "magica"
+                    ? { background: bow.accent, boxShadow: `0 0 4px ${bow.accent}99`, borderColor: bow.accent }
+                    : undefined
+                }
               />
             ))
           )}

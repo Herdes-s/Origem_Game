@@ -69,6 +69,7 @@ export function useSkillCasting({
   onCycleElement,
   lightAxisRef,
   onAxisShift,
+  onToggleArrow,
   handleXpGained,
   handlePassiveTrigger,
   handleEnemyKilled,
@@ -105,6 +106,8 @@ export function useSkillCasting({
   // Eixo Luz/Trevas (parte 17): a Luz atual e o deslocamento ao usar uma rara.
   lightAxisRef: RefObject<number>;
   onAxisShift: (used: AxisElement) => number;
+  // Troca o tipo de flecha do arco (tecla V, parte 19).
+  onToggleArrow: () => void;
   handleXpGained: (amount: number) => void;
   handlePassiveTrigger: (trigger: PassiveXpTrigger, count: number) => void;
   handleEnemyKilled: (race: EnemyRace, count: number, weapon: KillWeapon) => void;
@@ -552,13 +555,16 @@ export function useSkillCasting({
   // afinidade). Mesmas regras do 1..6: não dispara com painel/diálogo/loja aberto
   // nem com o foco num campo de texto.
   const onCycleElementRef = useRef(onCycleElement);
+  const onToggleArrowRef = useRef(onToggleArrow);
   useEffect(() => {
     onCycleElementRef.current = onCycleElement;
+    onToggleArrowRef.current = onToggleArrow;
   });
   useEffect(() => {
     const handleElementHotkey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key.toLowerCase() !== "b") return;
+      const hotkey = e.key.toLowerCase();
+      if (hotkey !== "b" && hotkey !== "v") return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -568,7 +574,9 @@ export function useSkillCasting({
       )
         return;
       if (skillHotkeyBlockedRef.current) return;
-      onCycleElementRef.current();
+      // B = elemento (parte 14); V = tipo de flecha do arco (parte 19)
+      if (hotkey === "b") onCycleElementRef.current();
+      else onToggleArrowRef.current();
     };
     window.addEventListener("keydown", handleElementHotkey);
     return () => window.removeEventListener("keydown", handleElementHotkey);

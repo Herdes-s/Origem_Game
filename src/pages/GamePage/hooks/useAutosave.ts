@@ -9,6 +9,7 @@ import { type PlayerAttributes } from "../../../entities/player/playerAttributes
 import { type PlayerSkills } from "../../../entities/player/playerSkills";
 import type { Meters } from "../../../entities/effects/elementMeter";
 import type { ElementAffinity, PrimaryElement } from "../../../entities/affinity/affinity";
+import type { BowCycle } from "../../../entities/items/bow";
 import type { ActiveEffect } from "../../../entities/effects/effectTypes";
 import { type PlayerProgress } from "../../../entities/player/playerProgress";
 import { type ClassProgress } from "../../../entities/player/classProgress";
@@ -42,6 +43,7 @@ export function useAutosave({
   affinityRef,
   selectedElementRef,
   lightAxisRef,
+  bowCycleRef,
   nucleoBonusGrantedRef,
   discoveriesRef,
   hasAchievementBook,
@@ -81,6 +83,7 @@ export function useAutosave({
   affinityRef: RefObject<ElementAffinity | null>;
   selectedElementRef: RefObject<PrimaryElement | null>;
   lightAxisRef: RefObject<number>;
+  bowCycleRef: RefObject<BowCycle>;
   nucleoBonusGrantedRef: RefObject<Record<string, boolean>>;
   discoveriesRef: RefObject<DiscoveryState>;
   hasAchievementBook: boolean;
@@ -133,6 +136,8 @@ export function useAutosave({
       ...(selectedElementRef.current ? { selectedElement: selectedElementRef.current } : {}),
       // eixo Luz/Trevas (parte 17): só vai pro save fora do padrão 50/50
       ...(lightAxisRef.current !== 50 ? { lightAxis: lightAxisRef.current } : {}),
+      // tipo de flecha do arco (parte 19): só vai pro save se não for a física
+      ...(bowCycleRef.current.arrowType === "magica" ? { arrowType: "magica" as const } : {}),
       nucleoBonusGranted: nucleoBonusGrantedRef.current,
       discoveries: discoveriesRef.current,
       hasAchievementBook,
@@ -169,6 +174,7 @@ export function useAutosave({
       affinityRef,
       selectedElementRef,
       lightAxisRef,
+      bowCycleRef,
       skillsRef,
       chestLootVersionsRef,
       chestsRef,

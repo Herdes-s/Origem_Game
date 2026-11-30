@@ -19,6 +19,7 @@ import type { ActiveEffect } from "../effects/effectTypes";
 import { migrateSaveSkillIds } from "./migrateSkillIds";
 import type { Meters } from "../effects/elementMeter";
 import type { ElementAffinity, PrimaryElement } from "../affinity/affinity";
+import type { ArrowType } from "../items/bow";
 import { migrateSaveAffinity } from "./migrateAffinity";
 
 const SAVE_KEY = "origem-save-v1";
@@ -125,6 +126,8 @@ export type SaveData = {
   // Luz do eixo Luz/Trevas (0 a 100; Trevas = 100 − Luz), parte 17. Ausente =
   // 50/50 (o padrão de todo jogador). Ver entities/affinity/lightAxis.ts.
   lightAxis?: number;
+  // Tipo de flecha do arco em uso (parte 19). Ausente = física (o padrão).
+  arrowType?: ArrowType;
 };
 
 // localStorage pode falhar (modo privado, quota cheia, navegador exótico)

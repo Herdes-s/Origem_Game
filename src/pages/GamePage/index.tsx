@@ -18,6 +18,9 @@ import { type KillWeapon } from "../../entities/items/staff";
 import {
   NO_BOW_HUD,
   createBowCycle,
+  getBowAttack,
+  sanitizeArrowType,
+  startArrowSwitch,
   type BowHudState,
 } from "../../entities/items/bow";
 import EffectDetailPanel from "../../components/EffectDetailPanel";
@@ -386,7 +389,9 @@ function GamePage() {
   // em vez de deixar o player preso/sumido fora dos limites.
   // ARCO (parte 18): ciclo de flechas (mutável, avança no loop; não vai pro save)
   // e o que o PlayerHud mostra (flechas que restam e o progresso da recarga).
-  const bowCycleRef = useRef(createBowCycle());
+  const bowCycleRef = useRef(
+    createBowCycle(5, sanitizeArrowType(savedGame?.arrowType)),
+  );
   const [bowHud, setBowHud] = useState<BowHudState>(NO_BOW_HUD);
 
   const posRef = useRef(resolveSavedPosition(savedGame?.position));
@@ -741,6 +746,7 @@ function GamePage() {
     affinityRef,
     selectedElementRef,
     lightAxisRef,
+    bowCycleRef,
     nucleoBonusGrantedRef,
     discoveriesRef,
     hasAchievementBook,
@@ -840,6 +846,26 @@ function GamePage() {
     });
   };
 
+  // Trocar o tipo de flecha (botão ou tecla V, parte 19): leva 1 s, cancelada se
+  // o jogador levar dano. Só vale com o arco na mão (e fora de uma troca).
+  const handleToggleArrow = () => {
+    if (!getBowAttack(equipmentRef.current.handRight?.itemId)) return;
+    const cycle = bowCycleRef.current;
+    if (!startArrowSwitch(cycle)) return;
+    damageNumbersRef.current.push({
+      id: nextDamageNumberId(),
+      x: posRef.current.x,
+      y: posRef.current.y - 30,
+      value: 0,
+      timer: 60,
+      maxTimer: 60,
+      isCrit: false,
+      taken: true,
+      text: `Trocando para flecha ${cycle.switchTo === "magica" ? "mágica" : "física"}...`,
+      color: "#e2e8f0",
+    });
+  };
+
   const {
     aimingSkillId,
     projectilesRef,
@@ -877,6 +903,7 @@ function GamePage() {
     onCycleElement: handleCycleElementWithPopup,
     lightAxisRef,
     onAxisShift: handleAxisShift,
+    onToggleArrow: handleToggleArrow,
     handleXpGained,
     handlePassiveTrigger,
     handleEnemyKilled,
@@ -1146,9 +1173,11 @@ function GamePage() {
         cooldownsRef={skillCooldownsRef}
         activeElement={activeElement}
         onCycleElement={handleCycleElementWithPopup}
-        elementConflict={
-          getEquipmentConflict(activeElement, equipment) !== null
-        }
+        bowEquipped={bowHud.equipped}
+        arrowType={bowHud.arrowType}
+        arrowSwitching={bowHud.switchProgress !== null}
+        onToggleArrow={handleToggleArrow}
+        elementConflict={getEquipmentConflict(activeElement, equipment) !== null}
       />
       <RotateDeviceOverlay />
       <RoomCompleteToast roomName={roomCompleteToast} />

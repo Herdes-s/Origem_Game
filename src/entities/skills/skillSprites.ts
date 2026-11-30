@@ -144,6 +144,14 @@ export const SKILL_SPRITES: Record<string, SkillSpriteConfig> = {
     rotate: false,
     kind: "effect",
   },
+  // FLECHA MÁGICA (parte 19): a flecha do arco com a cor e a aura do elemento
+  // escolhido (só o visual; tools/gerar_arte_arco.py).
+  ...Object.fromEntries(
+    (["fogo", "agua", "terra", "vento"] as const).map((element) => [
+      `fx_flecha_${element}`,
+      { src: `/assets/skills/fx_flecha_${element}.png`, frames: 4, frameSize: 64, frameMs: 80, drawSize: 48, rotate: true, kind: "projectile" },
+    ]),
+  ) as Record<string, SkillSpriteConfig>,
   // TIRO BÁSICO do cajado, um por elemento (ver staffShotSprite acima).
   fx_energia_cajado_fogo: staffShotSprite("fogo"),
   fx_energia_cajado_agua: staffShotSprite("agua"),

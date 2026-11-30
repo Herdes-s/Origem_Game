@@ -23,6 +23,7 @@ import {
 } from "../../../entities/player/totalStats";
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { getStaffAttack } from "../../../entities/items/staff";
+import { METER_COLOR } from "../../../entities/effects/elementMeter";
 import {
   NO_BOW_HUD,
   bowHudKey,
@@ -307,9 +308,14 @@ export function useGameLoop({
         const bowAttack = getBowAttack(equipmentRef.current.handRight?.itemId);
         const bowCycle = bowCycleRef.current;
         if (bowAttack) {
-          tickBowCycle(bowCycle, dt, bowAttack.arrowsPerCycle);
-        } else if (bowCycle.arrowsLeft !== 5 || bowCycle.reloadFrames > 0) {
-          Object.assign(bowCycle, createBowCycle(), {
+          tickBowCycle(bowCycle, dt, bowAttack.arrowsPerCycle, hudRef.current.hp);
+        } else if (
+          bowCycle.arrowsLeft !== 5 ||
+          bowCycle.reloadFrames > 0 ||
+          bowCycle.switchFrames > 0
+        ) {
+          // sem o arco: ciclo cheio e parado (o TIPO de flecha escolhido é mantido)
+          Object.assign(bowCycle, createBowCycle(5, bowCycle.arrowType), {
             lastSyncKey: bowCycle.lastSyncKey,
           });
         }
@@ -343,12 +349,23 @@ export function useGameLoop({
         // Flecha do ARCO (parte 18): projétil físico — dano = FOR × 1,5 + 18 do
         // arco (já em combatStats, com fúria e fraqueza), com knockback de FOR.
         if (bowShot && bowAttack) {
-          spawnBowShot(ctx, { bowShot, bowAttack, stats: combatStats });
+          spawnBowShot(ctx, {
+            bowShot,
+            bowAttack,
+            stats: combatStats,
+            arrowType: bowCycle.arrowType,
+            baseStats: stats,
+            furia,
+          });
         }
 
         // HUD do ciclo: só reenvia quando muda o que se vê.
         const bowHud = bowAttack
-          ? toBowHudState(bowCycle, bowAttack.arrowsPerCycle)
+          ? toBowHudState(
+              bowCycle,
+              bowAttack.arrowsPerCycle,
+              METER_COLOR[activeElementRef.current],
+            )
           : NO_BOW_HUD;
         const bowKey = bowHudKey(bowHud);
         if (bowKey !== bowCycle.lastSyncKey) {

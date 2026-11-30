@@ -12,7 +12,13 @@ import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { tickLightItem } from "../../../entities/items/lightStone";
 import { rollCrit } from "../../../entities/combat/critRoll";
 import { getKillWeapon, getStaffAttack, getStaffShotLook, staffRangePx } from "../../../entities/items/staff";
-import { bowRangePx, type BowAttackConfig } from "../../../entities/items/bow";
+import {
+  bowRangePx,
+  getMagicArrowLook,
+  magicArrowBaseDamage,
+  type ArrowType,
+  type BowAttackConfig,
+} from "../../../entities/items/bow";
 import type { DerivedPlayerStats } from "../../../entities/player/playerAttributes";
 import { nextProjectileId } from "../../../entities/skills/projectile";
 import { computeAmbientDarkness, computeGameTime } from "../../../entities/time/gameTime";
@@ -436,15 +442,65 @@ export function spawnStaffShot(
 // elemento e mana, é a parte 19.
 export function spawnBowShot(
   ctx: GameLoopArgs,
-  { bowShot, bowAttack, stats }: {
+  {
+    bowShot,
+    bowAttack,
+    stats,
+    arrowType = "fisica",
+    baseStats,
+    furia = null,
+  }: {
     bowShot: NonNullable<ReturnType<typeof updatePlayerMovement>["bowShot"]>;
     bowAttack: BowAttackConfig;
     stats: DerivedPlayerStats;
+    // Parte 19: tipo de flecha. A MÁGICA usa o dano mágico (INT) dos stats BASE e
+    // a fúria do núcleo, como o tiro do cajado (por isso baseStats e furia).
+    arrowType?: ArrowType;
+    baseStats?: DerivedPlayerStats;
+    furia?: { damageMultiplier: number } | null;
   },
 ) {
-  const { posRef, projectilesRef } = ctx;
+  const { posRef, projectilesRef, effectsRef, activeElementRef } = ctx;
   const dirX = bowShot === "right" ? 1 : bowShot === "left" ? -1 : 0;
   const dirY = bowShot === "down" ? 1 : bowShot === "up" ? -1 : 0;
+
+  if (arrowType === "magica") {
+    // FLECHA MÁGICA (parte 19): (INT × 1,5 + 18 do arco) × 0,9 × fraqueza × fúria.
+    // Sem knockback; só o sprite leva o elemento escolhido (sem efeito, sem
+    // medidor — decisão dele para o ataque básico).
+    const look = getMagicArrowLook(activeElementRef.current);
+    const magicBase = Math.max(
+      1,
+      Math.round(
+        magicArrowBaseDamage((baseStats ?? stats).magicDamage, bowAttack.damage) *
+          getDamageMultiplier(effectsRef.current) *
+          (furia?.damageMultiplier ?? 1),
+      ),
+    );
+    const magicShot = rollCrit(magicBase, {
+      chance: stats.critChance,
+      multiplier: stats.critDamageMultiplier,
+    });
+    projectilesRef.current.push({
+      id: nextProjectileId(),
+      skillId: "arco",
+      x: posRef.current.x,
+      y: posRef.current.y,
+      dirX,
+      dirY,
+      speed: bowAttack.projectileSpeed,
+      maxDistance: bowRangePx(),
+      traveledDistance: 0,
+      damage: magicShot.damage,
+      isCrit: magicShot.isCrit,
+      color: look.color,
+      spriteKey: look.spriteKey,
+      impactSpriteKey: look.impactSpriteKey,
+      owner: "player",
+    });
+    return;
+  }
+
   const shot = rollCrit(Math.max(1, Math.round(stats.damage)), {
     chance: stats.critChance,
     multiplier: stats.critDamageMultiplier,
