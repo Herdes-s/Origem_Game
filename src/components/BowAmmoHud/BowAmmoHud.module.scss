@@ -1,0 +1,46 @@
+// Linha de flechas do arco, primeira da coluna do canto esquerdo (mesma largura
+// e mesmo visual do card do PlayerHud, só mais baixa).
+.card {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.arrow_full,
+.arrow_empty {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #a16207;
+  box-sizing: border-box;
+}
+
+.arrow_full {
+  background: #fcd34d;
+  box-shadow: 0 0 4px #f59e0b99;
+}
+
+.arrow_empty {
+  background: #1e293b;
+}
+
+.bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #1e293b;
+  border: 1px solid #a16207;
+  overflow: hidden;
+}
+
+.bar_fill {
+  height: 100%;
+  background: #f59e0b;
+}

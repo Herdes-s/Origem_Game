@@ -38,10 +38,13 @@ const ATTACK_KEY = " ";
 
 // Posição do botão do seletor de elemento, no mesmo esquema do SKILL_POS ([dx, up]
 // a partir do centro do botão de ataque): à esquerda e um pouco ABAIXO do ataque,
-// onde não bate com os slots 1-6 do leque.
-const ELEMENT_BTN_POS: [number, number] = [-108, -36];
+// fora do leque dos slots 1-6. Os botões têm 46 px, então os CENTROS precisam ficar
+// a mais de 46 px um do outro (e o do ataque, de raio 42, a mais de 65 px): a
+// primeira posição, [-108, -36], ficava a 45,6 px do slot 1 e encostava nele.
+// Conferido por conta em todos os pares (menor folga: 8 px).
+const ELEMENT_BTN_POS: [number, number] = [-136, -36];
 // Botão de troca de flecha (parte 19): mais à esquerda, na mesma altura do seletor.
-const ARROW_BTN_POS: [number, number] = [-160, -36];
+const ARROW_BTN_POS: [number, number] = [-190, -36];
 
 // Posição de cada botão de habilidade (slot 1..6) em PX relativos ao
 // CENTRO do botão de ataque: [dx, up] — dx negativo = pra esquerda, up

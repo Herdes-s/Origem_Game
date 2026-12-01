@@ -15,6 +15,7 @@ import {
 import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import { advanceClassMissionKills } from "../../entities/quests/classChangeMission";
 import { type KillWeapon } from "../../entities/items/staff";
+import BowAmmoHud from "../../components/BowAmmoHud";
 import {
   NO_BOW_HUD,
   createBowCycle,
@@ -1199,7 +1200,6 @@ function GamePage() {
         hpMax={Math.round(hpDisplay.hpMax)}
         mana={hpDisplay.mana}
         manaMax={Math.round(hpDisplay.manaMax)}
-        bow={bowHud}
         onClick={() => setActivePanel("identity")}
       />
       <EquipmentHud equipment={equipment} onConsume={handleConsumeEquipped} />
@@ -1337,6 +1337,9 @@ function GamePage() {
         meters={elementMeters}
       />
       <LeftHudStack>
+        {/* Flechas do arco (partes 18/19): primeira linha da coluna, logo abaixo do
+            card do jogador; sem arco equipado não aparece e nada se mexe. */}
+        <BowAmmoHud bow={bowHud} />
         <EffectRingHud
           effects={ringEffects}
           passives={equippedPassives}
