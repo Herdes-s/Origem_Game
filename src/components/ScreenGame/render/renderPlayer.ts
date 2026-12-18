@@ -11,6 +11,12 @@ import { DIRECTION_ROW } from "../../../entities/combat/directionRow";
 import { PLAYER_CONFIG } from "../../../entities/player/player";
 import { drawSpriteWithHitFlash } from "../utils/hitFlash";
 import { isWaterAt } from "../../../utils/collision";
+import {
+  armorSheetName,
+  armorSpriteKey,
+  weaponOverlayKey,
+  type ArmorLayer,
+} from "../../../entities/items/armor";
 
 // Desenha o player: escolhe o ARQUIVO certo (colheita > attack > nado >
 // walk > idle — são sheets separadas) conforme o canal de coleta,
@@ -41,6 +47,11 @@ export function renderPlayer(
   sprites: Map<string, HTMLImageElement>,
   flashCanvas: HTMLCanvasElement | null,
   flashCtx: CanvasRenderingContext2D | null,
+  // ARMADURA vestida (parte da armadura de ferro): camadas JÁ na ordem de desenho,
+  // de baixo pra cima (calça, botas, peitoral, capacete — ver ARMOR_DRAW_ORDER em
+  // entities/items/armor.ts). Cada uma é pintada por cima do player com o MESMO
+  // recorte da sheet, então acompanha a animação (e o flash de dano) sozinha.
+  armorLayers: ArmorLayer[] = [],
 ) {
   const screenX = pos.x - camX;
   const screenY = pos.y - camY;
@@ -108,31 +119,46 @@ export function renderPlayer(
   const destX = Math.round(screenX - spriteMeta.frameW / 2);
   const destY = Math.round(screenY - spriteMeta.frameH / 2);
 
-  if (attack.hitFlash > 0 && flashCanvas && flashCtx) {
-    drawSpriteWithHitFlash(
-      ctx,
-      flashCanvas,
-      flashCtx,
-      sprite,
-      srcX,
-      srcY,
-      spriteMeta.frameW,
-      spriteMeta.frameH,
-      destX,
-      destY,
-      (attack.hitFlash / PLAYER_CONFIG.hitFlashDuration) * 0.9,
-    );
-  } else {
-    ctx.drawImage(
-      sprite,
-      srcX,
-      srcY,
-      spriteMeta.frameW,
-      spriteMeta.frameH,
-      destX,
-      destY,
-      spriteMeta.frameW,
-      spriteMeta.frameH,
-    );
+  // O corpo e depois cada peça de armadura (mesma sheet, mesmo recorte). Peça cuja
+  // camada ainda não carregou (ou não existe pra essa animação) é pulada.
+  const sheetName = armorSheetName(spriteMeta.src);
+  const layerSprites = armorLayers
+    .map((layer) => sprites.get(armorSpriteKey(layer.set, layer.piece, sheetName)))
+    .filter((img): img is HTMLImageElement => !!img);
+  // A ARMA vem desenhada dentro da sheet do corpo e a armadura a cobriria: com
+  // armadura vestida, os pixels só da arma são redesenhados POR CIMA das peças.
+  const weaponOverlay =
+    armorLayers.length > 0 ? sprites.get(weaponOverlayKey(sheetName)) : undefined;
+  const drawables = [sprite, ...layerSprites];
+  if (weaponOverlay) drawables.push(weaponOverlay);
+
+  for (const image of drawables) {
+    if (attack.hitFlash > 0 && flashCanvas && flashCtx) {
+      drawSpriteWithHitFlash(
+        ctx,
+        flashCanvas,
+        flashCtx,
+        image,
+        srcX,
+        srcY,
+        spriteMeta.frameW,
+        spriteMeta.frameH,
+        destX,
+        destY,
+        (attack.hitFlash / PLAYER_CONFIG.hitFlashDuration) * 0.9,
+      );
+    } else {
+      ctx.drawImage(
+        image,
+        srcX,
+        srcY,
+        spriteMeta.frameW,
+        spriteMeta.frameH,
+        destX,
+        destY,
+        spriteMeta.frameW,
+        spriteMeta.frameH,
+      );
+    }
   }
 }

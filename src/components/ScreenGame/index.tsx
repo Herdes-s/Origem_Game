@@ -23,6 +23,7 @@ import {
 } from "../../entities/items/world/resourceNode";
 import type { HarvestChannel } from "../../entities/items/world/harvestChannel";
 import type { CraftOrder } from "../../entities/items/crafting/craftQueue";
+import { getEquippedArmorLayers } from "../../entities/items/armor";
 import type { EquipmentState } from "../../entities/items/equipmentTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
 
@@ -454,6 +455,7 @@ function ScreenGame({
             spritesRef.current,
             flashCanvasRef.current,
             flashCtxRef.current,
+            getEquippedArmorLayers(equipmentRef.current),
           ),
       });
       // Efeitos de status por cima do personagem (queimadura, sangramento...),

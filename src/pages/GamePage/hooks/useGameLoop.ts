@@ -24,6 +24,7 @@ import {
 import { getDamageMultiplier } from "../../../entities/effects/activeEffects";
 import { getStaffAttack } from "../../../entities/items/staff";
 import { METER_COLOR } from "../../../entities/effects/elementMeter";
+import { getEquippedArmorDefense } from "../../../entities/items/armor";
 import {
   NO_BOW_HUD,
   bowHudKey,
@@ -223,6 +224,8 @@ export function useGameLoop({
           attributesRef.current,
           skillsRef.current,
           effectsRef.current,
+          // armadura vestida (items/armor.ts): soma na defesa que o dano recebido usa
+          getEquippedArmorDefense(equipmentRef.current),
         );
         hudRef.current.hpMax = stats.hpMax;
         hudRef.current.manaMax = stats.manaMax;

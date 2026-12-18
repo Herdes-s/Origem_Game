@@ -16,6 +16,7 @@ import { getEquippedPassives } from "../../entities/skills/passiveBonuses";
 import { advanceClassMissionKills } from "../../entities/quests/classChangeMission";
 import { type KillWeapon } from "../../entities/items/staff";
 import BowAmmoHud from "../../components/BowAmmoHud";
+import { getEquippedArmorDefense } from "../../entities/items/armor";
 import {
   NO_BOW_HUD,
   createBowCycle,
@@ -1301,6 +1302,7 @@ function GamePage() {
         progress={progress}
         skills={skills}
         handRightItemId={equipment.handRight?.itemId ?? null}
+        armorDefense={getEquippedArmorDefense(equipment)}
         furia={nucleoActive ? getNucleoFuria(equipment.nucleo) : null}
         effects={effects}
         classId={identity.classe}

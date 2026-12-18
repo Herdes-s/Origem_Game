@@ -1,3 +1,4 @@
+import { ARMOR_SLOT_PIECE } from "./armor";
 import type { Inventory } from "./itemTypes";
 import { getItemDefinition } from "./itemRegistry";
 import { mergeSlots } from "./stackMerge";
@@ -41,7 +42,10 @@ export function canEquipInSlot(
   const def = getItemDefinition(itemId);
   if (!def) return false;
 
-  if (ARMOR_SLOT_KEYS.includes(slotKey)) return false;
+  // Slots de armadura (v0.6): cada um só aceita a PEÇA dele (armor1 capacete,
+  // armor2 peitoral, armor3 calça, armor4 botas) — o item declara em `armor`.
+  if (ARMOR_SLOT_KEYS.includes(slotKey))
+    return def.armor !== undefined && def.armor.piece === ARMOR_SLOT_PIECE[slotKey];
   if (slotKey === "handRight")
     return def.category === "ferramenta" || def.category === "arma";
   if (slotKey === "nucleo") return def.nucleo !== undefined;

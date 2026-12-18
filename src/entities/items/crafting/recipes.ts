@@ -94,6 +94,40 @@ export const RECIPES: Recipe[] = [
     ],
     craftMs: 10 * 60 * 1000,
   },
+  // ARMADURA DE FERRO (v0.6): minério de ferro; quantidades e tempos PLACEHOLDER
+  // (proporcionais ao peso e à defesa de cada peça), ele ajusta.
+  {
+    id: "capacete_de_ferro",
+    shop: "forja",
+    resultItemId: "capacete_de_ferro",
+    resultQuantity: 1,
+    ingredients: [{ itemId: "minerio_ferro", quantity: 4 }],
+    craftMs: 6 * 60 * 1000,
+  },
+  {
+    id: "peitoral_de_ferro",
+    shop: "forja",
+    resultItemId: "peitoral_de_ferro",
+    resultQuantity: 1,
+    ingredients: [{ itemId: "minerio_ferro", quantity: 8 }],
+    craftMs: 12 * 60 * 1000,
+  },
+  {
+    id: "calca_de_ferro",
+    shop: "forja",
+    resultItemId: "calca_de_ferro",
+    resultQuantity: 1,
+    ingredients: [{ itemId: "minerio_ferro", quantity: 6 }],
+    craftMs: 9 * 60 * 1000,
+  },
+  {
+    id: "botas_de_ferro",
+    shop: "forja",
+    resultItemId: "botas_de_ferro",
+    resultQuantity: 1,
+    ingredients: [{ itemId: "minerio_ferro", quantity: 4 }],
+    craftMs: 6 * 60 * 1000,
+  },
   // ARCO (v0.6, parte 18): madeira, galhos e pedaço de slime como corda.
   {
     id: "arco",

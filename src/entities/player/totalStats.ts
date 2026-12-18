@@ -41,11 +41,17 @@ export function computeBaseStats(
   // direto (intervalo de ataque) precisa passar pelo applyEffectAttributes
   // também — o loop e o painel já fazem.
   effects: ActiveEffect[] = [],
+  // Defesa das peças de ARMADURA vestidas (items/armor.ts, getEquippedArmorDefense):
+  // soma na defesa da RES, antes de qualquer multiplicador (Firmeza). 0 = sem armadura.
+  armorDefense: number = 0,
 ): DerivedPlayerStats {
-  return applyPassiveBonuses(
+  const stats = applyPassiveBonuses(
     computeDerivedStats(applyEffectAttributes(attributes, effects)),
     skills,
   );
+  return armorDefense === 0
+    ? stats
+    : { ...stats, defense: stats.defense + armorDefense };
 }
 
 // Frames entre ataques com a arma da mão direita: intervalo da arma (mão
@@ -101,6 +107,8 @@ export type TotalStatsSources = {
   // null = fúria desligada (sem núcleo de fúria, ou fora de combate).
   furia: FuriaMultipliers | null;
   effects: ActiveEffect[];
+  // Defesa da armadura vestida (parte da armadura de ferro); ausente = 0.
+  armorDefense?: number;
 };
 
 export type TotalStats = {
@@ -133,7 +141,12 @@ export function computeTotalStats(rawSrc: TotalStatsSources): TotalStats {
     attributes: applyEffectAttributes(rawSrc.attributes, rawSrc.effects),
   };
   const rawStats = computeDerivedStats(src.attributes);
-  const base = applyPassiveBonuses(rawStats, src.skills);
+  const passiveBase = applyPassiveBonuses(rawStats, src.skills);
+  // Armadura vestida: a defesa dela entra na defesa de base (e portanto na
+  // Firmeza, que multiplica depois).
+  const base = src.armorDefense
+    ? { ...passiveBase, defense: passiveBase.defense + src.armorDefense }
+    : passiveBase;
   const effectsDamageMultiplier = getDamageMultiplier(src.effects);
   const combat = applyCombatModifiers(
     base,

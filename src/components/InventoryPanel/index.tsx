@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 import type { Inventory } from "../../entities/items/itemTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
-import type {
-  EquipmentSlotKey,
-  EquipmentState,
+import {
+  ARMOR_SLOT_KEYS,
+  type EquipmentSlotKey,
+  type EquipmentState,
 } from "../../entities/items/equipmentTypes";
 import { canEquipInSlot } from "../../entities/items/equipment";
+import { armorLayerSrc, getEquippedArmorLayers } from "../../entities/items/armor";
 import {
   formatLightTime,
   lightBarFraction,
@@ -21,21 +23,28 @@ const EQUIP_SLOT_LABEL: Record<EquipmentSlotKey, string> = {
   pocket1: "Bolso 1",
   pocket2: "Bolso 2",
   nucleo: "Núcleo",
-  armor1: "Armadura",
-  armor2: "Armadura",
-  armor3: "Armadura",
-  armor4: "Armadura",
+  // Armadura (v0.6): cada slot é de UMA peça (ver items/armor.ts)
+  armor1: "Capacete",
+  armor2: "Peitoral",
+  armor3: "Calça",
+  armor4: "Botas",
 };
 
-// Só esses 5 aceitam alguma coisa hoje (armadura fica travada — ver
-// canEquipInSlot) — é a lista usada pra montar os botões "Equipar" e os
-// alvos de arrastar.
-const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = [
+// Mão, bolsos e núcleo: o grupo da direita da seção de equipamento.
+const HAND_POCKET_SLOT_KEYS: EquipmentSlotKey[] = [
   "handRight",
   "handLeft",
   "pocket1",
   "pocket2",
   "nucleo",
+];
+
+// TODOS os slots que aceitam alguma coisa (agora incluindo os 4 de armadura, que
+// cada um só aceita a sua peça — ver canEquipInSlot) — é a lista usada pra montar
+// os botões "Equipar" (filtrada por canEquipInSlot) e os alvos de arrastar.
+const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = [
+  ...HAND_POCKET_SLOT_KEYS,
+  ...ARMOR_SLOT_KEYS,
 ];
 
 type Props = {
@@ -253,51 +262,10 @@ function InventoryPanel({
 
   if (!open) return null;
 
-  return (
-    <>
-      <div className={styles.backdrop} onClick={handleClose}>
-        <div
-          className={`${styles.panel} panel-frame`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <button
-            className={styles.close_button}
-            onClick={handleClose}
-            type="button"
-            aria-label="Fechar"
-          >
-            <img
-              src="/assets/icons/fechar.png"
-              alt=""
-              className={styles.close_icon}
-            />
-          </button>
-          <div className="panel-scroll">
-            <div className={styles.equip_section}>
-              <div className={styles.armor_column}>
-                <div className={styles.player_skin} />
-                <div className={styles.armor_grid}>
-                  {(
-                    [
-                      "armor1",
-                      "armor2",
-                      "armor3",
-                      "armor4",
-                    ] as EquipmentSlotKey[]
-                  ).map((key) => (
-                    <div
-                      key={key}
-                      className={`${styles.slot} ${styles.slot_locked}`}
-                      title="Em breve"
-                    >
-                      <span className={styles.locked_label}>—</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
 
-              <div className={styles.hand_pocket_grid}>
-                {EQUIPPABLE_SLOT_KEYS.map((key) => {
+  // Um slot de equipamento (mão, bolso, núcleo OU armadura): o mesmo desenho e o
+  // mesmo tratamento de toque/arrastar pra todos.
+  const renderEquipSlot = (key: EquipmentSlotKey) => {
                   const slot = equipment[key];
                   const def = slot ? getItemDefinition(slot.itemId) : undefined;
                   const isDragSource =
@@ -367,7 +335,51 @@ function InventoryPanel({
                       )}
                     </div>
                   );
-                })}
+  };
+
+  return (
+    <>
+      <div className={styles.backdrop} onClick={handleClose}>
+        <div
+          className={`${styles.panel} panel-frame`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            className={styles.close_button}
+            onClick={handleClose}
+            type="button"
+            aria-label="Fechar"
+          >
+            <img
+              src="/assets/icons/fechar.png"
+              alt=""
+              className={styles.close_icon}
+            />
+          </button>
+          <div className="panel-scroll">
+            <div className={styles.equip_section}>
+              <div className={styles.armor_column}>
+                {/* O boneco mostra a ARMADURA vestida: as camadas da sheet de idle por
+                    cima, na mesma ordem de desenho do mapa (calça, botas, peitoral,
+                    capacete — ver ARMOR_DRAW_ORDER). */}
+                <div className={styles.player_skin}>
+                  {getEquippedArmorLayers(equipment).map((layer) => (
+                    <div
+                      key={layer.piece}
+                      className={styles.player_skin_layer}
+                      style={{
+                        backgroundImage: `url("${armorLayerSrc(layer.set, layer.piece, "player_idle")}")`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className={styles.armor_grid}>
+                  {ARMOR_SLOT_KEYS.map(renderEquipSlot)}
+                </div>
+              </div>
+
+              <div className={styles.hand_pocket_grid}>
+                {HAND_POCKET_SLOT_KEYS.map(renderEquipSlot)}
               </div>
             </div>
 

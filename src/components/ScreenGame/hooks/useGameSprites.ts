@@ -2,6 +2,17 @@ import { EFFECT_SPRITES, effectSpriteKey } from "../../../entities/effects/effec
 import { useEffect, useRef } from "react";
 import { SKILL_SPRITES } from "../../../entities/skills/skillSprites";
 import {
+  ARMOR_DRAW_ORDER,
+  ARMOR_SET_FOLDER,
+  WEAPON_OVERLAY_SHEETS,
+  armorLayerSrc,
+  armorSheetName,
+  armorSpriteKey,
+  weaponOverlayKey,
+  weaponOverlaySrc,
+  type ArmorSetId,
+} from "../../../entities/items/armor";
+import {
   PLAYER_ATTACK_SPRITE,
   PLAYER_ATTACK_SPRITE_BY_TOOL,
   PLAYER_HARVEST_SPRITE_BY_TOOL,
@@ -22,6 +33,30 @@ const PLAYER_ATTACK_BY_TOOL_SOURCES = Object.fromEntries(
 );
 const PLAYER_HARVEST_BY_TOOL_SOURCES = Object.fromEntries(
   Object.entries(PLAYER_HARVEST_SPRITE_BY_TOOL).map(([tool, meta]) => [`player_harvest_${tool}`, meta.src]),
+);
+
+// Camadas da ARMADURA por cima do player (ver entities/items/armor.ts): uma imagem
+// por (conjunto, peça, sheet do player). As sheets vêm das MESMAS metas do player
+// acima, então uma ferramenta/arma nova com sheet própria só precisa ganhar a
+// pasta correspondente dentro de cada conjunto de armadura (sem a camada, a peça
+// simplesmente não é desenhada naquela animação).
+const PLAYER_SHEET_SRCS = [
+  PLAYER_WALK_SPRITE,
+  PLAYER_IDLE_SPRITE,
+  PLAYER_SWIM_SPRITE,
+  PLAYER_ATTACK_SPRITE,
+  ...Object.values(PLAYER_ATTACK_SPRITE_BY_TOOL),
+  ...Object.values(PLAYER_HARVEST_SPRITE_BY_TOOL),
+].map((meta) => meta.src);
+const ARMOR_SPRITE_SOURCES: Record<string, string> = Object.fromEntries(
+  (Object.keys(ARMOR_SET_FOLDER) as ArmorSetId[]).flatMap((set) =>
+    ARMOR_DRAW_ORDER.flatMap((piece) =>
+      PLAYER_SHEET_SRCS.map((src) => {
+        const sheet = armorSheetName(src);
+        return [armorSpriteKey(set, piece, sheet), armorLayerSrc(set, piece, sheet)];
+      }),
+    ),
+  ),
 );
 
 const PORTAL_FACING_TO_SUFFIX: Record<string, string> = {
@@ -60,6 +95,11 @@ const SPRITE_SOURCES: Record<string, string> = {
   player_swim: PLAYER_SWIM_SPRITE.src,
   ...PLAYER_ATTACK_BY_TOOL_SOURCES,
   ...PLAYER_HARVEST_BY_TOOL_SOURCES,
+  ...ARMOR_SPRITE_SOURCES,
+  // a ARMA redesenhada por cima da armadura (uma imagem por sheet de ferramenta)
+  ...Object.fromEntries(
+    WEAPON_OVERLAY_SHEETS.map((sheet) => [weaponOverlayKey(sheet), weaponOverlaySrc(sheet)]),
+  ),
   ...PORTAL_SPRITE_SOURCES,
   ...SKILL_SPRITE_SOURCES,
   ...EFFECT_SPRITE_SOURCES,

@@ -47,6 +47,8 @@ type Props = {
   // das passivas: item na mão direita (bônus de arma), fúria do núcleo
   // (null fora de combate) e efeitos de status ativos (lentidão).
   handRightItemId: string | null;
+  // Defesa da armadura vestida (items/armor.ts); a ficha total soma na Defesa.
+  armorDefense?: number;
   furia: FuriaMultipliers | null;
   effects: ActiveEffect[];
   // Aba "Afinidade" (parte 13): classe atual + afinidade SORTEADA guardada (null
@@ -80,6 +82,7 @@ function StatusPanel({
   progress,
   skills,
   handRightItemId,
+  armorDefense,
   furia,
   effects,
   classId,
@@ -114,6 +117,7 @@ function StatusPanel({
     handRightItemId,
     furia,
     effects,
+    armorDefense,
   });
   const stats = total.base;
   const xpPercent = Math.min(100, (progress.xp / progress.xpToNextLevel) * 100);

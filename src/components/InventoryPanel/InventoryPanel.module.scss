@@ -128,6 +128,7 @@
 // entities/player/playerSprite.ts), só ampliado via background-size
 // pra parecer um retrato/boneco parado.
 .player_skin {
+  position: relative; // pras camadas de armadura (player_skin_layer) ficarem por cima
   width: 96px;
   height: 96px;
   background-image: url("/assets/sprites/player/player_idle.png");
@@ -437,4 +438,16 @@
     11px "Cinzel",
     serif;
   cursor: pointer;
+}
+
+// Uma peça de ARMADURA vestida por cima do boneco: o mesmo recorte (frame 0, linha
+// "down") da sheet de idle da peça, ampliado igual ao do boneco.
+.player_skin_layer {
+  position: absolute;
+  inset: 0;
+  background-position: 0 0;
+  background-size: 384px 384px; // 64px * 6, igual ao player_skin
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
