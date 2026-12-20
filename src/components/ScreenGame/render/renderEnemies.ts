@@ -138,6 +138,28 @@ export function renderSingleEnemy(
     ctx.fill();
   }
 
+  // Animais (v0.7): sem level; barra de vida só depois de ferido, e o nome
+  // só aparece pros hostis ou feridos — gato e coelho passeiam sem poluir a tela.
+  if (enemy.fauna) {
+    const hurt = enemy.hp < enemy.hpMax;
+    if (!hurt && enemy.damage <= 0) return;
+    const fbarW = 32;
+    const fbarY = ey - drawSize / 2 - 6;
+    if (hurt) {
+      const pct = enemy.hp / enemy.hpMax;
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(ex - fbarW / 2, fbarY, fbarW, 3);
+      ctx.fillStyle = getHpColor(pct);
+      ctx.fillRect(ex - fbarW / 2, fbarY, fbarW * pct, 3);
+    }
+    ctx.font = "8px monospace";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.textAlign = "center";
+    ctx.fillText(enemy.tierLabel, ex, fbarY - 2);
+    ctx.textAlign = "left";
+    return;
+  }
+
   // Barra de HP acima do inimigo
   const barW = 40;
   const barH = 4;

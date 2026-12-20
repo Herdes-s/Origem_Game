@@ -1,5 +1,6 @@
 import { EFFECT_SPRITES, effectSpriteKey } from "../../../entities/effects/effectSprites";
 import { useEffect, useRef } from "react";
+import { FAUNA_SPRITE_SOURCES } from "../../../entities/fauna/faunaSprites";
 import { SKILL_SPRITES } from "../../../entities/skills/skillSprites";
 import {
   ARMOR_DRAW_ORDER,
@@ -103,6 +104,7 @@ const SPRITE_SOURCES: Record<string, string> = {
   ...PORTAL_SPRITE_SOURCES,
   ...SKILL_SPRITE_SOURCES,
   ...EFFECT_SPRITE_SOURCES,
+  ...FAUNA_SPRITE_SOURCES,
 
   slime_weak_walk: SLIME_WEAK_WALK_SPRITE.src,
   slime_weak_idle: SLIME_WEAK_IDLE_SPRITE.src,
