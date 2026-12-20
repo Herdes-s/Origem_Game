@@ -126,6 +126,11 @@ export const CAVERNA: MapDefinition = {
     ],
   ],
 
+  faunaSpawns: [
+    { species: "aranha", count: 3 },
+    // Morcegos saem ao entardecer (18h–5h) e voltam pela saída da caverna.
+    { species: "morcego", count: 4, exitTile: [29, 10] },
+  ],
   wanderSpawns: [
     { race: "slime", tier: "slime", count: 6, levelRange: { min: 1, max: 5 } },
   ],
@@ -428,17 +433,17 @@ export const CAVERNA: MapDefinition = {
       ty: 4,
       name: "Baú escondido",
       loot: [{ itemId: "livro_impacto", quantity: 1 }],
-    // },
-    // {
-    //   tx: 1,
-    //   ty: 3,
-    //   name: "Baú escondido",
-    //   loot: [
-    //     { itemId: "capacete_de_ferro", quantity: 1 },
-    //     { itemId: "peitoral_de_ferro", quantity: 1 },
-    //     { itemId: "calca_de_ferro", quantity: 1 },
-    //     { itemId: "botas_de_ferro", quantity: 1 },
-    //   ],
+    },
+    {
+      tx: 1,
+      ty: 3,
+      name: "Baú escondido",
+      loot: [
+        { itemId: "capacete_de_ferro", quantity: 1 },
+        { itemId: "peitoral_de_ferro", quantity: 1 },
+        { itemId: "calca_de_ferro", quantity: 1 },
+        { itemId: "botas_de_ferro", quantity: 1 },
+      ],
     },
   ],
   // Tochas fixas nas bordas: complementam as seis pedras coletáveis.

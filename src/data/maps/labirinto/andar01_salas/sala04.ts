@@ -32,6 +32,7 @@ export const LABIRINTO_A1_SALA04: MapDefinition = {
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
 
+  faunaSpawns: [{ species: "corvo_espectral", count: 2 }],
   wanderSpawns: [
     {
       race: "esqueleto",

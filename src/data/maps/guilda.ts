@@ -23,6 +23,7 @@ export const GUILDA: MapDefinition = {
     [1, 1, 1, 1, TILE.DOOR, 1, 1, 1, 1],
   ],
 
+  faunaSpawns: [{ species: "gato", count: 1 }],
   wanderSpawns: [],
   patrolSpawns: [],
   buildings: [],

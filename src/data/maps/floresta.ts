@@ -49,6 +49,11 @@ export const FLORESTA: MapDefinition = {
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ],
 
+  faunaSpawns: [
+    { species: "coelho", count: 5 },
+    // Lobos só à noite (20h–5h); ao amanhecer vão até o portal da caverna e somem.
+    { species: "lobo", count: 4, exitTile: [0, 10] },
+  ],
   wanderSpawns: [
     {
       race: "goblin",

@@ -38,6 +38,7 @@ export const LABIRINTO_A1_SALA02: MapDefinition = {
   ],
 
   // Configuração original dos esqueletos preservada; apenas o cenário foi alterado.
+  faunaSpawns: [{ species: "cao_esqueletico", count: 1 }],
   wanderSpawns: [
     {
       race: "esqueleto",
