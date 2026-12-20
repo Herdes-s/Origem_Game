@@ -13,6 +13,14 @@ export const GUILD_SELL_LIST: SellableItem[] = [
   { itemId: "pedaco_slime", price: 2 },
   { itemId: "sangue_de_goblin", price: 3 },
   { itemId: "osso", price: 3 },
+  // Fauna (v0.7) — preços iniciais, ajustar jogando
+  { itemId: "couro_de_coelho", price: 2 },
+  { itemId: "carne_de_coelho", price: 2 },
+  { itemId: "couro_de_lobo", price: 5 },
+  { itemId: "presa_de_lobo", price: 6 },
+  { itemId: "asa_de_morcego", price: 3 },
+  { itemId: "veneno_de_aranha", price: 4 },
+  { itemId: "pena_espectral", price: 4 },
 ];
 
 export type SellResult = {

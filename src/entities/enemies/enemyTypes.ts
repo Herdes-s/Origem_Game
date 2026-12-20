@@ -3,6 +3,7 @@ import type { Direction, Position } from "../../types/game";
 import type { EnemyAttributes } from "./enemyAttributes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { EnemyXpTier } from "../player/playerProgress";
+import type { FaunaRuntime } from "../fauna/faunaTypes";
 
 export type EnemyBehavior = "patrol" | "wander" | "chase" | "stationary";
 
@@ -237,4 +238,8 @@ export type Enemy = {
   // WorldEvents quando ele morre, pra saber quando o slot pode nascer de
   // novo (ver entities/enemies/enemySpawner.ts).
   spawnId?: string;
+
+  // FAUNA (v0.7) — presente só em animais (entities/fauna). Quem tem isso
+  // é movido por updateFauna, não pela IA de inimigo.
+  fauna?: FaunaRuntime;
 };

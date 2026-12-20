@@ -3,8 +3,7 @@ import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
 import type { ItemPickup } from "../items/world/itemPickup";
 import { NO_CRIT, rollCrit, type CritStats } from "../combat/critRoll";
-import { elementCycleMultiplier } from "../combat/elementCycle";
-import { getEnemyElement } from "../enemies/raceConfigs";
+import { elementMultiplierAgainst } from "../fauna/faunaWeakness";
 import {
   ENEMY_BODY_RADIUS,
   hitEnemyWithSkill,
@@ -161,10 +160,7 @@ export function castSkill(
       // Ciclo de elementos (parte 16): o elemento do golpe contra o do alvo
       // (fixo por raça) — +30% se vence, −30% se perde. Sem elemento, ou Luz e
       // Trevas, vale 1.
-      const cycle = elementCycleMultiplier(
-        skill.element,
-        getEnemyElement(target.race),
-      );
+      const cycle = elementMultiplierAgainst(target, skill.element);
       const { damage, isCrit } = rollCrit(Math.round(skill.damage * cycle), crit);
       if (isCrit) critHits++;
       xpGained += hitEnemyWithSkill(

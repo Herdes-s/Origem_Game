@@ -2,8 +2,9 @@ import type { TileMap, Direction } from "../../types/game";
 import type { LevelRange } from "../../entities/enemies/enemyLeveling";
 import type { NpcConfig } from "../../entities/npc/npcTypes";
 import type { ResourceNodeConfig } from "../../entities/items/world/resourceNode";
+import type { FaunaSpawnConfig } from "../../entities/fauna/faunaTypes";
 
-export type EnemyRace = "slime" | "goblin" | "esqueleto";
+export type EnemyRace = "slime" | "goblin" | "esqueleto" | "fauna";
 
 // Inimigos que nascem em posições ALEATÓRIAS nesse mapa — o comportamento
 // (vagar solto) vem do próprio tier (ver entities/enemies/enemyTypes.ts),
@@ -196,6 +197,8 @@ export type MapDefinition = {
   indoor?: boolean;
   wanderSpawns: WanderSpawnConfig[];
   patrolSpawns: PatrolSpawnConfig[];
+  // Fauna (v0.7) — animais do mapa; ver entities/fauna. Omitido = sem animais.
+  faunaSpawns?: FaunaSpawnConfig[];
   portals: Portal[];
   buildings: BuildingConfig[];
   npcs: NpcConfig[];

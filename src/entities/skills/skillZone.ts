@@ -9,8 +9,7 @@ import {
 } from "../combat/skillHit";
 import { SKILL_XP_MAX_TARGETS } from "./skillProgression";
 import type { SkillElement } from "./skillTypes";
-import { elementCycleMultiplier } from "../combat/elementCycle";
-import { getEnemyElement } from "../enemies/raceConfigs";
+import { elementMultiplierAgainst } from "../fauna/faunaWeakness";
 import { spawnSkillEffect, type SkillEffectInstance } from "./skillEffects";
 
 // ZONA DE HABILIDADE (v0.6, parte 8 do sistema de combate) — área no chão
@@ -130,10 +129,7 @@ export function updateSkillZones(
         if (!inside(enemy)) continue;
         targets++;
         // tick de zona não alerta: os da zona estão cegos de qualquer jeito
-        const cycle = elementCycleMultiplier(
-          zone.element,
-          getEnemyElement(enemy.race),
-        );
+        const cycle = elementMultiplierAgainst(enemy, zone.element);
         xpGained += hitEnemyWithSkill(
           enemy,
           Math.round(zone.damage * cycle),

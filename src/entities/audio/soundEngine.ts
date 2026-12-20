@@ -175,3 +175,117 @@ export function playPlayerDeath() {
     volume: 0.28,
   });
 }
+
+// ── FAUNA (v0.7) ───────────────────────────────────────────────────────────
+// Sons de aviso dos animais. Sintetizados como o resto; troque por arquivos
+// quando houver áudio de verdade.
+export type AnimalCall =
+  | "uivo"
+  | "chiado"
+  | "miado"
+  | "relincho"
+  | "grasnado"
+  | "ossos";
+
+export function playAnimalCall(call: AnimalCall) {
+  switch (call) {
+    case "uivo": // sobe devagar e desce, longo — aviso antes do bando
+      playTone({
+        type: "sine",
+        freq: 260,
+        freqTo: 520,
+        duration: 0.9,
+        volume: 0.22,
+      });
+      setTimeout(
+        () =>
+          playTone({
+            type: "sine",
+            freq: 520,
+            freqTo: 300,
+            duration: 1.1,
+            volume: 0.2,
+          }),
+        850,
+      );
+      break;
+    case "chiado": // rajada aguda curta
+      for (let i = 0; i < 3; i++) {
+        setTimeout(
+          () =>
+            playTone({
+              type: "sawtooth",
+              freq: 2400,
+              freqTo: 3200,
+              duration: 0.07,
+              volume: 0.1,
+            }),
+          i * 90,
+        );
+      }
+      break;
+    case "miado":
+      playTone({
+        type: "triangle",
+        freq: 520,
+        freqTo: 760,
+        duration: 0.18,
+        volume: 0.15,
+      });
+      setTimeout(
+        () =>
+          playTone({
+            type: "triangle",
+            freq: 760,
+            freqTo: 420,
+            duration: 0.25,
+            volume: 0.15,
+          }),
+        170,
+      );
+      break;
+    case "relincho":
+      playTone({
+        type: "sawtooth",
+        freq: 380,
+        freqTo: 760,
+        duration: 0.25,
+        volume: 0.14,
+      });
+      setTimeout(
+        () =>
+          playTone({
+            type: "sawtooth",
+            freq: 760,
+            freqTo: 300,
+            duration: 0.4,
+            volume: 0.14,
+          }),
+        230,
+      );
+      break;
+    case "grasnado": // abafado de propósito
+      playTone({
+        type: "square",
+        freq: 300,
+        freqTo: 180,
+        duration: 0.2,
+        volume: 0.07,
+      });
+      break;
+    case "ossos": // estalos secos
+      for (let i = 0; i < 4; i++) {
+        setTimeout(
+          () =>
+            playTone({
+              type: "square",
+              freq: 900 - i * 120,
+              duration: 0.03,
+              volume: 0.1,
+            }),
+          i * 70,
+        );
+      }
+      break;
+  }
+}

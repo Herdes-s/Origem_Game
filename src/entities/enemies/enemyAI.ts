@@ -21,6 +21,8 @@ import { updateEnemySkillAI } from "./enemySkillAI";
 import type { Projectile } from "../skills/projectile";
 import type { SkillEffectInstance } from "../skills/skillEffects";
 import { REFERENCE_FRAME_MS } from "../combat/deltaTime";
+import { updateFauna } from "../fauna/faunaAI";
+import { getSpecies } from "../fauna/faunaSpecies";
 
 // Frames que o número de dano fica visível — mesmo valor de playerMovement.ts
 const DAMAGE_NUMBER_LIFETIME = 50;
@@ -32,6 +34,7 @@ const FRAME_SPEED_BY_RACE: Record<string, Record<string, number>> = {
   slime: SLIME_FRAME_SPEED,
   goblin: GOBLIN_FRAME_SPEED,
   esqueleto: ESQUELETO_FRAME_SPEED,
+  fauna: { idle: 10, move: 7, attack: 5, death: 10 },
 };
 
 // Fração da velocidade de combate (enemy.speed) usada quando o inimigo
@@ -292,6 +295,29 @@ export function updateEnemies(
         enemy.deathAnimDone = true;
       }
 
+      continue;
+    }
+
+    // FAUNA (v0.7): animais têm IA própria (entities/fauna/faunaAI.ts). Só o
+    // dano por contato reaproveita tryDamagePlayer, e só quando o animal está
+    // hostil naquele frame.
+    if (enemy.fauna) {
+      if (tickStun(enemy, dtMs)) {
+        updateAnimation(enemy, dt);
+        continue;
+      }
+      const wasAttacking = enemy.animState === "attack";
+      const { canHitPlayer } = updateFauna(enemy, player, dt, dtMs);
+      if (canHitPlayer && enemy.damage > 0) {
+        const timerBefore = enemy.damageCooldownTimer;
+        tryDamagePlayer(enemy, player, hud, attackRef, defense, weightMultiplier, damageNumbers, combatState, dt, dodge);
+        const hit = timerBefore <= 0 && enemy.damageCooldownTimer > 0;
+        const effectId = getSpecies(enemy.fauna.speciesId)?.appliesEffect;
+        if (hit && effectId && applyPlayerEffect) applyPlayerEffect(effectId);
+      }
+      if (wasAttacking) enemy.animState = "attack"; // deixa a animação de golpe terminar
+      const cycleDone = updateAnimation(enemy, dt);
+      if (wasAttacking && cycleDone) enemy.animState = "move";
       continue;
     }
 

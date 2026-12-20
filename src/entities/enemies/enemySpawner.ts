@@ -8,6 +8,7 @@ import { getTierConfig } from "./raceConfigs";
 import { rollLevelInRange } from "./enemyLeveling";
 import type { TileMap } from "../../types/game";
 import { getEventTime, type WorldEvents } from "../world/worldEvents";
+import { spawnFauna } from "../fauna/faunaWorld";
 
 const SPAWN_MARGIN_TILES = 2;
 const WEAK_EXCLUDE_RADIUS = 400; // não nasce fraco perto demais de onde o player está
@@ -175,6 +176,9 @@ export function spawnEnemies(worldEvents: WorldEvents, currentGameMs: number): E
     enemy.spawnId = slotId;
     enemies.push(enemy);
   });
+
+  // Fauna (v0.7): animais do mapa, em módulo próprio (entities/fauna).
+  enemies.push(...spawnFauna(map));
 
   return enemies;
 }

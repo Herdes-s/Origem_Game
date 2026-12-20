@@ -1,5 +1,4 @@
-import { elementCycleMultiplier } from "../combat/elementCycle";
-import { getEnemyElement } from "../enemies/raceConfigs";
+import { elementMultiplierAgainst } from "../fauna/faunaWeakness";
 import type { DamageNumber, HudState, Position } from "../../types/game";
 import type { Enemy } from "../enemies/enemyTypes";
 import type { EnemyRace } from "../../data/maps/types";
@@ -118,7 +117,7 @@ export function updateProjectiles(
       if (isCrit) critHits++;
       // Ciclo de elementos (parte 16), por alvo: a explosão pode pegar
       // inimigos de elementos diferentes (slime de água e goblin de terra).
-      const cycle = elementCycleMultiplier(p.element, getEnemyElement(enemy.race));
+      const cycle = elementMultiplierAgainst(enemy, p.element);
       xpGained += hitEnemyWithSkill(
         enemy,
         Math.round(p.damage * cycle),

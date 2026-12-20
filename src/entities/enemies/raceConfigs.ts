@@ -14,6 +14,7 @@ export const RACE_TIERS: Record<EnemyRace, Record<string, EnemyTierConfig>> = {
   slime: SLIME_TIERS,
   goblin: GOBLIN_TIERS,
   esqueleto: ESQUELETO_TIERS,
+  fauna: {}, // animais vivem em entities/fauna, não têm tier
 };
 
 // "Personalidade" de atributo de cada raça (ver enemyLeveling.ts) — é
@@ -23,6 +24,7 @@ export const RACE_ATTRIBUTE_WEIGHTS: Record<EnemyRace, AttributeWeights> = {
   slime: SLIME_ATTRIBUTE_WEIGHTS,
   goblin: GOBLIN_ATTRIBUTE_WEIGHTS,
   esqueleto: ESQUELETO_ATTRIBUTE_WEIGHTS,
+  fauna: { for: 1, des: 1, con: 1, res: 1 }, // não usado: stats fixos por espécie
 };
 
 export function getTierConfig(race: EnemyRace, tier: string): EnemyTierConfig | undefined {
@@ -37,6 +39,7 @@ export const RACE_ELEMENTS: Record<EnemyRace, SkillElement> = {
   slime: "agua",
   goblin: "terra",
   esqueleto: "trevas",
+  fauna: "trevas", // fora do ciclo dos 4 primários; fraqueza vem de entities/fauna
 };
 
 export function getEnemyElement(race: EnemyRace): SkillElement {

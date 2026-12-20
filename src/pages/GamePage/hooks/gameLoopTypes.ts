@@ -126,4 +126,6 @@ export type GameLoopArgs = {
   onHarvestChannelChange: (active: boolean) => void;
   onHarvestComplete: (channel: HarvestChannel) => void;
   onSkillCastComplete: (cast: SkillCast) => void;
+  // Fauna (v0.7): ids de espécies avistadas / abatidas neste frame (bestiário).
+  onFaunaEvents?: (seen: string[], killed: string[]) => void;
 };

@@ -13,6 +13,9 @@ import { fileURLToPath } from "node:url";
 import { MAPS } from "../src/data/maps/index.ts";
 import { TILE_DEFINITIONS, isTileSolid } from "../src/data/tiles.ts";
 import { isSafeSpawnTile } from "../src/entities/enemies/enemySpawner.ts";
+import { FAUNA_SPECIES } from "../src/entities/fauna/faunaSpecies.ts";
+import { FAUNA_SPRITE_SOURCES } from "../src/entities/fauna/faunaSprites.ts";
+import { getItemDefinition } from "../src/entities/items/itemRegistry.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -121,6 +124,26 @@ for (const [key, map] of Object.entries(MAPS)) {
   for (const [pos, n] of portalTiles) if (n > 1) err(key, `${n} portais no mesmo tile (${pos})`);
 
   // --- inimigos ---
+  // Fauna (v0.7): espécie existe, área/saída são tiles válidos, espécie de
+  // horário tem saída (senão o bando some de repente em vez de ir embora).
+  (map.faunaSpawns ?? []).forEach((s, i) => {
+    const label = `faunaSpawns[${i}] ${s.species}`;
+    const species = FAUNA_SPECIES[s.species];
+    if (!species) return err(map.id, `${label}: espécie não existe`);
+    if (s.count < 1) err(map.id, `${label}: count precisa ser >= 1`);
+    if (species.window !== "sempre" && !s.exitTile) {
+      warn(map.id, `${label}: espécie de horário sem exitTile — vai sumir no lugar`);
+    }
+    if (s.exitTile) {
+      const [ex, ey] = s.exitTile;
+      if (isTileSolid(map.tiles[ey]?.[ex] ?? 1)) err(map.id, `${label}: exitTile [${ex},${ey}] é sólido ou fora do mapa`);
+    }
+    if (s.area) {
+      const [x0, y0, x1, y1] = s.area;
+      if (x0 > x1 || y0 > y1) err(map.id, `${label}: area invertida`);
+    }
+  });
+
   map.patrolSpawns.forEach((s, i) => {
     const [ax, ay, bx, by] = s.patrol;
     const label = `patrolSpawns[${i}] ${s.race}/${s.tier} [${s.patrol.join(",")}]`;
@@ -195,6 +218,17 @@ for (const def of Object.values(TILE_DEFINITIONS)) {
 //    (pega nome de sprite errado, como slime_weak_idle_.png). Caminhos
 //    montados com ${...} não entram — só os literais.
 // ------------------------------------------------------------------
+// Sprites e drops de TODAS as espécies (não só as usadas em mapa).
+for (const species of Object.values(FAUNA_SPECIES)) {
+  for (const state of ["idle", "walk", "attack", "death"]) {
+    const src = FAUNA_SPRITE_SOURCES[`${species.spriteKey}_${state}`];
+    checkAsset(`fauna ${species.id}`, `sprite ${state}`, src);
+  }
+  for (const drop of species.drops) {
+    if (!getItemDefinition(drop.itemId)) err(`fauna ${species.id}`, `drop "${drop.itemId}" não existe no registro de itens`);
+  }
+}
+
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);

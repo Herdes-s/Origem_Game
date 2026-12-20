@@ -40,6 +40,7 @@ export const EFFECT_SPRITES: Record<string, EffectSpriteConfig> = {
   clareza: strip("clareza", 150),
   sombra: strip("sombra", 140),
   furia: strip("furia", 100),
+  veneno: strip("veneno", 130),
   cura_continua: strip("cura_continua"),
 };
 

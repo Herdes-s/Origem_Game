@@ -2,6 +2,10 @@ import { getPassiveBonuses } from "../../../entities/skills/passiveBonuses";
 import { updateEnemyBleeding } from "../../../entities/combat/enemyBleed";
 import { updateSkillZones } from "../../../entities/skills/skillZone";
 import { useEffect, useRef } from "react";
+import { setFaunaClock } from "../../../entities/fauna/faunaClock";
+import { collectSightings, drainFaunaKills, drainFaunaSightings, updateFaunaPopulation } from "../../../entities/fauna/faunaWorld";
+import { getCurrentMap } from "../../../data/maps";
+import { computeGameTime } from "../../../entities/time/gameTime";
 import type { GameLoopArgs } from "./gameLoopTypes";
 import {
   reportKills,
@@ -108,6 +112,7 @@ export function useGameLoop({
   onHarvestChannelChange,
   onHarvestComplete,
   onSkillCastComplete,
+  onFaunaEvents,
 }: GameLoopArgs) {
   const rafRef = useRef<number>(0);
   const portalCooldownRef = useRef(0);
@@ -189,6 +194,7 @@ export function useGameLoop({
       onHarvestChannelChange,
       onHarvestComplete,
       onSkillCastComplete,
+  onFaunaEvents,
     };
     const throttles: LoopThrottles = {
       portalCooldownRef,
@@ -494,6 +500,16 @@ export function useGameLoop({
         if (hudRef.current.hp < hpBeforeCombat)
           onPassiveTrigger("damage_taken", 1);
 
+        // Fauna (v0.7): população por horário (lobo à noite, morcego ao
+        // entardecer), avistamentos e abates pro bestiário.
+        const gameTime = computeGameTime(totalPlayedMsRef.current);
+        setFaunaClock(gameTime.hours, gameTime.minutes);
+        updateFaunaPopulation(enemiesRef.current, getCurrentMap(), posRef.current, dt * REFERENCE_FRAME_MS);
+        collectSightings(enemiesRef.current, posRef.current);
+        const faunaSeen = drainFaunaSightings();
+        const faunaKilled = drainFaunaKills();
+        if (faunaSeen.length > 0 || faunaKilled.length > 0) onFaunaEvents?.(faunaSeen, faunaKilled);
+
         // Covis de spawn — nasce um inimigo novo onde o anterior morreu
         updateSpawnDens(densRef.current, enemiesRef.current, dt);
 
@@ -585,5 +601,6 @@ export function useGameLoop({
     onHarvestChannelChange,
     onHarvestComplete,
     onSkillCastComplete,
+  onFaunaEvents,
   ]);
 }

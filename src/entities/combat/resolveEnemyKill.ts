@@ -4,6 +4,7 @@ import type { EnemyRace } from "../../data/maps/types";
 import { createItemPickup, type ItemPickup } from "../items/world/itemPickup";
 import { playEnemyDeath } from "../audio/soundEngine";
 import { RECONSTRUCTION_DELAY_MS } from "../enemies/enemyPassives";
+import { resolveFaunaKill } from "../fauna/faunaWorld";
 
 // Tudo que precisa acontecer quando um inimigo morre — não importa a
 // FONTE do golpe fatal (ataque normal, habilidade de curto alcance,
@@ -30,6 +31,10 @@ export function resolveEnemyKill(
   enemy.frameTimer = 0;
 
   playEnemyDeath(enemy.race);
+
+  // Animal (v0.7): drops múltiplos, XP mínimo e registro no bestiário — não
+  // conta como abate de raça nem de tier (missão de caça, livro de conquistas).
+  if (enemy.fauna) return resolveFaunaKill(enemy, hud, pickups);
 
   // Reconstrução do Esqueleto (parte 9c, enemyPassives.ts): a PRIMEIRA morte
   // não conta — sem pontuação, abate, drop nem XP; ele levanta depois de 3 s
@@ -59,7 +64,9 @@ export function resolveEnemyKill(
   if (enemy.drop && Math.random() < enemy.drop.chance) {
     const { min, max } = enemy.drop;
     const quantity = Math.round(min + Math.random() * (max - min));
-    pickups.push(createItemPickup(enemy.drop.itemId, quantity, { x: enemy.x, y: enemy.y }));
+    pickups.push(
+      createItemPickup(enemy.drop.itemId, quantity, { x: enemy.x, y: enemy.y }),
+    );
   }
   return true;
 }
