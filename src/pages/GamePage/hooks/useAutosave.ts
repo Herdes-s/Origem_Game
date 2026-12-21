@@ -19,6 +19,7 @@ import type { Inventory } from "../../../entities/items/itemTypes";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import { type DiscoveryState } from "../../../entities/discoveries/discoveries";
 import type { BestiaryState } from "../../../entities/fauna/bestiary";
+import type { InnState } from "../../../entities/inn/inn";
 import { type ItemPickup } from "../../../entities/items/world/itemPickup";
 import { type WorldEvents } from "../../../entities/world/worldEvents";
 import { type QuestBoard } from "../../../entities/quests/questBoard";
@@ -48,6 +49,7 @@ export function useAutosave({
   nucleoBonusGrantedRef,
   discoveriesRef,
   bestiaryRef,
+  innRef,
   hasAchievementBook,
   totalPlayedMsRef,
   worldEventsRef,
@@ -89,6 +91,7 @@ export function useAutosave({
   nucleoBonusGrantedRef: RefObject<Record<string, boolean>>;
   discoveriesRef: RefObject<DiscoveryState>;
   bestiaryRef: RefObject<BestiaryState>;
+  innRef: RefObject<InnState>;
   hasAchievementBook: boolean;
   totalPlayedMsRef: RefObject<number>;
   worldEventsRef: RefObject<WorldEvents>;
@@ -144,6 +147,7 @@ export function useAutosave({
       nucleoBonusGranted: nucleoBonusGrantedRef.current,
       discoveries: discoveriesRef.current,
       bestiary: bestiaryRef.current,
+      inn: innRef.current,
       hasAchievementBook,
       totalPlayedMs: totalPlayedMsRef.current,
       worldEvents: worldEventsRef.current,
@@ -174,6 +178,7 @@ export function useAutosave({
       classRewardsClaimedRef,
       discoveriesRef,
       bestiaryRef,
+      innRef,
       effectsRef,
       elementMetersRef,
       affinityRef,

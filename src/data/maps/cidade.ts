@@ -82,15 +82,15 @@ export const CIDADE: MapDefinition = {
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 6, 7, 7, 7, 3, 10, 10, 3, 6, 6, 3, 10, 10, 3, 3, 3, 3, 3, 10, 3,
+      1, 3, 7, 7, 7, 6, 7, 7, 7, 3, 10, 10, 3, 6, 6, 3, 10, 10, 3, 7, 7, 7, 7, 10, 3,
       3, 3, 1,
     ],
     [
-      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 7, 7, 7, 7, 3, 3,
       3, 3, 1,
     ],
     [
-      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 7, 6, 7, 7, 3, 3,
       3, 3, 1,
     ],
     [
@@ -107,8 +107,6 @@ export const CIDADE: MapDefinition = {
     ],
   ],
 
-  // Cavalo da carroça: fica perto do portão norte (a carroça ainda não está no mapa).
-  faunaSpawns: [{ species: "cavalo", count: 1, area: [10, 2, 17, 5] }],
   wanderSpawns: [],
   patrolSpawns: [],
 
@@ -131,6 +129,14 @@ export const CIDADE: MapDefinition = {
       tilesH: 4,
       occludesEntities: true,
       occludesAnchorTileY: 4,
+    },
+    {
+      // Hospedaria (v0.7): footprint 4x3 no canto sudeste; porta em (20,20).
+      spriteSrc: "/assets/buildings/hospedaria.png",
+      tileX: 19,
+      tileY: 18,
+      tilesW: 4,
+      tilesH: 3,
     },
     {
       spriteSrc: "/assets/buildings/loja_pocoes.png",
@@ -394,6 +400,8 @@ export const CIDADE: MapDefinition = {
     { tx: 22, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },
     { tx: 21, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },
     { tx: 5, ty: 18, targetMapId: "loja_pocoes", targetTx: 3, targetTy: 4 },
+    // Hospedaria (v0.7) — porta no meio do prédio no canto sudeste.
+    { tx: 20, ty: 20, targetMapId: "hospedaria", targetTx: 3, targetTy: 4 },
   ],
   chests: [],
   lightSources: [

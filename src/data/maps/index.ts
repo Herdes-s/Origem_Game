@@ -8,6 +8,7 @@ import { CIDADE } from "./cidade";
 import { GUILDA } from "./guilda";
 import { FORJA } from "./forja";
 import { LOJA_POCOES } from "./lojaPocoes";
+import { HOSPEDARIA } from "./hospedaria";
 import { TORRE } from "./labirinto/andar01";
 import { LABIRINTO_A1_SALA01 } from "./labirinto/andar01_salas/sala01";
 import { LABIRINTO_A1_SALA02 } from "./labirinto/andar01_salas/sala02";
@@ -43,6 +44,7 @@ export const MAPS: Record<string, MapDefinition> = {
   guilda: GUILDA,
   forja: FORJA,
   loja_pocoes: LOJA_POCOES,
+  hospedaria: HOSPEDARIA,
   torre: TORRE,
   labirinto_a1_sala01: LABIRINTO_A1_SALA01,
   labirinto_a1_sala02: LABIRINTO_A1_SALA02,

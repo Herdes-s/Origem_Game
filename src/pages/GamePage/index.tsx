@@ -136,6 +136,8 @@ import DialoguePanel from "../../components/DialoguePanel";
 import { usePlayerSkills } from "./hooks/usePlayerSkills";
 import { useDiscoveries } from "./hooks/useDiscoveries";
 import { useBestiary } from "./hooks/useBestiary";
+import { useInn } from "./hooks/useInn";
+import InnPanel from "../../components/InnPanel";
 import { useHpDisplay } from "./hooks/useHpDisplay";
 import { useLabirintoProgress } from "./hooks/useLabirintoProgress";
 import { useTutorial } from "./hooks/useTutorial";
@@ -682,9 +684,21 @@ function GamePage() {
   // totalPlayedMs (state, atualiza a cada 1s) é só pro CraftPanel
   // recalcular progresso/prontidão ao re-renderizar — o resto do jogo usa
   // totalPlayedMsRef (60fps, sem re-render).
-  const { totalPlayedMs, totalPlayedMsRef } = useGameClock(
+  const { totalPlayedMs, totalPlayedMsRef, advanceClock } = useGameClock(
     savedGame?.totalPlayedMs ?? 0,
   );
+
+  // Hospedaria e sono (v0.7) — ver entities/inn/inn.ts e hooks/useInn.ts.
+  const { inn, innRef, handleBuyPackage, handleSleep } = useInn({
+    savedGame,
+    totalPlayedMsRef,
+    advanceClock,
+    hudRef,
+    setMoedas,
+    effectsRef,
+    setEffects,
+    onClosePanel: () => setCraftShop(null),
+  });
 
   // Isolado num useMemo pra virar a dep do efeito abaixo em vez de
   // totalPlayedMs bruto — React compara número por VALOR, então o efeito
@@ -756,6 +770,7 @@ function GamePage() {
     nucleoBonusGrantedRef,
     discoveriesRef,
     bestiaryRef,
+    innRef,
     hasAchievementBook,
     totalPlayedMsRef,
     worldEventsRef,
@@ -1398,6 +1413,16 @@ function GamePage() {
           inventory={inventory}
           moedas={moedas}
           onSell={handleSellItem}
+        />
+      ) : craftShop === "hospedaria" || craftShop === "cama" ? (
+        <InnPanel
+          mode={craftShop}
+          onClose={() => setCraftShop(null)}
+          inn={inn}
+          moedas={moedas}
+          nowMs={totalPlayedMs}
+          onBuy={handleBuyPackage}
+          onSleep={handleSleep}
         />
       ) : craftShop === "mural" ? (
         <QuestBoardPanel

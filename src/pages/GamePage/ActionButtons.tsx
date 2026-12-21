@@ -17,6 +17,8 @@ const ROLE_ACTION_LABEL: Record<NpcRole, string> = {
   guilda: "Vender",
   mural: "Missões",
   guarda: "",
+  hospedaria: "Hospedar",
+  cama: "Dormir",
 };
 
 // Botões de ação perto do player (coletar/cortar/minerar, abrir baú e a ação

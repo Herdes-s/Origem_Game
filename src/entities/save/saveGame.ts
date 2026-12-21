@@ -14,6 +14,7 @@ import type { LabirintoProgress } from "../labirinto/labirintoProgress";
 import type { EquipmentState } from "../items/equipmentTypes";
 import type { DiscoveryState } from "../discoveries/discoveries";
 import type { BestiaryState } from "../fauna/bestiary";
+import type { InnState } from "../inn/inn";
 import type { PlayerSkills } from "../player/playerSkills";
 import type { ClassProgress } from "../player/classProgress";
 import type { ActiveEffect } from "../effects/effectTypes";
@@ -52,6 +53,8 @@ export type SaveData = {
   discoveries?: DiscoveryState;
   // Bestiário da fauna (v0.7) — opcional: saves antigos viram "nada descoberto".
   bestiary?: BestiaryState;
+  // Hospedaria (v0.7): acesso pago e último sono — saves antigos viram "sem acesso".
+  inn?: InnState;
   hasAchievementBook?: boolean;
   // Opcional: saves de antes do tempo de jogo existir viram 0 (Dia 1,
   // 00:00) — ver useGameClock.ts.

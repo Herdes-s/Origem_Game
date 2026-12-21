@@ -49,5 +49,12 @@ export function useGameClock(initialMs: number) {
     };
   }, []);
 
-  return { totalPlayedMs, totalPlayedMsRef: totalRef };
+  // Pula o relógio do jogo pra frente (dormir na hospedaria): soma direto no
+  // acumulador, então respawn, crescimento e dia/noite andam juntos.
+  const advanceClock = (ms: number) => {
+    totalRef.current += ms;
+    setTotalPlayedMs(totalRef.current);
+  };
+
+  return { totalPlayedMs, totalPlayedMsRef: totalRef, advanceClock };
 }
