@@ -244,3 +244,14 @@ export function transferItem(
   nextFrom[fromIndex] = toSlot;
   return { from: nextFrom, to: nextTo };
 }
+
+// Destino automático de uma transferência (Shift+clique no baú): primeiro um
+// slot do mesmo item com espaço sobrando, senão o primeiro slot vazio. null =
+// não cabe.
+export function findTransferSlot(to: Inventory, itemId: string): number | null {
+  const maxStack = getItemDefinition(itemId)?.maxStack ?? Infinity;
+  const stackable = to.findIndex((s) => s && s.itemId === itemId && s.quantity < maxStack);
+  if (stackable >= 0) return stackable;
+  const empty = to.findIndex((s) => s === null);
+  return empty >= 0 ? empty : null;
+}

@@ -620,6 +620,7 @@ function GamePage() {
     handleMoveWithinChest,
     handleTransferToChest,
     handleTransferToPlayer,
+    handleTakeAll,
   } = useChests({
     savedGame,
     inventory,
@@ -1302,6 +1303,7 @@ function GamePage() {
         onMoveWithinPlayer={handleMoveItem}
         onTransferToChest={handleTransferToChest}
         onTransferToPlayer={handleTransferToPlayer}
+        onTakeAll={handleTakeAll}
       />
       <StatusPanel
         open={activePanel === "status"}

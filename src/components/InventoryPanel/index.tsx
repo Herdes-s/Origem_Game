@@ -7,7 +7,8 @@ import {
   type EquipmentState,
 } from "../../entities/items/equipmentTypes";
 import { canEquipInSlot } from "../../entities/items/equipment";
-import { armorLayerSrc, getEquippedArmorLayers } from "../../entities/items/armor";
+import { ARMOR_PIECE_SLOT, armorLayerSrc, getEquippedArmorLayers } from "../../entities/items/armor";
+import ItemDetail from "../ItemDetail";
 import {
   formatLightTime,
   lightBarFraction,
@@ -458,7 +459,15 @@ function InventoryPanel({
                   canEquipInSlot(selected.itemId, key),
                 );
 
+                const equippedSameSlot = selectedDef.armor
+                  ? (equipment[ARMOR_PIECE_SLOT[selectedDef.armor.piece]]?.itemId ?? null)
+                  : null;
+
                 return (
+                  <>
+                  <div className={styles.detail_box}>
+                    <ItemDetail itemId={selected.itemId} equippedItemId={equippedSameSlot} compact />
+                  </div>
                   <div className={styles.action_bar}>
                     <span>
                       {selectedDef.name}
@@ -494,6 +503,7 @@ function InventoryPanel({
                       ))}
                     </div>
                   </div>
+                  </>
                 );
               }
 

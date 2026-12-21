@@ -5,7 +5,7 @@ import { type PlayerAttributes } from "../../../entities/player/playerAttributes
 import { getCurrentMapId } from "../../../data/maps";
 import type { Inventory } from "../../../entities/items/itemTypes";
 import { getItemDefinition } from "../../../entities/items/itemRegistry";
-import { moveItem, transferItem } from "../../../entities/items/inventory";
+import { findTransferSlot, moveItem, transferItem } from "../../../entities/items/inventory";
 import { computeCarryCapacity } from "../../../entities/items/weight";
 import { createEmptyChestInventory, chestKey, applyChestLoot, CHEST_SIZE } from "../../../entities/items/world/chest";
 import type { ChestConfig } from "../../../data/maps/types";
@@ -177,6 +177,34 @@ export function useChests({
     setInventory(result.to);
   };
 
+  // "Pegar tudo": leva o que couber (peso e espaço) do baú pro inventário numa
+  // atualização só — o que não couber fica no baú.
+  const handleTakeAll = () => {
+    if (!openChest) return;
+    const key = openChest.key;
+    let chestInv = chests[key] ?? createEmptyChestInventory(openChest.size);
+    let playerInv = inventory;
+    const capacity = computeCarryCapacity(attributes.primary.for);
+    let weight = attributes.secondary.peso;
+
+    for (let i = 0; i < chestInv.length; i++) {
+      const slot = chestInv[i];
+      if (!slot) continue;
+      const def = getItemDefinition(slot.itemId);
+      const added = (def?.weight ?? 0) * slot.quantity;
+      if (weight + added > capacity) continue;
+      const target = findTransferSlot(playerInv, slot.itemId);
+      if (target === null) continue;
+      const result = transferItem(chestInv, playerInv, i, target);
+      chestInv = result.from;
+      playerInv = result.to;
+      weight += added;
+    }
+
+    setChests((prev) => ({ ...prev, [key]: chestInv }));
+    setInventory(playerInv);
+  };
+
   return {
     nearbyChest,
     openChest,
@@ -189,5 +217,6 @@ export function useChests({
     handleMoveWithinChest,
     handleTransferToChest,
     handleTransferToPlayer,
+    handleTakeAll,
   };
 }

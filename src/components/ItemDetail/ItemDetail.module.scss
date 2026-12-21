@@ -1,0 +1,66 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #cbd5e1;
+
+  p,
+  ul {
+    margin: 0;
+  }
+}
+
+.name {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.type {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.main {
+  color: #bbf7d0;
+}
+
+.deltas {
+  display: flex;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.better {
+  color: #4ade80;
+}
+
+.worse {
+  color: #f87171;
+}
+
+.secondary {
+  padding-left: 14px;
+  color: #94a3b8;
+}
+
+.description {
+  font-style: italic;
+}
+
+.sources {
+  color: #fde68a;
+}
+
+.value {
+  color: #facc15;
+}
+
+.compact .description,
+.compact .sources {
+  display: none;
+}

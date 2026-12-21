@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import type { Inventory } from "../../entities/items/itemTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
+import { findTransferSlot } from "../../entities/items/inventory";
+import ItemDetail from "../ItemDetail";
 import styles from "./ChestPanel.module.scss";
 
 type Props = {
@@ -13,6 +15,7 @@ type Props = {
   onMoveWithinPlayer: (from: number, to: number) => void;
   onTransferToChest: (fromPlayerIndex: number, toChestIndex: number) => void;
   onTransferToPlayer: (fromChestIndex: number, toPlayerIndex: number) => void;
+  onTakeAll: () => void;
 };
 
 type Side = "chest" | "player";
@@ -73,12 +76,32 @@ function ChestPanel({
   onMoveWithinPlayer,
   onTransferToChest,
   onTransferToPlayer,
+  onTakeAll,
 }: Props) {
   const [drag, setDrag] = useState<DragState>(null);
   const [hoverTarget, setHoverTarget] = useState<SlotRef | null>(null);
   const dragRef = useRef<DragState>(null);
+  // Item selecionado (toque/clique simples): alimenta o detalhe fixo embaixo.
+  const [selected, setSelected] = useState<SlotRef | null>(null);
 
   if (!open) return null;
+
+  // Move o item pro OUTRO lado, no primeiro slot que aceitar (Shift+clique ou
+  // botão "Mover"). Sem espaço = não faz nada.
+  const quickTransfer = (source: SlotRef) => {
+    if (source.side === "player") {
+      const slot = playerInventory[source.index];
+      if (!slot) return;
+      const target = findTransferSlot(chestInventory, slot.itemId);
+      if (target !== null) onTransferToChest(source.index, target);
+    } else {
+      const slot = chestInventory[source.index];
+      if (!slot) return;
+      const target = findTransferSlot(playerInventory, slot.itemId);
+      if (target !== null) onTransferToPlayer(source.index, target);
+    }
+    setSelected(null);
+  };
 
   const handlePointerDownOnSlot = (
     e: React.PointerEvent,
@@ -86,6 +109,7 @@ function ChestPanel({
     itemId: string,
   ) => {
     e.preventDefault();
+    const shiftHeld = e.shiftKey;
 
     const next: DragState = {
       source,
@@ -121,7 +145,12 @@ function ChestPanel({
         ev.clientX - current.startX,
         ev.clientY - current.startY,
       );
-      if (moved < TAP_THRESHOLD) return; // toque simples — sem ação própria aqui
+      if (moved < TAP_THRESHOLD) {
+        // toque/clique simples: Shift transfere direto; senão seleciona
+        if (shiftHeld) quickTransfer(current.source);
+        else setSelected(current.source);
+        return;
+      }
 
       const target = resolveDropTarget(ev.clientX, ev.clientY);
       if (!target) return; // soltou fora de qualquer slot — não faz nada
@@ -166,6 +195,7 @@ function ChestPanel({
             data-player-index={side === "player" ? i : undefined}
             className={[
               styles.slot,
+              selected?.side === side && selected.index === i ? styles.slot_selected : "",
               isHovered ? styles.slot_hover : "",
               isDragSource ? styles.slot_dragging : "",
             ].join(" ")}
@@ -203,6 +233,8 @@ function ChestPanel({
     </div>
   );
 
+  const selectedSlot = selected ? (selected.side === "chest" ? chestInventory : playerInventory)[selected.index] : null;
+
   return (
     <>
       <div className={styles.backdrop} onClick={onClose}>
@@ -223,15 +255,39 @@ function ChestPanel({
             />
           </button>
           <div className="panel-scroll">
-            <h2 className={styles.section_title}>{chestName}</h2>
-            {renderGrid(chestInventory, "chest")}
+            <div className={styles.columns}>
+              <div className={styles.column}>
+                <div className={styles.column_head}>
+                  <h2 className={styles.section_title}>{chestName}</h2>
+                  <button type="button" className={styles.take_all} onClick={onTakeAll}>
+                    Pegar tudo
+                  </button>
+                </div>
+                {renderGrid(chestInventory, "chest")}
+              </div>
 
-            <h2 className={styles.section_title}>Inventário</h2>
-            {renderGrid(playerInventory, "player")}
+              <div className={styles.column}>
+                <div className={styles.column_head}>
+                  <h2 className={styles.section_title}>Inventário</h2>
+                </div>
+                {renderGrid(playerInventory, "player")}
+              </div>
+            </div>
 
-            <p className={styles.hint}>
-              Arraste um item entre os dois pra guardar ou tirar do baú.
-            </p>
+            <div className={styles.detail_bar}>
+              {selectedSlot ? (
+                <>
+                  <ItemDetail itemId={selectedSlot.itemId} compact />
+                  <button type="button" className={styles.move_button} onClick={() => selected && quickTransfer(selected)}>
+                    {selected?.side === "chest" ? "Pegar" : "Guardar"}
+                  </button>
+                </>
+              ) : (
+                <p className={styles.hint}>
+                  Toque num item para ver os detalhes. Arraste, ou use Shift+clique, para guardar ou tirar do baú.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

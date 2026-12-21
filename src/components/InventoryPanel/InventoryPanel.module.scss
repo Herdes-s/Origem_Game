@@ -451,3 +451,12 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
+
+// v0.7: detalhe padronizado do item selecionado (nome, tipo, efeito, comparação)
+.detail_box {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.55);
+}
