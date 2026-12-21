@@ -5,6 +5,7 @@ export type ActivePanel =
   | "identity"
   | "questDetail"
   | "achievements"
+  | "bestiary"
   | "chest"
   | "skills"
   | "effects"

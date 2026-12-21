@@ -13,6 +13,7 @@ import type { PlayerIdentity } from "../player/playerIdentity";
 import type { LabirintoProgress } from "../labirinto/labirintoProgress";
 import type { EquipmentState } from "../items/equipmentTypes";
 import type { DiscoveryState } from "../discoveries/discoveries";
+import type { BestiaryState } from "../fauna/bestiary";
 import type { PlayerSkills } from "../player/playerSkills";
 import type { ClassProgress } from "../player/classProgress";
 import type { ActiveEffect } from "../effects/effectTypes";
@@ -49,6 +50,8 @@ export type SaveData = {
   // opcional: saves antigos sem isso viram "sem livro ainda, nada
   // descoberto" (mesmo estado de quem nunca chegou no rank F).
   discoveries?: DiscoveryState;
+  // Bestiário da fauna (v0.7) — opcional: saves antigos viram "nada descoberto".
+  bestiary?: BestiaryState;
   hasAchievementBook?: boolean;
   // Opcional: saves de antes do tempo de jogo existir viram 0 (Dia 1,
   // 00:00) — ver useGameClock.ts.

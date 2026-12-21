@@ -71,6 +71,7 @@ import GameMenu from "../../components/GameMenu";
 import InventoryPanel from "../../components/InventoryPanel";
 import EquipmentHud from "../../components/EquipmentHud";
 import AchievementBookPanel from "../../components/AchievementBookPanel";
+import BestiaryPanel from "../../components/BestiaryPanel";
 import CraftPanel from "../../components/CraftPanel";
 import SellPanel from "../../components/SellPanel";
 import QuestBoardPanel from "../../components/QuestBoardPanel";
@@ -134,6 +135,7 @@ import DialoguePanel from "../../components/DialoguePanel";
 
 import { usePlayerSkills } from "./hooks/usePlayerSkills";
 import { useDiscoveries } from "./hooks/useDiscoveries";
+import { useBestiary } from "./hooks/useBestiary";
 import { useHpDisplay } from "./hooks/useHpDisplay";
 import { useLabirintoProgress } from "./hooks/useLabirintoProgress";
 import { useTutorial } from "./hooks/useTutorial";
@@ -351,6 +353,7 @@ function GamePage() {
     handleItemObtained,
     handleTierKilled,
   } = useDiscoveries({ savedGame });
+  const { bestiary, bestiaryRef, handleFaunaEvents } = useBestiary({ savedGame });
   // Sincroniza a carga do núcleo equipado (mudada a cada frame dentro do
   // game loop, direto no ref) pro state do React — chamado com throttle
   // (ver useGameLoop.ts) pra UI (EquipmentHud/InventoryPanel) acompanhar
@@ -751,6 +754,7 @@ function GamePage() {
     bowCycleRef,
     nucleoBonusGrantedRef,
     discoveriesRef,
+    bestiaryRef,
     hasAchievementBook,
     totalPlayedMsRef,
     worldEventsRef,
@@ -1031,6 +1035,7 @@ function GamePage() {
     onXpGained: handleXpGained,
     onEnemyKilled: handleEnemyKilled,
     onTierKilled: handleTierKilled,
+    onFaunaEvents: handleFaunaEvents,
     onPortalEnter: handlePortalEnter,
     onPlayerDeath: handlePlayerDeath,
     onNearbyPickupChange: handleNearbyPickupChange,
@@ -1257,12 +1262,15 @@ function GamePage() {
         onOpenInventory={() => setActivePanel("inventory")}
         onOpenStatus={() => setActivePanel("status")}
         onOpenSkillBook={() => setActivePanel("skills")}
+        onOpenBestiary={() => setActivePanel("bestiary")}
         onResetSave={() => {
           isResettingRef.current = true;
           clearSave();
           window.location.reload();
         }}
       />
+
+      <BestiaryPanel open={activePanel === "bestiary"} onClose={() => setActivePanel(null)} bestiary={bestiary} />
 
       <AchievementBookPanel
         open={activePanel === "achievements"}

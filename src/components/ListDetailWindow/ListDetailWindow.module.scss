@@ -1,0 +1,174 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.panel {
+  position: relative;
+  width: min(760px, 96vw);
+  height: min(560px, 88vh);
+  display: flex;
+  flex-direction: column;
+  padding: 40px 18px 16px;
+  color: #e2e8f0;
+  font-family: 'Cinzel', serif;
+}
+
+.close_button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #475569;
+  background: rgba(30, 41, 59, 0.8);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close_icon {
+  width: 14px;
+  height: 14px;
+}
+
+.title {
+  margin: 0 0 2px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0 0 10px;
+  font-size: 11px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.empty {
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 40px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 12px;
+}
+
+.list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.5);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  // alvo de toque confortável
+  min-height: 44px;
+}
+
+.row_active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.14);
+}
+
+.row_locked {
+  opacity: 0.55;
+}
+
+.row_icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.row_fallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.row_text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.row_label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.row_sub {
+  font-size: 10px;
+  color: #94a3b8;
+  font-family: sans-serif;
+}
+
+.detail {
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.55);
+  font-family: sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+// celular / tela estreita: lista em faixa horizontal em cima, detalhe embaixo
+@media (max-width: 560px) {
+  .panel {
+    height: 92vh;
+    padding: 38px 10px 10px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 0 6px;
+  }
+
+  .row {
+    flex: 0 0 auto;
+    min-width: 120px;
+  }
+}

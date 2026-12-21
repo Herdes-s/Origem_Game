@@ -18,6 +18,7 @@ import { saveGame } from "../../../entities/save/saveGame";
 import type { Inventory } from "../../../entities/items/itemTypes";
 import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import { type DiscoveryState } from "../../../entities/discoveries/discoveries";
+import type { BestiaryState } from "../../../entities/fauna/bestiary";
 import { type ItemPickup } from "../../../entities/items/world/itemPickup";
 import { type WorldEvents } from "../../../entities/world/worldEvents";
 import { type QuestBoard } from "../../../entities/quests/questBoard";
@@ -46,6 +47,7 @@ export function useAutosave({
   bowCycleRef,
   nucleoBonusGrantedRef,
   discoveriesRef,
+  bestiaryRef,
   hasAchievementBook,
   totalPlayedMsRef,
   worldEventsRef,
@@ -86,6 +88,7 @@ export function useAutosave({
   bowCycleRef: RefObject<BowCycle>;
   nucleoBonusGrantedRef: RefObject<Record<string, boolean>>;
   discoveriesRef: RefObject<DiscoveryState>;
+  bestiaryRef: RefObject<BestiaryState>;
   hasAchievementBook: boolean;
   totalPlayedMsRef: RefObject<number>;
   worldEventsRef: RefObject<WorldEvents>;
@@ -140,6 +143,7 @@ export function useAutosave({
       ...(bowCycleRef.current.arrowType === "magica" ? { arrowType: "magica" as const } : {}),
       nucleoBonusGranted: nucleoBonusGrantedRef.current,
       discoveries: discoveriesRef.current,
+      bestiary: bestiaryRef.current,
       hasAchievementBook,
       totalPlayedMs: totalPlayedMsRef.current,
       worldEvents: worldEventsRef.current,
@@ -169,6 +173,7 @@ export function useAutosave({
       classProgressRef,
       classRewardsClaimedRef,
       discoveriesRef,
+      bestiaryRef,
       effectsRef,
       elementMetersRef,
       affinityRef,

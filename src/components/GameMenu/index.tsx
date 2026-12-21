@@ -13,6 +13,7 @@ type Props = {
   onOpenInventory: () => void;
   onOpenStatus: () => void;
   onOpenSkillBook: () => void;
+  onOpenBestiary: () => void;
   onResetSave: () => void;
 };
 
@@ -25,7 +26,7 @@ type Props = {
 // "Resetar jogo" tem um passo extra de confirmação (clicar de novo em
 // até 4s) — apaga o save inteiro (entities/save/saveGame.ts →
 // clearSave), então não pode ser 1 clique só por engano.
-function GameMenu({ inventoryLabel, statusLabel, skillsLabel, fullscreenSupported, isFullscreen, onToggleFullscreen, onOpenInventory, onOpenStatus, onOpenSkillBook, onResetSave }: Props) {
+function GameMenu({ inventoryLabel, statusLabel, skillsLabel, fullscreenSupported, isFullscreen, onToggleFullscreen, onOpenInventory, onOpenStatus, onOpenSkillBook, onOpenBestiary, onResetSave }: Props) {
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(() => isMuted());
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -97,6 +98,14 @@ function GameMenu({ inventoryLabel, statusLabel, skillsLabel, fullscreenSupporte
           >
             <img src="/assets/icons/pergaminho.png" alt="" className={styles.item_icon} />
             {skillsLabel}
+          </button>
+          <button
+            className={styles.item}
+            onClick={(e) => clickAndBlur(e, () => { setOpen(false); onOpenBestiary(); })}
+            type="button"
+          >
+            <img src="/assets/icons/atacar.png" alt="" className={styles.item_icon} />
+            Bestiário
           </button>
           <button
             className={styles.item}

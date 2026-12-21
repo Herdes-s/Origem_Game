@@ -10,6 +10,7 @@ import { propagatePackAlert, updateFauna } from "../src/entities/fauna/faunaAI.t
 import { isInWindow, setFaunaClock } from "../src/entities/fauna/faunaClock.ts";
 import { resolveFaunaKill, spawnFauna, updateFaunaPopulation } from "../src/entities/fauna/faunaWorld.ts";
 import { elementMultiplierAgainst } from "../src/entities/fauna/faunaWeakness.ts";
+import { animalsDroppingItem, bestiaryStage, createEmptyBestiary, registerKill, registerSighting } from "../src/entities/fauna/bestiary.ts";
 import type { Enemy } from "../src/entities/enemies/enemyTypes.ts";
 import type { HudState } from "../src/types/game.ts";
 import type { ItemPickup } from "../src/entities/items/world/itemPickup.ts";
@@ -131,6 +132,22 @@ console.log("morte: drops, XP e fraquezas");
   ok(elementMultiplierAgainst(dog, "luz") > 1, "cão esquelético sofre mais com luz");
   const spider = createFaunaEnemy(FAUNA_SPECIES.aranha, cx, cy);
   ok(elementMultiplierAgainst(spider, "fogo") > 1, "aranha sofre mais com fogo");
+}
+
+console.log("bestiário");
+{
+  let b = createEmptyBestiary();
+  ok(bestiaryStage(b, "coelho") === "desconhecido", "começa desconhecido");
+  b = registerSighting(b, "coelho");
+  ok(bestiaryStage(b, "coelho") === "visto", "ver → visto");
+  b = registerKill(b, "coelho");
+  ok(bestiaryStage(b, "coelho") === "cacado", "caçar → caçado");
+  b = registerKill(registerKill(b, "coelho"), "coelho");
+  ok(bestiaryStage(b, "coelho") === "estudado", "3 abates → estudado");
+  const w = registerKill(createEmptyBestiary(), "morcego");
+  ok(bestiaryStage(w, "morcego") === "estudado", "fala do gato completa a entrada na 1ª caça");
+  ok(registerSighting(b, "inexistente") === b, "espécie inválida é ignorada");
+  ok(animalsDroppingItem("presa_de_lobo")[0]?.id === "lobo", "item sabe de qual animal vem");
 }
 
 if (failed > 0) {
