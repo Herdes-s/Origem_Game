@@ -20,6 +20,7 @@ import type { EquipmentState } from "../../../entities/items/equipmentTypes";
 import { type DiscoveryState } from "../../../entities/discoveries/discoveries";
 import type { BestiaryState } from "../../../entities/fauna/bestiary";
 import type { InnState } from "../../../entities/inn/inn";
+import type { FarmState } from "../../../entities/farm/farm";
 import { type ItemPickup } from "../../../entities/items/world/itemPickup";
 import { type WorldEvents } from "../../../entities/world/worldEvents";
 import { type QuestBoard } from "../../../entities/quests/questBoard";
@@ -50,6 +51,7 @@ export function useAutosave({
   discoveriesRef,
   bestiaryRef,
   innRef,
+  farmRef,
   hasAchievementBook,
   totalPlayedMsRef,
   worldEventsRef,
@@ -92,6 +94,7 @@ export function useAutosave({
   discoveriesRef: RefObject<DiscoveryState>;
   bestiaryRef: RefObject<BestiaryState>;
   innRef: RefObject<InnState>;
+  farmRef: RefObject<FarmState>;
   hasAchievementBook: boolean;
   totalPlayedMsRef: RefObject<number>;
   worldEventsRef: RefObject<WorldEvents>;
@@ -148,6 +151,7 @@ export function useAutosave({
       discoveries: discoveriesRef.current,
       bestiary: bestiaryRef.current,
       inn: innRef.current,
+      farm: farmRef.current,
       hasAchievementBook,
       totalPlayedMs: totalPlayedMsRef.current,
       worldEvents: worldEventsRef.current,
@@ -179,6 +183,7 @@ export function useAutosave({
       discoveriesRef,
       bestiaryRef,
       innRef,
+      farmRef,
       effectsRef,
       elementMetersRef,
       affinityRef,

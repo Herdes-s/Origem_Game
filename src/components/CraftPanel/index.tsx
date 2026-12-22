@@ -15,7 +15,7 @@ import styles from "./CraftPanel.module.scss";
 // do labirinto sempre têm diálogo, ver data/dialogues/index.ts). Excluir
 // aqui no tipo é o que faz o compilador confirmar isso sozinho, sem
 // precisar de um `default` silencioso no SHOP_TITLES.
-type CraftShop = Exclude<NpcRole, "guilda" | "mural" | "guarda" | "hospedaria" | "cama">;
+type CraftShop = Exclude<NpcRole, "guilda" | "mural" | "guarda" | "hospedaria" | "cama" | "canteiro" | "fazendeiro" | "comerciante">;
 
 type Props = {
   open: boolean;

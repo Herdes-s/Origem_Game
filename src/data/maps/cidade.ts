@@ -220,6 +220,16 @@ export const CIDADE: MapDefinition = {
       occludesAnchorTileY: 8,
     },
     {
+      // Placa marcando a passagem pra Fazenda (v0.7), ao lado do portal em (26,20).
+      spriteSrc: "/assets/buildings/placa_madeira.png",
+      tileX: 25,
+      tileY: 18,
+      tilesW: 1,
+      tilesH: 2,
+      fit: "contain",
+      occludesEntities: false,
+    },
+    {
       spriteSrc: "/assets/buildings/placa_madeira.png",
       tileX: 18,
       tileY: 17,
@@ -400,6 +410,8 @@ export const CIDADE: MapDefinition = {
     { tx: 22, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },
     { tx: 21, ty: 5, targetMapId: "forja", targetTx: 3, targetTy: 4 },
     { tx: 5, ty: 18, targetMapId: "loja_pocoes", targetTx: 3, targetTy: 4 },
+    // Fazenda (v0.7) — passagem no canto sudeste, ao lado da hospedaria.
+    { tx: 26, ty: 20, targetMapId: "fazenda", targetTx: 2, targetTy: 8 },
     // Hospedaria (v0.7) — porta no meio do prédio no canto sudeste.
     { tx: 20, ty: 20, targetMapId: "hospedaria", targetTx: 3, targetTy: 4 },
   ],

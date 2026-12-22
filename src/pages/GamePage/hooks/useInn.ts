@@ -16,9 +16,12 @@ type Args = {
   effectsRef: RefObject<ActiveEffect[]>;
   setEffects: Dispatch<SetStateAction<ActiveEffect[]>>;
   onClosePanel: () => void;
+  // Chamado depois de dormir, com o relógio de antes e de depois (a fazenda
+  // conta o tempo seco pela metade nesse intervalo).
+  onSlept?: (beforeMs: number, afterMs: number) => void;
 };
 
-export function useInn({ savedGame, totalPlayedMsRef, advanceClock, hudRef, setMoedas, effectsRef, setEffects, onClosePanel }: Args) {
+export function useInn({ savedGame, totalPlayedMsRef, advanceClock, hudRef, setMoedas, effectsRef, setEffects, onClosePanel, onSlept }: Args) {
   const [inn, setInn] = useState<InnState>(savedGame?.inn ?? createEmptyInn());
   const innRef = useRef(inn);
 
@@ -54,12 +57,14 @@ export function useInn({ savedGame, totalPlayedMsRef, advanceClock, hudRef, setM
       }
 
       // o relógio do mundo anda junto: respawn, crescimento, dia e noite
+      const before = totalPlayedMsRef.current;
       advanceClock(result.advanceMs);
+      onSlept?.(before, before + result.advanceMs);
       innRef.current = result.state;
       setInn(result.state);
       onClosePanel();
     },
-    [totalPlayedMsRef, hudRef, effectsRef, setEffects, advanceClock, onClosePanel],
+    [totalPlayedMsRef, hudRef, effectsRef, setEffects, advanceClock, onClosePanel, onSlept],
   );
 
   return { inn, innRef, handleBuyPackage, handleSleep };

@@ -19,6 +19,9 @@ const ROLE_ACTION_LABEL: Record<NpcRole, string> = {
   guarda: "",
   hospedaria: "Hospedar",
   cama: "Dormir",
+  canteiro: "Canteiro",
+  fazendeiro: "Falar",
+  comerciante: "Comerciar",
 };
 
 // Botões de ação perto do player (coletar/cortar/minerar, abrir baú e a ação

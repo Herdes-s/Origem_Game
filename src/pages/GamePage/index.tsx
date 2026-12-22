@@ -137,6 +137,8 @@ import { usePlayerSkills } from "./hooks/usePlayerSkills";
 import { useDiscoveries } from "./hooks/useDiscoveries";
 import { useBestiary } from "./hooks/useBestiary";
 import { useInn } from "./hooks/useInn";
+import { useFarm } from "./hooks/useFarm";
+import FarmPanel from "../../components/FarmPanel";
 import InnPanel from "../../components/InnPanel";
 import { useHpDisplay } from "./hooks/useHpDisplay";
 import { useLabirintoProgress } from "./hooks/useLabirintoProgress";
@@ -688,6 +690,20 @@ function GamePage() {
     savedGame?.totalPlayedMs ?? 0,
   );
 
+  // Fazenda (v0.7) — ver entities/farm/ e hooks/useFarm.ts.
+  const farmApi = useFarm({
+    savedGame,
+    totalPlayedMs,
+    totalPlayedMsRef,
+    inventoryRef,
+    setInventory,
+    attributes,
+    setAttributes,
+    moedas,
+    setMoedas,
+    handleItemObtained,
+  });
+
   // Hospedaria e sono (v0.7) — ver entities/inn/inn.ts e hooks/useInn.ts.
   const { inn, innRef, handleBuyPackage, handleSleep } = useInn({
     savedGame,
@@ -698,6 +714,7 @@ function GamePage() {
     effectsRef,
     setEffects,
     onClosePanel: () => setCraftShop(null),
+    onSlept: farmApi.syncAfterSleep,
   });
 
   // Isolado num useMemo pra virar a dep do efeito abaixo em vez de
@@ -771,6 +788,7 @@ function GamePage() {
     discoveriesRef,
     bestiaryRef,
     innRef,
+    farmRef: farmApi.farmRef,
     hasAchievementBook,
     totalPlayedMsRef,
     worldEventsRef,
@@ -1423,6 +1441,29 @@ function GamePage() {
           nowMs={totalPlayedMs}
           onBuy={handleBuyPackage}
           onSleep={handleSleep}
+        />
+      ) : craftShop === "canteiro" || craftShop === "fazendeiro" || craftShop === "comerciante" ? (
+        <FarmPanel
+          mode={craftShop}
+          plotId={craftShop === "canteiro" ? (nearbyNpc?.id ?? null) : null}
+          onClose={() => {
+            farmApi.clearMessage();
+            setCraftShop(null);
+          }}
+          farm={farmApi.farm}
+          nowMs={totalPlayedMs}
+          inventory={inventory}
+          moedas={moedas}
+          message={farmApi.message}
+          onPlow={farmApi.handlePlow}
+          onPlant={farmApi.handlePlant}
+          onWater={farmApi.handleWater}
+          onFertilize={farmApi.handleFertilize}
+          onHarvest={farmApi.handleHarvest}
+          onClear={farmApi.handleClear}
+          onSellCrop={farmApi.handleSellCrop}
+          onBuySeed={farmApi.handleBuySeed}
+          onTeach={farmApi.handleTeachCrops}
         />
       ) : craftShop === "mural" ? (
         <QuestBoardPanel

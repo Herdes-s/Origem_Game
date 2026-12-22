@@ -15,6 +15,7 @@ import type { EquipmentState } from "../items/equipmentTypes";
 import type { DiscoveryState } from "../discoveries/discoveries";
 import type { BestiaryState } from "../fauna/bestiary";
 import type { InnState } from "../inn/inn";
+import type { FarmState } from "../farm/farm";
 import type { PlayerSkills } from "../player/playerSkills";
 import type { ClassProgress } from "../player/classProgress";
 import type { ActiveEffect } from "../effects/effectTypes";
@@ -55,6 +56,8 @@ export type SaveData = {
   bestiary?: BestiaryState;
   // Hospedaria (v0.7): acesso pago e último sono — saves antigos viram "sem acesso".
   inn?: InnState;
+  // Fazenda (v0.7): canteiros, comida entregue e plantas ensinadas — saves antigos viram "nada plantado".
+  farm?: FarmState;
   hasAchievementBook?: boolean;
   // Opcional: saves de antes do tempo de jogo existir viram 0 (Dia 1,
   // 00:00) — ver useGameClock.ts.

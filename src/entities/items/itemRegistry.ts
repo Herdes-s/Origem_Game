@@ -5,6 +5,7 @@ import { PLANTAS } from "./definitions/plantas";
 import { ARMAS } from "./definitions/armas";
 import { INGREDIENTES } from "./definitions/ingredientes";
 import { FAUNA_ITEMS } from "./definitions/fauna";
+import { FAZENDA_ITEMS } from "./definitions/fazenda";
 import { ARMADURAS } from "./definitions/armaduras";
 import { ACESSORIOS } from "./definitions/acessorios";
 import { POCOES } from "./definitions/pocoes";
@@ -25,6 +26,7 @@ export const ITEM_DEFINITIONS: Record<string, ItemDefinition> = {
   ...ARMAS,
   ...INGREDIENTES,
   ...FAUNA_ITEMS,
+  ...FAZENDA_ITEMS,
   ...ARMADURAS,
   ...ACESSORIOS,
   ...POCOES,

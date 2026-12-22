@@ -4,6 +4,7 @@ import { TILE_SIZE } from "../../../data/map";
 import { NPC_IDLE_SPRITE } from "../../../entities/npc/npcSprite";
 import type { Position } from "../../../types/game";
 import { drawLockBadge } from "../utils/lockIcon";
+import { drawPlot, getFarmRenderState } from "../../../entities/farm/farmRender";
 
 const NPC_SIZE = 64; // mesmo tamanho de frame que player/inimigo — tamanho de DESENHO, não muda com a sheet virar animada
 const LOCK_BADGE_RADIUS = 11;
@@ -78,6 +79,11 @@ export function renderNpcs(
       drawX, drawY, NPC_SIZE, NPC_SIZE,
     );
     ctx.restore();
+
+    // Canteiro (v0.7): desenha a cultura por cima da terra
+    if (npc.role === "canteiro") {
+      drawPlot(ctx, drawX + NPC_SIZE / 2, drawY + NPC_SIZE / 2, getFarmRenderState()[npc.id]);
+    }
 
     if (locked) {
       const badgeX = drawX + NPC_SIZE - LOCK_BADGE_RADIUS * 0.6;
