@@ -358,6 +358,9 @@ function InventoryPanel({
             />
           </button>
           <div className="panel-scroll">
+            <div className={styles.pages}>
+              <section className={styles.page_left} aria-label="Equipamento">
+                <h3 className={styles.page_title}>Equipamento</h3>
             <div className={styles.equip_section}>
               <div className={styles.armor_column}>
                 {/* O boneco mostra a ARMADURA vestida: as camadas da sheet de idle por
@@ -384,6 +387,9 @@ function InventoryPanel({
               </div>
             </div>
 
+              </section>
+              <section className={styles.page_right} aria-label="Mochila">
+                <h3 className={styles.page_title}>Mochila</h3>
             <div className={styles.weight_row}>
               <span>
                 Carga: {currentWeight.toFixed(1)} / {carryCapacity.toFixed(1)}
@@ -445,6 +451,9 @@ function InventoryPanel({
                   </div>
                 );
               })}
+            </div>
+
+              </section>
             </div>
 
             {(() => {

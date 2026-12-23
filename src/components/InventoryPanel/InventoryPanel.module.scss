@@ -17,8 +17,9 @@
 
 .panel {
   position: relative;
-  width: min(480px, 92vw);
-  height: min(680px, 85vh);
+  // v0.7: DUAS PÁGINAS lado a lado (equipamento | mochila), sem visual de livro
+  width: min(880px, 96vw);
+  height: min(640px, 90vh);
   // Quem rola é o `.panel-scroll` dentro (styles/panelFrame.css) — o painel em
   // si não rola, então a moldura (cantos) e o botão de fechar ficam parados.
   padding: 0;
@@ -459,4 +460,69 @@
   border-radius: 8px;
   border: 1px solid #334155;
   background: rgba(15, 23, 42, 0.55);
+}
+
+// ── v0.7: duas páginas — esquerda: armadura e slots equipáveis; direita: mochila ──
+.pages {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 0;
+  margin-bottom: 10px;
+}
+
+.page_left,
+.page_right {
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.page_left {
+  padding-left: 0;
+  border-right: 1px solid #334155;
+}
+
+.page_right {
+  padding-right: 0;
+}
+
+.page_title {
+  margin: 0 0 10px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: #facc15;
+  text-align: center;
+}
+
+// na página esquerda o boneco e a armadura ficam em cima, os slots de mão e
+// bolso embaixo (a seção de equipamento deixa de ser uma linha só)
+.page_left .equip_section {
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.page_left .hand_pocket_grid {
+  width: 100%;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+// celular em pé: as duas páginas empilham (equipamento em cima)
+@media (max-width: 640px) {
+  .pages {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .page_left,
+  .page_right {
+    padding: 0;
+  }
+
+  .page_left {
+    border-right: none;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 12px;
+  }
 }
