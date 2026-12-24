@@ -42,7 +42,7 @@ export const LABIRINTO_A1_SALA07: MapDefinition = {
   buildings: [
     // Retratos cronológicos: fundação, expansão, reinado da rainha, queda e sucessão.
     {
-      spriteSrc: "/assets/buildings/royal_gallery/01_rei_ancião.png",
+      spriteSrc: "/assets/buildings/royal_gallery/01_rei_anciao.png",
       tileX: 1,
       tileY: 1,
       tilesW: 3,

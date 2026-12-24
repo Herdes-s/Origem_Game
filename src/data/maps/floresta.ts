@@ -68,7 +68,7 @@ export const FLORESTA: MapDefinition = {
     {
       race: "goblin",
       tier: "goblinHeroi",
-      patrol: [8, 12, 8, 15],
+      patrol: [9, 12, 9, 15], // x=9: a coluna 8 tinha parede em y=15 (sem 5x5 livres)
       levelRange: { min: 8, max: 15 },
     },
     {

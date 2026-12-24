@@ -118,7 +118,7 @@ export const LABIRINTO_A1_SALA01: MapDefinition = {
     {
       race: "esqueleto",
       tier: "esqueleto",
-      patrol: [6, 7, 6, 7],
+      patrol: [9, 7, 9, 7], // (6,7) não tem 5x5 livres; (9,7) é o ponto livre mais próximo
       levelRange: { min: 15, max: 20 },
       behavior: "stationary",
     },

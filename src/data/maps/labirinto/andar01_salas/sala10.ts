@@ -88,7 +88,7 @@ export const LABIRINTO_A1_SALA10: MapDefinition = {
       occludesAnchorTileY: 6, fit: "contain" },
     { spriteSrc: "/assets/buildings/sala10/estandarte_pedestal.png", tileX: 7, tileY: 23, tilesW: 1, tilesH: 3,occludesEntities: true,
       occludesAnchorTileY: 24, fit: "contain" },
-    { spriteSrc: "/assets/buildings/sala10/bau_documentos.png", tileX: 4, tileY: 22, tilesW: 2, tilesH: 2,occludesEntities: true,
+    { spriteSrc: "/assets/buildings/sala10/arquivo_real.png", tileX: 4, tileY: 22, tilesW: 2, tilesH: 2,occludesEntities: true,
       occludesAnchorTileY: 23, fit: "contain" },
     { spriteSrc: "/assets/buildings/sala10/ossos_e_cranios.png", tileX: 10, tileY: 21, tilesW: 2, tilesH: 1, fit: "contain" },
     { spriteSrc: "/assets/buildings/sala10/escombros_pedra.png", tileX: 20, tileY: 21, tilesW: 2, tilesH: 2,occludesEntities: true,
