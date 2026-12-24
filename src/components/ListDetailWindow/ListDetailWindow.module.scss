@@ -172,3 +172,50 @@
     min-width: 120px;
   }
 }
+
+// abas (categorias) acima da lista
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tab {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  min-height: 34px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.6);
+  color: #cbd5e1;
+  font: 600 11px 'Cinzel', serif;
+  cursor: pointer;
+}
+
+.tab_active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  color: #fef3c7;
+}
+
+.tab_count {
+  color: #94a3b8;
+  font-family: sans-serif;
+}
+
+// desenho de sprite (primeiro frame, frente) em miniatura
+.row_sprite {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background-size: 128px 128px; // sheet 256x256 a 50%
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+
+// ainda não descoberto: tudo preto
+.silhouette {
+  filter: brightness(0);
+}

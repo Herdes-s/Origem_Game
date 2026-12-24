@@ -71,7 +71,6 @@ import GameMenu from "../../components/GameMenu";
 import InventoryPanel from "../../components/InventoryPanel";
 import EquipmentHud from "../../components/EquipmentHud";
 import AchievementBookPanel from "../../components/AchievementBookPanel";
-import BestiaryPanel from "../../components/BestiaryPanel";
 import CraftPanel from "../../components/CraftPanel";
 import SellPanel from "../../components/SellPanel";
 import QuestBoardPanel from "../../components/QuestBoardPanel";
@@ -1296,7 +1295,6 @@ function GamePage() {
         onOpenInventory={() => setActivePanel("inventory")}
         onOpenStatus={() => setActivePanel("status")}
         onOpenSkillBook={() => setActivePanel("skills")}
-        onOpenBestiary={() => setActivePanel("bestiary")}
         onResetSave={() => {
           isResettingRef.current = true;
           clearSave();
@@ -1304,12 +1302,11 @@ function GamePage() {
         }}
       />
 
-      <BestiaryPanel open={activePanel === "bestiary"} onClose={() => setActivePanel(null)} bestiary={bestiary} />
-
       <AchievementBookPanel
         open={activePanel === "achievements"}
         onClose={() => setActivePanel(null)}
         discoveries={discoveries}
+        bestiary={bestiary}
       />
 
       <InventoryPanel

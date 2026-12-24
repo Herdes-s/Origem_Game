@@ -8,12 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "check:maps": "tsx scripts/validate-maps.ts",
-    "check": "tsc -b && eslint . && tsx scripts/validate-maps.ts && tsx scripts/check-fauna.ts && tsx scripts/check-windows.ts && tsx scripts/check-inn.ts && tsx scripts/check-farm.ts",
+    "check": "tsc -b && eslint . && tsx scripts/validate-maps.ts && tsx scripts/check-fauna.ts && tsx scripts/check-windows.ts && tsx scripts/check-inn.ts && tsx scripts/check-farm.ts && tsx scripts/check-book.ts",
     "preview": "vite preview",
     "check:fauna": "tsx scripts/check-fauna.ts",
     "check:windows": "tsx scripts/check-windows.ts",
     "check:inn": "tsx scripts/check-inn.ts",
-    "check:farm": "tsx scripts/check-farm.ts"
+    "check:farm": "tsx scripts/check-farm.ts",
+    "check:book": "tsx scripts/check-book.ts"
   },
   "dependencies": {
     "qrcode.react": "^4.2.0",

@@ -9,7 +9,13 @@ export type ListDetailItem = {
   color?: string;
   sublabel?: string;
   locked?: boolean; // item ainda desconhecido: aparece esmaecido
+  // primeiro frame (frente) de uma sheet 256x256 — monstros e animais
+  spriteSrc?: string;
+  // desconhecido: o desenho vira silhueta preta
+  silhouette?: boolean;
 };
+
+export type ListDetailTab = { id: string; label: string; count?: string };
 
 type Props = {
   open: boolean;
@@ -20,6 +26,10 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string) => void;
   emptyText?: string;
+  // abas opcionais acima da lista (ex.: categorias do Livro de Descobertas)
+  tabs?: ListDetailTab[];
+  activeTab?: string;
+  onTab?: (id: string) => void;
   // painel da direita (detalhes do item selecionado)
   children: ReactNode;
 };
@@ -28,7 +38,7 @@ type Props = {
 // de detalhes do outro. Desenhada uma vez e reaproveitada por bestiário,
 // itens, habilidades, efeitos e missões. No celular (tela estreita) a lista
 // vira uma faixa rolável em cima e o detalhe ocupa o resto.
-function ListDetailWindow({ open, onClose, title, subtitle, items, selectedId, onSelect, emptyText, children }: Props) {
+function ListDetailWindow({ open, onClose, title, subtitle, items, selectedId, onSelect, emptyText, tabs, activeTab, onTab, children }: Props) {
   if (!open) return null;
 
   return (
@@ -39,6 +49,24 @@ function ListDetailWindow({ open, onClose, title, subtitle, items, selectedId, o
         </button>
         <h2 className={styles.title}>{title}</h2>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+
+        {tabs && tabs.length > 0 && (
+          <div className={styles.tabs} role="tablist">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={tab.id === activeTab}
+                className={`${styles.tab} ${tab.id === activeTab ? styles.tab_active : ""}`}
+                onClick={() => onTab?.(tab.id)}
+              >
+                {tab.label}
+                {tab.count && <span className={styles.tab_count}> {tab.count}</span>}
+              </button>
+            ))}
+          </div>
+        )}
 
         {items.length === 0 ? (
           <p className={styles.empty}>{emptyText ?? "Nada aqui ainda."}</p>
@@ -54,11 +82,19 @@ function ListDetailWindow({ open, onClose, title, subtitle, items, selectedId, o
                   className={`${styles.row} ${item.id === selectedId ? styles.row_active : ""} ${item.locked ? styles.row_locked : ""}`}
                   onClick={() => onSelect(item.id)}
                 >
-                  {item.iconSrc ? (
-                    <img src={item.iconSrc} alt="" className={styles.row_icon} />
+                  {item.spriteSrc ? (
+                    <span
+                      className={`${styles.row_sprite} ${item.silhouette ? styles.silhouette : ""}`}
+                      style={{ backgroundImage: `url(${item.spriteSrc})` }}
+                    />
+                  ) : item.iconSrc ? (
+                    <img src={item.iconSrc} alt="" className={`${styles.row_icon} ${item.silhouette ? styles.silhouette : ""}`} />
                   ) : (
-                    <span className={styles.row_fallback} style={{ background: item.color ?? "#64748b" }}>
-                      {item.label.charAt(0)}
+                    <span
+                      className={`${styles.row_fallback} ${item.silhouette ? styles.silhouette : ""}`}
+                      style={{ background: item.color ?? "#64748b" }}
+                    >
+                      {item.silhouette ? "?" : item.label.charAt(0)}
                     </span>
                   )}
                   <span className={styles.row_text}>

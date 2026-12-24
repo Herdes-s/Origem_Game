@@ -1,16 +1,8 @@
-import { useState } from "react";
-import ListDetailWindow, { type ListDetailItem } from "../ListDetailWindow";
-import { buildBestiaryEntries, catComment, type BestiaryEntry, type BestiaryState } from "../../entities/fauna/bestiary";
+import { catComment, type BestiaryEntry } from "../../entities/fauna/bestiary";
 import { isInWindow } from "../../entities/fauna/faunaClock";
 import type { FaunaBehavior, FaunaSpecies } from "../../entities/fauna/faunaTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
 import styles from "./BestiaryPanel.module.scss";
-
-type Props = {
-  open: boolean;
-  onClose: () => void;
-  bestiary: BestiaryState;
-};
 
 const BEHAVIOR_LABEL: Record<FaunaBehavior, string> = {
   decorativo: "Decorativo — só passeia",
@@ -51,7 +43,8 @@ function Portrait({ species, silhouette }: { species: FaunaSpecies; silhouette: 
   );
 }
 
-function Detail({ entry }: { entry: BestiaryEntry }) {
+// Ficha de um animal no Livro de Descobertas (ver, caçar e estudar liberam mais).
+export function AnimalDetail({ entry }: { entry: BestiaryEntry }) {
   const { species, stage, kills } = entry;
 
   if (stage === "desconhecido") {
@@ -130,35 +123,4 @@ function Detail({ entry }: { entry: BestiaryEntry }) {
   );
 }
 
-// Bestiário (v0.7) — usa a janela padrão lista + detalhes (ListDetailWindow).
-function BestiaryPanel({ open, onClose, bestiary }: Props) {
-  const entries = buildBestiaryEntries(bestiary);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const found = entries.filter((e) => e.stage !== "desconhecido").length;
-  const selected = entries.find((e) => e.species.id === selectedId) ?? entries[0];
-
-  const items: ListDetailItem[] = entries.map((e) => ({
-    id: e.species.id,
-    label: e.stage === "desconhecido" ? "???" : e.species.label,
-    sublabel: e.stage === "desconhecido" ? "não descoberto" : e.stage,
-    color: e.species.color,
-    locked: e.stage === "desconhecido",
-  }));
-
-  return (
-    <ListDetailWindow
-      open={open}
-      onClose={onClose}
-      title="Bestiário"
-      subtitle={`${found} de ${entries.length} animais descobertos`}
-      items={items}
-      selectedId={selected?.species.id ?? null}
-      onSelect={setSelectedId}
-    >
-      {selected && <Detail entry={selected} />}
-    </ListDetailWindow>
-  );
-}
-
-export default BestiaryPanel;
+export default AnimalDetail;

@@ -1,152 +1,80 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: rgba(0, 0, 0, 0.6);
-}
-
-.panel {
-  position: relative;
-  width: min(480px, 92vw);
-  height: min(680px, 85vh);
-  display: flex;
-  flex-direction: column;
-
-  padding: 44px 20px 20px;
-  color: #e2e8f0;
-  font-family: 'Cinzel', serif;
-}
-
-.close_button {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  border: 1px solid #475569;
-  background: rgba(30, 41, 59, 0.8);
-  cursor: pointer;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.close_icon {
-  width: 14px;
-  height: 14px;
-}
-
-.title {
-  margin: 0 0 2px;
-  font-size: 18px;
-  text-align: center;
-}
-
-.subtitle {
-  margin: 0 0 14px;
-  font-size: 11px;
-  text-align: center;
-  color: #94a3b8;
-}
-
-.empty {
-  font-size: 12px;
-  color: #94a3b8;
-  text-align: center;
-  margin-top: 40px;
-}
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #334155;
-}
-
-.tab {
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid #475569;
-  background: rgba(30, 41, 59, 0.6);
+.detail {
   color: #cbd5e1;
-  font: 11px 'Cinzel', serif;
-  cursor: pointer;
-  white-space: nowrap;
 }
 
-.tab_active {
-  border-color: #facc15;
-  background: rgba(250, 204, 21, 0.15);
-  color: #fef3c7;
+.portrait {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 6px;
+  background-size: 384px 384px; // primeiro frame (frente) da sheet 256x256 a 1.5x
+  background-position: 0 0;
+  image-rendering: pixelated;
 }
 
-.tab_count {
-  opacity: 0.7;
-  font-size: 10px;
-}
-
-.entry_list {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.entry {
-  display: flex;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #334155;
-  background: rgba(30, 41, 59, 0.5);
-}
-
-.entry_icon_img {
-  width: 36px;
-  height: 36px;
+.big_icon {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
   object-fit: contain;
-  flex-shrink: 0;
+  image-rendering: pixelated;
 }
 
-.entry_icon_fallback {
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  flex-shrink: 0;
+.big_fallback {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font: 700 28px 'Cinzel', serif;
   color: #0f172a;
-  font-weight: 700;
+}
+
+// ainda não descoberto: preto, sem detalhe
+.silhouette {
+  filter: brightness(0) opacity(0.85);
+}
+
+.name {
+  margin: 0;
+  text-align: center;
+  font-family: 'Cinzel', serif;
   font-size: 16px;
-}
-
-.entry_text {
-  min-width: 0;
-}
-
-.entry_name {
-  margin: 0 0 2px;
-  font-size: 13px;
-  font-weight: 700;
   color: #fef3c7;
 }
 
-.entry_description {
-  margin: 0;
+.tag {
+  margin: 2px 0 8px;
+  text-align: center;
   font-size: 11px;
-  color: #cbd5e1;
-  line-height: 1.4;
-  font-family: sans-serif;
+  color: #94a3b8;
+}
+
+.muted {
+  margin-top: 8px;
+  text-align: center;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.section {
+  margin: 10px 0 2px;
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  color: #facc15;
+}
+
+.drop_line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drop_icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
 }

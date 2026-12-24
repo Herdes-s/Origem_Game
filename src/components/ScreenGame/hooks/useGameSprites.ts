@@ -89,7 +89,7 @@ const EFFECT_SPRITE_SOURCES: Record<string, string> = Object.fromEntries(
   Object.entries(EFFECT_SPRITES).map(([id, cfg]) => [effectSpriteKey(id), cfg.src]),
 );
 
-const SPRITE_SOURCES: Record<string, string> = {
+export const SPRITE_SOURCES: Record<string, string> = {
   player_walk: PLAYER_WALK_SPRITE.src,
   player_idle: PLAYER_IDLE_SPRITE.src,
   player_attack: PLAYER_ATTACK_SPRITE.src,
