@@ -455,9 +455,11 @@ function GamePage() {
   // currentGameMs pro spawn INICIAL — antes de totalPlayedMsRef existir
   // (só é criado mais abaixo, via useGameClock). É o mesmo valor que
   // totalPlayedMsRef vai começar valendo, então não há inconsistência.
-  const enemiesRef = useRef<Enemy[]>(
-    spawnEnemies(initialWorldEvents, savedGame?.totalPlayedMs ?? 0),
-  );
+  // ATENÇÃO: `useRef(spawnEnemies(...))` executaria o spawn a CADA render (só o
+  // 1º resultado é guardado). Com a fauna isso reiniciava o estado dos bandos
+  // (uivo repetido, lobos nunca apareciam) — por isso a inicialização é lazy.
+  const [initialEnemies] = useState<Enemy[]>(() => spawnEnemies(initialWorldEvents, savedGame?.totalPlayedMs ?? 0));
+  const enemiesRef = useRef<Enemy[]>(initialEnemies);
   const densRef = useRef<SpawnDen[]>(spawnDensFromMap());
   const damageNumbersRef = useRef<DamageNumber[]>([]);
   // Zonas no chão abertas por habilidade (parte 8, Área de Trevas): criadas no

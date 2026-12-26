@@ -2,7 +2,8 @@
 // Simula a IA sem navegador: coelho foge, lobo ataca em bando e recua ferido,
 // janelas de horário (lobo 20h–5h, morcego 18h–5h), bando indo embora ao
 // amanhecer, drops e XP mínimo.
-import { getCurrentMap, setCurrentMapId } from "../src/data/maps/index.ts";
+import { MAPS, getCurrentMap, setCurrentMapId } from "../src/data/maps/index.ts";
+import type { MapDefinition } from "../src/data/maps/types.ts";
 import { TILE_SIZE } from "../src/data/map.ts";
 import { FAUNA_SPECIES } from "../src/entities/fauna/faunaSpecies.ts";
 import { createFaunaEnemy } from "../src/entities/fauna/faunaFactory.ts";
@@ -148,6 +149,30 @@ console.log("bestiário");
   ok(bestiaryStage(w, "morcego") === "estudado", "fala do gato completa a entrada na 1ª caça");
   ok(registerSighting(b, "inexistente") === b, "espécie inválida é ignorada");
   ok(animalsDroppingItem("presa_de_lobo")[0]?.id === "lobo", "item sabe de qual animal vem");
+}
+
+console.log("animais presentes em CADA mapa (regressão: o cavalo da cidade já sumiu uma vez)");
+{
+  const expected: Record<string, string[]> = {
+    cidade: ["cavalo"],
+    guilda: ["gato"],
+    floresta: ["coelho", "lobo"],
+    caverna: ["aranha", "morcego"],
+    labirinto_a1_sala02: ["cao_esqueletico"],
+    labirinto_a1_sala03: ["cao_esqueletico"],
+    labirinto_a1_sala04: ["corvo_espectral"],
+    labirinto_a1_sala08: ["corvo_espectral"],
+  };
+  for (const [mapId, species] of Object.entries(expected)) {
+    const m = MAPS[mapId as keyof typeof MAPS] as MapDefinition | undefined;
+    const configured = new Set((m?.faunaSpawns ?? []).map((s) => s.species));
+    for (const sp of species) ok(configured.has(sp), `${mapId} tem ${sp} configurado`);
+    // espécies "sempre" têm que realmente NASCER ao entrar no mapa
+    const spawned = new Set(m ? spawnFauna(m).map((e) => e.fauna?.speciesId) : []);
+    for (const sp of species) {
+      if (FAUNA_SPECIES[sp].window === "sempre") ok(spawned.has(sp), `${mapId}: ${sp} nasce ao entrar`);
+    }
+  }
 }
 
 if (failed > 0) {

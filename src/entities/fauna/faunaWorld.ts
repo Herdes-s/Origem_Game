@@ -129,6 +129,10 @@ const windowStates = new Map<string, WindowState>();
 const WARNING_DELAY_MS: Record<string, number> = { lobo: 5000, morcego: 1800 };
 const WARNING_CALL: Record<string, AnimalCall> = { lobo: "uivo", morcego: "chiado" };
 
+// ATENÇÃO: esta função tem efeito colateral (reinicia o aviso e o estado dos
+// bandos por horário). Chame só ao entrar no mapa, renascer ou na carga
+// inicial — NUNCA a cada render do React (isso fazia o uivo tocar sem parar
+// e impedia o bando de aparecer).
 export function spawnFauna(map: MapDefinition): Enemy[] {
   windowStates.clear();
   const out: Enemy[] = [];

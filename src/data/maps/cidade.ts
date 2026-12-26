@@ -107,6 +107,8 @@ export const CIDADE: MapDefinition = {
     ],
   ],
 
+  // Cavalo da carroça (v0.7): fica perto do portão norte (a carroça ainda não está no mapa).
+  faunaSpawns: [{ species: "cavalo", count: 1, area: [10, 2, 17, 5] }],
   wanderSpawns: [],
   patrolSpawns: [],
 
