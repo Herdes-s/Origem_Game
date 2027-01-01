@@ -2,6 +2,7 @@ import type { Inventory } from "../../entities/items/itemTypes";
 import { getItemDefinition } from "../../entities/items/itemRegistry";
 import { countItem } from "../../entities/items/inventory";
 import { GUILD_SELL_LIST } from "../../entities/items/trading/sell";
+import ItemDetail from "../ItemDetail";
 import styles from "./SellPanel.module.scss";
 
 type Props = {
@@ -68,10 +69,9 @@ function SellPanel({ open, onClose, inventory, moedas, onSell }: Props) {
                       </span>
                     )}
                     <div>
-                      <strong>{def?.name ?? sellable.itemId}</strong>
-                      <p className={styles.item_desc}>
-                        {sellable.price} moedas cada — você tem {have}
-                      </p>
+                      {/* Tooltip padrão: nome, tipo, efeito, secundários, descrição, valor */}
+                      <ItemDetail itemId={sellable.itemId} />
+                      <p className={styles.item_desc}>Você tem {have}</p>
                     </div>
                   </div>
 

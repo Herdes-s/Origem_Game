@@ -183,3 +183,103 @@ export function computeTotalStats(rawSrc: TotalStatsSources): TotalStats {
     moveSpeed: base.speed * effectsSpeedMultiplier,
   };
 }
+
+// ── ORIGEM DOS VALORES (v0.7) ────────────────────────────────────────────
+// Mesma conta de computeTotalStats, mas devolvendo de ONDE vem cada parte do
+// número (atributos, passivas, arma/cajado, armadura, fúria, efeitos) — pra
+// janela de Status mostrar "Dano 25 = Atributos 15 + Arma 10" e dar pra
+// depurar o balanceamento.
+export type StatOrigin = { label: string; value: number };
+export type StatBreakdownRow = {
+  key: "damage" | "magicDamage" | "defense" | "speed" | "crit";
+  label: string;
+  unit: string;
+  total: number;
+  parts: StatOrigin[];
+};
+
+export function computeStatBreakdown(rawSrc: TotalStatsSources): StatBreakdownRow[] {
+  const attrs = applyEffectAttributes(rawSrc.attributes, rawSrc.effects);
+  const raw = computeDerivedStats(attrs);
+  const total = computeTotalStats(rawSrc);
+  const base = total.base;
+  const weapon = getWeaponStats(rawSrc.handRightItemId).damage;
+  const staff = getStaffAttack(rawSrc.handRightItemId);
+  const furiaMult = rawSrc.furia?.damageMultiplier ?? 1;
+  const effMult = total.effectsDamageMultiplier;
+  const keep = (parts: StatOrigin[]) =>
+    parts.filter((p, i) => i === 0 || Math.abs(p.value) > 0.0001);
+
+  const physSub = base.damage + (staff ? 0 : weapon);
+  const physFuria = physSub * furiaMult;
+  const magSub = base.magicDamage + (staff?.damage ?? 0);
+  const magFuria = magSub * furiaMult;
+
+  return [
+    {
+      key: "damage",
+      label: "Dano físico",
+      unit: "",
+      total: total.physicalDamageTotal,
+      parts: keep([
+        { label: "Atributos", value: raw.damage },
+        { label: "Passivas", value: base.damage - raw.damage },
+        { label: rawSrc.handRightItemId ? "Arma" : "Punhos", value: staff ? 0 : weapon },
+        { label: "Fúria", value: physFuria - physSub },
+        { label: "Efeitos", value: physFuria * effMult - physFuria },
+      ]),
+    },
+    {
+      key: "magicDamage",
+      label: "Dano mágico",
+      unit: "",
+      total: total.magicDamageTotal,
+      parts: keep([
+        { label: "Atributos", value: raw.magicDamage },
+        { label: "Passivas", value: base.magicDamage - raw.magicDamage },
+        { label: "Cajado", value: staff?.damage ?? 0 },
+        { label: "Fúria", value: magFuria - magSub },
+        { label: "Efeitos", value: magFuria * effMult - magFuria },
+      ]),
+    },
+    {
+      key: "defense",
+      label: "Defesa",
+      unit: "",
+      total: total.combat.defense,
+      parts: keep([
+        { label: "Atributos", value: raw.defense },
+        { label: "Passivas", value: passiveDefense(base.defense, raw.defense, rawSrc.armorDefense ?? 0) },
+        { label: "Armadura", value: rawSrc.armorDefense ?? 0 },
+        { label: "Efeitos", value: total.combat.defense - base.defense },
+      ]),
+    },
+    {
+      key: "speed",
+      label: "Velocidade",
+      unit: "",
+      total: total.moveSpeed,
+      parts: keep([
+        { label: "Atributos", value: raw.speed },
+        { label: "Passivas", value: base.speed - raw.speed },
+        { label: "Efeitos", value: total.moveSpeed - base.speed },
+      ]),
+    },
+    {
+      key: "crit",
+      label: "Chance de crítico",
+      unit: "%",
+      total: base.critChance * 100,
+      parts: keep([
+        { label: "Atributos", value: raw.critChance * 100 },
+        { label: "Passivas", value: total.passiveCritChance * 100 },
+      ]),
+    },
+  ];
+}
+
+// A armadura já está somada em base.defense (ver computeTotalStats), então a
+// parte das passivas é o que sobra depois de tirar atributos e armadura.
+function passiveDefense(baseDefense: number, rawDefense: number, armor: number): number {
+  return baseDefense - rawDefense - armor;
+}

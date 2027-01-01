@@ -82,23 +82,27 @@ export const CIDADE: MapDefinition = {
       3, 3, 1,
     ],
     [
-      1, 3, 7, 7, 7, 6, 7, 7, 7, 3, 10, 10, 3, 6, 6, 3, 10, 10, 3, 7, 7, 7, 7, 10, 3,
+      1, 3, 7, 7, 7, 6, 7, 7, 7, 3, 10, 10, 3, 6, 6, 3, 10, 10, 7, 7, 7, 7, 7, 10, 3,
       3, 3, 1,
     ],
     [
-      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 7, 7, 7, 7, 3, 3,
+      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 7, 7, 7, 7, 7, 3, 3,
       3, 3, 1,
     ],
     [
-      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 3, 7, 6, 7, 7, 3, 3,
+      1, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 3, 3, 7, 7, 7, 7, 7, 3, 3,
       3, 3, 1,
     ],
     [
-      1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+      1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 3, 7, 7, 3, 7, 7, 3, 3,
       3, 3, 1,
     ],
     [
-      1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+      1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3,
+      3, 3, 1,
+    ],
+    [
+      1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3,
       3, 3, 1,
     ],
     [
@@ -135,10 +139,12 @@ export const CIDADE: MapDefinition = {
     {
       // Hospedaria (v0.7): footprint 4x3 no canto sudeste; porta em (20,20).
       spriteSrc: "/assets/buildings/hospedaria.png",
-      tileX: 19,
+      tileX: 18,
       tileY: 18,
-      tilesW: 4,
-      tilesH: 3,
+      tilesW: 5,
+      tilesH: 4,
+      occludesEntities: true,
+      occludesAnchorTileY: 21,
     },
     {
       spriteSrc: "/assets/buildings/loja_pocoes.png",
@@ -415,7 +421,7 @@ export const CIDADE: MapDefinition = {
     // Fazenda (v0.7) — passagem no canto sudeste, ao lado da hospedaria.
     { tx: 26, ty: 20, targetMapId: "fazenda", targetTx: 2, targetTy: 8 },
     // Hospedaria (v0.7) — porta no meio do prédio no canto sudeste.
-    { tx: 20, ty: 20, targetMapId: "hospedaria", targetTx: 3, targetTy: 4 },
+    { tx: 20, ty: 21, targetMapId: "hospedaria", targetTx: 3, targetTy: 4 },
   ],
   chests: [],
   lightSources: [

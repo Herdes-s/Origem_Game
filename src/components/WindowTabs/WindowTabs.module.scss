@@ -1,0 +1,26 @@
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  // espaço pro botão de fechar no canto
+  margin: 0 36px 12px;
+}
+
+.tab {
+  flex: 1 1 0;
+  max-width: 140px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.6);
+  color: #cbd5e1;
+  font: 600 12px 'Cinzel', serif;
+  cursor: pointer;
+}
+
+.tab_active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  color: #fef3c7;
+}

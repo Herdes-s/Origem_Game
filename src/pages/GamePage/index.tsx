@@ -1314,6 +1314,7 @@ function GamePage() {
       <InventoryPanel
         open={activePanel === "inventory"}
         onClose={() => setActivePanel(null)}
+        onSwitchTab={setActivePanel}
         inventory={inventory}
         equipment={equipment}
         currentWeight={attributes.secondary.peso}
@@ -1340,6 +1341,7 @@ function GamePage() {
       <StatusPanel
         open={activePanel === "status"}
         onClose={() => setActivePanel(null)}
+        onSwitchTab={setActivePanel}
         attributes={attributes}
         progress={progress}
         skills={skills}
@@ -1355,6 +1357,7 @@ function GamePage() {
       <SkillBookPanel
         open={activePanel === "skills"}
         onClose={() => setActivePanel(null)}
+        onSwitchTab={setActivePanel}
         skills={skills}
         classProgress={classProgress}
         classId={identity.classe}

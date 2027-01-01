@@ -8,6 +8,7 @@ import {
   type CraftOrder,
 } from "../../entities/items/crafting/craftQueue";
 import type { NpcRole } from "../../entities/npc/npcTypes";
+import ItemDetail from "../ItemDetail";
 import styles from "./CraftPanel.module.scss";
 
 // CraftPanel nunca lida com "guilda"/"mural" (SellPanel/QuestBoardPanel
@@ -140,12 +141,8 @@ function CraftPanel({
                       </span>
                     )}
                     <div>
-                      <strong>{resultDef?.name ?? recipe.resultItemId}</strong>
-                      {resultDef?.description && (
-                        <p className={styles.recipe_desc}>
-                          {resultDef.description}
-                        </p>
-                      )}
+                      {/* Tooltip padrão: nome, tipo, efeito, secundários, descrição, valor */}
+                      <ItemDetail itemId={recipe.resultItemId} />
                     </div>
                   </div>
 

@@ -6,7 +6,7 @@ import type { EffectDefinition } from "../effectTypes";
 export const VENENO: EffectDefinition = {
   id: "veneno",
   name: "Veneno",
-  description: "Você está envenenado: perde 1,5% da vida máxima por segundo.",
+  description: "Você está envenenado: a vida vai caindo aos poucos.",
   iconSrc: "/assets/effects/icons/veneno.png",
   polarity: "negative",
   color: "#22c55e",

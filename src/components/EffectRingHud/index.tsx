@@ -62,9 +62,16 @@ function EffectRingHud({ effects, passives, meters, onOpen }: Props) {
         const def = getEffectDefinition(effect.effectId);
         if (!def) return null;
 
+        // Barra de duração embaixo do ícone (só efeito com relógio: nem o
+        // sustentado pelo medidor nem a carga do núcleo têm duração total).
+        const levelDef = def.levels[Math.min(effect.level, def.levels.length) - 1] ?? def.levels[0];
+        const totalMs = "durationMs" in levelDef ? (levelDef.durationMs as number) : 0;
+        const timed = !effect.sustained && effect.paused === undefined && totalMs > 0;
+        const percent = timed ? Math.max(0, Math.min(100, (effect.remainingMs / totalMs) * 100)) : 0;
+
         return (
+          <span key={effect.effectId} className={styles.cell}>
           <span
-            key={effect.effectId}
             className={`${styles.bubble} ${def.polarity === "positive" ? styles.bubble_positive : styles.bubble_negative} ${effect.paused ? styles.bubble_paused : ""}`}
             title={
               effect.paused === undefined
@@ -82,6 +89,15 @@ function EffectRingHud({ effects, passives, meters, onOpen }: Props) {
                 style={{ background: def.color }}
               />
             )}
+          </span>
+          {timed && (
+            <span className={styles.duration_track}>
+              <span
+                className={`${styles.duration_fill} ${def.polarity === "positive" ? styles.duration_positive : styles.duration_negative}`}
+                style={{ width: `${percent}%` }}
+              />
+            </span>
+          )}
           </span>
         );
       })}

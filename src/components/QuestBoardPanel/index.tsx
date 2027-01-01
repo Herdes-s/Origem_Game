@@ -1,5 +1,7 @@
+import { useState } from "react";
+import ListDetailWindow, { type ListDetailItem } from "../ListDetailWindow";
 import type { QuestBoard } from "../../entities/quests/questBoard";
-import type { ActiveQuest } from "../../entities/quests/questTypes";
+import type { ActiveQuest, QuestDifficulty } from "../../entities/quests/questTypes";
 import styles from "./QuestBoardPanel.module.scss";
 
 type Props = {
@@ -10,92 +12,107 @@ type Props = {
   onAcceptQuest: (questId: string) => void;
 };
 
-// Mural de missões — objeto FIXO na parede da guilda, separado do Mestre
-// da Guilda (que só vende, ver SellPanel). Só pode ter 1 missão ATIVA
-// por vez: enquanto tiver uma, mostra ela e o progresso (some o mural até
-// entregar); sem nenhuma ativa, mostra o quadro do dia (até 10 sorteadas
-// — ver entities/quests/questBoard.ts) pra escolher uma. A entrega NÃO
-// acontece aqui — é sempre com quem emitiu a missão (issuerNpcName), ver
+const DIFFICULTY_LABEL: Record<QuestDifficulty, string> = {
+  facil: "Fácil",
+  medio: "Médio",
+  dificil: "Difícil",
+};
+const DIFFICULTY_COLOR: Record<QuestDifficulty, string> = {
+  facil: "#4ade80",
+  medio: "#facc15",
+  dificil: "#f87171",
+};
+const RACE_LABEL: Record<string, string> = {
+  slime: "Slimes",
+  goblin: "Goblins",
+  esqueleto: "Esqueletos",
+  fauna: "Animais",
+};
+
+// Mural de missões (v0.7) — na janela padrão lista + detalhes. Só pode ter 1
+// missão ATIVA por vez: com uma ativa, a lista mostra só ela (progresso e onde
+// entregar); sem nenhuma, mostra o quadro do dia (até 10 sorteadas — ver
+// entities/quests/questBoard.ts) e o detalhe tem o botão "Aceitar missão". A
+// entrega NÃO acontece aqui — é sempre com quem emitiu (issuerNpcName), ver
 // GamePage → handleInteractionButtonClick.
-function QuestBoardPanel({
-  open,
-  onClose,
-  questBoard,
-  activeQuest,
-  onAcceptQuest,
-}: Props) {
+function QuestBoardPanel({ open, onClose, questBoard, activeQuest, onAcceptQuest }: Props) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   if (!open) return null;
 
-  return (
-    <div className={styles.backdrop} onClick={onClose}>
-      <div
-        className={`${styles.panel} panel-frame`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          className={styles.close_button}
-          onClick={onClose}
-          type="button"
-          aria-label="Fechar"
-        >
-          <img
-            src="/assets/icons/fechar.png"
-            alt=""
-            className={styles.close_icon}
-          />
-        </button>
-        <div className="panel-scroll">
-          <h2 className={styles.title}>
-            <img
-              src="/assets/icons/pergaminho.png"
-              alt=""
-              className={styles.title_icon}
-            />
-            Mural de Missões
-          </h2>
+  const quests = activeQuest ? [] : questBoard.slots;
+  const items: ListDetailItem[] = activeQuest
+    ? [
+        {
+          id: activeQuest.questId,
+          label: activeQuest.title,
+          sublabel: "Em andamento",
+          color: DIFFICULTY_COLOR[activeQuest.difficulty],
+        },
+      ]
+    : quests.map((q) => ({
+        id: q.id,
+        label: q.title,
+        sublabel: `${DIFFICULTY_LABEL[q.difficulty]} · ${q.reward} moedas`,
+        color: DIFFICULTY_COLOR[q.difficulty],
+      }));
 
-          {activeQuest ? (
-            <ul className={styles.quest_list}>
-              <li className={styles.quest}>
-                <strong>{activeQuest.title}</strong>
-                <p className={styles.quest_desc}>
-                  Progresso:{" "}
-                  {Math.min(activeQuest.progress, activeQuest.targetCount)} /{" "}
-                  {activeQuest.targetCount}
-                  {" — "}
-                  {activeQuest.reward} moedas
-                </p>
-                <p className={styles.quest_hint}>
-                  {activeQuest.progress >= activeQuest.targetCount
-                    ? `Pronta! Fale com ${activeQuest.issuerNpcName} pra entregar.`
-                    : `Entregue com ${activeQuest.issuerNpcName} quando completar.`}
-                </p>
-              </li>
-            </ul>
-          ) : questBoard.slots.length > 0 ? (
-            <ul className={styles.quest_list}>
-              {questBoard.slots.map((quest) => (
-                <li key={quest.id} className={styles.quest}>
-                  <strong>{quest.title}</strong>
-                  <p className={styles.quest_desc}>
-                    {quest.description} — {quest.reward} moedas
-                  </p>
-                  <button
-                    type="button"
-                    className={styles.action_button}
-                    onClick={() => onAcceptQuest(quest.id)}
-                  >
-                    Aceitar missão
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.empty}>Nenhuma missão disponível hoje.</p>
-          )}
+  const selectedQuest = quests.find((q) => q.id === selectedId) ?? quests[0];
+
+  return (
+    <ListDetailWindow
+      open={open}
+      onClose={onClose}
+      title="Mural de Missões"
+      subtitle={activeQuest ? "Você já tem uma missão ativa" : `${quests.length} missão(ões) hoje — escolha uma`}
+      items={items}
+      selectedId={activeQuest ? activeQuest.questId : (selectedQuest?.id ?? null)}
+      onSelect={setSelectedId}
+      emptyText="Nenhuma missão disponível hoje."
+    >
+      {activeQuest ? (
+        <div className={styles.detail}>
+          <h3 className={styles.quest_title}>{activeQuest.title}</h3>
+          <p className={styles.tag} style={{ color: DIFFICULTY_COLOR[activeQuest.difficulty] }}>
+            {DIFFICULTY_LABEL[activeQuest.difficulty]}
+          </p>
+          <p>{activeQuest.description}</p>
+          <p>
+            Alvo: {activeQuest.targetCount} {RACE_LABEL[activeQuest.targetRace] ?? activeQuest.targetRace}
+          </p>
+          <div className={styles.progress} role="progressbar">
+            <span
+              className={styles.progress_fill}
+              style={{ width: `${Math.min(100, (activeQuest.progress / activeQuest.targetCount) * 100)}%` }}
+            />
+          </div>
+          <p>
+            Progresso: {Math.min(activeQuest.progress, activeQuest.targetCount)} / {activeQuest.targetCount}
+          </p>
+          <p>Recompensa: {activeQuest.reward} moedas</p>
+          <p className={styles.hint}>
+            {activeQuest.progress >= activeQuest.targetCount
+              ? `Pronta! Fale com ${activeQuest.issuerNpcName} pra entregar.`
+              : `Entregue com ${activeQuest.issuerNpcName} quando completar.`}
+          </p>
         </div>
-      </div>
-    </div>
+      ) : selectedQuest ? (
+        <div className={styles.detail}>
+          <h3 className={styles.quest_title}>{selectedQuest.title}</h3>
+          <p className={styles.tag} style={{ color: DIFFICULTY_COLOR[selectedQuest.difficulty] }}>
+            {DIFFICULTY_LABEL[selectedQuest.difficulty]}
+          </p>
+          <p>{selectedQuest.description}</p>
+          <p>
+            Alvo: {selectedQuest.targetCount} {RACE_LABEL[selectedQuest.targetRace] ?? selectedQuest.targetRace}
+          </p>
+          <p>Recompensa: {selectedQuest.reward} moedas</p>
+          <p className={styles.hint}>Entregue com {selectedQuest.issuerNpcName}.</p>
+          <button type="button" className={styles.action_button} onClick={() => onAcceptQuest(selectedQuest.id)}>
+            Aceitar missão
+          </button>
+        </div>
+      ) : null}
+    </ListDetailWindow>
   );
 }
 

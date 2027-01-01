@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import type {
   PlayerSkills,
   SkillSlotType,
@@ -26,12 +26,17 @@ import {
   describeSkillLevelBonuses,
   getMaxSkillLevel,
   getEffectiveManaCost,
+  getEffectiveCooldownMs,
 } from "../../entities/skills/skillProgression";
+import type { SkillDefinition } from "../../entities/skills/skillTypes";
+import WindowTabs, { type WindowTabId } from "../WindowTabs";
 import styles from "./SkillBookPanel.module.scss";
 
 type Props = {
   open: boolean;
   onClose: () => void;
+  // Abas Status | Mochila | Habilidades (v0.7) — troca de janela sem passar pelo menu.
+  onSwitchTab?: (tab: WindowTabId) => void;
   skills: PlayerSkills;
   classProgress: ClassProgress;
   classId: string; // classe ATUAL — decide se dá pra aprender (ver canLearnSkillWithClass)
@@ -81,6 +86,59 @@ function resolveSkillSlotTarget(clientX: number, clientY: number): DropTarget {
   return { slotType, index: Number(indexStr) };
 }
 
+const ELEMENT_LABEL: Record<string, string> = {
+  fogo: "Fogo",
+  agua: "Água",
+  terra: "Terra",
+  vento: "Vento",
+  luz: "Luz",
+  trevas: "Trevas",
+};
+
+// Detalhes (v0.7, 2º nível): a lista mostra só ícone, nome e nível; o botão
+// "Detalhes" abre custo, alcance, recarga, escalonamento e afinidade.
+function SkillDetails({ def, level }: { def: SkillDefinition; level: number }) {
+  const mana = getEffectiveManaCost(def, level);
+  const cooldown = getEffectiveCooldownMs(def, level) / 1000;
+  const bonus = describeSkillLevelBonuses(def, level);
+  const element = def.elementFollowsPlayer
+    ? "o elemento que você escolheu"
+    : def.element
+      ? (ELEMENT_LABEL[def.element] ?? def.element)
+      : null;
+  return (
+    <div className={styles.details}>
+      <p className={styles.details_desc}>{def.description}</p>
+      <dl className={styles.details_grid}>
+        <dt>Custo</dt>
+        <dd>{mana > 0 ? `${mana} de mana` : "Sem custo"}</dd>
+        <dt>Alcance</dt>
+        <dd>{def.range === "longo" ? `Longo (projétil até ${def.rangeDistance} tiles)` : "Curto (dispara na hora)"}</dd>
+        <dt>Recarga</dt>
+        <dd>{cooldown.toFixed(1)}s</dd>
+        {def.damagePercent !== undefined && (
+          <>
+            <dt>Poder</dt>
+            <dd>{def.damagePercent}% do seu dano</dd>
+          </>
+        )}
+        {element && (
+          <>
+            <dt>Afinidade</dt>
+            <dd>{element}</dd>
+          </>
+        )}
+        <dt>Nível mínimo</dt>
+        <dd>{def.requiredLevel}</dd>
+      </dl>
+      {bonus && <p className={styles.details_bonus}>Neste nível: {bonus}</p>}
+      <p className={styles.details_scaling}>
+        Evolui até o nível {getMaxSkillLevel(def)}: cada nível melhora o que a habilidade faz (veja “Neste nível”).
+      </p>
+    </div>
+  );
+}
+
 // Livro de habilidades (v0.6) — parte 5 deu os slots (arrastar), parte 6
 // dá o aprendizado de verdade: uma habilidade só pode ser arrastada pro
 // slot depois de APRENDIDA (gasta 1 ponto de habilidade + nível mínimo,
@@ -90,6 +148,7 @@ function resolveSkillSlotTarget(clientX: number, clientY: number): DropTarget {
 function SkillBookPanel({
   open,
   onClose,
+  onSwitchTab,
   skills,
   classProgress,
   classId,
@@ -102,6 +161,9 @@ function SkillBookPanel({
   const [drag, setDrag] = useState<DragState>(null);
   const [hoverTarget, setHoverTarget] = useState<DropTarget>(null);
   const dragRef = useRef<DragState>(null);
+  // 2º nível (v0.7): qual habilidade está com os detalhes abertos
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const toggleDetails = (id: string) => setExpandedId((cur) => (cur === id ? null : id));
 
   if (!open) return null;
 
@@ -257,6 +319,7 @@ function SkillBookPanel({
           />
         </button>
         <div className="panel-scroll">
+          <WindowTabs active="skills" onSelect={onSwitchTab} />
           <h2 className={styles.title}>Livro de Habilidades</h2>
           <p className={styles.points_row}>
             Pontos de habilidade: <strong>{classProgress.skillPoints}</strong>
@@ -300,10 +363,10 @@ function SkillBookPanel({
                 ? 100
                 : Math.min(100, (skillProgress.xp / required) * 100);
               const readyToLevelUp = canLevelUpSkill(skills, skillId, classId);
-              const levelBonusText = describeSkillLevelBonuses(def, skillProgress.level);
 
               return (
-                <div key={skillId} className={styles.known_card}>
+                <Fragment key={skillId}>
+                <div className={styles.known_card}>
                   <div
                     className={styles.known_drag_area}
                     onPointerDown={(e) =>
@@ -334,19 +397,20 @@ function SkillBookPanel({
                     >
                       {SKILL_RARITY_LABEL[def.rarity]}
                     </span>
-                    {(def.manaCost ?? 0) > 0 && (
-                      <span className={styles.mana_label}>
-                        {getEffectiveManaCost(def, skillProgress.level)} mana
-                      </span>
-                    )}
                     <span className={styles.skill_level}>
                       Nv. {skillProgress.level}/{maxLevel}
                       {atMaxLevel ? " (máx.)" : ""}
                     </span>
-                    {levelBonusText && (
-                      <span className={styles.level_bonus}>{levelBonusText}</span>
-                    )}
                   </div>
+                  <button
+                    type="button"
+                    className={styles.details_button}
+                    aria-expanded={expandedId === skillId}
+                    onClick={() => toggleDetails(skillId)}
+                  >
+                    {expandedId === skillId ? "Fechar detalhes" : "Detalhes"}
+                  </button>
+                
                   <div
                     className={styles.xp_bar}
                     title={
@@ -376,6 +440,8 @@ function SkillBookPanel({
                     </button>
                   )}
                 </div>
+                {expandedId === skillId && <SkillDetails def={def} level={skillProgress.level} />}
+                </Fragment>
               );
             })}
           </div>
@@ -399,10 +465,8 @@ function SkillBookPanel({
                 classAllows && meetsLevel && classProgress.skillPoints >= cost;
 
               return (
-                <div
-                  key={skillId}
-                  className={`${styles.known_card} ${styles.learnable_card}`}
-                >
+                <Fragment key={skillId}>
+                <div className={`${styles.known_card} ${styles.learnable_card}`}>
                   {def.iconSrc ? (
                     <img
                       src={def.iconSrc}
@@ -425,16 +489,19 @@ function SkillBookPanel({
                   >
                     {SKILL_RARITY_LABEL[def.rarity]}
                   </span>
-                  {(def.manaCost ?? 0) > 0 && (
-                    <span className={styles.mana_label}>
-                      {def.manaCost} mana
-                    </span>
-                  )}
                   <span className={styles.requirement_label}>
                     {classAllows
                       ? `Requer nível ${def.requiredLevel}`
                       : "Indisponível pra sua classe"}
                   </span>
+                  <button
+                    type="button"
+                    className={styles.details_button}
+                    aria-expanded={expandedId === skillId}
+                    onClick={() => toggleDetails(skillId)}
+                  >
+                    {expandedId === skillId ? "Fechar detalhes" : "Detalhes"}
+                  </button>
                   <button
                     type="button"
                     className={styles.learn_button}
@@ -444,6 +511,8 @@ function SkillBookPanel({
                     Aprender ({cost} {cost === 1 ? "ponto" : "pontos"})
                   </button>
                 </div>
+                {expandedId === skillId && <SkillDetails def={def} level={1} />}
+                </Fragment>
               );
             })}
           </div>

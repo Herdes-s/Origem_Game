@@ -47,7 +47,7 @@ export const HOSPEDARIA: MapDefinition = {
   resourceNodes: [],
   portals: [
     // Porta de saída — devolve na frente da porta da hospedaria na cidade
-    { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 20, targetTy: 21 },
+    { tx: 3, ty: 5, targetMapId: "cidade", targetTx: 20, targetTy: 22 },
   ],
   chests: [],
   lightSources: [{ tx: 3, ty: 2, radius: 3, kind: "fogo" }],

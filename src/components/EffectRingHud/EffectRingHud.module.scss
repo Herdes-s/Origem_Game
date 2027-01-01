@@ -91,3 +91,32 @@
   bottom: 0;
   left: 0;
 }
+
+// v0.7: ícone pequeno + barrinha de duração embaixo (só efeito com relógio)
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.duration_track {
+  width: 26px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  overflow: hidden;
+}
+
+.duration_fill {
+  display: block;
+  height: 100%;
+}
+
+.duration_positive {
+  background: #4ade80;
+}
+
+.duration_negative {
+  background: #ef4444;
+}

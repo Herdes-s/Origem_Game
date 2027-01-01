@@ -5,6 +5,7 @@ import type {
 } from "../../entities/player/playerAttributes";
 import type { PlayerSkills } from "../../entities/player/playerSkills";
 import {
+  computeStatBreakdown,
   computeTotalStats,
   type FuriaMultipliers,
 } from "../../entities/player/totalStats";
@@ -33,11 +34,14 @@ import {
   axisDamageMultiplier,
   canUseAxisElement,
 } from "../../entities/affinity/lightAxis";
+import WindowTabs, { type WindowTabId } from "../WindowTabs";
 import styles from "./StatusPanel.module.scss";
 
 type Props = {
   open: boolean;
   onClose: () => void;
+  // Abas Status | Mochila | Habilidades (v0.7) — troca de janela sem passar pelo menu.
+  onSwitchTab?: (tab: WindowTabId) => void;
   attributes: PlayerAttributes;
   progress: PlayerProgress;
   // Habilidades equipadas — só pra mostrar o crítico JÁ com o bônus das
@@ -78,6 +82,7 @@ type AttributeRow = {
 function StatusPanel({
   open,
   onClose,
+  onSwitchTab,
   attributes,
   progress,
   skills,
@@ -310,6 +315,7 @@ function StatusPanel({
           />
         </button>
         <div className="panel-scroll">
+          <WindowTabs active="status" onSelect={onSwitchTab} />
           <div className={styles.level_row}>
             <span className={styles.level_label}>Level {progress.level}</span>
             {progress.unallocatedPoints > 0 && (
@@ -432,6 +438,35 @@ function StatusPanel({
                 </li>
               ))}
             </ul>
+          )}
+          {tab === "total" && (
+            // Origem dos valores: de onde vem cada parte do número final.
+            <div className={styles.origin}>
+              <h3 className={styles.origin_title}>De onde vem cada valor</h3>
+              <ul className={styles.origin_list}>
+                {computeStatBreakdown({
+                  attributes,
+                  skills,
+                  handRightItemId,
+                  furia,
+                  effects,
+                  armorDefense,
+                }).map((row) => (
+                  <li key={row.key}>
+                    <span className={styles.origin_label}>{row.label}</span>
+                    <strong>
+                      {Math.round(row.total * 100) / 100}
+                      {row.unit}
+                    </strong>
+                    <small>
+                      {row.parts
+                        .map((p) => `${p.label} ${p.value >= 0 && p !== row.parts[0] ? "+" : ""}${Math.round(p.value * 100) / 100}${row.unit}`)
+                        .join(" · ")}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           {tab === "affinity" && (

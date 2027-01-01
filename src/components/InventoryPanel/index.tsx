@@ -14,7 +14,22 @@ import {
   lightBarFraction,
   remainingLightMs,
 } from "../../entities/items/stackMerge";
+import WindowTabs, { type WindowTabId } from "../WindowTabs";
 import styles from "./InventoryPanel.module.scss";
+
+// Ícone "fantasma" de cada slot vazio (v0.7): mostra o TIPO de item que o slot
+// aceita, em silhueta clara — usa o ícone de um item representativo.
+const EQUIP_SLOT_GHOST: Record<EquipmentSlotKey, string> = {
+  handRight: "/assets/items/espada_de_ferro.png",
+  handLeft: "/assets/items/lanterna.png",
+  pocket1: "/assets/items/pocao_cura_fraca.png",
+  pocket2: "/assets/items/pocao_cura_fraca.png",
+  nucleo: "/assets/items/fragmento.png",
+  armor1: "/assets/items/capacete_de_ferro.png",
+  armor2: "/assets/items/peitoral_de_ferro.png",
+  armor3: "/assets/items/calca_de_ferro.png",
+  armor4: "/assets/items/botas_de_ferro.png",
+};
 
 // Rótulo curto de cada slot de equipamento — usado nos botões de
 // "Equipar" (action bar) e no title/aria-label de cada slot.
@@ -51,6 +66,8 @@ const EQUIPPABLE_SLOT_KEYS: EquipmentSlotKey[] = [
 type Props = {
   open: boolean;
   onClose: () => void;
+  // Abas Status | Mochila | Habilidades (v0.7) — troca de janela sem passar pelo menu.
+  onSwitchTab?: (tab: WindowTabId) => void;
   inventory: Inventory;
   equipment: EquipmentState;
   currentWeight: number;
@@ -111,6 +128,7 @@ function resolveDropTarget(clientX: number, clientY: number): DropTarget {
 function InventoryPanel({
   open,
   onClose,
+  onSwitchTab,
   inventory,
   equipment,
   currentWeight,
@@ -331,7 +349,13 @@ function InventoryPanel({
                         </>
                       ) : (
                         <span className={styles.slot_placeholder}>
-                          {EQUIP_SLOT_LABEL[key]}
+                          <img
+                            src={EQUIP_SLOT_GHOST[key]}
+                            alt=""
+                            className={styles.slot_ghost}
+                            draggable={false}
+                          />
+                          <span className={styles.slot_placeholder_text}>{EQUIP_SLOT_LABEL[key]}</span>
                         </span>
                       )}
                     </div>
@@ -358,6 +382,7 @@ function InventoryPanel({
             />
           </button>
           <div className="panel-scroll">
+          <WindowTabs active="inventory" onSelect={onSwitchTab} />
             <div className={styles.pages}>
               <section className={styles.page_left} aria-label="Equipamento">
                 <h3 className={styles.page_title}>Equipamento</h3>
